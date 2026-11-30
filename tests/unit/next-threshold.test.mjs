@@ -1,7 +1,7 @@
 import assert from "node:assert/strict";
 import test from "node:test";
 
-import { flagAnchor, heatForMultiplier, listHeatThresholds, readNextBeat, readNextCharge, readNextHeatThreshold } from "../../src/gauntlet/nextThreshold.js";
+import { flagAnchor, heatForMultiplier, listHeatThresholds, readNextBeat, readNextCharge, readNextHeatThreshold, readThresholds } from "../../src/gauntlet/nextThreshold.js";
 import { BEFORE_TEN_RULE, BEFORE_TWELVE_RULE, HOT_CASH_BPM, SKILL_HARM_MULTIPLIER, STRIKE_HOT_GAUGE } from "../../src/gauntlet/nextTableRules.js";
 import { AUDIT_HEAT } from "../../src/gauntlet/auditRisk.js";
 import { STANCE_CHARGE } from "../../src/gauntlet/gauntletEngine.js";
@@ -79,4 +79,16 @@ test("LOCK's charge and the pulse's line", () => {
   assert.equal(readNextBeat({ rules: ALL_RULES, bpm: "—" }), null);
   assert.equal(readNextBeat({ rules: new Set([...ALL_RULES, BEFORE_TWELVE_RULE]), bpm: 90 }), null);
   assert.equal(readNextBeat({ rules: new Set(), bpm: 90 }), null);
+});
+
+test("the stage reads all three at once, and nothing off a closed table", () => {
+  const table = { rules: ALL_RULES, win: { focus: 10, focusMode: "steady" }, gauge: 30, nextHigh: 45, audit: {}, bpm: 90 };
+  const all = readThresholds({ live: true, lockOn: true, sedated: false, ...table });
+  assert.equal(all.heat.heat, AUDIT_HEAT);
+  assert.deepEqual(all.charge, { at: STANCE_CHARGE, gap: STANCE_CHARGE - 10 });
+  assert.deepEqual(all.beat, { at: HOT_CASH_BPM, gap: HOT_CASH_BPM - 90 });
+  const quiet = readThresholds({ live: true, lockOn: false, sedated: true, ...table });
+  assert.equal(quiet.charge, null);
+  assert.equal(quiet.beat, null);
+  assert.deepEqual(readThresholds({ live: false, ...table }), { heat: null, charge: null, beat: null });
 });

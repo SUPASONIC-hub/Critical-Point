@@ -119,3 +119,18 @@ export function flagAnchor(heat) {
   if (at > GAUGE_MAX - FLAG_EDGE) return { side: "end", shift: 100 };
   return { side: "middle", shift: Math.round(at) };
 }
+
+/**
+ * The three the table draws, read at once for the stage (GauntletStage.jsx):
+ * `heat` on the heat bar, `charge` on LOCK's bar, `beat` after the pulse.
+ * Nothing on a table that is not live, no charge without LOCK, no beat under
+ * a sedative (the pulse reads a word there).
+ */
+export function readThresholds({ live, lockOn, sedated, gauge, nextHigh, rules, run, win, audit, card, bpm }) {
+  if (!live) return { heat: null, charge: null, beat: null };
+  return {
+    heat: readNextHeatThreshold({ gauge, nextHigh, rules, run, win, audit, card }),
+    charge: lockOn ? readNextCharge({ rules, focus: win?.focus }) : null,
+    beat: sedated ? null : readNextBeat({ rules, bpm }),
+  };
+}

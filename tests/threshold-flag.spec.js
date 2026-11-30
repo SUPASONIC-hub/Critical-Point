@@ -7,11 +7,12 @@ import { startDebugNode } from "./helpers/gameFlow.js";
  * threshold ahead and a flag under it. The flag says how far it is, and once
  * the next push's top reaches it, 「밀면 넘음」 in red -- read here at the
  * smallest phone the layout is held to, where the flag must stay inside the
- * bar and the speaker's portrait on screen.
+ * bar, and the speaker's portrait on screen on a Pixel 7.
  *
  * 사건 05 counts the audit (heat 40) and its wall band starts above it, so a
  * push made while the flag is not in reach can never reach the wall: the walk
- * stops at the first 「밀면 넘음」 without risking a BUST.
+ * stops at the first 「밀면 넘음」 without risking a BUST. It sets its own
+ * viewport, so it is @once: the phone project would only run it again.
  */
 
 const box = (locator) => locator.evaluate((element) => {
@@ -19,7 +20,7 @@ const box = (locator) => locator.evaluate((element) => {
   return { left, right, top, bottom };
 });
 
-test("the next threshold's flag counts down, then says a push crosses it", async ({ page }) => {
+test("the next threshold's flag counts down, then says a push crosses it", { tag: "@once" }, async ({ page }) => {
   await page.setViewportSize({ width: 360, height: 740 });
   await startDebugNode(page, "case05", "c5_voice");
   await page.addStyleTag({ content: ".debug-overlay { display: none !important; }" });
@@ -51,7 +52,11 @@ test("the next threshold's flag counts down, then says a push crosses it", async
   expect(hung.right).toBeLessThanOrEqual(track.right + 1);
   expect(mark.left).toBeGreaterThanOrEqual(hung.left - 2);
   expect(mark.left).toBeLessThanOrEqual(hung.right + 2);
-  // No page-wide overflow, and the portrait still on screen.
+  // No page-wide overflow. At 740 tall the short-phone rules fold the portrait
+  // away, as on main; on a phone over 800 tall (Pixel 7) the row the flag
+  // takes must not push it off screen.
   expect(await page.evaluate(() => document.documentElement.scrollWidth - document.documentElement.clientWidth)).toBeLessThanOrEqual(1);
+  await page.setViewportSize({ width: 412, height: 839 });
+  await expect(flag).toBeVisible();
   await expect(page.locator(".gx-portrait")).toBeInViewport();
 });
