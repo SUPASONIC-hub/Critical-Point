@@ -1,5 +1,5 @@
 import { rulesNextOn, rulesTrialOn } from "./rulesNext.js";
-import { HOT_CASH_MULTIPLIER } from "./tableRules.js";
+import { HOT_CASH_MULTIPLIER, STEADY_LINE_COOL, STEADY_LINE_WALL } from "./tableRules.js";
 
 /**
  * G1·G2·G3·G6·G7 (2026-11-19, 「전부 1」): the numbers of the next table rules
@@ -789,3 +789,89 @@ export function withMarkFifteen(rules, on = fifteenByDefault()) {
 export const SKILL_HARM_QUARTER = 64;
 /** Whether a scene of a season (`story`) under `rules` takes G48's quarter. */
 export const quartersSkilledHarm = (rules, story = false) => !story && isMarkFifteenOn(rules);
+
+/* ------------------------------------------ RULES_MARK 16 (게임성 8차) */
+
+/**
+ * G52 to G55 (게임성 개선점 8차, the user's 「전부 1」): rules that ship as
+ * RULES_MARK 16. A row is rechecked under them only when its mark is
+ * `RULES_SIXTEEN_MARK` or later (rankingRecheck.js `getRowRules`), so a row of
+ * 5 to 15 is played again as it was. They ride on the marks before.
+ * `SIXTEEN_RULE` in a set plays them, `BEFORE_SIXTEEN_RULE` the rules before,
+ * and a set with neither what this page plays. `RULES_MARK16=0` turns them off
+ * in a script.
+ */
+export const RULES_SIXTEEN_MARK = 16;
+export const SIXTEEN_RULE = "mark16";
+export const BEFORE_SIXTEEN_RULE = "before16";
+
+/** Whether this page (or this script) plays RULES_MARK 16's rules: `RULES_MARK16=0` turns them off in a script. */
+export function wantsMarkSixteen(scope = globalThis) {
+  return scope.process?.env?.RULES_MARK16 !== "0";
+}
+
+/** What a rule set that names neither plays: this page's (or script's) choice, read once. */
+let sixteenChoice;
+export const sixteenByDefault = () => (sixteenChoice ??= wantsMarkSixteen());
+
+/** The mark RULES_MARK 16 rides on (whether `rules` plays the rules before it). */
+const isMarkBeforeSixteenOn = (rules) => isMarkFifteenOn(rules);
+
+/** Whether `rules` plays RULES_MARK 16's rules (and so those before it too). */
+export function isMarkSixteenOn(rules) {
+  if (!isMarkBeforeSixteenOn(rules)) return false;
+  if (rules?.has?.(BEFORE_SIXTEEN_RULE)) return false;
+  if (rules?.has?.(SIXTEEN_RULE)) return true;
+  return sixteenByDefault();
+}
+
+const sixteenSets = new WeakMap();
+const beforeSixteenSets = new WeakMap();
+/** `rules` playing RULES_MARK 16's rules (`on`) or those before; the same set back when it already does. */
+export function withMarkSixteen(rules, on = sixteenByDefault()) {
+  if (!rules || typeof rules.has !== "function") return rules;
+  if (isMarkSixteenOn(rules) === Boolean(on) || (on && !isMarkBeforeSixteenOn(rules))) return rules;
+  const mark = on ? SIXTEEN_RULE : BEFORE_SIXTEEN_RULE;
+  const drop = on ? BEFORE_SIXTEEN_RULE : SIXTEEN_RULE;
+  if (!(rules instanceof Set)) return { has: (id) => id === mark || (id !== drop && rules.has(id)) };
+  const cache = on ? sixteenSets : beforeSixteenSets;
+  if (!cache.has(rules)) cache.set(rules, Object.freeze(new Set([...[...rules].filter((id) => id !== drop), mark])));
+  return cache.get(rules);
+}
+
+/**
+ * G52 (RULES_MARK 16): STEADY LINE, what a charged STEADY LOCK leaves on the
+ * next board, pushes the wall 2 (was STEADY_LINE_WALL 3) and opens it 12
+ * cooler (was STEADY_LINE_COOL 8). The wall's 3 made STEADY every listening
+ * hand's best and EXPOSE best in no hand (check:pressure 11-27: strike 42,903,
+ * steady 50,490, expose 47,043, 15.0% apart); with 2 and 12 EXPOSE is the
+ * listening hand's best again, STEADY the hot hand's, STRIKE the early one's.
+ */
+export const STEADY_LINE_SIXTEEN = Object.freeze({ cool: 12, wall: 2 });
+const STEADY_LINE_BEFORE_SIXTEEN = Object.freeze({ cool: STEADY_LINE_COOL, wall: STEADY_LINE_WALL });
+/** STEADY LINE's cooling and wall under `rules` (the seconds are as before). */
+export const getSteadyLine = (rules) => (isMarkSixteenOn(rules) ? STEADY_LINE_SIXTEEN : STEADY_LINE_BEFORE_SIXTEEN);
+/**
+ * G53 (RULES_MARK 16): STRIKE cashed at STRIKE_HOT_GAUGE or hotter lifts LOCK
+ * to ×1.6 (was STRIKE_HOT_CAP 1.55), so the hot early push STRIKE asks for
+ * pays a little more than the others' (still under HAND_CAP).
+ */
+export const STRIKE_HOT_CAP_SIXTEEN = 1.6;
+/** STRIKE's hot cap under `rules`. */
+export const getStrikeHotCap = (rules) => (isMarkSixteenOn(rules) ? STRIKE_HOT_CAP_SIXTEEN : STRIKE_HOT_CAP);
+/**
+ * G54 (RULES_MARK 16): ENCORE pays ×1.12 (was ×1.15, relicsNext.js `getRelicBoost`).
+ * At 1.15 it lifted the hand that switches on a rise ×1.357 (check:pressure
+ * 11-27), and check:pressure held a single tool to ×1.40 for it from 12; at
+ * 1.12 the most it lifts any streak hand is ×1.322, so 16 holds ×1.35 again.
+ */
+export const ENCORE_BOOST_SIXTEEN = 1.12;
+/**
+ * G55 (RULES_MARK 16): a charged EXPOSE cash carries ×1.35 chips into the next
+ * board (was EXPOSE_CARRY_CHIPS 1.3), so with G52 EXPOSE is the listening
+ * hand's best by 3.2% and the hand that holds people's by 5.1%, not by a hair
+ * (check:pressure 11-30: strike 44,049, steady 46,998, expose 48,524, 9.2% apart).
+ */
+export const EXPOSE_CARRY_SIXTEEN = 1.35;
+/** EXPOSED HAND's chips under `rules`. */
+export const getExposeCarry = (rules) => (isMarkSixteenOn(rules) ? EXPOSE_CARRY_SIXTEEN : EXPOSE_CARRY_CHIPS);
