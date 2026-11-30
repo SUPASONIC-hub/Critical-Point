@@ -568,6 +568,9 @@ const fileBudgets = {
   // last section (HomeReading.jsx), in a file of its own; .intro-legal left base-intro-ranking.css with it. Measured.
   // 97 / 1885 -> 114 / 2274 on 2026-11-20 (world-news): 오늘의 1면 beside the notes, sharing their rules. Measured.
   "home-reading.css": { lines: 114, bytes: 2274 },
+  // New on 2026-11-30 (gameplay-g9, RULES_MARK 17 9-e 3안): the stances and the relics as a card with a
+  // practice hand (UnlockCards.jsx), in a file of its own so briefing.css's budget is not touched. Measured.
+  "unlock-cards.css": { lines: 73, bytes: 3624 },
 };
 
 /** Every rule, in cascade order, tagged with the at-rules it sits inside. */
