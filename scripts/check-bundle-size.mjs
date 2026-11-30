@@ -847,7 +847,8 @@ const budgets = [
   // 첫 30분 자동 기록 (first-hour-1127, 2026-11-27): the first-visit probe (firstVisitProbe.js, read before any other module) and the lazy fetch of firstHourLog.js in main.jsx, gameEvents' three hand-over notes, saveFirstHourRecord in telemetry.js. Measured 227,075 / 83,031 in the e2e build, the plus 4.
   // pc-ux-1130 over #719 (2026-11-30, Windows build:e2e, measured +4): the hand's key line, the draft's settle, modalBackground.js, en/ja words; CI re-measures.
   // pc-ui-1130b over main e447ec5c (#720): CI verify-quick (55fa506e) measured 229,359 raw, the plus 4.
-  { pattern: /^index-.*\.js$/, maxBytes: 229_363, maxGzip: 83_971 }, // 11-30 #716 CI gzip 83,037 +4
+  // news-i18n-wire (오늘의 1면 en/ja) over pc-ui-1130b 8f1b504a: its own Windows e2e-build delta over the same base built beside it (+307 / +99: the front page draws the paper's name, the article and the 「Korean original」 link with their lang, and names the two lazy words chunks and newsLocale in its preload map); CI re-measures.
+  { pattern: /^index-.*\.js$/, maxBytes: 229_670, maxGzip: 84_070 }, // 11-30 #716 CI gzip 83,037 +4
   // 첫 30분 자동 기록 (first-hour-1127, 2026-11-27): the record itself, fetched after the first paint only on a first-visit device (or one holding its record). Measured 4,001 / 1,917 in the e2e build, the plus 4.
   { pattern: /^firstHourLog-.*\.js$/, maxBytes: 4_005, maxGzip: 1_921 },
   // The 홈 화면에 추가 hint (components/InstallHint.jsx), fetched only on a
@@ -1412,7 +1413,8 @@ const budgets = [
   // 221,040 / 42,826 -> 222,322 / 43,069 pc-ui-1130 (#719: the side slot's grid, the reveal's gap, the KD account cluster on the header's edge, the result's lead row in halves): CI verify-quick measured 222,318 / 43,065, the plus 4.
   // pc-ux-1130 over #719 (2026-11-30, Windows build:e2e, measured +4): the hand's key line, the draft's settle, modalBackground.js, en/ja words; CI re-measures.
   // pc-ui-1130b over main e447ec5c (#720): its own Windows delta over the budgets it was cut on, added to #720's; CI to adjust.
-  { pattern: /^index-.*\.css$/, maxBytes: 228_098, maxGzip: 44_237 },
+  // news-i18n-wire (오늘의 1면 en/ja) over pc-ui-1130b 8f1b504a: its own Windows e2e-build delta over the same base built beside it (+320 / +68: the English or Japanese paper's name on one line in the Korean name's line box, the small original link).
+  { pattern: /^index-.*\.css$/, maxBytes: 228_418, maxGzip: 44_305 },
   // The one font file (scripts/build-fonts.mjs), already compressed, so the raw
   // size is the transfer size. 270,000 bytes on 2026-09-27; it replaced 92
   // dynamic subsets, of which the intro alone pulled ~537KB.
@@ -2196,6 +2198,13 @@ const budgets = [
   // 20,403 / 9,012 -> 20,403 / 9,017 on 2026-11-23: this chunk's size moves with the day's notes (hashed imports). Largest of 26 note days, plus Linux's 4 and the plus 4.
   // 20,403 / 9,018 -> 20,480 / 9,047 on 2026-11-30 (news-facts-1130: 기사 날짜·요약 사실 맞춤). Measured 20476 / 9037 locally on the 11-30 note day, the plus 4, and the 6 gzip bytes the note days were given above.
   // 20,480 / 9,047 -> 27,401 / 11,544 on 2026-11-30 (news-new-1130: 3차 21편, newsIndex 81편). Measured 27397 / 11540 locally over main d1d8a832, the plus 4. Lazy chunk (HomeReading.jsx import()), so the first paint is unchanged.
+  // 오늘의 1면 in English and Japanese (news-i18n-wire, 2026-11-30): the helper that lays a language's words over the
+  // article (src/news/newsLocale.js), fetched with newsIndex, and each language's words (src/locales/<lang>/news.js,
+  // 81 articles), fetched only on that language's page. Measured 1,384 / 762, 20,934 / 9,133 and 22,491 / 10,641 in
+  // the e2e build, the plus 4.
+  { pattern: /^newsLocale-.*\.js$/, maxBytes: 1_388, maxGzip: 766 },
+  { pattern: /^locale-en-news-.*\.js$/, maxBytes: 20_938, maxGzip: 9_137 },
+  { pattern: /^locale-ja-news-.*\.js$/, maxBytes: 22_495, maxGzip: 10_645 },
   { pattern: /^newsIndex-.*\.js$/, maxBytes: 27_401, maxGzip: 11_544 },
   // The deferred-stylesheet loader (vite.config.js), a fixed string. 153 bytes.
   { pattern: /^deferred-styles-.*\.js$/, maxBytes: 200, maxGzip: 200 },
@@ -2382,7 +2391,8 @@ const budgets = [
   // -> 217,204 / 72,305 side-notices-1130 (번외 알림 줄 ja): CI verify-quick measured 217,200 / 72,301, the plus 4.
   // pc-ux-1130 over #719 (2026-11-30, Windows build:e2e, measured +4): the hand's key line, the draft's settle, modalBackground.js, en/ja words; CI re-measures.
   // pc-ui-1130b over main e447ec5c (#720): its own Windows delta over the budgets it was cut on, added to #720's; CI to adjust.
-  { pattern: /^locale-ja-index-.*\.js$/, maxBytes: 217_990, maxGzip: 72_571 },
+  // news-i18n-wire (오늘의 1면 en/ja) over pc-ui-1130b 8f1b504a: its own Windows e2e-build delta over the same base built beside it (+24 / +13: frontOriginal, frontTitle without 「(韓国語)」).
+  { pattern: /^locale-ja-index-.*\.js$/, maxBytes: 218_014, maxGzip: 72_584 },
   // index 91,605 / 33,973 -> 93,179 / 34,900 and overlay 2,894 / 1,183 -> 6,589 / 2,026 on 2026-10-26, en-speakers
   // (사건 11~최종 화자 63명의 영어 이름과 시범 범위 previewThrough: 범위 밖 사건은 영어 파일이 있어도 한국어로).
   // Both load on the English page only. Measured in the e2e build, the gzip plus 4.
@@ -2527,7 +2537,8 @@ const budgets = [
   // -> 181,749 / 64,757 side-notices-1130 (번외 알림 줄 en): CI verify-quick measured 181,745 / 64,753, the plus 4.
   // pc-ux-1130 over #719 (2026-11-30, Windows build:e2e, measured +4): the hand's key line, the draft's settle, modalBackground.js, en/ja words; CI re-measures.
   // pc-ui-1130b over main e447ec5c (#720): its own Windows delta over the budgets it was cut on, added to #720's; CI to adjust.
-  { pattern: /^locale-en-index-.*\.js$/, maxBytes: 182_291, maxGzip: 64_951 },
+  // news-i18n-wire (오늘의 1면 en/ja) over pc-ui-1130b 8f1b504a: its own Windows e2e-build delta over the same base built beside it (+20 / +10: frontOriginal, frontTitle without "(in Korean)").
+  { pattern: /^locale-en-index-.*\.js$/, maxBytes: 182_311, maxGzip: 64_961 },
   // The board's blocked words and how far each is matched (src/boardBlockedTerms.js, 2026-11-03; the scopes and guards
   // 2026-11-04, board-auto-hide over main 2bd9a8ba; 시발점 passed 11-04): fetched only when 글 남기기 is pressed, so nothing at first paint carries them. Measured 3,093 / 1,717, the plus 4.
   // 128,593 / 46,483 -> 128,682 / 46,495 on 2026-10-30, E-11 번외 사건 틀 (draft) over main 430dda1e (#373 #374 #375 #376 #378): the side slot's, the finale line's and the side screen's words in English. Measured 128,678 / 46,491, the plus 4.
@@ -3073,7 +3084,8 @@ const FIRST_PAINT_IMAGE = "triggerlab-key-visual-960.webp";
 // -> 388,004 / 456,265 / 464,809 news-new-1130 (#723) over main d1d8a832: CI verify-quick measured 388,000 / 456,261 / 464,805, the plus 4. Date-dependent: index.html carries the day's 오늘의 1면 (static-shell.mjs), and with 81 articles 11-30 lands on a 250-byte title+summary instead of 231; the longest of all 81 is still an old one (293 bytes), so no day grows past what the 60 could reach.
 // -> 388,934 / 457,283 / 465,860 merging main e447ec5c+ into news-new-1130: pc-ux-1130's budget plus #723's own CI delta (ko +25, en +16, ja +18).
 // -> 390,739 / 459,202 / 467,829 pc-ui-1130b over main a55d764e: its own delta over pc-ux (ko +1,805, en +1,919, ja +1,969, within CI at 55fa506e) on #723's.
-const FIRST_PAINT_BUDGETS = { ko: 390_739, en: 459_202, ja: 467_829 };
+// -> 390,974 / 459,372 / 468,104 news-i18n-wire (오늘의 1면 en/ja) over pc-ui-1130b 8f1b504a: its own Windows e2e-build delta over the same base built beside it (ko +235, en +170, ja +275: index.js +99 gzip, index.css +68, index.html and the critical CSS the rest). The translations themselves stay out of it.
+const FIRST_PAINT_BUDGETS = { ko: 390_974, en: 459_372, ja: 468_104 };
 const LOCALE_FIRST_PAINT = {
   en: [/^locale-overlay-.*\.js$/, /^locale-en-index-.*\.js$/],
   ja: [/^locale-overlay-.*\.js$/, /^locale-ja-index-.*\.js$/],
@@ -3299,7 +3311,8 @@ function checkBudget(file, budget) {
 // 첫 30분 자동 기록 (first-hour-1127, 2026-11-27): one more chunk name in the worker's list. Measured 12,939 / 4,599 in the e2e build, the plus 4.
 // -> gzip 4,608 (chunk hashes) gameplay-g8 (RULES_MARK 16: G52~G55) over main 9895395c: CI verify-quick measured 4,604, the plus 4.
 // pc-ui-1130b: measured 12,974 / 4,616 (the precache list names the new sheet's hash), the plus 4.
-const WORKER_BUDGET = { maxBytes: 12_978, maxGzip: 4_620 };
+// news-i18n-wire (오늘의 1면 en/ja) over pc-ui-1130b 8f1b504a: its own Windows e2e-build delta over the same base built beside it: +33 / +18, three more chunk names in the precache list.
+const WORKER_BUDGET = { maxBytes: 13_011, maxGzip: 4_638 };
 try {
   const worker = readFileSync(path.join(distDir, "sw.js"));
   const gzipBytes = gzipSync(worker).length;

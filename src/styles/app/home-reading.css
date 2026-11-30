@@ -165,9 +165,11 @@
   line-height: 1.15;
 }
 /* An English or Japanese paper's name (src/news/newsLocale.js) on one line at
-   any width, so the masthead keeps the Korean name's height when it arrives. */
+   any width, in the Korean name's line box (its size times 1.15), so the
+   masthead keeps the height it was drawn at when the name arrives. */
 .today-front-masthead h2:not(:lang(ko)) {
   font-size: clamp(1.25rem, 2.2vw, 1.875rem);
+  line-height: calc(clamp(1.75rem, 2.6vw, 2.25rem) * 1.15);
   letter-spacing: 0.02em;
   white-space: nowrap;
 }
@@ -238,9 +240,6 @@
   min-height: 0;
   color: var(--ui-text-3);
   font-size: 0.8125rem;
-  font-weight: 700;
-  text-decoration: underline;
-  text-underline-offset: 3px;
   white-space: nowrap;
 }
 .today-front-foot {

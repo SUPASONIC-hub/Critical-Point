@@ -147,15 +147,15 @@ test("the start screen's 오늘의 1면 fetches the words beside the articles, n
   // The helper and the words are chunks of their own (locale-<lang>-news), asked for with the articles, and not on a Korean page.
   assert.match(reading, /import\("\.\.\/news\/newsLocale\.js"\)/);
   assert.doesNotMatch(reading, /from "\.\.\/news\/newsLocale\.js"|locales\/(en|ja)\/news/);
-  assert.match(reading, /Promise\.all\(\[import\("\.\.\/news\/newsIndex\.js"\), import\("\.\.\/news\/newsLocale\.js"\)\]\)/);
-  assert.match(reading, /locale\.frontPageIn\(news\.todayFrontPage\(\), language\)/);
+  assert.match(reading, /import\("\.\.\/news\/newsIndex\.js"\)\.then\(\(news\) => news\.todayFrontPage\(\)\)/);
+  assert.match(reading, /import\("\.\.\/news\/newsLocale\.js"\)\.then\(\(locale\) => locale\.frontPageIn\)/);
   for (const file of ["src/screens/IntroScreen.jsx", "src/App.jsx", "src/main.jsx", "src/AppContent.jsx"]) {
     assert.doesNotMatch(readFileSync(file, "utf8"), /newsLocale|locales\/(en|ja)\/news/, file);
   }
   // The masthead and the article take the language of their words; the original link is the page's language, to a Korean page.
   assert.match(reading, /<h2 id="today-front-title" lang=\{paperLang\}>/);
   assert.match(reading, /<article className="today-front-story" lang=\{front\.lang\}/);
-  assert.match(reading, /className="today-front-original" href=\{front\.original\.href\} hrefLang="ko" lang=\{language\}/);
+  assert.match(reading, /className="today-front-original" href=\{front\.original\.href\} hrefLang="ko">/);
 });
 
 test("the start screen's copy names the Korean original in English and Japanese, and no longer says the front page is Korean", async () => {

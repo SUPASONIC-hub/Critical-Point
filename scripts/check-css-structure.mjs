@@ -575,9 +575,9 @@ const fileBudgets = {
   // 97 / 1885 -> 114 / 2274 on 2026-11-20 (world-news): 오늘의 1면 beside the notes, sharing their rules. Measured.
   // 114 / 2274 -> 250 / 5230 on 2026-11-30 (pc-ui-1130b, PC 브라우저 테스트 2): 오늘의 1면 moved to the top of the
   // start screen as a paper's front (.today-front); the old 1면 rules stay for the static page's copy. Measured.
-  // 250 / 5230 -> 266 / 5623 on 2026-11-30 (news-i18n-wire): an English or Japanese paper's name on one line and
+  // 250 / 5230 -> 264 / 5603 on 2026-11-30 (news-i18n-wire): an English or Japanese paper's name on one line and
   // the small 「Korean original」 link after the summary (.today-front-original, .home-reading-original). Measured.
-  "home-reading.css": { lines: 266, bytes: 5623 },
+  "home-reading.css": { lines: 264, bytes: 5603 },
   // New on 2026-11-30 (pc-ui-1130b, PC 브라우저 테스트 4): the table's messenger bubble (EdgeNotice.jsx, its
   // inline style moved here) and the header's 받은 메시지 list (MessageInbox.jsx). Measured 131 / 2682.
   "messages.css": { lines: 131, bytes: 2682 },

@@ -42,11 +42,10 @@ for (const { path, lang, words, copy } of PAGES) {
     await expect(headline).toHaveText(front.title);
     await expect(headline.getByRole("link")).toHaveAttribute("href", article.href);
     await expect(story.locator(".today-front-summary")).toContainText(front.summary);
-    const original = page.getByTestId("today-front-original");
+    const original = story.locator(".today-front-original");
     await expect(original).toHaveText(copy.frontOriginal);
     await expect(original).toHaveAttribute("href", article.href);
     await expect(original).toHaveAttribute("hreflang", "ko");
-    await expect(original).toHaveAttribute("lang", lang);
     // The Korean title stays out of the localized page's front.
     await expect(block).not.toContainText(article.title);
   });
@@ -61,5 +60,5 @@ test("ko: 오늘의 1면 is the Korean article, with no original link", async ({
   await expect(page.locator(".today-front-ear")).toHaveText(introCopy.reading.frontTitle);
   await expect(story.getByRole("heading", { level: 3 })).toHaveText(article.title.replace(/^\[[^\]]+\]\s*/, ""));
   await expect(story.locator(".today-front-summary")).toHaveText(article.summary);
-  await expect(page.getByTestId("today-front-original")).toHaveCount(0);
+  await expect(story.locator(".today-front-original")).toHaveCount(0);
 });

@@ -14,8 +14,9 @@ function useTodayFront(language) {
   const [front, setFront] = useState(null);
   useEffect(() => {
     let live = true;
-    Promise.all([import("../news/newsIndex.js"), import("../news/newsLocale.js")])
-      .then(([news, locale]) => locale.frontPageIn(news.todayFrontPage(), language))
+    // Each module's one export is read inside its own `then`, so the bundler keeps only what is used.
+    Promise.all([import("../news/newsIndex.js").then((news) => news.todayFrontPage()), import("../news/newsLocale.js").then((locale) => locale.frontPageIn)])
+      .then(([article, frontPageIn]) => frontPageIn(article, language))
       .then((page) => live && setFront(page))
       .catch(() => {});
     return () => {
@@ -73,7 +74,7 @@ export function TodayFront({ copy, language }) {
             {front.original && (
               <>
                 {" "}
-                <a className="today-front-original" href={front.original.href} hrefLang="ko" lang={language} data-testid="today-front-original">
+                <a className="today-front-original" href={front.original.href} hrefLang="ko">
                   {copy.frontOriginal}
                 </a>
               </>
