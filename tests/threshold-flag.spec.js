@@ -25,8 +25,11 @@ const box = (locator) => locator.evaluate((element) => {
 });
 
 test("the next threshold's flag counts down, then says a push crosses it", { tag: "@once" }, async ({ page }) => {
-  // The clock's creep carries the last stretch: about 15 seconds of the table's own.
-  test.setTimeout(120_000);
+  test.setTimeout(90_000);
+  // The page's clock, held once the card is staked and moved by hand: the
+  // table's seconds are spent only where the walk says, however loaded the
+  // machine (a wall clock let the table run out under a slow run).
+  await page.clock.install();
   await page.addInitScript((uuid) => {
     Object.defineProperty(globalThis.crypto, "randomUUID", { configurable: true, value: () => uuid });
   }, PINNED_RUN_UUID);
@@ -34,6 +37,10 @@ test("the next threshold's flag counts down, then says a push crosses it", { tag
   await startDebugNode(page, "case05", "c5_voice");
   await page.addStyleTag({ content: ".debug-overlay { display: none !important; }" });
   await page.locator(".choices .choice:not([aria-disabled='true'])").first().click();
+  await page.clock.pauseAt(await page.evaluate(() => Date.now() + 1_000));
+  const move = async (ms) => {
+    for (let moved = 0; moved < ms; moved += 250) await page.clock.fastForward(250);
+  };
 
   const stage = page.getByTestId("gauntlet-stage");
   const flag = page.getByTestId("threshold-flag");
@@ -64,6 +71,7 @@ test("the next threshold's flag counts down, then says a push crosses it", { tag
     const gauge = Number(await stage.getAttribute("data-gauge"));
     if (gauge + stepMax >= wallMin) break;
     await page.getByTestId("commit-push").click();
+    await move(250);
     await expect.poll(async () => Number(await stage.getAttribute("data-gauge"))).not.toBe(gauge);
   }
 
@@ -74,8 +82,10 @@ test("the next threshold's flag counts down, then says a push crosses it", { tag
     await expect(tick).toHaveClass(/is-maybe|is-reach/);
   }
 
-  // The creep, not a push: the heat climbs until the least step reaches 55.
-  await expect(flag).toHaveAttribute("data-reach", "sure", { timeout: 30_000 });
+  // The creep, not a push: the heat climbs until the least step reaches 55,
+  // a quarter second of the table's clock at a time.
+  for (let moved = 0; moved < 30_000 && (await flag.getAttribute("data-reach")) !== "sure"; moved += 250) await move(250);
+  await expect(flag).toHaveAttribute("data-reach", "sure");
   await expect(flag).toHaveText(/^×32 기록 · 밀면 넘음$/);
   await expect(tick).toHaveClass(/is-reach/);
   await expect(stage).toHaveAttribute("data-status", "live");

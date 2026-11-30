@@ -3062,8 +3062,8 @@ const FIRST_PAINT_IMAGE = "triggerlab-key-visual-960.webp";
 // -> en 456,003 / ja 464,551 gameplay-g8 (RULES_MARK 16: G52~G55) over main d09a2698: MARK 16's own CI delta over main (en +11 at a89c773b, ja +9 at 9895395c) on main's measured 455,988 / 464,538, the plus 4; provisional until CI re-measures.
 // -> 387,979 / 456,249 / 464,791 pc-ui-1130 (#719, the PC layout CSS in the first sheet): CI verify-quick measured 387,975 / 456,245 / 464,787, the plus 4.
 // pc-ux-1130 over #719 (2026-11-30, measured +4).
-// -> g9f-hud over main e447ec5c: plus g9f's measured delta (ko +204, en +352, ja +360), provisional until CI re-measures.
-const FIRST_PAINT_BUDGETS = { ko: 389_113, en: 457_619, ja: 466_202 };
+// -> g9f-hud over main e447ec5c: Windows build:e2e measured ko 389,108 / en 457,621 / ja 466,207, the plus 4 (ko kept at main plus g9f's delta); CI re-measures.
+const FIRST_PAINT_BUDGETS = { ko: 389_113, en: 457_625, ja: 466_211 };
 const LOCALE_FIRST_PAINT = {
   en: [/^locale-overlay-.*\.js$/, /^locale-en-index-.*\.js$/],
   ja: [/^locale-overlay-.*\.js$/, /^locale-ja-index-.*\.js$/],
