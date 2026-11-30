@@ -923,7 +923,7 @@ export const OG_LOCALE = { ko: "ko_KR", en: "en_US", ja: "ja_JP" };
  * the build makes og:url, og:image and twitter:image absolute
  * (`withAbsoluteSiteLinks`, site-pages.mjs), as a crawler needs them.
  */
-export function shareMetaLines({ language, url, title, description }) {
+function shareMetaLines({ language, url, title, description }) {
   const meta = (key, name, value) => `<meta ${key}="${name}" content="${escapeHtml(value)}" />`;
   return [
     meta("property", "og:type", "website"),
@@ -1317,7 +1317,7 @@ export function renderLegalPages({ analytics = null, ads = false } = {}) {
  * title again (「개인정보처리방침」); each line names the sections the page
  * has, in the order it has them.
  */
-export const LEGAL_DESCRIPTION = {
+const LEGAL_DESCRIPTION = {
   privacy: {
     ko: `「임계점: CRITICAL POINT」가 처리하는 개인정보의 항목과 목적, 보유 기간(${days}일), 이 기기에 저장하는 정보, 열람·삭제를 요청하는 방법을 안내합니다.`,
     en: `What Critical Point processes and why, how long it is kept (${days} days), what is stored on your device, and how to ask to see or delete your data.`,
