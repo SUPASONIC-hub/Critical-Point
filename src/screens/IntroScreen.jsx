@@ -565,7 +565,7 @@ export function IntroScreen({ view, renderers = {} }) {
               </button>
             )}
             {sideSlot && (
-              <div className="resume-panel" data-testid="side-case-slot" role="group" aria-label={introCopy.sideSlot.label}>
+              <div className="resume-panel side-case-slot" data-testid="side-case-slot" role="group" aria-label={introCopy.sideSlot.label}>
                 <div>
                   <span>{fill(introCopy.sideSlot.heading, { book: sideSlot.book })}</span>
                   <small>{introCopy.sideSlot.text}</small>

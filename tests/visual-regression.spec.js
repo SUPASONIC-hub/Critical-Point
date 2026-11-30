@@ -1,6 +1,6 @@
 import { expect, test } from "./helpers/network.js";
 import { existsSync, readFileSync } from "node:fs";
-import { completeCurrentCase, startDebugNode } from "./helpers/gameFlow.js";
+import { cashStakedCard, completeCurrentCase, startDebugNode, TRANSITION_TIMEOUT_MS } from "./helpers/gameFlow.js";
 import { measureTable } from "./helpers/layout.js";
 import { readJsonStorage, TEST_STORAGE_KEYS } from "./helpers/storage.js";
 import { savedRunAt } from "./helpers/seededSave.js";
@@ -594,4 +594,126 @@ test("side case slot mobile visual baseline @visual", async ({ page }, testInfo)
   await stabilizeVisualPage(page);
   await expectCaptureGeometry(slot, testInfo, "side-case-slot-mobile.png");
   await expect(slot).toHaveScreenshot("side-case-slot-mobile.png", PANEL_SHOT);
+});
+
+// PC browser pass (2026-11-29 report): the start screen's side slot, the
+// reveal's way on, the KD은행 계좌 and the result's lead row, measured at the
+// common laptop and desktop sizes. Desktop Chrome only: the sizes are set here.
+const PC_VIEWPORTS = [
+  { width: 1280, height: 720 },
+  { width: 1366, height: 768 },
+  { width: 1920, height: 1080 },
+];
+
+test.describe("PC layout", () => {
+  test.beforeEach(({ browserName }, testInfo) => {
+    test.skip(testInfo.project.name !== "chromium" || browserName !== "chromium", "desktop sizes are set by the test");
+  });
+
+  for (const viewport of PC_VIEWPORTS) {
+    test(`side case slot wraps its buttons inside the screen at ${viewport.width}x${viewport.height}`, async ({ page }) => {
+      await page.setViewportSize(viewport);
+      await page.addInitScript(
+        ({ saveKey, save, newGamePlusKey }) => {
+          if (sessionStorage.getItem("pc-side-seeded")) return;
+          sessionStorage.setItem("pc-side-seeded", "1");
+          localStorage.setItem(saveKey, JSON.stringify(save));
+          localStorage.setItem(newGamePlusKey, "true");
+        },
+        { saveKey: TEST_STORAGE_KEYS.save, save: savedRunAt("case12", "c12_start"), newGamePlusKey: NEW_GAME_PLUS_KEY },
+      );
+      await page.goto("/");
+      const slot = page.getByTestId("side-case-slot");
+      await expect(slot).toBeVisible({ timeout: TRANSITION_TIMEOUT_MS });
+      await slot.scrollIntoViewIfNeeded();
+      const geometry = await slot.evaluate((node) => {
+        const box = node.getBoundingClientRect();
+        const heading = node.querySelector(":scope > div").getBoundingClientRect();
+        const buttons = [...node.querySelectorAll("button")].map((button) => button.getBoundingClientRect());
+        return {
+          pageOverflow: document.documentElement.scrollWidth - document.documentElement.clientWidth,
+          slotOverflow: node.scrollWidth - node.clientWidth,
+          viewportWidth: innerWidth,
+          slotLeft: box.left,
+          slotRight: box.right,
+          headingWidth: heading.width,
+          buttons: buttons.map((rect) => ({ left: rect.left, right: rect.right })),
+        };
+      });
+      expect(geometry.pageOverflow, "the page scrolls sideways").toBeLessThanOrEqual(0);
+      expect(geometry.slotOverflow, "the slot scrolls sideways").toBeLessThanOrEqual(0);
+      // The heading reads across the panel, not one letter per line.
+      expect(geometry.headingWidth).toBeGreaterThan(200);
+      expect(geometry.buttons.length).toBeGreaterThan(1);
+      for (const button of geometry.buttons) {
+        expect(button.left).toBeGreaterThanOrEqual(geometry.slotLeft - 0.5);
+        expect(button.right).toBeLessThanOrEqual(Math.min(geometry.slotRight, geometry.viewportWidth) + 0.5);
+      }
+    });
+  }
+
+  for (const viewport of [{ width: 1920, height: 1080 }, { width: 1366, height: 900 }]) {
+    test(`the reveal's next button keeps its gap from the box above at ${viewport.width}x${viewport.height}`, async ({ page }) => {
+      await page.setViewportSize(viewport);
+      await startDebugNode(page, "case01", "start");
+      await page.locator(".choices .choice:not([aria-disabled='true'])").first().click();
+      await cashStakedCard(page);
+      await expect(page.getByTestId("decision-next")).toBeVisible({ timeout: TRANSITION_TIMEOUT_MS });
+      const gap = await page.locator(".decision-reveal-footer").evaluate((footer) => {
+        let above = footer.previousElementSibling;
+        while (above && !above.getClientRects().length) above = above.previousElementSibling;
+        const button = footer.querySelector("button").getBoundingClientRect();
+        return button.top - above.getBoundingClientRect().bottom;
+      });
+      expect(gap).toBeGreaterThanOrEqual(16);
+    });
+  }
+
+  for (const viewport of [{ width: 1366, height: 768 }, { width: 1920, height: 1080 }]) {
+    test(`the KD은행 계좌 and the music pills end on the header's edge at ${viewport.width}x${viewport.height}`, async ({ page }) => {
+      await page.setViewportSize(viewport);
+      await startDebugNode(page, "case01", "start");
+      const purse = page.getByTestId("gauntlet-purse");
+      await expect(purse).toBeVisible();
+      const edges = await page.evaluate(() => {
+        const rect = (selector) => document.querySelector(selector).getBoundingClientRect();
+        return { header: rect(".gauntlet-shell .game-header"), pills: rect(".music-controls"), purse: rect("[data-testid=gauntlet-purse]") };
+      });
+      expect(Math.abs(edges.pills.right - edges.header.right)).toBeLessThanOrEqual(2);
+      expect(edges.purse.right).toBeLessThanOrEqual(edges.pills.left);
+      expect(edges.pills.left - edges.purse.right).toBeLessThanOrEqual(24);
+      expect(Math.abs(edges.purse.top - edges.pills.top)).toBeLessThanOrEqual(2);
+    });
+  }
+  for (const viewport of [{ width: 1366, height: 768 }, { width: 1920, height: 1080 }]) {
+    test(`the result's lead row is one block with even edges at ${viewport.width}x${viewport.height}`, async ({ page }) => {
+      test.setTimeout(120_000);
+      await page.setViewportSize(viewport);
+      await startDebugNode(page, "case01", "c1_aftershock");
+      await completeCurrentCase(page);
+      await expect(page.locator(".result-page > .interlude-panel")).toBeVisible();
+      const boxes = await page.evaluate(() => {
+        const rect = (selector) => document.querySelector(selector).getBoundingClientRect();
+        return {
+          page: rect(".result-page"),
+          outcome: rect(".result-page > .outcome-panel"),
+          interlude: rect(".result-page > .interlude-panel"),
+          next: rect(".result-page > .next-case-panel"),
+        };
+      });
+      const near = (a, b) => expect(Math.abs(a - b)).toBeLessThanOrEqual(1.5);
+      // The consequence on the left, the interlude over the next case on the right.
+      near(boxes.outcome.left, boxes.page.left);
+      near(boxes.interlude.left, boxes.next.left);
+      near(boxes.interlude.right, boxes.page.right);
+      near(boxes.next.right, boxes.page.right);
+      expect(boxes.interlude.left).toBeGreaterThan(boxes.outcome.right);
+      near(boxes.outcome.top, boxes.interlude.top);
+      near(boxes.outcome.bottom, boxes.next.bottom);
+      // Two equal halves, and the page's edges on both sides.
+      expect(Math.abs(boxes.outcome.width - boxes.next.width)).toBeLessThanOrEqual(1.5);
+      near(boxes.interlude.width, boxes.next.width);
+      expect(boxes.next.top).toBeGreaterThan(boxes.interlude.bottom);
+    });
+  }
 });
