@@ -135,7 +135,10 @@
   width: min(100%, 580px);
   margin: 12px 0 0;
 }
+/* On a return it stands under the card, in the copy column, at every width
+   (not absolute in the right column, home-reading.css's 1240px rule). */
 .intro-hero-copy > .today-front {
+  position: static;
   flex: none;
   width: min(100%, 580px);
   margin: 12px 0 0;
