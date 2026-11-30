@@ -291,7 +291,7 @@ export const ARTICLES = [
     slug: "flowon-series-funding-2021",
     day: "2021-11-08",
     section: "산업",
-    title: "새벽 배송 플로우온 대규모 투자 유치… 김포에 두 번째 대형 센터 짓는다",
+    title: "새벽 배송 플로우온 대규모 투자 유치… 김포에 두 번째 대형 센터 연다",
     summary: "밤 11시 주문, 아침 7시 도착. 빠르게 크는 만큼 빠르게 쓰는 회사의 다음 고비는 은행 대출이다.",
     cases: ["prologue02", "case01"],
   },
@@ -361,7 +361,7 @@ export const ARTICLES = [
   },
   {
     slug: "innovation-committee-launch",
-    day: "2025-10-20",
+    day: "2025-10-10",
     section: "종합",
     title: "KD 혁신위원회 다음 주 생중계 출범… 외부 위원 명단은 「당일 공개」",
     summary: "국정감사 뒤 그룹이 꺼낸 외부 점검 기구. 권한과 회의록 공개 여부는 아직 정해지지 않았다.",
