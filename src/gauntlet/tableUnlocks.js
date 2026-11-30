@@ -262,6 +262,80 @@ const STEPS = [
 ];
 
 /**
+ * 9-e design proposals (gameplay round 9, 2026-11-30; design only, not shipped):
+ * which ladder and which presentation the page plays. Off (null) everywhere
+ * unless asked: on the dev server by `?unlock=g9e1|g9e2|g9e3`, and in node
+ * (the season bot) by UNLOCK_VARIANT. Production builds never read the
+ * address, so a player cannot switch it.
+ *
+ * - g9e1 (1안): the ladder only. 프롤로그 05 opens the relics alone; the
+ *   stances open in 사건 01, OVERCLOCK in 02, the audit in 03, and the links
+ *   join AFTERSHOCK in 04. The same lines, moved with their rules.
+ * - g9e2 (2안): the ladder as shipped; each new rule is a card of its own on
+ *   the briefing, one at a time, the stances and the relics with a practice
+ *   hand that deals nothing (UnlockCards.jsx).
+ * - g9e3 (3안): 1안's ladder, and the cards only where a rule is a choice (the
+ *   stances, the relics); every other rule keeps its line.
+ */
+export const UNLOCK_VARIANTS = Object.freeze(["g9e1", "g9e2", "g9e3"]);
+function readUnlockVariant() {
+  let asked = null;
+  try {
+    asked = globalThis.process?.env?.UNLOCK_VARIANT ?? null;
+  } catch {
+    asked = null;
+  }
+  if (!asked && import.meta.env?.DEV && globalThis.location) {
+    asked = new URLSearchParams(globalThis.location.search).get("unlock");
+  }
+  return UNLOCK_VARIANTS.includes(asked) ? asked : null;
+}
+export const UNLOCK_VARIANT = readUnlockVariant();
+/** Whether the variant moves the stances to 사건 01 (1안 and 3안). */
+export const UNLOCK_REORDERED = UNLOCK_VARIANT === "g9e1" || UNLOCK_VARIANT === "g9e3";
+/** Which new rules the briefing shows as a card (2안: all of them, null; 3안: the two choices; else none). */
+export const UNLOCK_CARD_RULES = UNLOCK_VARIANT === "g9e2" ? null : UNLOCK_VARIANT === "g9e3" ? Object.freeze(["stance", "relics"]) : Object.freeze([]);
+
+/**
+ * Which of a step's lines belong to which of its rules, for the cards: line i
+ * is rule i's unless the step says otherwise (`lines`).
+ */
+function linesByRule(step) {
+  if (step.lines) return step.lines;
+  return Object.fromEntries(step.adds.map((rule, index) => [rule, step.intro[index] === undefined ? [] : [index]]));
+}
+
+/**
+ * 1안's ladder: STEPS with the stances one case later than the relics, and
+ * OVERCLOCK, the audit and the links each one case later. Every line is the
+ * shipped one, moved with its rule.
+ */
+function reorderSteps(steps) {
+  const byCase = Object.fromEntries(steps.map((step) => [step.caseId, step]));
+  const p05 = byCase.prologue05;
+  return steps.map((step) => {
+    switch (step.caseId) {
+      case "prologue05":
+        return { ...step, adds: ["relics"], intro: [p05.intro[1]], storyIntro: [0], lines: { relics: [0] } };
+      case "case01":
+        // The stance line and what a charge does at LOCK's cap; a story run hears only the first.
+        return { ...step, adds: ["stance"], intro: [p05.intro[0], p05.intro[2]], storyIntro: [0], lines: { stance: [0, 1] } };
+      case "case02":
+        return { ...step, adds: ["overclock"], intro: byCase.case01.intro, storyIntro: [] };
+      case "case03":
+        return { ...step, adds: ["audit"], intro: byCase.case02.intro, storyIntro: [] };
+      case "case04":
+        return { ...step, adds: ["cascade", "aftershock"], intro: [...byCase.case03.intro, ...step.intro], storyIntro: [] };
+      default:
+        return step;
+    }
+  });
+}
+// The shipped ladder's 프롤로그 05: the second line is the relics', the first and third the stances'.
+STEPS.find((step) => step.caseId === "prologue05").lines = { stance: [0, 2], relics: [1] };
+const PLAYED_STEPS = UNLOCK_REORDERED ? reorderSteps(STEPS) : STEPS;
+
+/**
  * The ladder as it is read: each step with the rules it adds, every rule on
  * by then (`rules`, the ones before it and its own), its lines and the line
  * over them. `storyRules` and `storyIntro` are the same two for a story run.
@@ -274,7 +348,7 @@ const STEPS = [
  * language (src/locale.js, 2026-10-26).
  */
 export const UNLOCK_LADDER = Object.freeze(
-  STEPS.reduce((ladder, step) => {
+  PLAYED_STEPS.reduce((ladder, step) => {
     // The copy's blanks are the engine's numbers (copy/unlocks.js).
     const intro = step.intro.map((line) => fill(line, { cap: LOCK_CAP, charge: STANCE_CHARGE }));
     const before = ladder.length ? [...ladder[ladder.length - 1].rules] : [];
@@ -292,6 +366,8 @@ export const UNLOCK_LADDER = Object.freeze(
       intro: Object.freeze(intro),
       storyIntro: Object.freeze(step.storyIntro ? step.storyIntro.map((line) => intro[line]) : [...intro]),
       kicker: step.kicker ?? UNLOCK_INTRO_KICKER,
+      // 9-e: the lines each new rule owns, by index into `intro` (the cards).
+      lines: Object.freeze(linesByRule(step)),
     }));
     return ladder;
   }, []),
@@ -412,3 +488,31 @@ export function differsForVeteran(caseId, staged = STAGED) {
 }
 
 export const VETERAN_TABLE_CASES = Object.freeze(UNLOCK_LADDER.map((step) => step.caseId).filter((caseId) => differsForVeteran(caseId)));
+
+/**
+ * 9-e (2안, 3안): the case's new rules as cards, one a rule, each with its
+ * own lines; null when the variant draws no cards here (the panel says them
+ * as before). A story run gets a card only for a rule it plays under, and of
+ * its lines only those a story run is told.
+ */
+export function getUnlockCards(caseId, run, staged = STAGED) {
+  if (UNLOCK_CARD_RULES !== null && UNLOCK_CARD_RULES.length === 0) return null;
+  const step = findStep(caseId, { veteran: run?.veteran === true, staged });
+  if (!step) return null;
+  const story = run?.story === true;
+  const told = new Set(story ? step.storyIntro : step.intro);
+  const cards = step.adds
+    .filter((rule) => (UNLOCK_CARD_RULES === null || UNLOCK_CARD_RULES.includes(rule)) && (!story || !STORY_OFF_RULES.includes(rule)))
+    .map((rule) => ({ rule, lines: (step.lines[rule] ?? []).map((index) => step.intro[index]).filter((line) => told.has(line)) }))
+    .filter((card) => card.lines.length > 0);
+  return cards.length ? cards : null;
+}
+
+/** 9-e (3안): the lines that stay in the panel, those no card carries. */
+export function getUnlockPanelLines(caseId, run, staged = STAGED) {
+  const lines = getUnlockIntro(caseId, run, staged);
+  const cards = getUnlockCards(caseId, run, staged);
+  if (!cards) return lines;
+  const carried = new Set(cards.flatMap((card) => card.lines));
+  return lines.filter((line) => !carried.has(line));
+}

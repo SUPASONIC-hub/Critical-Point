@@ -11,7 +11,8 @@ import { SPEAKER_NAMES } from "../speakerPortraits.js";
 import { fill, speakerName } from "../locale.js";
 import briefingCopy from "../copy/briefing.js";
 import { pastPick, useSceneFold, useWeekRulePanel } from "./WeekRulePanel.jsx";
-import { getUnlockKicker } from "./tableUnlocks.js";
+import { getUnlockCards, getUnlockKicker, getUnlockPanelLines } from "./tableUnlocks.js";
+import { UnlockCards } from "./UnlockCards.jsx";
 import { listStoryTilt } from "./storyTilt.js";
 import { easyResourceLabels } from "../playerLanguage.js";
 import { monotonicNow } from "./fxVariables.js";
@@ -169,6 +170,9 @@ export function SceneBriefing({
 }) {
   const { letterKeys, keys } = useShortcutHints();
   const intro = getBriefingIntro(node, nodeId, run);
+  // 9-e (2안, 3안; design only): the new rules as cards, and the lines no card carries left in the panel.
+  const unlockCards = intro.length > 0 ? getUnlockCards(node.caseId, run) : null;
+  const panelLines = unlockCards ? getUnlockPanelLines(node.caseId, run) : intro;
   // The names as the page prints them: prose in another language names people in it (src/locale.js).
   // A scene with no printed name is Korean prose (a case after the preview), so the Korean names find its speech.
   const speech = useMemo(() => getSpeakerLine(node?.speakerName ? { ...node, speaker: node.speakerName } : node, node?.speakerName ? SPEAKER_NAMES.map(speakerName) : SPEAKER_NAMES), [node]);
@@ -410,11 +414,12 @@ export function SceneBriefing({
         {weekRulePanel}
         {signAsk}
 
-        {intro.length > 0 && (
+        {unlockCards && <UnlockCards caseId={node.caseId} cards={unlockCards} />}
+        {panelLines.length > 0 && (
           <div className="gx-panel gx-panel-breach gx-carry" data-testid="unlock-intro" style={{ gridArea: "auto" }}>
             <p className="gx-breach-kicker">{getUnlockKicker(node.caseId)}</p>
             <ul>
-              {intro.map((line) => (
+              {panelLines.map((line) => (
                 <li key={line} className="gx-mutation">
                   <strong style={{ gridColumn: "1 / -1" }}>{line}</strong>
                 </li>
