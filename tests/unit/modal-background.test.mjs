@@ -113,6 +113,16 @@ test("focus that lands outside the top dialog goes home, and a second modal's ow
   assert.equal(dom.music.inert, false);
 });
 
+test("a lower hold let go first leaves nothing stuck inert when the upper one goes", () => {
+  const dom = page();
+  const releaseDraft = holdBackground(dom.draft, () => {}, dom.doc);
+  const confirm = dom.confirmHost.append(new Node("confirm", { modal: true }));
+  const releaseConfirm = holdBackground(confirm, () => {}, dom.doc);
+  releaseDraft();
+  releaseConfirm();
+  for (const node of [dom.confirmHost, dom.music, dom.account, dom.stage, dom.table]) assert.equal(node.inert, false, `${node.name} is awake`);
+});
+
 test("an element already inert is left as it was, and no dialog is no hold", () => {
   const dom = page();
   dom.music.inert = true;

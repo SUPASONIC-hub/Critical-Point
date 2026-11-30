@@ -191,6 +191,12 @@ export function handleTableKey(event, current, walked = false) {
   };
 
   if (current.draftOpen) {
+    // Just up: a press still meant for the screen before it is nobody's --
+    // Escape, R and B, and Space or Enter on the first relic the draft
+    // focused (Enter mashed through the report took it).
+    const openedAt = current.draftOpenedAt?.current ?? 0;
+    const settling = openedAt > 0 && globalThis.performance.now() - openedAt < DRAFT_SETTLE_MS;
+    if (settling && (activation || key === "Escape" || letter === "r" || letter === "b")) return void event.preventDefault();
     // The draft is the decision on screen: nothing reaches the table behind it.
     if (activation && isDialogButton(event.target, ".gx-draft")) return;
     // The swap step: 1-9 put down the relic in that slot, Escape goes back to the offer.
@@ -201,11 +207,6 @@ export function handleTableKey(event, current, walked = false) {
       else if (activation) event.preventDefault();
       return;
     }
-    // Just up: a press still meant for the reveal is nobody's.
-    // `draftOpenedAt` is the stage's ref to when the draft came up.
-    const openedAt = current.draftOpenedAt?.current ?? 0;
-    const settling = openedAt > 0 && globalThis.performance.now() - openedAt < DRAFT_SETTLE_MS;
-    if (settling && (key === "Escape" || letter === "r" || letter === "b")) return void event.preventDefault();
     // C9: R rerolls the three, B buys one more (each once, out of the KD은행 계좌; a buy that is off pays nothing).
     if ((letter === "r" || letter === "b") && current.spendAtDraft) return take(() => current.spendAtDraft(letter === "r" ? "reroll" : "extra"));
     // Escape walks to the pass button and leaves the pass to Enter on it:

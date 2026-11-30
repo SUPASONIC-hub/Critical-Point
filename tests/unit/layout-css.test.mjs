@@ -396,6 +396,6 @@ test("the scene's sound is centred in its transform, which the build keeps", () 
 test("the two-pane table and the laptop height rule reach a 1093px window", () => {
   const play = sheet("play");
   assert.match(play, /@media \(min-width: 1080px\) \{\s*\.game-shell \{\s*--gx-maxw: 1240px;/);
-  assert.match(play, /@media \(min-width: 861px\) and \(max-height: 820px\) \{\s*\.game-shell \{\s*padding-top: 12px;/);
+  assert.match(play, /@media \(min-width: 1080px\) and \(max-height: 820px\),\s*\(min-width: 861px\) and \(max-height: 820px\) and \(pointer: fine\) \{\s*\.game-shell \{\s*padding-top: 12px;/);
   assert.doesNotMatch(play, /min-width: 1100px/);
 });

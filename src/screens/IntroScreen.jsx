@@ -175,7 +175,10 @@ function FriendResultLine() {
 const TABBABLE = "button:not([disabled]), summary, a[href], input:not([disabled]), select:not([disabled]), textarea:not([disabled]), [tabindex]:not([tabindex='-1'])";
 function focusNextField(field) {
   const all = [...document.querySelectorAll(TABBABLE)].filter((node) => node.getClientRects().length > 0 && !node.closest("[inert]"));
-  all[all.indexOf(field) + 1]?.focus();
+  const next = all[all.indexOf(field) + 1];
+  // A radio group is one stop: the checked one, as Tab would land.
+  const checked = next?.type === "radio" && next.name ? document.querySelector(`input[type="radio"][name="${next.name}"]:checked`) : null;
+  (checked ?? next)?.focus();
 }
 
 export function IntroScreen({ view, renderers = {} }) {

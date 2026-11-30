@@ -374,7 +374,8 @@ const fileBudgets = {
   // -> 3277 lines / 62807 bytes on 2026-11-23: the clue card's marked words stay in their line, in colours that read on its green. Measured.
   // -> 3281 lines / 62918 bytes on 2026-11-26: the action row's buttons refuse text selection and the long-press callout (Galaxy A32, #687). Measured.
   // -> 3285 lines / 62977 bytes on 2026-11-27: the held 확정 takes no pan (touch-action: none), so a drifting finger no longer cancels the hold (Galaxy A32). Measured.
-  "play.css": { lines: 3285, bytes: 62977 },
+  // -> 3290 lines / 63047 bytes on 2026-11-30, pc-ux-1130: the laptop height rule's second query (861px with a mouse). Measured 3286 / 63043 +4.
+  "play.css": { lines: 3290, bytes: 63047 },
   // plate.css arrived on 2026-09-22: the drawn room's palette, its two layers
   // of effects (flash, rays, steam, lightning; snow, stage light, LEDs, bokeh,
   // the price board, the near-plane sway, the mood grade, the light leak).

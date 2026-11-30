@@ -770,7 +770,12 @@ async function readAccount(page) {
   return page.getByTestId("gauntlet-purse").evaluate((account) => {
     const box = account.getBoundingClientRect();
     const total = account.querySelector('[data-testid="gauntlet-purse-total"]').getBoundingClientRect();
+    // Under the reveal the account is inert (modalBackground.js): shown, not pressed. An inert box is
+    // no hit target, so it is woken for the one look at what is drawn over it.
+    const still = account.closest("[inert]");
+    if (still) still.inert = false;
     const hit = document.elementFromPoint(total.left + total.width / 2, total.top + total.height / 2);
+    if (still) still.inert = true;
     return {
       box: { x: box.left, y: box.top, right: box.right, bottom: box.bottom },
       onTop: Boolean(hit && account.contains(hit)),

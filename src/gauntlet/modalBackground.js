@@ -17,7 +17,7 @@
  * the hold, which is not inert) is sent back to `home()`. Focus landing in
  * another modal dialog is left where it is.
  */
-const LIVE = "[aria-live], [role='status'], [role='alert'], [role='log']";
+const LIVE = "[aria-live]:not([aria-live='off']), [role='status'], [role='alert'], [role='log']";
 const MODAL = "[aria-modal='true']";
 
 const holds = [];
@@ -63,6 +63,7 @@ export function holdBackground(dialog, home = () => dialog?.focus?.({ preventScr
     doc.removeEventListener("focusin", onFocusIn, true);
     holds.splice(holds.indexOf(hold), 1);
     for (const node of hold.changed) node.inert = false;
-    for (const node of hold.lifted) node.inert = true;
+    // Back to inert only where a hold still up had made it so.
+    for (const node of hold.lifted) if (holds.some((other) => other.changed.includes(node))) node.inert = true;
   };
 }

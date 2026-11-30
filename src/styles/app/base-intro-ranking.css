@@ -319,7 +319,15 @@ summary:focus-visible {
    reveal's way on and the act card's -- where a mouse can hover (PC audit
    11-30). A shade, so it reads on every surface and theme and moves nothing. */
 @media (hover: hover) {
-  :is(.ghost, .language-picker button, .gx-scout, .kd-account-head, .gx-reveal-more, .decision-reveal-footer button, .gx-act-go):not(:disabled, [aria-disabled="true"]):hover {
+  :is(
+      .ghost,
+      .language-picker button,
+      .gx-scout,
+      .kd-account-head,
+      .gx-reveal-more,
+      .decision-reveal-footer button,
+      .gx-act-go
+    ):not(:disabled, [aria-disabled="true"]):hover {
     filter: brightness(0.94);
   }
 }

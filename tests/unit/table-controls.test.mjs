@@ -275,6 +275,12 @@ test("a draft just up takes no Escape, R or B; after it, Escape walks to the pas
       assert.equal(event.defaultPrevented, true, `${init.key} is swallowed while the draft settles`);
     }
     assert.deepEqual([fresh.calls, spend, focused], [[], [], 0], "nothing passed, nothing spent, focus not moved");
+    // Enter or Space on the first relic, which the draft focused, is not a pick yet either.
+    for (const key of ["Enter", " "]) {
+      const onRelic = keydown({ key, code: key === " " ? "Space" : "Enter", target: new FakeElement("button", [".gx-draft"]) });
+      handleTableKey(onRelic, fresh.current);
+      assert.equal(onRelic.defaultPrevented, true, `${key} on the focused relic is swallowed while the draft settles`);
+    }
     // A number is a look at a card the player can see: it still picks.
     handleTableKey(keydown({ key: "1", code: "Digit1" }), fresh.current);
     assert.deepEqual(fresh.calls, [["relic", "metronome"]]);
