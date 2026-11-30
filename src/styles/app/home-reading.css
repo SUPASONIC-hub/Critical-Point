@@ -164,6 +164,13 @@
   letter-spacing: 0.12em;
   line-height: 1.15;
 }
+/* An English or Japanese paper's name (src/news/newsLocale.js) on one line at
+   any width, so the masthead keeps the Korean name's height when it arrives. */
+.today-front-masthead h2:not(:lang(ko)) {
+  font-size: clamp(1.25rem, 2.2vw, 1.875rem);
+  letter-spacing: 0.02em;
+  white-space: nowrap;
+}
 .today-front-masthead p {
   margin: 0;
   color: var(--ui-text-3);
@@ -220,6 +227,19 @@
   font-size: 0.9375rem;
   line-height: 1.65;
   word-break: keep-all;
+}
+/* 「Korean original」 at the end of an English or Japanese summary: small,
+   inline, no row of its own. The static page's copy shares it. */
+.today-front-original,
+.home-reading .home-reading-original {
+  display: inline;
+  min-height: 0;
+  color: var(--ui-text-3);
+  font-size: 0.8125rem;
+  font-weight: 700;
+  text-decoration: underline;
+  text-underline-offset: 3px;
+  white-space: nowrap;
 }
 .today-front-foot {
   display: flex;

@@ -2,27 +2,58 @@ import { useEffect, useState } from "react";
 import { NOTES_INDEX_PATH, READING_EYEBROW, readingMenu } from "../homeReading.js";
 import { NEWS_INDEX_PATH, NEWS_PAPER, NEWS_PAPER_LINE } from "../news/newsPaper.js";
 
+/** A headline's bracketed desk tag (`[현장] ...`), printed apart as the kicker over it. */
+const KICKER = /^\[([^\]]+)\]\s*/;
+
+/** The day's article as the Korean page shows it, in the shape `localizedFrontPage` hands back (src/news/newsLocale.js). */
+function koreanFront(article) {
+  if (!article) return null;
+  return {
+    ...article,
+    lang: "ko",
+    paper: NEWS_PAPER,
+    kicker: article.title.match(KICKER)?.[1] ?? null,
+    title: article.title.replace(KICKER, ""),
+    original: null,
+  };
+}
+
 /**
- * 오늘의 1면 for today in Seoul (src/news/newsIndex.js `todayFrontPage`), or null
- * until its chunk arrives: the articles (sixty) stay out of the first paint, and
- * the section is under the first screen. A chunk that fails leaves the paper's link.
+ * The words of an English or Japanese page for 오늘의 1면 (src/locales/<lang>/news.js,
+ * chunk `locale-<lang>-news`) with the module that lays them over the article,
+ * or null on a Korean page or when either chunk fails: the article then stays Korean.
  */
-function useTodayFront() {
+function loadFrontWords(language) {
+  if (language === "ko") return null;
+  return import("../news/newsLocale.js")
+    .then(async (locale) => ({ locale, words: await locale.loadNewsWords(language) }))
+    .catch(() => null);
+}
+
+/**
+ * 오늘의 1면 for today in Seoul (src/news/newsIndex.js `todayFrontPage`), in the
+ * page's language where it has the words, or null until its chunks arrive: the
+ * articles (sixty) and their English and Japanese stay out of the first paint,
+ * and both are fetched at once so the article is drawn once, in its language.
+ * A news chunk that fails leaves the paper's link.
+ */
+function useTodayFront(language) {
   const [front, setFront] = useState(null);
   useEffect(() => {
     let live = true;
-    import("../news/newsIndex.js")
-      .then((news) => live && setFront(news.todayFrontPage()))
+    Promise.all([import("../news/newsIndex.js"), loadFrontWords(language)])
+      .then(([news, local]) => {
+        if (!live) return;
+        const article = news.todayFrontPage();
+        setFront(local?.words ? local.locale.localizedFrontPage(article, language, local.words) : koreanFront(article));
+      })
       .catch(() => {});
     return () => {
       live = false;
     };
-  }, []);
+  }, [language]);
   return front;
 }
-
-/** A headline's bracketed desk tag (`[현장] ...`), printed apart as the kicker over it. */
-const KICKER = /^\[([^\]]+)\]\s*/;
 
 /**
  * 오늘의 1면 at the top of the start screen (PC 브라우저 테스트 2, 2026-11-30:
@@ -34,31 +65,50 @@ const KICKER = /^\[([^\]]+)\]\s*/;
  * photograph (base-intro-ranking.css's hero; its style is home-reading.css's);
  * on a phone, under the start row. The masthead and the rules are drawn
  * before the article arrives, at the height the article will take, so its
- * arrival moves nothing. The article is Korean on every page (`lang="ko"`).
+ * arrival moves nothing. The articles' pages are Korean; an English or
+ * Japanese page prints the paper's name, the desk, the kicker, the headline
+ * and the summary in its language (src/news/newsLocale.js, each with its
+ * `lang`) and links the Korean article as the original. Without the words
+ * (Korean, or a chunk that failed) the article is Korean, `lang="ko"`.
  */
 export function TodayFront({ copy, language }) {
-  const front = useTodayFront();
-  const kicker = front?.title.match(KICKER)?.[1];
+  const front = useTodayFront(language);
+  const paperLang = front?.lang ?? "ko";
   return (
     <section className="today-front" aria-labelledby="today-front-title" data-testid="today-front">
       <header className="today-front-masthead">
         <span className="today-front-ear">{copy.frontTitle}</span>
-        <h2 id="today-front-title" lang="ko">{NEWS_PAPER}</h2>
+        <h2 id="today-front-title" lang={paperLang}>
+          {front?.paper ?? NEWS_PAPER}
+        </h2>
         <p lang="ko">{NEWS_PAPER_LINE}</p>
       </header>
       {front ? (
-        <article className="today-front-story" lang="ko" data-testid="today-front-story">
+        <article className="today-front-story" lang={front.lang} data-testid="today-front-story">
           <p className="today-front-dateline">
             <span>{front.section}</span>
             <span>
               <span lang={language}>{copy.frontDated}</span> <time dateTime={front.day}>{front.date}</time>
             </span>
           </p>
-          {kicker && <span className="today-front-kicker">{kicker}</span>}
+          {front.kicker && <span className="today-front-kicker">{front.kicker}</span>}
           <h3>
-            <a href={front.href}>{front.title.replace(KICKER, "")}</a>
+            <a href={front.href} hrefLang={front.original ? "ko" : undefined}>
+              {front.title}
+            </a>
           </h3>
-          <p className="today-front-summary">{front.summary}</p>
+          <p className="today-front-summary">
+            {front.summary}
+            {/* The article's page is Korean: said so, in the page's words, after the summary (no row of its own, so nothing moves). */}
+            {front.original && (
+              <>
+                {" "}
+                <a className="today-front-original" href={front.original.href} hrefLang="ko" lang={language} data-testid="today-front-original">
+                  {copy.frontOriginal}
+                </a>
+              </>
+            )}
+          </p>
         </article>
       ) : (
         <div className="today-front-story is-waiting" aria-hidden="true" />

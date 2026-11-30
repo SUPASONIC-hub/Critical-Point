@@ -140,3 +140,46 @@ test("loadNewsWords fetches English and Japanese, and nothing for Korean or an u
   assert.equal(await loadNewsWords("toString"), null);
   assert.equal(await loadNewsWords("en", { en: () => Promise.reject(new Error("offline")) }), null);
 });
+
+test("the start screen's 오늘의 1면 fetches the words beside the articles, never in the first paint, and marks each part's language", async () => {
+  const { readFileSync } = await import("node:fs");
+  const reading = readFileSync("src/components/HomeReading.jsx", "utf8");
+  // The helper and the words are chunks of their own (locale-<lang>-news), asked for with the articles, and not on a Korean page.
+  assert.match(reading, /import\("\.\.\/news\/newsLocale\.js"\)/);
+  assert.doesNotMatch(reading, /from "\.\.\/news\/newsLocale\.js"|locales\/(en|ja)\/news/);
+  assert.match(reading, /if \(language === "ko"\) return null;/);
+  assert.match(reading, /Promise\.all\(\[import\("\.\.\/news\/newsIndex\.js"\), loadFrontWords\(language\)\]\)/);
+  for (const file of ["src/screens/IntroScreen.jsx", "src/App.jsx", "src/main.jsx", "src/AppContent.jsx"]) {
+    assert.doesNotMatch(readFileSync(file, "utf8"), /newsLocale|locales\/(en|ja)\/news/, file);
+  }
+  // The masthead and the article take the language of their words; the original link is the page's language, to a Korean page.
+  assert.match(reading, /<h2 id="today-front-title" lang=\{paperLang\}>/);
+  assert.match(reading, /<article className="today-front-story" lang=\{front\.lang\}/);
+  assert.match(reading, /className="today-front-original" href=\{front\.original\.href\} hrefLang="ko" lang=\{language\}/);
+});
+
+test("the start screen's copy names the Korean original in English and Japanese, and no longer says the front page is Korean", async () => {
+  const { default: enIntro } = await import("../../src/locales/en/screens/intro.js");
+  const { default: jaIntro } = await import("../../src/locales/ja/screens/intro.js");
+  assert.equal(enIntro.reading.frontOriginal, "Korean original");
+  assert.equal(jaIntro.reading.frontOriginal, "韓国語の原文");
+  assert.doesNotMatch(enIntro.reading.frontTitle, /Korean/);
+  assert.doesNotMatch(jaIntro.reading.frontTitle, /韓国語/);
+});
+
+test("the static page's 오늘의 1면 is in the page's language, with the Korean original linked; Korean is unchanged", async () => {
+  const { staticReadingMarkup } = await import("../../scripts/static-shell.mjs");
+  const day = "2026-11-27";
+  const article = frontPageFor(day);
+  const ko = staticReadingMarkup({ language: "ko", day });
+  assert.ok(ko.includes(`<div class="home-reading-story" lang="ko"><p class="home-reading-paper">${NEWS_PAPER} · `), "ko");
+  assert.ok(ko.includes(`<a href="${article.href}">${article.title}</a>`), "ko headline whole");
+  assert.doesNotMatch(ko, /home-reading-original/);
+  for (const [lang, words] of Object.entries(LANGS)) {
+    const front = localizedFrontPage(article, lang, words);
+    const markup = staticReadingMarkup({ language: lang, day });
+    assert.ok(markup.includes(`<div class="home-reading-story" lang="${lang}"><p class="home-reading-paper">${words.paper} · `), lang);
+    assert.ok(markup.includes(front.summary.replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/"/g, "&quot;")) || markup.includes(front.summary), `${lang}: summary`);
+    assert.ok(markup.includes(`<a class="home-reading-original" href="${article.href}" hreflang="ko">`), `${lang}: the Korean original`);
+  }
+});
