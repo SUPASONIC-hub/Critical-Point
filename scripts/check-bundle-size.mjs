@@ -2177,7 +2177,8 @@ const budgets = [
   // 10,630 / 5,247 -> 20,403 / 9,012 on 2026-11-20 (world-news 2차 30편: newsIndex 60편). Measured 20399 / 9008 (over budget only) in the e2e build, the plus 4.
   // 20,403 / 9,012 -> 20,403 / 9,017 on 2026-11-23: this chunk's size moves with the day's notes (hashed imports). Largest of 26 note days, plus Linux's 4 and the plus 4.
   // 20,403 / 9,018 -> 20,480 / 9,047 on 2026-11-30 (news-facts-1130: 기사 날짜·요약 사실 맞춤). Measured 20476 / 9037 locally on the 11-30 note day, the plus 4, and the 6 gzip bytes the note days were given above.
-  { pattern: /^newsIndex-.*\.js$/, maxBytes: 20_480, maxGzip: 9_047 },
+  // 20,480 / 9,047 -> 27,400 / 11,547 on 2026-11-30 (news-new-1130: 3차 21편, newsIndex 81편). Measured 27396 / 11543 locally over main a6df84d6, the plus 4. Lazy chunk (HomeReading.jsx import()), so the first paint is unchanged.
+  { pattern: /^newsIndex-.*\.js$/, maxBytes: 27_400, maxGzip: 11_547 },
   // The deferred-stylesheet loader (vite.config.js), a fixed string. 153 bytes.
   { pattern: /^deferred-styles-.*\.js$/, maxBytes: 200, maxGzip: 200 },
   // Rolldown's runtime helpers (Vite 8, #225): the CommonJS wrapper React is
