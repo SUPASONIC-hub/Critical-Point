@@ -252,7 +252,8 @@ const budgets = [
   // 171,829 -> 171,867 raw first-hour-top over main 38a729f0: 「다음에 또 켤 것 같나요?」 moved to the top of 프롤로그 01's report as the user asked (2026-11-27), its own renderer (renderResultTop). Measured 171,863 in the e2e build on Windows, the plus 4; gzip still inside; CI re-measures.
   // -> 171,867 / 64,067 side-notices-1130 (번외 알림 줄): CI verify-quick measured gzip 64,063, the plus 4.
   // -> gzip 64,080 gameplay-g8 (RULES_MARK 16: G52~G55) over main a89c773b: MARK 16 measured +13 gzip over main 9895395c in CI (64,069), on main's 64,063, the plus 4; CI verify-quick on a89c773b passed it.
-  { pattern: /^GameRuntime-.*\.js$/, maxBytes: 171_867, maxGzip: 64_080 },
+  // pc-ux-1130 over #719 (2026-11-30, Windows build:e2e, measured +4): the hand's key line, the draft's settle, modalBackground.js, en/ja words; CI re-measures.
+  { pattern: /^GameRuntime-.*\.js$/, maxBytes: 172_218, maxGzip: 64_252 },
   // src/gameLogic.js and the code it brings, shared by the runtime's chunk and
   // the table's settlement (settleChoice.js, #233), split out by Rolldown on
   // 2026-10-24 (see GameRuntime above). It loads with whichever of the two
@@ -421,7 +422,9 @@ const budgets = [
   // 43,052 / 17,717 -> 43,520 / 17,927 gameplay-g6b (G44 G45 G47, MARK 13) over gameplay-g6a: measured 43,516 / 17,923 in the e2e build on Windows, the plus 4; CI re-measures.
   // -> 43,601 / 17,937 gameplay-g7b (RULES_MARK 15: G48 G49, riskLogic.js reading MARK 15 from rulesSwitch.js, the quarter line in three languages) over gameplay-g7a: measured 43,597 / 17,933 in the e2e build on Windows, the plus 4; CI re-measures.
   // 43,601 / 17,937 -> 43,607 / 17,943 on 2026-11-30 (return-flow-1130 over PR B pc-ui-1130b: 재방문 동선; Windows e2e build). Measured 43603 / 17939 (over budget only) in the e2e build, the plus 4.
-  { pattern: /^RelicDraft-.*\.js$/, maxBytes: 43_607, maxGzip: 17_943 },
+  // pc-ux-1130 (2026-11-30, Windows build:e2e, measured +4): the hand's key line (I·S·Shift+P·held Enter), the draft's settle, modalBackground.js under the reveal, the draft and the confirm, en/ja words for both.
+  // -> 43,695 / 17,977 return-flow-1130 over main e447ec5c (#720): this branch's measured plus #720's delta; CI re-measures.
+  { pattern: /^RelicDraft-.*\.js$/, maxBytes: 43_695, maxGzip: 17_977 },
   // The season's store as the app build reads it (src/runtime/gameData.app.js
   // and virtual:season, scripts/vite-season-data.mjs), split out of the
   // runtime's chunk by Rolldown on 2026-10-24 (see GameRuntime above). It is
@@ -847,7 +850,9 @@ const budgets = [
   // 227,079 / 83,041 -> 231,474 / 84,727 on 2026-11-30 (return-flow-1130 over PR B pc-ui-1130b): PR B's 오늘의 1면 at the top and 재방문 동선's
   // return rule, its copy (copy/returnHome.js) and the return block's slot. Measured 231,470 / 84,723 in the Windows e2e build, the plus 4; CI re-measures.
   // 231,474 / 84,727 -> 231,672 / 84,778 on 2026-11-30 (return-flow-1130 over main d1d8a832 + PR B: review fixes, Windows e2e build; CI re-measures). Measured 231668 / 84774 (over budget only) in the e2e build, the plus 4.
-  { pattern: /^index-.*\.js$/, maxBytes: 231_672, maxGzip: 84_778 },
+  // pc-ux-1130 over #719 (2026-11-30, Windows build:e2e, measured +4): the hand's key line, the draft's settle, modalBackground.js, en/ja words; CI re-measures.
+  // -> 233,094 / 85,399 return-flow-1130 over main e447ec5c (#720): this branch's measured plus #720's delta; CI re-measures.
+  { pattern: /^index-.*\.js$/, maxBytes: 233_094, maxGzip: 85_399 },
   // 첫 30분 자동 기록 (first-hour-1127, 2026-11-27): the record itself, fetched after the first paint only on a first-visit device (or one holding its record). Measured 4,001 / 1,917 in the e2e build, the plus 4.
   { pattern: /^firstHourLog-.*\.js$/, maxBytes: 4_005, maxGzip: 1_921 },
   // The 홈 화면에 추가 hint (components/InstallHint.jsx), fetched only on a
@@ -1412,7 +1417,9 @@ const budgets = [
   // 221,040 / 42,826 -> 222,322 / 43,069 pc-ui-1130 (#719: the side slot's grid, the reveal's gap, the KD account cluster on the header's edge, the result's lead row in halves): CI verify-quick measured 222,318 / 43,065, the plus 4.
   // 222,322 / 43,069 -> 228,194 / 44,158 return-flow-1130 over PR B and #719: the return block and PR B's 1면 (Windows e2e 226,904 / 43,911 before #719) plus #719's CI delta, the plus 4; provisional until CI re-measures.
   // 228,194 / 44,158 -> 228,247 / 44,179 on 2026-11-30 (return-flow-1130 over main d1d8a832 + PR B: review fixes, Windows e2e build; CI re-measures). Measured 228243 / 44175 (over budget only) in the e2e build, the plus 4.
-  { pattern: /^index-.*\.css$/, maxBytes: 228_247, maxGzip: 44_179 },
+  // pc-ux-1130 over #719 (2026-11-30, Windows build:e2e, measured +4): the hand's key line, the draft's settle, modalBackground.js, en/ja words; CI re-measures.
+  // -> 229,350 / 44,442 return-flow-1130 over main e447ec5c (#720): this branch's measured plus #720's delta; CI re-measures.
+  { pattern: /^index-.*\.css$/, maxBytes: 229_350, maxGzip: 44_442 },
   // The one font file (scripts/build-fonts.mjs), already compressed, so the raw
   // size is the transfer size. 270,000 bytes on 2026-09-27; it replaced 92
   // dynamic subsets, of which the intro alone pulled ~537KB.
@@ -2389,7 +2396,9 @@ const budgets = [
   // -> 217,204 / 72,305 side-notices-1130 (번외 알림 줄 ja): CI verify-quick measured 217,200 / 72,301, the plus 4.
   // 217,204 / 72,305 -> 218,085 / 72,633 on 2026-11-30 (return-flow-1130 over PR B pc-ui-1130b: 재방문 동선; Windows e2e build). Measured 218081 / 72629 (over budget only) in the e2e build, the plus 4.
   // 218,085 / 72,633 -> 218,140 / 72,649 on 2026-11-30 (return-flow-1130 over main d1d8a832 + PR B: review fixes, Windows e2e build; CI re-measures). Measured 218136 / 72645 (over budget only) in the e2e build, the plus 4.
-  { pattern: /^locale-ja-index-.*\.js$/, maxBytes: 218_140, maxGzip: 72_649 },
+  // pc-ux-1130 over #719 (2026-11-30, Windows build:e2e, measured +4): the hand's key line, the draft's settle, modalBackground.js, en/ja words; CI re-measures.
+  // -> 218,473 / 72,764 return-flow-1130 over main e447ec5c (#720): this branch's measured plus #720's delta; CI re-measures.
+  { pattern: /^locale-ja-index-.*\.js$/, maxBytes: 218_473, maxGzip: 72_764 },
   // index 91,605 / 33,973 -> 93,179 / 34,900 and overlay 2,894 / 1,183 -> 6,589 / 2,026 on 2026-10-26, en-speakers
   // (사건 11~최종 화자 63명의 영어 이름과 시범 범위 previewThrough: 범위 밖 사건은 영어 파일이 있어도 한국어로).
   // Both load on the English page only. Measured in the e2e build, the gzip plus 4.
@@ -2534,7 +2543,9 @@ const budgets = [
   // -> 181,749 / 64,757 side-notices-1130 (번외 알림 줄 en): CI verify-quick measured 181,745 / 64,753, the plus 4.
   // 181,749 / 64,757 -> 182,389 / 65,007 on 2026-11-30 (return-flow-1130 over PR B pc-ui-1130b: 재방문 동선; Windows e2e build). Measured 182385 / 65003 (over budget only) in the e2e build, the plus 4.
   // 182,389 / 65,007 -> 182,430 / 65,019 on 2026-11-30 (return-flow-1130 over main d1d8a832 + PR B: review fixes, Windows e2e build; CI re-measures). Measured 182426 / 65015 (over budget only) in the e2e build, the plus 4.
-  { pattern: /^locale-en-index-.*\.js$/, maxBytes: 182_430, maxGzip: 65_019 },
+  // pc-ux-1130 over #719 (2026-11-30, Windows build:e2e, measured +4): the hand's key line, the draft's settle, modalBackground.js, en/ja words; CI re-measures.
+  // -> 182,681 / 65,099 return-flow-1130 over main e447ec5c (#720): this branch's measured plus #720's delta; CI re-measures.
+  { pattern: /^locale-en-index-.*\.js$/, maxBytes: 182_681, maxGzip: 65_099 },
   // The board's blocked words and how far each is matched (src/boardBlockedTerms.js, 2026-11-03; the scopes and guards
   // 2026-11-04, board-auto-hide over main 2bd9a8ba; 시발점 passed 11-04): fetched only when 글 남기기 is pressed, so nothing at first paint carries them. Measured 3,093 / 1,717, the plus 4.
   // 128,593 / 46,483 -> 128,682 / 46,495 on 2026-10-30, E-11 번외 사건 틀 (draft) over main 430dda1e (#373 #374 #375 #376 #378): the side slot's, the finale line's and the side screen's words in English. Measured 128,678 / 46,491, the plus 4.
@@ -3078,7 +3089,9 @@ const FIRST_PAINT_IMAGE = "triggerlab-key-visual-960.webp";
 // -> 387,979 / 456,249 / 464,791 pc-ui-1130 (#719, the PC layout CSS in the first sheet): CI verify-quick measured 387,975 / 456,245 / 464,787, the plus 4.
 // -> 391,336 / 459,850 / 468,476 return-flow-1130 over PR B and #719: the Windows e2e build's 391,080 / 459,600 / 468,232 before #719 plus #719's CI delta, the plus 4; provisional until CI re-measures.
 // -> 391,413 / 459,945 / 468,585 on 2026-11-30 (return-flow-1130 over main d1d8a832 + PR B: review fixes, Windows e2e build; CI re-measures). Measured first paint, the plus 4.
-const FIRST_PAINT_BUDGETS = { ko: 391_413, en: 459_945, ja: 468_585 };
+// pc-ux-1130 over #719 (2026-11-30, measured +4).
+// -> 392,343 / 460,963 / 469,636 return-flow-1130 over main e447ec5c (#720): this branch's measured plus #720's delta; CI re-measures.
+const FIRST_PAINT_BUDGETS = { ko: 392_343, en: 460_963, ja: 469_636 };
 const LOCALE_FIRST_PAINT = {
   en: [/^locale-overlay-.*\.js$/, /^locale-en-index-.*\.js$/],
   ja: [/^locale-overlay-.*\.js$/, /^locale-ja-index-.*\.js$/],

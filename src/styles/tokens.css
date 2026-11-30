@@ -423,3 +423,13 @@ html {
     --hud-rem: calc(1rem / var(--text-scale));
   }
 }
+
+/* From 1600px wide and 800px tall the start screen has the room, and takes
+   the reading screens' 18px (PC audit 11-30); 1600x720 keeps its start button
+   on the first screen at 16px. */
+@media (min-width: 1600px) and (min-height: 800px) {
+  html:has(.intro) {
+    font-size: calc(112.5% * var(--text-scale));
+    --hud-rem: calc(1rem / 1.125 / var(--text-scale));
+  }
+}
