@@ -5,6 +5,7 @@ import {
   isReplaySession,
   parseCurrentSavedState,
   isSavedStateShapeValid,
+  MESSAGE_INBOX_KEY,
   RECOVERY_CENTER_STORAGE_KEY,
   RECOVERY_SLOT_SCHEMA_VERSION,
   parseErrorLog,
@@ -123,7 +124,7 @@ export function useAppPersistence({ run, patchRun, refs, setters, config }) {
     // Nothing was removed and nothing reloads, so the run on screen goes on and
     // has to be saved again: the suppression used to outlive the failure.
     if (!removeStoredValue(STORAGE_KEY)) { onResumeSaves?.(); setSaveStatus(SAVE.clearFailed); return; }
-    writeStoredValue(RECOVERY_CENTER_STORAGE_KEY, "1"); removeStoredValue(debugErrorKey); window.location.reload();
+    writeStoredValue(RECOVERY_CENTER_STORAGE_KEY, "1"); removeStoredValue(debugErrorKey); removeStoredValue(MESSAGE_INBOX_KEY); window.location.reload();
   }
 
   /**

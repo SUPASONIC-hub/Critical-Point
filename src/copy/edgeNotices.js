@@ -71,4 +71,12 @@ const edgeNoticesCopy = {
 };
 export default edgeNoticesCopy;
 
+/**
+ * Who sends each case's message and mail, as [name, office], in Korean, taken before another language is
+ * laid over the table: the Korean name is the key a portrait is found by
+ * (speakerPortraits.js), and an English or Japanese page prints the name in
+ * its own words (PC 브라우저 테스트 4, 2026-11-30: no face drawn as a silhouette).
+ */
+export const EDGE_SENDERS = Object.freeze(Object.fromEntries(Object.entries(edgeNoticesCopy.notices).map(([caseId, [[name], [office]]]) => [caseId, [name, office]])));
+
 localizeTables("screens", { edgeNotices: edgeNoticesCopy });

@@ -6,7 +6,7 @@ import { AccessibilityPanel } from "../components/AccessibilityPanel.jsx";
 import { CloudSavePanel } from "../components/CloudSavePanel.jsx";
 import { InstallHintSlot } from "../components/InstallHintSlot.jsx";
 import { GameWordmark } from "../components/GameWordmark.jsx";
-import { HomeReading } from "../components/HomeReading.jsx";
+import { HomeReading, TodayFront } from "../components/HomeReading.jsx";
 import { LanguagePicker } from "../components/LanguagePicker.jsx";
 import { StudioCredit } from "../components/StudioCredit.jsx";
 import { WeeklyRuleNotice } from "../components/WeeklyRuleNotice.jsx";
@@ -496,6 +496,8 @@ export function IntroScreen({ view, renderers = {} }) {
               </dl>
               <StudioCredit />
             </div>
+            {/* 오늘의 1면 (HomeReading.jsx): the stage's right column on a laptop, under the start row on a phone. */}
+            <TodayFront copy={introCopy.reading} language={LANG} />
           </div>
           {/* The protocol line runs as a hairline marquee under the stage. The
               painted copies are duplicated for a seamless loop and hidden from

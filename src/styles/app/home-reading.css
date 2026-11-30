@@ -119,3 +119,143 @@
   color: var(--ui-text-3);
   font-size: 0.8125rem;
 }
+
+/* 오늘의 1면 at the top of the start screen (TodayFront, HomeReading.jsx;
+   PC 브라우저 테스트 2, 2026-11-30): a paper's front page, not a card -- a
+   masthead in a serif between a heavy and a hairline rule, the dateline, the
+   desk's kicker in the accent, a heavy headline, the summary in two columns
+   where there is room, and the made-up line kept in view. Square corners,
+   nothing tilted. It flows under the start row on a phone and a tablet, and
+   stands in the stage's right column, over the photograph, on a laptop. */
+.today-front {
+  flex: 1 0 100%;
+  display: grid;
+  gap: 10px;
+  margin: 0 var(--ui-gutter) 28px;
+  padding: 14px 18px 12px;
+  color: var(--ui-text);
+  background: var(--ui-surface-1);
+  border: 1px solid var(--ui-line-strong);
+  border-top: 4px solid var(--ui-text);
+  box-shadow: var(--ui-shadow-1);
+}
+.today-front-masthead {
+  display: grid;
+  justify-items: center;
+  gap: 2px;
+  padding-bottom: 8px;
+  border-bottom: 3px double var(--ui-text);
+  text-align: center;
+}
+.today-front-ear {
+  justify-self: start;
+  padding: 2px 8px;
+  color: var(--ui-accent-ink);
+  background: var(--c-danger);
+  font-size: 0.6875rem;
+  font-weight: 800;
+  letter-spacing: 0.08em;
+}
+.today-front-masthead h2 {
+  margin: 0;
+  font-family: "Nanum Myeongjo", "Noto Serif KR", Batang, "AppleMyungjo", serif;
+  font-size: clamp(1.75rem, 2.6vw, 2.25rem);
+  font-weight: 800;
+  letter-spacing: 0.12em;
+  line-height: 1.15;
+}
+.today-front-masthead p {
+  margin: 0;
+  color: var(--ui-text-3);
+  font-size: 0.75rem;
+}
+.today-front-story {
+  display: grid;
+  align-content: start;
+  gap: 6px;
+  min-height: 11.5rem;
+}
+.today-front-dateline {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  gap: 2px 12px;
+  margin: 0;
+  padding-bottom: 6px;
+  border-bottom: 1px solid var(--ui-line-strong);
+  color: var(--ui-text-2);
+  font-size: 0.75rem;
+  font-weight: 700;
+}
+.today-front-kicker {
+  justify-self: start;
+  color: var(--c-danger);
+  font-size: 0.8125rem;
+  font-weight: 800;
+}
+.today-front-story h3 {
+  margin: 0;
+  font-size: clamp(1.375rem, 4.2vw, 1.875rem);
+  font-weight: 900;
+  line-height: 1.22;
+  letter-spacing: -0.02em;
+  word-break: keep-all;
+  text-wrap: balance;
+}
+.today-front-story h3 a {
+  color: var(--ui-text);
+  text-decoration: none;
+}
+.today-front-story h3 a:hover,
+.today-front-story h3 a:focus-visible {
+  text-decoration: underline;
+  text-decoration-thickness: 2px;
+  text-underline-offset: 5px;
+}
+.today-front-summary {
+  margin: 0;
+  padding-top: 8px;
+  border-top: 1px solid var(--ui-line);
+  color: var(--ui-text-2);
+  font-size: 0.9375rem;
+  line-height: 1.65;
+  word-break: keep-all;
+}
+.today-front-foot {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0 12px;
+  padding-top: 6px;
+  border-top: 3px double var(--ui-text);
+}
+.today-front-foot p {
+  margin: 0;
+  color: var(--ui-text-3);
+  font-size: 0.75rem;
+  line-height: 1.5;
+}
+.today-front-foot a {
+  display: inline-flex;
+  align-items: center;
+  min-height: 44px;
+  color: var(--ui-text);
+  font-size: 0.875rem;
+  font-weight: 800;
+  text-decoration: underline;
+  text-underline-offset: 4px;
+}
+@media (min-width: 1240px) {
+  .today-front {
+    position: absolute;
+    z-index: 1;
+    top: 120px;
+    right: var(--ui-gutter);
+    width: clamp(360px, 30vw, 470px);
+    margin: 0;
+  }
+  .intro-hero:has(> .today-front) .intro-visual figcaption {
+    display: none;
+  }
+}

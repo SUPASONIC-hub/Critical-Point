@@ -1,6 +1,7 @@
 import { FileText, RefreshCcw, Save, Settings2 } from "lucide-react";
 import { useShortcutHints } from "../state/accessibilitySettings.js";
 import { setComfortDialogOpen } from "./ComfortDialog.jsx";
+import { MessageInbox } from "./MessageInbox.jsx";
 import headerCopy from "../copy/header.js";
 
 // "사건 {number}": the text on either side of the number, which is drawn bold.
@@ -20,6 +21,9 @@ const CASE_NUMBER = headerCopy.caseNumber.split("{number}");
  * comfort panel the intro has, opened in a dialog that holds the table's
  * clock (ComfortDialog.jsx). The table draws the dialog, with its other
  * pages; this button only asks for it.
+ *
+ * 받은 메시지 is the first of them (MessageInbox.jsx): the messenger lines and
+ * mail the table's edge notice brought, listed after the bubble has gone.
  */
 export function GameHeader({
   node,
@@ -41,6 +45,7 @@ export function GameHeader({
         <h1 ref={sceneTitleRef} tabIndex={-1}>{node.title}</h1>
       </div>
       <div className="top-actions compact-actions">
+        <MessageInbox />
         <button type="button" className="ghost" onClick={onSave} aria-keyshortcuts={keys("P")} aria-label={headerCopy.save} title={headerCopy.save}>
           <Save size={16} />
         </button>

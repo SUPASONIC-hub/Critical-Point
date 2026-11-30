@@ -1,6 +1,7 @@
 import { useEffect, useRef, useSyncExternalStore } from "react";
 import { useDialogFocus } from "../gauntlet/useDialogFocus.js";
 import { AccessibilityPanel } from "./AccessibilityPanel.jsx";
+import { useMessageInbox } from "./MessageInbox.jsx";
 import edgeCopy from "../copy/edge.js";
 
 /**
@@ -38,8 +39,14 @@ export function setComfortDialogOpen(next) {
   for (const listener of listeners) listener();
 }
 
+/**
+ * True while a page the header opened stands in front of the table: these
+ * settings, or the list of received messages (MessageInbox.jsx). The stage
+ * reads it into `paused`, so neither costs the player the decision's seconds.
+ */
 export function useComfortDialogOpen() {
-  return useSyncExternalStore(subscribe, isOpen, isOpen);
+  const comfort = useSyncExternalStore(subscribe, isOpen, isOpen);
+  return useMessageInbox().open || comfort;
 }
 
 const close = () => setComfortDialogOpen(false);
@@ -106,7 +113,7 @@ function ComfortDialogBody() {
  * (scripts/check-runtime-budget.mjs).
  */
 export function ComfortDialog({ live }) {
-  const open = useComfortDialogOpen();
+  const open = useSyncExternalStore(subscribe, isOpen, isOpen);
   useEffect(() => {
     if (!live) setComfortDialogOpen(false);
   }, [live, open]);

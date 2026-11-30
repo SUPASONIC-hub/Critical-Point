@@ -92,9 +92,16 @@ async function stabilizeVisualPage(page, { expectMasked = [] } = {}) {
       .home-reading-notes ul,
       .home-reading-notes > p,
       /* 오늘의 1면 (src/news/newsIndex.js) is a different article each day in
-         Seoul, and arrives as its own chunk: out of the flow the same way. */
+         Seoul, and arrives as its own chunk: out of the flow the same way.
+         At the top of the screen since 2026-11-30 (.today-front): its
+         article is blanked in place at one height, so the frame stands still. */
       .home-reading-story {
         display: none !important;
+      }
+      .today-front-story {
+        visibility: hidden !important;
+        height: 12rem !important;
+        overflow: hidden !important;
       }
       /* Debug-only chrome, taken out of the flow rather than blanked. The
          ?debug=1 entry turns these buttons on in the harness

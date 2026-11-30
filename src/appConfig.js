@@ -123,6 +123,8 @@ export const WEEKLY_REMINDER_SYNC_KEY = "critical-point-weekly-reminder-sync-v1"
 export const LAST_VISIT_KEY = "critical-point-last-visit-v1";
 /** 첫 30분 자동 기록 (src/firstHourLog.js): a first-visit device's one record of its first half hour. */
 export const FIRST_HOUR_KEY = "critical-point-first-hour-v1";
+/** 받은 메시지 (src/messageInbox.js): the table's messenger lines and mail this run, newest first. A reset or a new season clears it. */
+export const MESSAGE_INBOX_KEY = "critical-point-inbox-v1";
 
 /**
  * Debug tooling is on in a build that asks for it, and in a dev server visited
