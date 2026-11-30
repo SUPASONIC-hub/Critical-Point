@@ -13,6 +13,10 @@ const resultCopy = {
   seasonRoadmap: "시즌 로드맵",
   replayLink: "리플레이 링크",
   shareSummary: "공유 요약",
+  // The debug build's two tools on the toolbar (PC probe 11-30: Korean on the English page).
+  errorLog: "에러 로그",
+  diagnosticLog: "진단 로그",
+  diagnosticConfirm: "진단 로그에는 원문 선택 로그, 피드백 원문, 에러 stack, DOM 스냅샷, 복구 슬롯이 포함됩니다. 내보낼까요?",
   reset: "초기화",
   outcomeLabel: "내가 만든 결말",
   interludeLabel: "막간",

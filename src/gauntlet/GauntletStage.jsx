@@ -58,6 +58,7 @@ import { noteBriefing } from "../state/readingTally.js";
 import tableCopy from "../copy/table.js";
 import { fill } from "../locale.js";
 import { SignAsk } from "./WeekRulePanel.jsx";
+import { HandKeyLine } from "./HandKeyLine.jsx";
 import { readThresholds } from "./nextThreshold.js";
 import * as Threshold from "./NextThreshold.jsx";
 import { isAutoCashTable, planAutoCash } from "./storyAutoCash.js";
@@ -67,7 +68,7 @@ const RESOLVE_DELAY_MS = { cashed: 760, bust: 1350 };
 // C-9: the audit's 40 to HEAT DEBT's 60, where the audit counts: the wall band's box in green (no sheet had room for a rule).
 const AUDIT_BAND_LOOK = { background: "rgb(22 96 62 / 0.1)", borderLeftColor: "var(--c-green-70)", boxShadow: "none" };
 // The table's words (src/copy/table.js); the tab's are in src/copy/tabTitles.js (tableTabTitle.js).
-const { stage: say, keys: keyWords } = tableCopy;
+const { stage: say } = tableCopy;
 /** The label over the pot on a marked board (`getBoardMark`): 「고점 판」, C-10, and 「숨 고르기」, C-7. */
 const BOARD_MARK_LABELS = { peak: say.markPeak, breather: say.markBreather, sign: say.markSign };
 
@@ -252,6 +253,10 @@ export function GauntletStage({
   // The report's chunk, asked for while a table is up and the browser is idle, so the case does not end on
   // an empty page (state/retryableLazy.js); and N16·N39, 프롤로그 01 ~ 사건 07's written scene as it comes on screen (gameEvents.js).
   useEffect(() => (firstHour.noteSceneShown(scene.node.caseId, scene.nodeId), prefetchScreenWhenIdle("result")), []); // eslint-disable-line react-hooks/exhaustive-deps
+
+  // When the draft came up, for the keys that wait it out (useTableKeys DRAFT_SETTLE_MS).
+  const draftOpenedAt = useRef(0);
+  useLayoutEffect(() => void (draftOpenedAt.current = draftOpen ? draftOpenedAt.current || globalThis.performance.now() : 0), [draftOpen]);
 
   useEffect(() => {
     if (draftOpen) playRelicDealCue(relicOffer.length);
@@ -482,7 +487,7 @@ export function GauntletStage({
   const { letterKeys, keys, drawn } = useTableKeys({
     select, focus: lockOn ? focus : null, push, safe: pushToSafe, cash, cashHold: holdsCash && canCash ? cashHold : null,
     cycleFocusMode: stanceOn ? cycleFocusMode : null, scout: scoutOn ? scout : null, status: live ? askStatus : null,
-    cards, reframeChoice, draftOpen, relicOffer, pickRelic, swapFor, relics, cancelSwap: () => setSwapFor(null), spendAtDraft: onSpendAtDraft,
+    cards, reframeChoice, draftOpen, relicOffer, pickRelic, swapFor, relics, cancelSwap: () => setSwapFor(null), spendAtDraft: onSpendAtDraft, draftOpenedAt,
     briefingOpen, tableOpen, openTable,
   });
 
@@ -748,15 +753,8 @@ export function GauntletStage({
         <div className="gx-hand-head" aria-hidden="true">
           <span lang="en">HAND</span>
           <b>{fill(say.handCount, { count: handSize })}</b>
-          {/* A key's piece ends on its separator, so the whole line is cut into the text it always was. A touch screen wide enough to show the line has no key to name, and gets none. */}
-          <small>
-            {letterKeys ? (
-              <><kbd>1</kbd>–<kbd>{handSize}</kbd> {keyWords.stake} · <kbd>Space</kbd>/<kbd>W</kbd> {keyWords.push} · {lockOn && <><kbd>E</kbd> LOCK · </>}
-                {stanceOn && <><kbd>Q</kbd> {keyWords.stance} · </>}{scoutOn && <><kbd>R</kbd> {keyWords.scout} · </>}<kbd>Enter</kbd> {keyWords.commit} · <kbd>P</kbd> {keyWords.save}</>
-            ) : drawn && (
-              <><kbd>Space</kbd> {keyWords.push} · <kbd>Enter</kbd> {keyWords.commit}</>
-            )}
-          </small>
+          <HandKeyLine letterKeys={letterKeys} drawn={drawn} handSize={handSize} lockOn={lockOn} stanceOn={stanceOn} scoutOn={scoutOn}
+            statusOn={live} safeOn={canPush && !win.pushes && safe.pushes > 0} holdsCash={holdsCash} />
         </div>
 
         <GauntletHand

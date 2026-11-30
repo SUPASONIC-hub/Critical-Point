@@ -120,6 +120,11 @@ const tableCopy = {
     scout: "조회",
     commit: "확정",
     save: "저장",
+    // The rest of the table's keys (PC audit 11-30): the read-out, the safe pushes, save and leave, and 확정 held on the closing scene.
+    status: "상황",
+    safe: "안전선",
+    leave: "나가기",
+    held: "길게",
   },
   notices: {
     lostKicker: "이 판은 다른 탭에서 잡혔다",

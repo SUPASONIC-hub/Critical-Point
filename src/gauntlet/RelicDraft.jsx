@@ -71,7 +71,7 @@ export function RelicDraft({ offer = [], owned = [], swapFor = null, run = null,
   const { letterKeys, keys } = useShortcutHints();
   const dialogRef = useRef(null);
   const firstOption = useRef(null);
-  const trapTab = useDialogFocus(dialogRef, firstOption);
+  const trapTab = useDialogFocus(dialogRef, firstOption, { inertBackground: true });
   const unlockedCount = RELIC_IDS.filter((id) => !RELICS[id].unlock || codex.unlocked.includes(id)).length;
   const lockedFeats = RELIC_IDS.filter((id) => RELICS[id].unlock && !codex.unlocked.includes(id)).map((id) => RELICS[id].unlock.text);
   const codexCount = fill(say.codexCount, { count: unlockedCount, total: RELIC_IDS.length });

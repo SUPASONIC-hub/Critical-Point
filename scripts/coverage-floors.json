@@ -52,6 +52,7 @@
     "src/gauntlet/gauntletEngine.js": 99,
     "src/gauntlet/holdConfirm.js": 98,
     "src/gauntlet/logicStreak.js": 100,
+    "src/gauntlet/modalBackground.js": 100,
     "src/gauntlet/moneyFeedback.js": 100,
     "src/gauntlet/nextTableRules.js": 95,
     "src/gauntlet/nextThreshold.js": 100,
