@@ -1,6 +1,8 @@
 import { useEffect, useLayoutEffect, useRef, useState } from "react";
 import { useAccessibility } from "../state/accessibilitySettings.js";
-import edgeNoticesCopy from "../copy/edgeNotices.js";
+import edgeNoticesCopy, { EDGE_SENDERS } from "../copy/edgeNotices.js";
+import { getSpeakerPortrait } from "../speakerPortraits.js";
+import { MessageFace, receiveMessage } from "../components/MessageInbox.jsx";
 
 /**
  * The office's noise at the table's edge (개선 포인트 A5, the form it kept).
@@ -19,14 +21,17 @@ import edgeNoticesCopy from "../copy/edgeNotices.js";
  * stake the player chose, not in heat, so it never doubles the tension's own
  * steps.
  *
- * Silent to a screen reader (`aria-hidden`): it is noise, and the table's one
- * polite region is kept for what a decision turns on. It takes no pointer, so
- * a press meant for the table below lands there. Under reduced motion, or with
- * 번쩍임·흔들림 줄이기 on, it appears and goes without sliding.
+ * A speech bubble since 2026-11-30 (PC 브라우저 테스트 4: the one grey line
+ * read as nothing): the sender's portrait beside a bubble with their name
+ * over the line, or an envelope for an office's mail. Each one shown is kept
+ * in the header's 받은 메시지 list (MessageInbox.jsx, messageInbox.js). It is
+ * read out in its own polite region, which never takes focus; it takes no
+ * pointer, so a press meant for the table below lands there. Under reduced
+ * motion, or with 번쩍임·흔들림 줄이기 on, it appears and goes without sliding.
  *
  * A file of its own (EDGE_NOTICE in vite.config.js), the way the week's panel
- * is, with its style inline: the PlayScreen chunk and play.css have no room
- * for it (scripts/check-bundle-size.mjs, scripts/check-css-structure.mjs).
+ * is: the PlayScreen chunk has no room for it (scripts/check-bundle-size.mjs).
+ * Its style is messages.css's, with the inbox's.
  */
 
 /** The presses that bring a notice: the third a message, the sixth a mail. A window shows each once. */
@@ -47,16 +52,33 @@ export const EDGE_NOTICES = edgeNoticesCopy.notices;
 
 const EDGE_NOTICE_MS = 4000;
 
-/** The notice a window's press count brings in a case, or null. `n` picks its line, so windows differ; a case not in the table reads as 프롤로그 01. */
+/**
+ * The notice a window's press count brings in a case, or null. `n` picks its line, so windows differ.
+ * A case not in the table brings none (2026-11-30): a 번외 사건 has no row yet, and read as 프롤로그 01
+ * it put 오진우 into every one of them.
+ */
 export function pickEdgeNotice(pushes, n = 0, caseId) {
   const kind = EDGE_AT.indexOf(pushes);
-  if (kind < 0) return null;
-  const [from, ...lines] = (EDGE_NOTICES[caseId] || EDGE_NOTICES.prologue01)[kind];
+  const row = EDGE_NOTICES[caseId];
+  if (kind < 0 || !row) return null;
+  const [from, ...lines] = row[kind];
   return { from: edgeNoticesCopy.kinds[kind] + from, line: lines[n % lines.length] };
 }
 
 const STILL = "(prefers-reduced-motion: reduce)";
 let shown = 0;
+
+/**
+ * The notice as the bubble and the inbox draw it (src/messageInbox.js's entry): its kind, the sender as printed,
+ * their Korean name -- a person's portrait is found by it -- or the office's, which line it is, and the line.
+ */
+function readNotice(pushes, n, caseId) {
+  const picked = pickEdgeNotice(pushes, n, caseId);
+  if (!picked) return null;
+  const at = EDGE_AT.indexOf(pushes);
+  const [from, ...lines] = EDGE_NOTICES[caseId][at];
+  return { caseId, kind: at === 0 ? "messenger" : "mail", speaker: EDGE_SENDERS[caseId][at], lineIndex: n % lines.length, from, line: picked.line };
+}
 
 /** `voice` is the table voice's facts (TableNotices): its presses, and whether the table is running; `caseId` picks the case's lines. */
 export function EdgeNotice({ voice, caseId }) {
@@ -66,21 +88,32 @@ export function EdgeNotice({ voice, caseId }) {
   const [notice, setNotice] = useState(null);
   const [seen, setSeen] = useState(pushes);
   const ref = useRef(null);
+  const kept = useRef(null);
 
   // A press that brings a notice puts it up; any other leaves the one up be,
   // and a new window (no presses yet) takes the last one's down.
   if (seen !== pushes) {
     setSeen(pushes);
-    const next = pickEdgeNotice(pushes, shown, caseId);
+    const next = readNotice(pushes, shown, caseId);
     if (next || pushes === 0) setNotice(next);
   }
 
+  // The sender's face is fetched as the case opens, so the bubble never waits
+  // on it: a sender need not speak in the case's scenes (윤상혁 in 사건 49),
+  // and warmCasePortraits fetches only the scenes' speakers.
+  useEffect(() => {
+    const src = getSpeakerPortrait(EDGE_SENDERS[caseId]?.[0]);
+    if (src && typeof globalThis.fetch === "function") globalThis.fetch(src, { priority: "low" }).catch(() => {});
+  }, [caseId]);
+
+  const visible = notice && live && edgeNotices ? notice : null;
+
   // Over the action bar as it stands: its buttons wrap with the font and the
   // width, and a press can rewrap them while the notice is up, so its top is
-  // read now and again whenever it moves (STYLE's bottom is the fallback).
+  // read now and again whenever it moves (messages.css's bottom is the fallback).
   useLayoutEffect(() => {
     const bar = document.querySelector(".gx-actions");
-    if (!bar || !notice) return;
+    if (!bar || !visible) return;
     const place = () => {
       const top = bar.getBoundingClientRect().top;
       if (ref.current && top) ref.current.style.bottom = `${Math.max(8, window.innerHeight - top + 8)}px`;
@@ -89,47 +122,40 @@ export function EdgeNotice({ voice, caseId }) {
     const watch = globalThis.ResizeObserver && new ResizeObserver(place);
     watch?.observe(bar);
     return () => watch?.disconnect();
-  }, [notice, live, edgeNotices]);
+  }, [visible]);
 
   // Each notice keeps its own few seconds, whatever is pressed meanwhile.
   useEffect(() => {
     if (!notice) return;
     shown += 1;
-    const still = globalThis.matchMedia?.(STILL).matches || document.documentElement.hasAttribute("data-calm-effects");
-    if (!still) ref.current?.animate?.([{ transform: "translateX(-110%)", opacity: 0 }, { transform: "none", opacity: 1 }], { duration: 240, easing: "ease-out" });
     const timer = setTimeout(() => setNotice(null), EDGE_NOTICE_MS);
     return () => clearTimeout(timer);
   }, [notice]);
 
-  if (!notice || !live || !edgeNotices) return null;
+  // Shown is received: into the header's list once, and slid in unless motion is down.
+  useEffect(() => {
+    if (!visible || kept.current === visible) return;
+    kept.current = visible;
+    receiveMessage(visible);
+    const still = globalThis.matchMedia?.(STILL).matches || document.documentElement.hasAttribute("data-calm-effects");
+    if (!still) ref.current?.animate?.([{ transform: "translateY(12px) scale(0.96)", opacity: 0 }, { transform: "none", opacity: 1 }], { duration: 220, easing: "ease-out" });
+  }, [visible]);
+
+  // The polite region is on the page before anything is said in it, so the first notice is read too.
   return (
-    <div ref={ref} className="gx-edge-notice" data-testid="edge-notice" aria-hidden="true" style={STYLE}>
-      <b style={{ color: "var(--ui-text-2)", fontSize: "0.6875rem" }}>{notice.from}</b> {notice.line}
+    <div className="gx-edge-live" role="status" aria-live="polite" aria-atomic="true">
+      {visible && (
+        <div ref={ref} className={`gx-edge-notice gx-edge-${visible.kind}`} data-testid="edge-notice" data-kind={visible.kind}>
+          <MessageFace message={visible} size={32} />
+          <p className="gx-edge-bubble">
+            <b>
+              <span className="sr-only">{edgeNoticesCopy.kinds[visible.kind === "mail" ? 1 : 0]}</span>
+              {visible.from}
+            </b>
+            <span>{visible.line}</span>
+          </p>
+        </div>
+      )}
     </div>
   );
 }
-
-// One line at the bottom left, 8px above the action bar (.gx-actions, fixed
-// at the bottom; its top is measured when the notice is drawn): the space between the
-// last card and the bar on a phone, under the left column on a laptop. It sat
-// over the scene's title at the top left until 2026-10-23 and covered it for
-// four seconds (운영화면 문제 5-1, user's choice 1).
-const STYLE = {
-  position: "fixed",
-  zIndex: 30,
-  left: "max(8px, env(safe-area-inset-left))",
-  bottom: "calc(96px + env(safe-area-inset-bottom))",
-  maxWidth: "min(22rem, 100vw - 16px)",
-  padding: "5px 10px",
-  overflow: "hidden",
-  whiteSpace: "nowrap",
-  textOverflow: "ellipsis",
-  background: "var(--ui-surface-2)",
-  border: "1px solid var(--ui-line)",
-  borderLeftWidth: 3,
-  borderRadius: "var(--ui-radius-sm)",
-  color: "var(--ui-text)",
-  fontSize: "0.8125rem",
-  lineHeight: 1.4,
-  pointerEvents: "none",
-};

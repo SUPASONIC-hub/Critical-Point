@@ -1,5 +1,5 @@
 import { expect, test } from "./helpers/network.js";
-import { ACCESSIBILITY_SETTINGS_KEY } from "../src/appConfig.js";
+import { ACCESSIBILITY_SETTINGS_KEY, MESSAGE_INBOX_KEY } from "../src/appConfig.js";
 import { CASE_RESULT_NODES, CASE_START_NODES } from "../src/gameCases.js";
 import { isResourceGain } from "../src/gameConstants.js";
 import { nodeOrders, nodes } from "../src/gameData.js";
@@ -1778,7 +1778,10 @@ test("a third push brings an edge notice that covers no number, and the switch t
   await pushTimes(page, 1);
   await expect(notice).toBeVisible();
   await expect(notice).toContainText("메신저 · 한서윤");
-  await expect(notice).toHaveAttribute("aria-hidden", "true");
+  // A speech bubble with the sender's painted face (2026-11-30), read out politely and never focused.
+  await expect(notice.locator("img.message-face")).toHaveAttribute("src", "/portrait-han-seoyun.webp");
+  await expect(page.locator(".gx-edge-live")).toHaveAttribute("aria-live", "polite");
+  expect(await notice.evaluate((element) => element.contains(document.activeElement))).toBe(false);
   expect(await notice.evaluate((element) => getComputedStyle(element).pointerEvents)).toBe("none");
   expect(await notice.innerText(), "a notice carries no number").not.toMatch(/\d/);
   // Measured where the notice comes to rest: it slides in over 240ms and is
@@ -1808,6 +1811,51 @@ test("a third push brings an edge notice that covers no number, and the switch t
   await pushTimes(page, 3);
   await page.waitForTimeout(400);
   await expect(notice).toHaveCount(0);
+});
+
+/**
+ * 받은 메시지 (PC 브라우저 테스트 4, 2026-11-30): a notice the bubble showed is
+ * kept, the header's envelope counts it unread, and the list it opens is a
+ * modal page -- focus in, Tab kept inside, Escape closes, focus back on the
+ * envelope -- that holds the table's clock while it is open.
+ */
+test("a received message waits in the header's list, which opens as a dialog and gives focus back", async ({ page }) => {
+  await page.addInitScript(({ key, value }) => localStorage.setItem(key, value), { key: ACCESSIBILITY_SETTINGS_KEY, value: JSON.stringify({ tableTime: 2 }) });
+  await openTable(page, "case01", "c1_aftershock");
+  const envelope = page.getByTestId("message-inbox-open");
+  await expect(envelope).toBeVisible();
+  await expect(page.getByTestId("message-inbox-badge")).toHaveCount(0);
+  await page.locator(".choices .choice").first().click();
+  await pushTimes(page, 3);
+  await expect(page.getByTestId("edge-notice")).toBeVisible();
+  await expect(page.getByTestId("message-inbox-badge")).toHaveText("1");
+  await expect(envelope).toHaveAttribute("aria-label", /1/);
+
+  await envelope.focus();
+  await page.keyboard.press("Enter");
+  const dialog = page.getByTestId("message-inbox");
+  await expect(dialog).toBeVisible();
+  await expect(dialog).toHaveAttribute("role", "dialog");
+  await expect(page.getByTestId("message-inbox-close")).toBeFocused();
+  const items = dialog.getByTestId("message-inbox-item");
+  await expect(items).toHaveCount(1);
+  await expect(items.first()).toHaveAttribute("data-kind", "messenger");
+  await expect(items.first()).toContainText("한서윤");
+  await expect(items.first().locator("img.message-face")).toHaveAttribute("src", "/portrait-han-seoyun.webp");
+  await expect(page.getByTestId("message-inbox-badge")).toHaveCount(0);
+  // The table's clock stands still behind it.
+  const clock = page.getByTestId("gauntlet-stage");
+  const before = await clock.getAttribute("data-gauge");
+  await page.keyboard.press("Tab");
+  await expect(page.getByTestId("message-inbox-close")).toBeFocused();
+  await page.keyboard.press("Escape");
+  await expect(dialog).toHaveCount(0);
+  await expect(envelope).toBeFocused();
+  expect(await clock.getAttribute("data-gauge")).toBe(before);
+
+  // Kept on the device beside the save, read, with the sender's Korean name as its portrait's key.
+  const stored = JSON.parse(await page.evaluate((key) => localStorage.getItem(key), MESSAGE_INBOX_KEY));
+  expect(stored.map(({ caseId, kind, speaker, read }) => ({ caseId, kind, speaker, read }))).toEqual([{ caseId: "case01", kind: "messenger", speaker: "한서윤", read: true }]);
 });
 
 /**

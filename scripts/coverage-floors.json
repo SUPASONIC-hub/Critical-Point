@@ -89,6 +89,7 @@
     "src/locale.js": 88,
     "src/locales/overlay.js": 89,
     "src/logicReport.js": 100,
+    "src/messageInbox.js": 100,
     "src/mood.js": 100,
     "src/nearestEnding.js": 100,
     "src/news/newsIndex.js": 100,
