@@ -107,6 +107,18 @@
 .result-page > .next-case-panel {
   grid-column: span 7;
 }
+/* With 막간 between them in the markup, the interlude broke the row: the
+   consequence stood alone at 5/12, the interlude ran the full width and the
+   next case sat at 7/12 under it (PC 11-29). The interlude and the next case
+   stack in the right-hand seven columns and the consequence spans both rows,
+   so the lead row is one block with two even edges. */
+.result-page:has(> .next-case-panel):has(> .interlude-panel) > .outcome-panel:not(.judgment-profile-panel) {
+  grid-row: span 2;
+}
+.result-page:has(> .next-case-panel) > .interlude-panel,
+.result-page:has(> .interlude-panel) > .next-case-panel {
+  grid-column: 6 / -1;
+}
 
 /* Topbar: the wordmark on the music row, the tools on a dock under it. */
 .result-page > .topbar {
@@ -1738,8 +1750,13 @@
 
 @media (max-width: 1024px) {
   .result-page:has(> .next-case-panel) > .outcome-panel:not(.judgment-profile-panel),
-  .result-page > .next-case-panel {
+  .result-page > .next-case-panel,
+  .result-page:has(> .next-case-panel) > .interlude-panel,
+  .result-page:has(> .interlude-panel) > .next-case-panel {
     grid-column: 1 / -1;
+  }
+  .result-page:has(> .next-case-panel):has(> .interlude-panel) > .outcome-panel:not(.judgment-profile-panel) {
+    grid-row: auto;
   }
   .pressure-ledger-grid {
     grid-template-columns: repeat(3, minmax(0, 1fr));

@@ -177,8 +177,30 @@
     --kd-top: 0px;
   }
 
+  /* The box and the music pills are one cluster on the table's own column:
+     the pills end where the header ends (--kd-edge) and the box stands just
+     left of them, the same on the briefing page, the table, the reveal and
+     the draft (PC 11-29: on a wide screen both floated at the window's corner,
+     off the header's grid, and the box hung alone beside the binder). */
+  .gauntlet-shell {
+    --kd-edge: max(16px, env(safe-area-inset-right), var(--gx-gutter), (100vw - var(--gx-maxw)) / 2);
+    --kd-right: calc(var(--kd-edge) + 92px);
+  }
+
+  .gauntlet-shell .music-controls {
+    right: var(--kd-edge);
+  }
+
   .gauntlet-shell .game-header {
-    padding-right: max(0px, calc(122px + 15rem - max(var(--gx-gutter), (100vw - var(--gx-maxw)) / 2)));
+    padding-right: calc(92px + 15rem + 14px);
+  }
+
+  /* From the two-pane table's width (1100px) the binder spans the same
+     column, so the cluster sits over its corner. */
+  @media (min-width: 1100px) {
+    .gauntlet-shell .gx-comic-page {
+      width: min(calc(100vw - 2 * var(--kd-edge)), 100%);
+    }
   }
 
   /* The layers in front of the table keep their tops under the box (16px
@@ -199,7 +221,7 @@
   .kd-account {
     z-index: 30;
     top: max(16px, env(safe-area-inset-top));
-    right: calc(max(16px, env(safe-area-inset-right)) + 92px);
+    right: var(--kd-right);
     left: auto;
     width: 15rem;
     padding: 6px 10px 7px;
