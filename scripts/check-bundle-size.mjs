@@ -2188,7 +2188,8 @@ const budgets = [
   // 10,630 / 5,247 -> 20,403 / 9,012 on 2026-11-20 (world-news 2차 30편: newsIndex 60편). Measured 20399 / 9008 (over budget only) in the e2e build, the plus 4.
   // 20,403 / 9,012 -> 20,403 / 9,017 on 2026-11-23: this chunk's size moves with the day's notes (hashed imports). Largest of 26 note days, plus Linux's 4 and the plus 4.
   // 20,403 / 9,018 -> 20,480 / 9,047 on 2026-11-30 (news-facts-1130: 기사 날짜·요약 사실 맞춤). Measured 20476 / 9037 locally on the 11-30 note day, the plus 4, and the 6 gzip bytes the note days were given above.
-  { pattern: /^newsIndex-.*\.js$/, maxBytes: 20_480, maxGzip: 9_047 },
+  // 20,480 / 9,047 -> 27,401 / 11,544 on 2026-11-30 (news-new-1130: 3차 21편, newsIndex 81편). Measured 27397 / 11540 locally over main d1d8a832, the plus 4. Lazy chunk (HomeReading.jsx import()), so the first paint is unchanged.
+  { pattern: /^newsIndex-.*\.js$/, maxBytes: 27_401, maxGzip: 11_544 },
   // The deferred-stylesheet loader (vite.config.js), a fixed string. 153 bytes.
   { pattern: /^deferred-styles-.*\.js$/, maxBytes: 200, maxGzip: 200 },
   // Rolldown's runtime helpers (Vite 8, #225): the CommonJS wrapper React is
@@ -3062,8 +3063,10 @@ const FIRST_PAINT_IMAGE = "triggerlab-key-visual-960.webp";
 // -> en 456,003 / ja 464,551 gameplay-g8 (RULES_MARK 16: G52~G55) over main d09a2698: MARK 16's own CI delta over main (en +11 at a89c773b, ja +9 at 9895395c) on main's measured 455,988 / 464,538, the plus 4; provisional until CI re-measures.
 // -> 387,979 / 456,249 / 464,791 pc-ui-1130 (#719, the PC layout CSS in the first sheet): CI verify-quick measured 387,975 / 456,245 / 464,787, the plus 4.
 // pc-ux-1130 over #719 (2026-11-30, measured +4).
-// -> g9f-hud over main e447ec5c: Windows build:e2e measured ko 389,108 / en 457,621 / ja 466,207, the plus 4 (ko kept at main plus g9f's delta); CI re-measures.
-const FIRST_PAINT_BUDGETS = { ko: 389_113, en: 457_625, ja: 466_211 };
+// -> 388,004 / 456,265 / 464,809 news-new-1130 (#723) over main d1d8a832: CI verify-quick measured 388,000 / 456,261 / 464,805, the plus 4. Date-dependent: index.html carries the day's 오늘의 1면 (static-shell.mjs), and with 81 articles 11-30 lands on a 250-byte title+summary instead of 231; the longest of all 81 is still an old one (293 bytes), so no day grows past what the 60 could reach.
+// -> 388,934 / 457,283 / 465,860 merging main e447ec5c+ into news-new-1130: pc-ux-1130's budget plus #723's own CI delta (ko +25, en +16, ja +18).
+// -> g9f-hud (9-f 3안 다음 문턱) over main a55d764e: main's budget plus g9f's own measured delta (ko +204, en +352, ja +360); CI verify-quick re-measures (+4).
+const FIRST_PAINT_BUDGETS = { ko: 389_138, en: 457_635, ja: 466_220 };
 const LOCALE_FIRST_PAINT = {
   en: [/^locale-overlay-.*\.js$/, /^locale-en-index-.*\.js$/],
   ja: [/^locale-overlay-.*\.js$/, /^locale-ja-index-.*\.js$/],
