@@ -374,7 +374,8 @@ const fileBudgets = {
   // -> 3277 lines / 62807 bytes on 2026-11-23: the clue card's marked words stay in their line, in colours that read on its green. Measured.
   // -> 3281 lines / 62918 bytes on 2026-11-26: the action row's buttons refuse text selection and the long-press callout (Galaxy A32, #687). Measured.
   // -> 3285 lines / 62977 bytes on 2026-11-27: the held 확정 takes no pan (touch-action: none), so a drifting finger no longer cancels the hold (Galaxy A32). Measured.
-  "play.css": { lines: 3285, bytes: 62977 },
+  // -> 3286 lines / 62997 bytes on 2026-11-30 (pc-ui-1130): one 20px gap above the reveal's 다음 판, whatever box ends the sheet. Measured.
+  "play.css": { lines: 3286, bytes: 62997 },
   // plate.css arrived on 2026-09-22: the drawn room's palette, its two layers
   // of effects (flash, rays, steam, lightning; snow, stage light, LEDs, bokeh,
   // the price board, the near-plane sway, the mood grade, the light leak).
@@ -523,7 +524,8 @@ const fileBudgets = {
   // button, four rules, measured 2545 / 56815. The bytes still fit.
   // 2545 -> 2546 lines on 2026-11-26, g34-cover-e2e (measured): G34's 보상금
   // button joins the leave line's 44px rule (a `.ghost` is 38px). The bytes still fit.
-  "result.css": { lines: 2546, bytes: 57089 },
+  // 2546 / 57089 -> 2558 / 57343 on 2026-11-30 (pc-ui-1130), measured: with 막간 the lead row stacks the interlude over the next case in the right seven columns.
+  "result.css": { lines: 2558, bytes: 57343 },
   // New on 2026-09-29 for the comfort settings. Measured 131 / 3,633.
   // 140 / 3800 -> 124 / 2691 on 2026-10-13: comments no longer counted
   // (16 lines and 1109 bytes of them that day), the room unchanged.
@@ -551,7 +553,8 @@ const fileBudgets = {
   // area, and the reveal's sheet shortened by the band (and under the box).
   // 282 / 5713 -> 283 / 5730 the same day, measured: the band under the music
   // pills (29), the corner box over the layers (30).
-  "money.css": { lines: 283, bytes: 5730 },
+  // 283 / 5730 -> 298 / 6010 on 2026-11-30 (pc-ui-1130), measured: the box and the music pills one cluster on the header's right edge (--kd-edge), the binder on the same column from 1100px (6044 bytes once the edge read 100%, not 100vw).
+  "money.css": { lines: 298, bytes: 6044 },
   // New on 2026-11-05 (kd-spend-ui, C9 PR 2 over main 2bd9a8ba): the relic
   // draft's two buys out of the KD은행 계좌 (다시 뽑기, 하나 더: RelicDraft.jsx's
   // DraftBuy), in a file of their own beside relics.css, whose 473 / 9410 was

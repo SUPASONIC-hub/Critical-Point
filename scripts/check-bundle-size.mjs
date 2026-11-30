@@ -1408,8 +1408,9 @@ const budgets = [
   // -> 220,895 / 42,765 on 2026-11-26, g34-cover-e2e: G34's 보상금 button joins the leave line's 44px rule. Measured 220891 / 42761 locally, the plus 4.
   // 220,895 / 42,765 -> 220,990 / 42,805 hotfix-hold-select over main e4a5df69: the action row's buttons refuse text selection and the long-press callout (Galaxy A32 2026-11-26). Local Windows build 220,986 / 42,801, the plus 4; CI re-measures.
   // 220,990 / 42,805 -> 221,040 / 42,826 hotfix-a32-hold (#699, the held 확정 takes no pan) over main 4ff896f3: CI verify-quick measured 221,036 / 42,822, the plus 4.
-  // 221,040 / 42,826 -> 226,908 / 43,915 on 2026-11-30 (return-flow-1130 over PR B pc-ui-1130b: 재방문 동선; Windows e2e build). Measured 226904 / 43911 (over budget only) in the e2e build, the plus 4.
-  { pattern: /^index-.*\.css$/, maxBytes: 226_908, maxGzip: 43_915 },
+  // 221,040 / 42,826 -> 222,322 / 43,069 pc-ui-1130 (#719: the side slot's grid, the reveal's gap, the KD account cluster on the header's edge, the result's lead row in halves): CI verify-quick measured 222,318 / 43,065, the plus 4.
+  // 222,322 / 43,069 -> 228,194 / 44,158 return-flow-1130 over PR B and #719: the return block and PR B's 1면 (Windows e2e 226,904 / 43,911 before #719) plus #719's CI delta, the plus 4; provisional until CI re-measures.
+  { pattern: /^index-.*\.css$/, maxBytes: 228_194, maxGzip: 44_158 },
   // The one font file (scripts/build-fonts.mjs), already compressed, so the raw
   // size is the transfer size. 270,000 bytes on 2026-09-27; it replaced 92
   // dynamic subsets, of which the intro alone pulled ~537KB.
@@ -3069,8 +3070,9 @@ const FIRST_PAINT_IMAGE = "triggerlab-key-visual-960.webp";
 // -> en 455,985 / ja 464,531 on 2026-11-30 (side-notices-1130, 번외 알림 줄 in the en/ja overlays): CI verify-quick measured en 455,981 / ja 464,527, the plus 4.
 // -> en 455,992 / ja 464,542 on 2026-11-30 (#716 over side-notices): main CI measured plus #716's own CI delta (en +7, ja +11), the plus 4.
 // -> en 456,003 / ja 464,551 gameplay-g8 (RULES_MARK 16: G52~G55) over main d09a2698: MARK 16's own CI delta over main (en +11 at a89c773b, ja +9 at 9895395c) on main's measured 455,988 / 464,538, the plus 4; provisional until CI re-measures.
-// -> 391,084 / 459,604 / 468,236 on 2026-11-30 (return-flow-1130 over PR B pc-ui-1130b: 재방문 동선; Windows e2e build). Measured first paint, the plus 4.
-const FIRST_PAINT_BUDGETS = { ko: 391_084, en: 459_604, ja: 468_236 };
+// -> 387,979 / 456,249 / 464,791 pc-ui-1130 (#719, the PC layout CSS in the first sheet): CI verify-quick measured 387,975 / 456,245 / 464,787, the plus 4.
+// -> 391,336 / 459,850 / 468,476 return-flow-1130 over PR B and #719: the Windows e2e build's 391,080 / 459,600 / 468,232 before #719 plus #719's CI delta, the plus 4; provisional until CI re-measures.
+const FIRST_PAINT_BUDGETS = { ko: 391_336, en: 459_850, ja: 468_476 };
 const LOCALE_FIRST_PAINT = {
   en: [/^locale-overlay-.*\.js$/, /^locale-en-index-.*\.js$/],
   ja: [/^locale-overlay-.*\.js$/, /^locale-ja-index-.*\.js$/],
