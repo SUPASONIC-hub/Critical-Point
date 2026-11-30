@@ -567,9 +567,9 @@ const fileBudgets = {
   // New on 2026-11-20 (adsense-notes, draft over main 065d684d): 읽을거리, the start screen's
   // last section (HomeReading.jsx), in a file of its own; .intro-legal left base-intro-ranking.css with it. Measured.
   // 97 / 1885 -> 114 / 2274 on 2026-11-20 (world-news): 오늘의 1면 beside the notes, sharing their rules. Measured.
-  // 114 / 2274 -> 247 / 5182 on 2026-11-30 (pc-ui-1130b, PC 브라우저 테스트 2): 오늘의 1면 moved to the top of the
+  // 114 / 2274 -> 250 / 5230 on 2026-11-30 (pc-ui-1130b, PC 브라우저 테스트 2): 오늘의 1면 moved to the top of the
   // start screen as a paper's front (.today-front); the old 1면 rules stay for the static page's copy. Measured.
-  "home-reading.css": { lines: 247, bytes: 5182 },
+  "home-reading.css": { lines: 250, bytes: 5230 },
   // New on 2026-11-30 (pc-ui-1130b, PC 브라우저 테스트 4): the table's messenger bubble (EdgeNotice.jsx, its
   // inline style moved here) and the header's 받은 메시지 list (MessageInbox.jsx). Measured 131 / 2682.
   "messages.css": { lines: 131, bytes: 2682 },

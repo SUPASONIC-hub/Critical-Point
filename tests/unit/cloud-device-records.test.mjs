@@ -24,12 +24,13 @@ const ids = (cases) => [...decodeSeen(cases, ORDERS)].sort();
 const last = (runId, endingId, verdict = null) => ({ runId, endingId, endingLabel: endingId, verdict, tableRules: 2, line: `${endingId} line` });
 const record = (seasons, countedRuns, lastSeason, extra = {}) => ({ seasons, countedRuns, last: lastSeason, previous: null, endingsSeen: [], verdictsSeen: [], ...extra });
 
-test("the keys the online save carries are the three device keys and the side cases' marks", () => {
+test("the keys the online save carries are the three device keys, the side cases' marks and the received messages", () => {
   assert.deepEqual(DEVICE_RECORD_KEYS, {
     seasonRecord: "critical-point-season-record-v1",
     pastPicks: "critical-point-past-picks-v1",
     seenScenes: "critical-point-seen-scenes-v1",
     sideCases: "critical-point-side-cases-v1",
+    messageInbox: "critical-point-inbox-v1",
   });
   assert.equal(seenScenesModule.SEEN_SCENES_KEY, config.SEEN_SCENES_KEY, "the module hands on appConfig's key");
   assert.equal(pastPicksModule.PAST_PICKS_KEY, config.PAST_PICKS_KEY);
@@ -148,4 +149,16 @@ test("a copy's side marks are merged into this device's side record, which keeps
   globalThis.localStorage.clear();
   assert.deepEqual(applyDeviceRecords({ sideCases: { side01: { closedAt: null } } }), []);
   assert.equal(globalThis.localStorage.getItem(config.SIDE_CASES_KEY), null);
+});
+
+test("a copy's received messages are merged by id, read when either device read them", () => {
+  globalThis.localStorage.clear();
+  const entry = (n, read) => ({ id: `${n}-case01-messenger-0`, caseId: "case01", kind: "messenger", speaker: "한서윤", lineIndex: 0, from: "한서윤", line: `줄 ${n}`, receivedAt: n, read });
+  globalThis.localStorage.setItem(config.MESSAGE_INBOX_KEY, JSON.stringify({ v: 1, list: [entry(2, false), entry(1, true)] }));
+  const written = applyDeviceRecords({ messageInbox: { v: 1, list: [entry(3, false), entry(2, true)] } });
+  assert.deepEqual(written, ["messageInbox"]);
+  const { list } = JSON.parse(globalThis.localStorage.getItem(config.MESSAGE_INBOX_KEY));
+  assert.deepEqual(list.map(({ receivedAt, read }) => [receivedAt, read]), [[3, false], [2, true], [1, true]]);
+  // The same copy again writes nothing.
+  assert.deepEqual(applyDeviceRecords({ messageInbox: { v: 1, list: [entry(3, false)] } }), []);
 });
