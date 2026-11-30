@@ -18,10 +18,12 @@ test("the multiplier thresholds stand at the heat the HUD prints them", () => {
 });
 
 test("only the rules on this table give a threshold", () => {
-  // Every rule, STRIKE held, a card that harms people, an audited case.
-  assert.deepEqual(ids(listHeatThresholds({ rules: ALL_RULES, win: { focusMode: "strike" }, audit: {}, card: harmed })), [
+  // Every rule, STRIKE held, a card that harms people, a case audited by the line of 40 (before RULES_MARK 9).
+  assert.deepEqual(ids(listHeatThresholds({ rules: ALL_RULES, win: { focusMode: "strike" }, audit: { count: 1 }, card: harmed })), [
     `audit@${AUDIT_HEAT}`, "harmHalf@55", "harmQuarter@66", "record@55", `strike@${STRIKE_HOT_GAUGE}`,
   ]);
+  // From RULES_MARK 9 the audit reads how smooth the cashes run (G35), no line of 40.
+  assert.ok(!ids(listHeatThresholds({ rules: ALL_RULES, win: {}, audit: { smooth: 0.4, band: [30, 50] } })).some((id) => id.startsWith("audit")));
   // No harm on the card, no audit, another stance: the record alone.
   assert.deepEqual(ids(listHeatThresholds({ rules: ALL_RULES, win: { focusMode: "steady" } })), ["record@55"]);
   // A story season keeps the half harm only (G48); a practice table has no record or harm.
@@ -42,6 +44,7 @@ test("the next threshold is the nearest ahead, with every rule standing at it", 
   assert.deepEqual(next.ids.sort(), ["harmHalf", "record"]);
   assert.equal(next.gap, 14);
   assert.equal(next.inReach, false);
+  assert.equal(next.sure, false);
   assert.match(next.short, /·/);
   assert.match(next.long, / · /);
   // A heat rule has no multiplier; STRIKE keeps its name in every language.
@@ -50,8 +53,16 @@ test("the next threshold is the nearest ahead, with every rule standing at it", 
   assert.equal(strike.multiplier, null);
   assert.equal(strike.short, "STRIKE");
   assert.equal(strike.inReach, true);
-  // Standing on a threshold is past it; nothing ahead is null.
+  assert.equal(strike.sure, false);
+  assert.equal(readNextHeatThreshold({ gauge: 56, nextLow: 60, nextHigh: 64, ...table }).sure, true);
+  // Standing on a threshold is past it, read as the rule reads it: the audit's
+  // rounded heat (39.5 is 40), the multiplier as printed (×32 from 54.98).
   assert.equal(readNextHeatThreshold({ gauge: 40, ...table }).heat, 55);
+  assert.equal(readNextHeatThreshold({ gauge: 39.5, ...table }).heat, 55);
+  assert.equal(readNextHeatThreshold({ gauge: 39.4, ...table }).heat, AUDIT_HEAT);
+  assert.equal(readNextHeatThreshold({ gauge: 39.4, ...table }).gap, 1);
+  assert.equal(readNextHeatThreshold({ gauge: 54.98, ...table }).heat, STRIKE_HOT_GAUGE);
+  assert.equal(readNextHeatThreshold({ gauge: 50, nextLow: 54.98, ...table }).sure, true);
   assert.equal(readNextHeatThreshold({ gauge: 99, ...table }), null);
   assert.equal(readNextHeatThreshold({ gauge: 0, rules: new Set(), win: {}, run: { practice: true } }), null);
   // The next push's top read off the heat when not given.
@@ -76,17 +87,26 @@ test("LOCK's charge and the pulse's line", () => {
   assert.equal(readNextCharge({ rules: new Set(["lock"]), focus: 10 }), null);
   assert.deepEqual(readNextBeat({ rules: ALL_RULES, bpm: 96 }), { at: HOT_CASH_BPM, gap: HOT_CASH_BPM - 96 });
   assert.deepEqual(readNextBeat({ rules: ALL_RULES, bpm: 130 }), { at: HOT_CASH_BPM, gap: 0 });
+  // The pulse on screen may be raised by a late clock; the chain counts the beat without it.
+  assert.deepEqual(readNextBeat({ rules: ALL_RULES, bpm: 130, cashBpm: 100 }), { at: HOT_CASH_BPM, gap: HOT_CASH_BPM - 100 });
+  assert.deepEqual(readNextBeat({ rules: ALL_RULES, bpm: 130, cashBpm: "x" }), { at: HOT_CASH_BPM, gap: HOT_CASH_BPM });
   assert.equal(readNextBeat({ rules: ALL_RULES, bpm: "—" }), null);
   assert.equal(readNextBeat({ rules: new Set([...ALL_RULES, BEFORE_TWELVE_RULE]), bpm: 90 }), null);
   assert.equal(readNextBeat({ rules: new Set(), bpm: 90 }), null);
 });
 
 test("the stage reads all three at once, and nothing off a closed table", () => {
-  const table = { rules: ALL_RULES, win: { focus: 10, focusMode: "steady" }, gauge: 30, nextHigh: 45, audit: {}, bpm: 90 };
+  const win = { focus: 10, focusMode: "steady", wall: 90, gauge: 30 };
+  const table = { rules: ALL_RULES, win, gauge: 30, nextLow: 37, nextHigh: 45, audit: { count: 0 }, bpm: 150 };
   const all = readThresholds({ live: true, lockOn: true, sedated: false, ...table });
   assert.equal(all.heat.heat, AUDIT_HEAT);
+  assert.equal(all.heat.inReach, true);
+  assert.equal(all.heat.sure, false);
   assert.deepEqual(all.charge, { at: STANCE_CHARGE, gap: STANCE_CHARGE - 10 });
-  assert.deepEqual(all.beat, { at: HOT_CASH_BPM, gap: HOT_CASH_BPM - 90 });
+  // The beat a cash would count at, far from the wall: under 110 whatever the screen's 150.
+  assert.equal(all.beat.at, HOT_CASH_BPM);
+  assert.ok(all.beat.gap > 0);
+  assert.deepEqual(readThresholds({ live: true, auto: true, ...table }), { heat: null, charge: null, beat: null });
   const quiet = readThresholds({ live: true, lockOn: false, sedated: true, ...table });
   assert.equal(quiet.charge, null);
   assert.equal(quiet.beat, null);

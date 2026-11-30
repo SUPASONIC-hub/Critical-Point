@@ -267,11 +267,12 @@ const BUDGETS = {
   // the HUD's audit warning in words (`auditWarn`), and G10's mark where a rule pulled the band from (`gauge-pulled`).
   // 886 -> 898 lines, 76 -> 79 names on 2026-11-26 (story-g43, measured): G43, a story table other than the case's
   // 결재 판 cashed at heat 70 once its card is picked (storyAutoCash.js `stake`), and the setting that plays them all.
-  // 898 -> 904 lines, 79 -> 81 names on 2026-11-30 (g9f-hud, 9-f 3안, measured): the next threshold's tick
+  // 898 -> 905 lines, 79 -> 81 names on 2026-11-30 (g9f-hud, 9-f 3안, measured): the next threshold's tick
   // and flag on the heat bar, the charge's tick on LOCK's bar and the pulse's line, read at once
-  // (nextThreshold.js readThresholds) and drawn through one namespace import (NextThreshold.jsx).
+  // (nextThreshold.js readThresholds, none on a story's auto-cashed table) and drawn through one
+  // namespace import (NextThreshold.jsx).
   "src/gauntlet/GauntletStage.jsx": {
-    lines: 904,
+    lines: 905,
     longestLine: 250,
     importedNames: 81,
     hooks: {},

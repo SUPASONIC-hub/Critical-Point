@@ -304,6 +304,7 @@ export default {
     long: { chain: "OVERCLOCK 連鎖", record: "記録が開く", harmHalf: "人の被害 1/2", harmQuarter: "人の被害 1/4", audit: "監査 1件", strike: "STRIKE 上限が上がる" },
     gap: "あと {gap}",
     reach: "押せば越える",
+    reachMaybe: "押せば越えうる",
     spoken: "次の境目は熱 {heat}: {what}、あと {gap}",
   },
 };

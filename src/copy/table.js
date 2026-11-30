@@ -320,6 +320,7 @@ const tableCopy = {
     long: { chain: "OVERCLOCK 연쇄", record: "기록 열림", harmHalf: "사람 피해 1/2", harmQuarter: "사람 피해 1/4", audit: "감사 1건", strike: "STRIKE 상한 올라감" },
     gap: "{gap} 남음",
     reach: "밀면 넘음",
+    reachMaybe: "밀면 넘을 수 있음",
     spoken: "다음 문턱 열기 {heat}: {what}, {gap} 남음",
   },
 };

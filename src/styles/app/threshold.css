@@ -1,6 +1,7 @@
 /* 9-f 「다음 문턱」 (NextThreshold.jsx): one tick at the nearest threshold the
-   table's rules read, amber; solid red once the next push reaches it. The
-   flag hangs in a row of its own under the track, never past its ends. */
+   table's rules read, amber; dashed red once the next push may reach it,
+   solid red once it surely does. The flag hangs in a row of its own under
+   the track, never past its ends. */
 .gx-th-tick {
   position: absolute;
   inset: 0 auto 0 0;
@@ -8,6 +9,10 @@
   margin-left: -1px;
   border-left: 2px dashed var(--c-amber);
   pointer-events: none;
+}
+
+.gx-th-tick.is-maybe {
+  border-left-color: var(--c-danger-81);
 }
 
 .gx-th-tick.is-reach {
@@ -36,6 +41,11 @@
 .gx-th-flag b {
   font-weight: 900;
   font-variant-numeric: tabular-nums;
+}
+
+.gx-th-flag.is-maybe {
+  border-color: var(--c-danger-81);
+  color: var(--c-danger-81);
 }
 
 .gx-th-flag.is-reach {

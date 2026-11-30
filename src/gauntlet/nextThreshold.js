@@ -1,4 +1,4 @@
-import { getMultiplier, GAUGE_MAX, STANCE_CHARGE } from "./gauntletEngine.js";
+import { getHeartbeatBpm, getMultiplier, GAUGE_MAX, STANCE_CHARGE } from "./gauntletEngine.js";
 import { AUDIT_HEAT } from "./auditRisk.js";
 import {
   CLUE_CASH_MULTIPLIER,
@@ -9,6 +9,7 @@ import {
   isMarkTwelveOn,
   isNextOn,
   quartersSkilledHarm,
+  readCashBpm,
   SKILL_HARM_MULTIPLIER,
   SKILL_HARM_QUARTER,
   STRIKE_HOT_GAUGE,
@@ -53,28 +54,33 @@ export function listHeatThresholds({ rules, run = null, win, audit = null, card 
   const out = [];
   const story = run?.story === true;
   const practice = Boolean(run?.practice);
-  const byMultiplier = (id, multiplier) => out.push({ id, heat: heatForMultiplier(multiplier), multiplier });
+  // Each says when the rule counts a heat as reached, as the rule reads it: the multiplier as printed, the audit's rounded heat, STRIKE's raw one.
+  const byMultiplier = (id, multiplier) => out.push({ id, heat: heatForMultiplier(multiplier), multiplier, reached: (gauge) => getMultiplier(gauge) >= multiplier });
   if (rules?.has?.("overclock") && !isMarkTwelveOn(rules)) byMultiplier("chain", getHotCashMultiplier(rules));
   if (!practice && isMarkElevenOn()) byMultiplier("record", CLUE_CASH_MULTIPLIER);
   if (!practice && isMarkThirteenOn() && (Number(card?.effect?.humanCost) || 0) > 0) {
     byMultiplier("harmHalf", SKILL_HARM_MULTIPLIER);
     if (quartersSkilledHarm(undefined, story)) byMultiplier("harmQuarter", SKILL_HARM_QUARTER);
   }
-  if (audit) out.push({ id: "audit", heat: AUDIT_HEAT, multiplier: null });
+  // The audit's line of 40 only before RULES_MARK 9 (G35 counts how smooth the cashes run instead: tableMeters.js `auditBand`).
+  if (audit && audit.smooth === undefined) out.push({ id: "audit", heat: AUDIT_HEAT, multiplier: null, reached: (gauge) => Math.round(gauge) >= AUDIT_HEAT });
   if (isNextOn(rules) && rules?.has?.("lock") && rules?.has?.("stance") && win?.focusMode === "strike") {
-    out.push({ id: "strike", heat: STRIKE_HOT_GAUGE, multiplier: null });
+    out.push({ id: "strike", heat: STRIKE_HOT_GAUGE, multiplier: null, reached: (gauge) => gauge >= STRIKE_HOT_GAUGE });
   }
   return out;
 }
 
 /**
- * The next threshold ahead of the heat now: the lowest heat over `gauge`,
- * with every rule that stands at it (`ids`, the record and the half harm both
- * sit at ×32). `gap` is the heat still to climb, `inReach` whether the next
- * push's top (`nextHigh`) reaches it. null when none is ahead.
+ * The next threshold ahead of the heat now: the lowest one the rules do not
+ * yet count as reached at `gauge`, with every rule that stands at it (`ids`,
+ * the record and the half harm both sit at ×32). `gap` is the heat still to
+ * climb (1 at least), `inReach` whether the next push's top (`nextHigh`)
+ * reaches it, `sure` whether its least step (`nextLow`) does. null when none
+ * is ahead.
  */
-export function readNextHeatThreshold({ gauge, nextHigh = gauge, ...table }) {
-  const ahead = listHeatThresholds(table).filter((item) => item.heat > (Number(gauge) || 0));
+export function readNextHeatThreshold({ gauge, nextLow = gauge, nextHigh = nextLow, ...table }) {
+  const now = Number(gauge) || 0;
+  const ahead = listHeatThresholds(table).filter((item) => !item.reached(now));
   if (!ahead.length) return null;
   const heat = Math.min(...ahead.map((item) => item.heat));
   const at = ahead.filter((item) => item.heat === heat);
@@ -85,8 +91,9 @@ export function readNextHeatThreshold({ gauge, nextHigh = gauge, ...table }) {
     heat,
     multiplier,
     ids,
-    gap: Math.max(0, Math.ceil(heat - (Number(gauge) || 0))),
-    inReach: (Number(nextHigh) || 0) >= heat,
+    gap: Math.max(1, Math.ceil(heat - now)),
+    inReach: at.some((item) => item.reached(Number(nextHigh) || 0)),
+    sure: at.some((item) => item.reached(Number(nextLow) || 0)),
     // STRIKE is the stance's name in every language.
     short: ids.map((id) => (id === "strike" ? "STRIKE" : words.short[id])).join("·"),
     long: ids.map((id) => words.long[id]).join(" · "),
@@ -100,10 +107,16 @@ export function readNextCharge({ rules, focus }) {
   return now < STANCE_CHARGE ? { at: STANCE_CHARGE, gap: Math.ceil(STANCE_CHARGE - now) } : null;
 }
 
-/** The chain's heartbeat (RULES_MARK 12) ahead of the pulse, or null when the chain reads a multiplier or is not on. */
-export function readNextBeat({ rules, bpm }) {
+/**
+ * The chain's heartbeat (RULES_MARK 12) ahead of the pulse, or null when the
+ * chain reads a multiplier or is not on. `bpm` is the pulse on screen, which
+ * the clock's late rise lifts; the chain hears the beat without it
+ * (`readCashBpm`), so the gap is read off `cashBpm`, the beat a cash now
+ * would be counted at.
+ */
+export function readNextBeat({ rules, bpm, cashBpm = bpm }) {
   if (!rules?.has?.("overclock") || !isMarkTwelveOn(rules) || typeof bpm !== "number") return null;
-  return bpm < HOT_CASH_BPM ? { at: HOT_CASH_BPM, gap: HOT_CASH_BPM - bpm } : { at: HOT_CASH_BPM, gap: 0 };
+  return { at: HOT_CASH_BPM, gap: Math.max(0, HOT_CASH_BPM - (Number(cashBpm) || 0)) };
 }
 
 /**
@@ -123,14 +136,15 @@ export function flagAnchor(heat) {
 /**
  * The three the table draws, read at once for the stage (GauntletStage.jsx):
  * `heat` on the heat bar, `charge` on LOCK's bar, `beat` after the pulse.
- * Nothing on a table that is not live, no charge without LOCK, no beat under
- * a sedative (the pulse reads a word there).
+ * Nothing on a table that is not live or that the story cashes for the player
+ * (`auto`, storyAutoCash.js: no push is the player's there), no charge without
+ * LOCK, no beat under a sedative (the pulse reads a word there).
  */
-export function readThresholds({ live, lockOn, sedated, gauge, nextHigh, rules, run, win, audit, card, bpm }) {
-  if (!live) return { heat: null, charge: null, beat: null };
+export function readThresholds({ live, auto = false, lockOn, sedated, gauge, nextLow, nextHigh, rules, run, win, audit, card, bpm }) {
+  if (!live || auto) return { heat: null, charge: null, beat: null };
   return {
-    heat: readNextHeatThreshold({ gauge, nextHigh, rules, run, win, audit, card }),
+    heat: readNextHeatThreshold({ gauge, nextLow, nextHigh, rules, run, win, audit, card }),
     charge: lockOn ? readNextCharge({ rules, focus: win?.focus }) : null,
-    beat: sedated ? null : readNextBeat({ rules, bpm }),
+    beat: sedated ? null : readNextBeat({ rules, bpm, cashBpm: readCashBpm(gauge, win, getHeartbeatBpm) }),
   };
 }
