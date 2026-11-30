@@ -267,10 +267,12 @@ const BUDGETS = {
   // the HUD's audit warning in words (`auditWarn`), and G10's mark where a rule pulled the band from (`gauge-pulled`).
   // 886 -> 898 lines, 76 -> 79 names on 2026-11-26 (story-g43, measured): G43, a story table other than the case's
   // 결재 판 cashed at heat 70 once its card is picked (storyAutoCash.js `stake`), and the setting that plays them all.
+  // 79 -> 80 names on 2026-11-30 (pc-ux-1130, measured): the hand's key line moved out to
+  // HandKeyLine.jsx (I, S, Shift+P and a held Enter named), one import for the lines it took.
   "src/gauntlet/GauntletStage.jsx": {
     lines: 898,
     longestLine: 250,
-    importedNames: 79,
+    importedNames: 80,
     hooks: {},
   },
 };

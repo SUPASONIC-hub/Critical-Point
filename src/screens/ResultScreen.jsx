@@ -151,7 +151,7 @@ export function ResultScreen({ view, renderers, sceneTitleRef: titleRef, shortcu
                   onClick={() => setShowErrorLog(true)}
                 >
                   <TriangleExclamationPoint size={16} />
-                  에러 로그
+                  {resultCopy.errorLog}
                 </button>
               )}
               <button className="ghost" type="button" data-testid="export-play-log" onClick={() => exportPlaytestLog()}>
@@ -164,12 +164,12 @@ export function ResultScreen({ view, renderers, sceneTitleRef: titleRef, shortcu
                   type="button"
                   data-testid="export-diagnostic-log"
                   onClick={() => {
-                    if (typeof globalThis.confirm === "function" && !globalThis.confirm("진단 로그에는 원문 선택 로그, 피드백 원문, 에러 stack, DOM 스냅샷, 복구 슬롯이 포함됩니다. 내보낼까요?")) return;
+                    if (typeof globalThis.confirm === "function" && !globalThis.confirm(resultCopy.diagnosticConfirm)) return;
                     exportPlaytestLog({ includeDiagnostics: true });
                   }}
                 >
                   <Download size={16} />
-                  진단 로그
+                  {resultCopy.diagnosticLog}
                 </button>
               )}
               {/* 초기화, the name the play header gives the same season wipe; not
