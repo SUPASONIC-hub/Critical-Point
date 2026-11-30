@@ -53,7 +53,8 @@ import { normalizePaid } from "./settlementPay.js";
 import { CASE_RULES_ON, caseRuleFor } from "./caseRules.js";
 import { LATE_BILL_CHIPS, LATE_BILL_KEEP, MERGER_EIGHT, PASSED_DOWN_HARM, readSignWay, SIGN_LAST_CASE, SIGN_NAME_CHIPS, SIGN_NAME_WALL, SIGN_NAME_WALL_HIGH, SIGN_NAME_WALL_LOW, SIGN_WAYS, TRAINED_ABOVE, TRAINED_BELOW, TRAINED_MIN_WIDTH, twistHasDevice } from "./actTwists.js";
 import { COLD_BLOOD_WALL, listRefinable, NEXT_REROLL_COST, readRelicBoost, REFINE_COST, RELIC_BOOST_CAP } from "./relicsNext.js";
-import { BEFORE_EIGHT_RULE, BEFORE_SEVEN_RULE, COIN_GAIN_KEYS, COIN_GAIN_WEIGHT, getHotCashMultiplier, HOT_CASH_BPM, isHotCash, isMarkNineOn, isMarkTwelveOn, readEdgeCash, withEdgeBonus, BREATH_GAUGE, BREATH_HOT_FROM, BREATH_HOT_GAUGE, BREATH_HOT_WALL, BREATH_SECONDS, BREATH_WALL, CHARGE_LEAK_GRACE, CHARGE_LEAK_STEP, EIGHT_RULE, isMarkEightOn, isRefineOn, isOpeningCase, METRONOME_HOLD, OPEN_BIG_CHIPS, OPEN_BIG_WALL, OPEN_WAYS, trialByDefault, EXPOSURE_HEAT, EXPOSE_CARRY_CHIPS, getCatchChance, getExposure, isMarkSevenOn, isNextOn, narrowTrustAt, NEXT_RULE, OLD_RULE, scoutTrustAt, SEVEN_RULE, SIGN_CHIPS, SIGN_MARK, STEADY_NEXT, STRIKE_HOT_CAP, STRIKE_HOT_GAUGE } from "./nextTableRules.js";
+import { BEFORE_EIGHT_RULE, BEFORE_SEVEN_RULE, COIN_GAIN_KEYS, COIN_GAIN_WEIGHT, getHotCashMultiplier, HOT_CASH_BPM, isHotCash, isMarkNineOn, isMarkTwelveOn, readEdgeCash, withEdgeBonus, BREATH_GAUGE, BREATH_HOT_FROM, BREATH_HOT_GAUGE, BREATH_HOT_WALL, BREATH_SECONDS, BREATH_WALL, CHARGE_LEAK_GRACE, CHARGE_LEAK_STEP, EIGHT_RULE, isMarkEightOn, isRefineOn, isOpeningCase, METRONOME_HOLD, OPEN_BIG_CHIPS, OPEN_BIG_WALL, OPEN_WAYS, trialByDefault, EXPOSURE_HEAT, getCatchChance, getExposure, isMarkSevenOn, isNextOn, narrowTrustAt, NEXT_RULE, OLD_RULE, scoutTrustAt, SEVEN_RULE, SIGN_CHIPS, SIGN_MARK, STEADY_NEXT, STRIKE_HOT_GAUGE } from "./nextTableRules.js";
+import { getExposeCarry, getSteadyLine, getStrikeHotCap, isMarkSixteenOn, STEADY_LINE_SIXTEEN } from "./nextTableRules.js";
 import { CASCADE_MUTATION, CASCADE_MUTATION_TOP, describeLinkMade, getLinkShift, normalizeLinks } from "./cascadeRisk.js";
 import mutationsCopy from "../copy/mutations.js";
 import runLines from "../copy/runLines.js";
@@ -505,17 +506,18 @@ export const LOCK_CAP = 1.5;
  * the pot that window's player saw does not shrink; every other window holds
  * none.
  */
-export function getHandBonus(groove, focus, mode = "strike", streak = 0, { next = false, gauge = 0 } = {}) {
+export function getHandBonus(groove, focus, mode = "strike", streak = 0, { next = false, gauge = 0, rules = undefined } = {}) {
   const logic = Math.max(getLogicBonus(streak), getGrooveBonus(groove));
-  return round2(Math.min(HAND_CAP, Math.max(logic, Math.min(getLockCap(mode, gauge, next), logic * getFocusBonus(focus, mode, next).pot))));
+  return round2(Math.min(HAND_CAP, Math.max(logic, Math.min(getLockCap(mode, gauge, next, rules), logic * getFocusBonus(focus, mode, next).pot))));
 }
 
 /**
  * How far LOCK may lift a pot: LOCK_CAP, and under the next rules (G3) STRIKE
- * cashed at STRIKE_HOT_GAUGE or hotter may lift it to STRIKE_HOT_CAP.
+ * cashed at STRIKE_HOT_GAUGE or hotter may lift it to STRIKE_HOT_CAP
+ * (×1.6 from RULES_MARK 16, G53: nextTableRules.js `getStrikeHotCap` under `rules`).
  */
-export function getLockCap(mode, gauge = 0, next = false) {
-  return next && normalizeFocusMode(mode) === "strike" && (Number(gauge) || 0) >= STRIKE_HOT_GAUGE ? STRIKE_HOT_CAP : LOCK_CAP;
+export function getLockCap(mode, gauge = 0, next = false, rules = undefined) {
+  return next && normalizeFocusMode(mode) === "strike" && (Number(gauge) || 0) >= STRIKE_HOT_GAUGE ? getStrikeHotCap(rules) : LOCK_CAP;
 }
 
 /** G3: the streak a board is dealt with already fills LOCK's cap, so LOCK is shut on it (a rule, not a display). */
@@ -1396,6 +1398,10 @@ function mutation(id, fixed, values = {}) {
   });
 }
 
+/** STEADY LINE's card before RULES_MARK 16 and from it (G52, nextTableRules.js `getSteadyLine`). */
+const STEADY_LINE_MUTATION = mutation("steadyLine", { label: "STEADY LINE" }, { cool: STEADY_LINE_COOL, seconds: STEADY_LINE_SECONDS, wall: STEADY_LINE_WALL });
+const STEADY_LINE_MUTATION_SIXTEEN = mutation("steadyLine", { label: "STEADY LINE" }, { ...STEADY_LINE_SIXTEEN, seconds: STEADY_LINE_SECONDS });
+
 export const MUTATIONS = Object.freeze({
   blackout: mutation("blackout", { penalty: true, label: "BLACKOUT" }, { wall: BLACKOUT_WALL_SHIFT }),
   aftershock: mutation("aftershock", { penalty: true, label: "AFTERSHOCK" }, { start: AFTERSHOCK_START }),
@@ -1411,9 +1417,10 @@ export const MUTATIONS = Object.freeze({
   fracture: mutation("fracture", { penalty: true, label: "FRACTURE" }, { rate: FRACTURE_RATE }),
   reboot: mutation("reboot", { label: "REBOOT" }),
   strikeWake: mutation("strikeWake", { label: "STRIKE WAKE" }, { chips: STRIKE_WAKE_CHIPS }),
-  steadyLine: mutation("steadyLine", { label: "STEADY LINE" }, {
-    cool: STEADY_LINE_COOL, seconds: STEADY_LINE_SECONDS, wall: STEADY_LINE_WALL,
-  }),
+  // G52 (RULES_MARK 16): the card reads this page's STEADY LINE (12 cooler, the wall 2 further).
+  get steadyLine() {
+    return isMarkSixteenOn() ? STEADY_LINE_MUTATION_SIXTEEN : STEADY_LINE_MUTATION;
+  },
   exposedHand: mutation("exposedHand", { label: "EXPOSED HAND" }),
   strikeMastery: mutation("strikeMastery", { label: "STRIKE MASTERY" }),
   steadyMastery: mutation("steadyMastery", { label: "STEADY MASTERY" }),
@@ -1938,10 +1945,12 @@ function applyFocusCarry(schema, { outcome, focusMode = "strike", focusCharge = 
     next.stepMax += 3;
     addMutation("strikeWake");
   } else if (focusMode === "steady") {
-    next.startGauge = Math.max(0, next.startGauge - STEADY_LINE_COOL);
+    // G52 (RULES_MARK 16): 12 cooler and the wall 2 further (nextTableRules.js `getSteadyLine`).
+    const line = getSteadyLine(rules);
+    next.startGauge = Math.max(0, next.startGauge - line.cool);
     next.seconds += STEADY_LINE_SECONDS;
-    next.wallMin += STEADY_LINE_WALL;
-    next.wallMax += STEADY_LINE_WALL;
+    next.wallMin += line.wall;
+    next.wallMax += line.wall;
     addMutation("steadyLine");
   } else if (focusMode === "expose") {
     // Only a cash carries a stance, and a cash never deals BLACKOUT, so the
@@ -1951,7 +1960,8 @@ function applyFocusCarry(schema, { outcome, focusMode = "strike", focusCharge = 
     next.chipsScale = Math.max(next.chipsScale, BASE_SCHEMA.chipsScale);
     next.mutations = next.mutations.filter((id) => id !== "coldFeet");
     // G3 (the next rules): EXPOSE's carry pays too, a little under STRIKE WAKE and with no wider push.
-    if (isNextOn(rules)) next.chipsScale *= EXPOSE_CARRY_CHIPS;
+    // G55 (RULES_MARK 16): ×1.35 (nextTableRules.js `getExposeCarry`).
+    if (isNextOn(rules)) next.chipsScale *= getExposeCarry(rules);
     addMutation("exposedHand");
   }
   return next;
@@ -2234,7 +2244,7 @@ export function resolveWindow({ run, window: closedWindow, card, forced, offered
   // What the hand earned before LOCK: the streak this card made (or the groove
   // a window put down before 2026-10-10 still holds, see `getHandBonus`).
   const paidStreak = logicOn ? streak.logic.streak : 0;
-  const handRule = { next, gauge };
+  const handRule = { next, gauge, rules };
   const earnedBonus = outcome === "cash" ? getHandBonus(reachedGroove, 0, focusMode, paidStreak, handRule) : 1;
   const handBonus = outcome === "cash" ? getHandBonus(reachedGroove, focusCharge, focusMode, paidStreak, handRule) : 1;
   // Practice builds no mastery, so it cannot be repeated into a stance relic either.
@@ -2674,7 +2684,12 @@ export function createTableRecord(log = []) {
 }
 
 /**
- * The mark of a case closed at the table of RULES_MARK 14 (G50 and G51 of the
+ * The mark of a case closed at the table of RULES_MARK 16 (G52 to G55 of the
+ * eighth gameplay notes: STEADY LINE 12 cooler with the wall 2 further,
+ * STRIKE's hot cap ×1.6, ENCORE ×1.12, EXPOSED HAND ×1.35; nextTableRules.js `isMarkSixteenOn`
+ * plays them for a row marked 16 or later only). 15 was G48 and G49 of the
+ * seventh notes (a quarter of the 사람 피해 at ×64, the risk's 사람 피해 at
+ * 0.35; `isMarkFifteenOn`). 14 was G50 and G51 of the
  * seventh gameplay notes, the user's 「전부 1」 of 2026-11-27: the finale's
  * answer weighs 6, FRONT PAGE pays ×1.12; nextTableRules.js `isMarkFourteenOn`
  * plays them for a row marked 14 or later only). 13 was G44, G45 and G47 of
@@ -2722,7 +2737,7 @@ export function createTableRecord(log = []) {
  * ranking only (src/state/useLocalRanking.js).
  */
 export const RULES_MARK_KEY = "tableRules";
-export const RULES_MARK = 15;
+export const RULES_MARK = 16;
 
 export function createRunSummary(run) {
   const state = normalizeRunState(run);

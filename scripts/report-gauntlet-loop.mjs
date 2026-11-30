@@ -22,7 +22,7 @@ import {
   stampCaseOpen,
 } from "../src/gauntlet/gauntletEngine.js";
 import { getLogicDirection, getLogicType, LOGIC_DIRECTIONS, LOGIC_EVEN } from "../src/gauntlet/logicStreak.js";
-import { COIN_GAIN_WEIGHT, getHotCashMultiplier, HOT_CASH_BPM, isMarkFourteenOn, isMarkNineOn, isMarkTenOn, isMarkTwelveOn, isNextOn, withMarkNine, withMarkSeven } from "../src/gauntlet/nextTableRules.js";
+import { COIN_GAIN_WEIGHT, getHotCashMultiplier, HOT_CASH_BPM, isMarkFourteenOn, isMarkNineOn, isMarkSixteenOn, isMarkTenOn, isMarkTwelveOn, isNextOn, withMarkNine, withMarkSeven } from "../src/gauntlet/nextTableRules.js";
 import { RELIC_BOOSTS } from "../src/gauntlet/relicsNext.js";
 import { DEFAULT_RELIC_POOL, RELIC_EXTRA_COST, RELIC_IDS, RELIC_SLOTS, RELICS } from "../src/gauntlet/relics.js";
 import { SCOUT_NARROW_TRUST, SCOUT_TRUST, SEAL_BREAK_GAUGE } from "../src/gauntlet/tableRules.js";
@@ -104,7 +104,9 @@ const RELIC_LIFT_CAP = 1.35;
  * this from 12; 11 and before keep RELIC_LIFT_CAP. The draft's and the stances' caps stay.
  */
 const RELIC_LIFT_CAP_TWELVE = 1.4;
-const RELIC_ONE_CAP = isMarkTwelveOn() ? RELIC_LIFT_CAP_TWELVE : RELIC_LIFT_CAP;
+// G54 (RULES_MARK 16, 게임성 8차): ENCORE ×1.15 -> ×1.12 lifts the streak hands ×1.322 at most (check:pressure 11-27,
+// the hand that switches on a rise 33,133 -> 43,792), so from 16 a single tool is held at RELIC_LIFT_CAP again.
+const RELIC_ONE_CAP = isMarkTwelveOn() && !isMarkSixteenOn() ? RELIC_LIFT_CAP_TWELVE : RELIC_LIFT_CAP;
 /**
  * G51 (RULES_MARK 14): FRONT PAGE ×1.2 -> ×1.12 lifts the listening hand 31.2% (spread ×1.290, check:pressure 11-27), so
  * from 14 the listening hand's single tool is held at RELIC_LIFT_CAP again. The streak hands' ENCORE stays at RELIC_ONE_CAP:
@@ -540,7 +542,9 @@ const COIN_SCALE = getCardChips(card) / getCardChips(card, BASE_SCHEMA, withMark
 // (check:pressure 11-26: strike 41,834, steady 40,204, expose 39,879 against 56,086 / 54,352 / 54,729 at 9).
 // G46 (RULES_MARK 12, the user's (1) of 2026-11-27): the chain from heartbeat 110 pays the listening hand again
 // (21,185 -> 24,657 at < 110), and LOCK on the beat with it (check:pressure 11-27: strike 43,398, steady 51,104, expose 46,762).
-const LOCK_ON_THE_BEAT = isMarkTwelveOn() ? { strike: 43398, steady: 51104, expose: 46762 } : isMarkTenOn() ? { strike: 41834, steady: 40204, expose: 39879 } : Object.fromEntries(Object.entries(NEXT_ON ? { strike: 49053, steady: 47968, expose: 46633 } : { strike: 43849, steady: 43633, expose: 36660 }).map(([mode, vault]) => [mode, Math.round(vault * COIN_SCALE)]));
+// G52·G53·G55 (RULES_MARK 16, 게임성 8차): STEADY LINE's wall 2, STRIKE's hot cap ×1.6 and EXPOSED HAND ×1.35 move the three
+// (check:pressure 11-30: strike 44,539, steady 48,143, expose 48,236).
+const LOCK_ON_THE_BEAT = isMarkSixteenOn() ? { strike: 44539, steady: 48143, expose: 48236 } : isMarkTwelveOn() ? { strike: 43398, steady: 51104, expose: 46762 } : isMarkTenOn() ? { strike: 41834, steady: 40204, expose: 39879 } : Object.fromEntries(Object.entries(NEXT_ON ? { strike: 49053, steady: 47968, expose: 46633 } : { strike: 43849, steady: 43633, expose: 36660 }).map(([mode, vault]) => [mode, Math.round(vault * COIN_SCALE)]));
 /**
  * A LOCK hand against the bare hand that sees the wall: never more under the
  * old rules. Under the next ones STRIKE's hot cap and EXPOSE's carry are paid
@@ -1403,9 +1407,14 @@ if (NEXT_ON) {
   // G46 (RULES_MARK 12, the user's (1) of 2026-11-27): the heartbeat's chain lifts STEADY's listening hand most
   // (check:pressure 11-27: strike 42,903, steady 50,490, expose 47,043, 15.0% apart, EXPOSE best in no hand),
   // so from 12 the stances' bests are held within 16% and two of them best somewhere; 11 and before as they were.
-  const STANCE_SPREAD = isMarkTwelveOn() ? 0.16 : 0.1;
+  // G52·G53 (RULES_MARK 16, 게임성 8차): STEADY LINE's wall 3 -> 2 (12 cooler) and STRIKE's hot cap ×1.6 put EXPOSE back
+  // as the best somewhere and G55 (EXPOSED HAND ×1.35) by a margin (check:pressure 11-30: strike 44,049, steady 46,998,
+  // expose 48,524, 9.2% apart; EXPOSE best for the listening hand and the hand that holds people), so 16 holds
+  // 11's 10% and all three stances again.
+  const looseStances = isMarkTwelveOn() && !isMarkSixteenOn();
+  const STANCE_SPREAD = looseStances ? 0.16 : 0.1;
   assert.ok(stanceLow >= stanceTop * (1 - STANCE_SPREAD), `G3: every stance's best should be within ${Math.round(STANCE_SPREAD * 100)}% of the others': ${JSON.stringify(stanceBest)}`);
-  if (isMarkTwelveOn()) assert.ok(winners.size >= 2, `G3: at least two stances should be the best in some hand: ${[...winners].join(", ")}`);
+  if (looseStances) assert.ok(winners.size >= 2, `G3: at least two stances should be the best in some hand: ${[...winners].join(", ")}`);
   else assert.deepEqual([...winners].sort(), [...FOCUS_MODES].sort(), `G3: every stance should be the best in at least one hand: ${[...winners].join(", ")}`);
   assert.ok(share(unpaid, charged) < 0.25, `G3: LOCK should rarely be charged where it adds nothing: ${pct(share(unpaid, charged))}`);
   // G6

@@ -13,7 +13,7 @@
  * Pure: the engine hands in what the window was (`resolveWindow`) and reads the
  * product back. The numbers are the cards' own (src/copy/relics.js `next`).
  */
-import { FRONT_PAGE_BOOST_FOURTEEN, isMarkFourteenOn } from "./nextTableRules.js";
+import { ENCORE_BOOST_SIXTEEN, FRONT_PAGE_BOOST_FOURTEEN, isMarkFourteenOn, isMarkSixteenOn } from "./nextTableRules.js";
 
 /** AUDIT CONTACT: a cash under this heat, with at least one push, pays `boost`. */
 export const LOW_CASH_HEAT = 50;
@@ -60,9 +60,11 @@ export const RELIC_BOOSTS = Object.freeze({
  */
 export const RELIC_BOOST_CAP = 1.6;
 
-/** One tool's boost under `rules`: RELIC_BOOSTS', but FRONT PAGE's FRONT_PAGE_BOOST_FOURTEEN from RULES_MARK 14 (G51). */
+/** One tool's boost under `rules`: RELIC_BOOSTS', but FRONT PAGE's FRONT_PAGE_BOOST_FOURTEEN from RULES_MARK 14 (G51) and ENCORE's ENCORE_BOOST_SIXTEEN from 16 (G54). */
 export function getRelicBoost(id, rules) {
-  return id === "frontPage" && isMarkFourteenOn(rules) ? FRONT_PAGE_BOOST_FOURTEEN : RELIC_BOOSTS[id].boost;
+  if (id === "frontPage" && isMarkFourteenOn(rules)) return FRONT_PAGE_BOOST_FOURTEEN;
+  if (id === "encore" && isMarkSixteenOn(rules)) return ENCORE_BOOST_SIXTEEN;
+  return RELIC_BOOSTS[id].boost;
 }
 
 /**

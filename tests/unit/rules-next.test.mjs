@@ -42,6 +42,7 @@ import {
   STRIKE_HOT_CAP,
   STRIKE_HOT_GAUGE,
   wantsNextRules,
+  withMarkSixteen,
   withNextRules,
 } from "../../src/gauntlet/nextTableRules.js";
 import { RULES_NEXT_DEFAULT, rulesNextOn } from "../../src/gauntlet/rulesNext.js";
@@ -132,7 +133,8 @@ test("G2: the case's second looks climb in price, and the settle bills the price
 });
 
 test("G3: LOCK is shut where the carried streak fills its cap, STRIKE pays more hot, EXPOSE adds no audit mark", () => {
-  assert.equal(getLockCap("strike", STRIKE_HOT_GAUGE, true), STRIKE_HOT_CAP);
+  // STRIKE_HOT_CAP before RULES_MARK 16, ×1.6 from it (G53, rules-mark16.test.mjs).
+  assert.equal(getLockCap("strike", STRIKE_HOT_GAUGE, true, withMarkSixteen(ALL_RULES, false)), STRIKE_HOT_CAP);
   assert.equal(getLockCap("strike", STRIKE_HOT_GAUGE - 1, true), LOCK_CAP);
   assert.equal(getLockCap("steady", 90, true), LOCK_CAP);
   assert.equal(getLockCap("strike", 90, false), LOCK_CAP);
