@@ -25,7 +25,7 @@ import {
 } from "../../src/gauntlet/cascadeRisk.js";
 import { BASE_SCHEMA, buildNextSchema, describeMutations, FRACTURE_MIN_BURN, isPenaltyMutation, MUTATIONS, normalizeRunState, normalizeSchema, openCaseRun, resolveWindow, seededUnit } from "../../src/gauntlet/gauntletEngine.js";
 import { BLACKOUT_WALL_SHIFT } from "../../src/gauntlet/tableRules.js";
-import { ALL_RULES, introFor, MUTATION_RULES, rulesFor, UNLOCK_LADDER, UNLOCK_LADDER_SIXTEEN } from "../../src/gauntlet/tableUnlocks.js";
+import { ALL_RULES, introFor, MUTATION_RULES, rulesFor, UNLOCK_LADDER_SEVENTEEN, UNLOCK_LADDER_SIXTEEN } from "../../src/gauntlet/tableUnlocks.js";
 import { DEV_WEEK_RULE, devWeekEntry } from "../../src/gauntlet/weeklyCalendar.js";
 import { getWeekRule, pickSeasonWeekRule, WEEK_RULE_DEVICES, WEEKLY_RULES, weekRuleHasDevice, weekRuleOverlay } from "../../src/gauntlet/weeklyRules.js";
 
@@ -296,15 +296,15 @@ test("the links are a rule of the table from 사건 04 (RULES_MARK 17, 9-e; 사�
   assert.ok(!WEEK_RULE_DEVICES.includes("cascade"));
   assert.equal(weekRuleHasDevice("audit-cascade", "cascade"), false, "W47's stamp switches nothing now");
   assert.equal(getWeekRule("cascade"), null, "the cascade week is gone from the catalogue");
-  assert.equal(UNLOCK_LADDER.find((step) => step.adds.includes("cascade")).caseId, "case04");
+  assert.equal(UNLOCK_LADDER_SEVENTEEN.find((step) => step.adds.includes("cascade")).caseId, "case04");
   assert.equal(UNLOCK_LADDER_SIXTEEN.find((step) => step.adds.includes("cascade")).caseId, "case03", "a season begun before 17 keeps 사건 03");
-  assert.equal(rulesFor("case03").has("cascade"), false);
-  assert.ok(rulesFor("case04").has("cascade"));
+  assert.equal(rulesFor("case03", { seventeen: true }).has("cascade"), false);
+  assert.ok(rulesFor("case04", { seventeen: true }).has("cascade"));
   assert.ok(rulesFor("case03", { seventeen: false }).has("cascade"));
   assert.ok(rulesFor("prologue01", { veteran: true }).has("cascade"), "NEW GAME+ has them from the first case");
   assert.equal(MUTATION_RULES.cascade, "cascade", "CASCADE belongs to its rule");
   assert.equal(rulesFor("case01", { story: true }).has("cascade"), false, "story mode never has them");
-  assert.ok(introFor("case04").some((line) => line.includes("연결")), "사건 04 says they open");
+  assert.ok(introFor("case04", { seventeen: true }).some((line) => line.includes("연결")), "사건 04 says they open");
   assert.equal(introFor("prologue04").some((line) => line.includes("연결")), false);
   assert.equal(weekRuleOverlay("audit-cascade", BASE_SCHEMA), null, "W47 moved no number on the board");
 });
