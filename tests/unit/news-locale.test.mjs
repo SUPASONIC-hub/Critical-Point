@@ -63,9 +63,10 @@ test("splitKicker takes the bracketed tag off the front of a title", () => {
 });
 
 test("newsDate writes the day inside the world as each language does", () => {
-  assert.equal(newsDate("2025-06-02", "en"), "June 2, 2025");
-  assert.equal(newsDate("2025-06-02", "ja"), "2025年6月2日");
-  assert.equal(newsDate("2025-06-02", "ko"), null);
+  assert.equal(newsDate("2025-06-02", en), "June 2, 2025");
+  assert.equal(newsDate("2025-06-02", ja), "2025年6月2日");
+  assert.equal(newsDate("2025-06-02", null), null);
+  assert.equal(newsDate("2025-06-02", { date: "{monthName}/{day}" }), "6/2");
 });
 
 test("localizedFrontPage: an English front page with its kicker, section, date and the Korean original", () => {
@@ -80,7 +81,7 @@ test("localizedFrontPage: an English front page with its kicker, section, date a
     summary: en.articles["flowon-founder-interview"].summary,
     href: "/news/flowon-founder-interview.html",
     day: article.day,
-    date: newsDate(article.day, "en"),
+    date: "March 20, 2023",
     original: { href: "/news/flowon-founder-interview.html", lang: "ko", title: article.title },
   });
 });
@@ -129,6 +130,7 @@ test("localizedFrontPage falls back piece by piece inside a language's words: pa
   assert.equal(page.section, article.section);
   assert.equal(page.kicker, null);
   assert.equal(page.summary, "");
+  assert.equal(page.date, article.day);
 });
 
 test("loadNewsWords fetches English and Japanese, and nothing for Korean or an unknown language", async () => {

@@ -34,18 +34,18 @@ export function splitKicker(title) {
   return match ? { kicker: match[1].trim(), headline: match[2] } : { kicker: null, headline: String(title ?? "") };
 }
 
-const MONTHS = ["January", "February", "March", "April", "May", "June", "July", "August", "September", "October", "November", "December"];
-
 /**
- * The date inside the world (YYYY-MM-DD) as English or Japanese writes it:
- * `June 2, 2025`, `2025年6月2日`; null for any other language (the Korean
- * date is newsIndex.js `worldDate`, which `frontPageFor` hands back as `date`).
+ * The date inside the world (YYYY-MM-DD) as a language's words write it:
+ * `date` is a pattern of {year}, {month}, {monthName} (from `months`) and
+ * {day}, so `June 2, 2025` in English and the Japanese date live in the
+ * locale files, not here. Null without a pattern (the Korean date is
+ * newsIndex.js `worldDate`, which `frontPageFor` hands back as `date`).
  */
-export function newsDate(day, lang) {
+export function newsDate(day, words) {
+  if (typeof words?.date !== "string") return null;
   const [year, month, date] = String(day).split("-").map(Number);
-  if (lang === "en") return `${MONTHS[month - 1]} ${date}, ${year}`;
-  if (lang === "ja") return `${year}年${month}月${date}日`;
-  return null;
+  const parts = { year, month, day: date, monthName: words.months?.[month - 1] ?? month };
+  return words.date.replace(/\{(year|month|monthName|day)\}/g, (_, key) => String(parts[key]));
 }
 
 const slugOf = (article) => article?.slug ?? /^\/news\/([^/]+)\.html$/.exec(String(article?.href ?? ""))?.[1] ?? null;
@@ -90,7 +90,7 @@ export function localizedFrontPage(article, lang, words) {
     summary: entry.summary ?? "",
     href,
     day: article.day,
-    date: newsDate(article.day, lang),
+    date: newsDate(article.day, words) ?? article.date ?? article.day,
     original: { href, lang: "ko", title: article.title },
   };
 }

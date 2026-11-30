@@ -10,6 +10,8 @@
  */
 export default {
   paper: "The Evening Ledger",
+  date: "{monthName} {day}, {year}",
+  months: ["January", "February", "March", "April", "May", "June", "July", "August", "September", "October", "November", "December"],
   sections: {
     경제: "Economy",
     해설: "Explainer",

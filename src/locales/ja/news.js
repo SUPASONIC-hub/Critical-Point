@@ -10,6 +10,7 @@
  */
 export default {
   paper: "夕刊元帳",
+  date: "{year}年{month}月{day}日",
   sections: {
     경제: "経済",
     해설: "解説",
