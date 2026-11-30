@@ -418,7 +418,8 @@ const budgets = [
   // 42,425 / 17,575 -> 43,052 / 17,717 gameplay-g6a (G46, MARK 12) over gameplay-g5b 79c0d5d6: measured 43,048 / 17,713 in the e2e build on Windows, the plus 4; CI re-measures.
   // 43,052 / 17,717 -> 43,520 / 17,927 gameplay-g6b (G44 G45 G47, MARK 13) over gameplay-g6a: measured 43,516 / 17,923 in the e2e build on Windows, the plus 4; CI re-measures.
   // -> 43,601 / 17,937 gameplay-g7b (RULES_MARK 15: G48 G49, riskLogic.js reading MARK 15 from rulesSwitch.js, the quarter line in three languages) over gameplay-g7a: measured 43,597 / 17,933 in the e2e build on Windows, the plus 4; CI re-measures.
-  { pattern: /^RelicDraft-.*\.js$/, maxBytes: 43_601, maxGzip: 17_937 },
+  // -> 43,601 / 17,942 on 2026-11-30 (#711 dev-tooling: vite 8.4.0, pglite 0.6.0, axe 4.14.1): CI verify-quick measured gzip 17,938, the plus 4.
+  { pattern: /^RelicDraft-.*\.js$/, maxBytes: 43_601, maxGzip: 17_942 },
   // The season's store as the app build reads it (src/runtime/gameData.app.js
   // and virtual:season, scripts/vite-season-data.mjs), split out of the
   // runtime's chunk by Rolldown on 2026-10-24 (see GameRuntime above). It is
@@ -840,7 +841,8 @@ const budgets = [
   // 225,758 / 82,502 -> 225,833 / 82,543 bundle 11-27 (#697, the note late-choices-count on the start screen list) over main e052534f: CI verify-quick measured 225,829 / 82,539, the plus 4.
   // -> 225,842 gameplay-g7b (RULES_MARK 15: G48 G49, riskLogic.js reading MARK 15 from rulesSwitch.js, the quarter line in three languages) over gameplay-g7a: measured 225,838 in the e2e build on Windows, the plus 4; CI re-measures.
   // 첫 30분 자동 기록 (first-hour-1127, 2026-11-27): the first-visit probe (firstVisitProbe.js, read before any other module) and the lazy fetch of firstHourLog.js in main.jsx, gameEvents' three hand-over notes, saveFirstHourRecord in telemetry.js. Measured 227,075 / 83,031 in the e2e build, the plus 4.
-  { pattern: /^index-.*\.js$/, maxBytes: 227_079, maxGzip: 83_035 },
+  // -> 227,091 / 83,113 on 2026-11-30 (#711 dev-tooling: vite 8.4.0's build output): CI verify-quick measured 227,087 / 83,109, the plus 4.
+  { pattern: /^index-.*\.js$/, maxBytes: 227_091, maxGzip: 83_113 },
   // 첫 30분 자동 기록 (first-hour-1127, 2026-11-27): the record itself, fetched after the first paint only on a first-visit device (or one holding its record). Measured 4,001 / 1,917 in the e2e build, the plus 4.
   { pattern: /^firstHourLog-.*\.js$/, maxBytes: 4_005, maxGzip: 1_921 },
   // The 홈 화면에 추가 hint (components/InstallHint.jsx), fetched only on a
@@ -1749,7 +1751,8 @@ const budgets = [
   // 9,313 / 4,442 -> 9,804 / 4,631 묶음 11-17 over main 705a809f. Measured 9800 / 4627 (over budget only) in the e2e build, the plus 4.
   // 9,804 / 4,631 -> 9,804 / 4,637 11-18 2안 감사 장부 over bundle-1117 b78d5938. Measured - / 4633 (over budget only) in the e2e build, the plus 4.
   // 9,804 / 4,637 -> 9,804 / 4,641 on 2026-11-23: this chunk's size moves with the day's notes (hashed imports). Largest of 26 note days, plus Linux's 4 and the plus 4.
-  { pattern: /^ResultCardShare-.*\.js$/, maxBytes: 9_804, maxGzip: 4_641 },
+  // 9,804 / 4,641 -> 9,886 / 4,679 on 2026-11-30 (#711 dev-tooling: vite 8.4.0's build output): CI verify-quick measured 9,882 / 4,675, the plus 4.
+  { pattern: /^ResultCardShare-.*\.js$/, maxBytes: 9_886, maxGzip: 4_679 },
   // What a run and its report read about the analyst, the ending and the
   // record (src/runtimeSystems.js). It was in the entry chunk, inside
   // advancedSystems.js, where the screen before a run never called it: taking
@@ -2581,7 +2584,8 @@ const budgets = [
   // 14,806 / 3,949 -> 15,118 / 4,000 season-1214-sides over main 0d83f9fb (번외 10·11 목록·사전·프로필 en/ja·Season 예고). Measured 15114 / 3996 in the e2e build (local matched CI verify-quick on 11-20), the plus 4.
   // 15,118 / 4,000 -> 15,118 / 4,006 on 2026-11-23: this chunk's size moves with the day's notes (hashed imports). Largest of 26 note days, plus Linux's 4 and the plus 4.
   { pattern: /^locale-overlay-.*\.js$/, maxBytes: 15_118, maxGzip: 4_006 },
-  { pattern: /^rolldown-runtime-.*\.js$/, maxBytes: 726, maxGzip: 433 },
+  // 726 / 433 -> 783 / 452 on 2026-11-30 (#711 dev-tooling: vite 8.4.0's Rolldown runtime helpers): CI verify-quick measured 779 / 448, the plus 4.
+  { pattern: /^rolldown-runtime-.*\.js$/, maxBytes: 783, maxGzip: 452 },
 ];
 
 /**
@@ -3267,7 +3271,8 @@ function checkBudget(file, budget) {
 // 12,874 / 4,584 -> 12,874 / 4,589 on 2026-11-23, deps-1123 after merging main bc74cd3c (Season #642 #654): measured 12,870 / 4,573, raw plus 4, gzip plus the largest note day's room (16).
 // 12,874 -> 12,908 raw board-notice over main d5d79552 (만든 사람 공지: boardNotice.js, fetchBoardNotice, 관리 막대 공지 보기). Measured locally (Windows e2e build); provisional until CI verify-quick, then CI plus 4. 12,904 (one more hashed file named).
 // 첫 30분 자동 기록 (first-hour-1127, 2026-11-27): one more chunk name in the worker's list. Measured 12,939 / 4,599 in the e2e build, the plus 4.
-const WORKER_BUDGET = { maxBytes: 12_943, maxGzip: 4_603 };
+// -> 12,943 / 4,608 on 2026-11-30 (#711 dev-tooling: vite 8.4.0): CI verify-quick measured gzip 4,604, the plus 4.
+const WORKER_BUDGET = { maxBytes: 12_943, maxGzip: 4_608 };
 try {
   const worker = readFileSync(path.join(distDir, "sw.js"));
   const gzipBytes = gzipSync(worker).length;
