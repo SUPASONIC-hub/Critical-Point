@@ -4,7 +4,7 @@ import { ACCESSIBILITY_SETTINGS_KEY, COLD_OPENING_SEEN_KEY, NEW_GAME_PLUS_KEY, N
 import { CASE_START_NODES } from "../src/gameCases.js";
 import { nodes } from "../src/gameData.js";
 import { getReadingSeconds } from "../src/gauntlet/gauntletEngine.js";
-import { MUTATION_RULES, UNLOCK_LADDER } from "../src/gauntlet/tableUnlocks.js";
+import { getUnlockPanelLines, MUTATION_RULES, UNLOCK_LADDER } from "../src/gauntlet/tableUnlocks.js";
 import { easyResourceLabels } from "../src/playerLanguage.js";
 import {
   cashStakedCard,
@@ -623,8 +623,10 @@ test("with five tools held, a draft pick asks which to put down, Escape goes bac
  */
 const WHOLE = { logic: true, lock: true, stance: true, chain: true };
 const NO_LOCK = { logic: true, lock: false, stance: false, chain: false };
-// OVERCLOCK, whose chain the run's line counts, opens in 사건 01 since C-4 (2026-10-25).
+// OVERCLOCK, whose chain the run's line counts, opens in 사건 02 since RULES_MARK 17 (9-e; 사건 01 from C-4).
 const NO_CHAIN = { logic: true, lock: true, stance: true, chain: false };
+// 9-e (RULES_MARK 17, 3안): 프롤로그 05 opens the draft alone; the stances open in 사건 01.
+const NO_STANCE = { logic: true, lock: true, stance: false, chain: false };
 /** The line over an introduction. 프롤로그 01 has its own: nothing was added to the first table. */
 const FIRST_TABLE = "FIRST TABLE · 이 판은 이렇게 합니다";
 const NEW_PROTOCOL = "NEW PROTOCOL · 이번 사건부터 규칙이 늘어납니다";
@@ -635,12 +637,13 @@ const STAGED_STEPS = [
   // Two lines since C-4 (2026-10-25): FRACTURE and LOCK. OVERCLOCK, the audit and the links open
   // one a case in 사건 01 to 03, each with a line of its own.
   { caseId: "prologue04", on: { logic: true, lock: true, stance: false, chain: false }, lines: 2, kicker: NEW_PROTOCOL },
-  { caseId: "prologue05", on: NO_CHAIN, lines: 3, kicker: NEW_PROTOCOL },
-  { caseId: "case01", on: WHOLE, lines: 1, kicker: NEW_PROTOCOL },
+  // 9-e (3안): the draft and the stances are a card with a practice hand, their lines on the card, not in the panel.
+  { caseId: "prologue05", on: NO_STANCE, lines: 0, cards: ["relics"], kicker: NEW_PROTOCOL },
+  { caseId: "case01", on: NO_CHAIN, lines: 0, cards: ["stance"], kicker: NEW_PROTOCOL },
   { caseId: "case02", on: WHOLE, lines: 1, kicker: NEW_PROTOCOL },
   { caseId: "case03", on: WHOLE, lines: 1, kicker: NEW_PROTOCOL },
-  // AFTERSHOCK and SILENCE (N18), a line each; 사건 06 is the first with nothing new.
-  { caseId: "case04", on: WHOLE, lines: 1, kicker: NEW_PROTOCOL },
+  // The links with AFTERSHOCK (9-e), SILENCE (N18); 사건 06 is the first with nothing new.
+  { caseId: "case04", on: WHOLE, lines: 2, kicker: NEW_PROTOCOL },
   { caseId: "case05", on: WHOLE, lines: 1, kicker: NEW_PROTOCOL },
   { caseId: "case06", on: WHOLE, lines: 0 },
 ];
@@ -712,8 +715,16 @@ for (const step of STAGED_STEPS) {
   test(`staged: ${step.caseId} introduces, draws and keys only what it has turned on`, async ({ page }) => {
     await openBriefing(page, step.caseId);
     const intro = page.getByTestId("unlock-intro");
+    const cards = page.getByTestId("unlock-cards");
+    if (step.cards) {
+      await expect(cards).toBeVisible();
+      await expect(cards.getByTestId(`unlock-practice-${step.cards[0]}`), "a practice hand that deals nothing").toBeVisible();
+      await expect(cards.locator(".gx-breach-kicker")).toHaveText(step.kicker);
+    } else {
+      await expect(cards).toHaveCount(0);
+    }
     if (step.lines > 0) {
-      const lines = UNLOCK_LADDER.find((rung) => rung.caseId === step.caseId).intro;
+      const lines = getUnlockPanelLines(step.caseId, {}, true);
       expect(lines).toHaveLength(step.lines);
       await expect(intro.locator(".gx-breach-kicker")).toHaveText(step.kicker);
       await expect(intro.locator("li")).toHaveText([...lines]);
@@ -979,11 +990,11 @@ test("staged: 프롤로그 03 closes without a draft, and 프롤로그 04 closes
   await clickThroughMotion(draft.getByTestId("relic-option").first(), "the first relic");
   await expect(draft).toHaveCount(0);
   await expectBriefing(page);
-  // The page behind the draft is the one that introduces the stances.
-  await expect(page.getByTestId("unlock-intro").locator("li")).toHaveText([...UNLOCK_LADDER[4].intro]);
+  // The page behind the draft is the one that introduces the relics, as a card (9-e; the stances are 사건 01's).
+  await expect(page.getByTestId("unlock-cards")).toContainText(UNLOCK_LADDER[4].intro[0]);
   await dismissProtocolBreach(page);
   await expect(page.getByTestId("gauntlet-relics").locator(".gx-relic-chip")).toHaveCount(1);
-  await expectTableDraws(page, NO_CHAIN);
+  await expectTableDraws(page, NO_STANCE);
 });
 
 /**
