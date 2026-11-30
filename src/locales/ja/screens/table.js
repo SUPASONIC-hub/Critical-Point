@@ -147,6 +147,20 @@ export default {
     seal: "最高チップを封印",
     locked: "ロック · {reason}",
   },
+  finalePreview: {
+    moves: "この答えなら → 結末が変わる",
+    stays: "この答えなら → 今の結末のまま",
+    weight: { witness: "{label} +{weight}", control: "{label} +{weight}", burn: "記録を封印" },
+    head: "三つの答えの行き先",
+    sub: "カードが卓でどう確定しても同じ結末なら「確定」、卓次第で変わりうるなら「揺れ」。",
+    nowLine: "いま立っている結末 · {ending}",
+    sure: "確定",
+    shaky: "揺れ",
+    answer: { witness: "証言", control: "同意ルール", burn: "焼却" },
+    toward: "この答えなら → {ending}へ",
+    towardShaky: "この答えなら → {ending}へ · 卓次第で変わりうる",
+    srLabel: "この答えの結末プレビュー: ",
+  },
   stance: {
     modes: {
       strike: "倍率を速く · LOCKで1.5倍まで",

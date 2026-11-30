@@ -176,6 +176,25 @@ const tableCopy = {
     seal: "최고 칩 봉인",
     locked: "잠김 · {reason}",
   },
+  // 9-b 마지막 답 미리보기 (design branch g9b-design; src/finalePreview.js): the three looks' words.
+  finalePreview: {
+    // 1안: the direction only -- whether the answer moves the ending the season stands on.
+    moves: "이 답이면 → 결말이 바뀝니다",
+    stays: "이 답이면 → 지금 결말 그대로",
+    weight: { witness: "{label} +{weight}", control: "{label} +{weight}", burn: "기록 봉인" },
+    // 2안: the new panel over the hand.
+    head: "세 답의 끝",
+    sub: "카드가 판에서 어떻게 확정되든 같은 결말이면 「확정」, 판에 따라 바뀔 수 있으면 「흔들림」.",
+    nowLine: "지금 서 있는 결말 · {ending}",
+    sure: "확정",
+    shaky: "흔들림",
+    answer: { witness: "증언", control: "동의 규칙", burn: "소각" },
+    // 3안: the ending's name on the card.
+    toward: "이 답이면 → {ending} 쪽",
+    towardShaky: "이 답이면 → {ending} 쪽 · 판에 따라 바뀔 수 있음",
+    // Every look: what a screen reader is told first.
+    srLabel: "이 답의 결말 미리보기: ",
+  },
   stance: {
     // The engine's profiles are written for the engine; the row prints these.
     modes: {

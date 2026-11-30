@@ -77,6 +77,7 @@ export function PlayScreen({ view, renderers, sceneTitleRef: titleRef, actions }
           question: narrativeSpine.question, challenge: sceneChallenge.title,
           bridge: narrativeSpine.bridge, caseCast: narrativeSpine.caseCast, reaction: narrativeSpine.reaction,
           opening: narrativeSpine.opening, echo: narrativeSpine.seasonOpening, upkeep: narrativeSpine.upkeep ?? null, recordAt: narrativeSpine.recordAt ?? null,
+          finalePreview: narrativeSpine.finalePreview ?? null,
         }}
       />
       {__CP_DEBUG_BUILD__ && debugToolsEnabled && (

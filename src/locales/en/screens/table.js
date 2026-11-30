@@ -147,6 +147,20 @@ export default {
     seal: "Top card sealed until Heat",
     locked: "Locked · {reason}",
   },
+  finalePreview: {
+    moves: "This answer → the ending changes",
+    stays: "This answer → the same ending as now",
+    weight: { witness: "{label} +{weight}", control: "{label} +{weight}", burn: "Records sealed" },
+    head: "Where each answer ends",
+    sub: "“Sure” if the ending holds however the table settles the card, “Shaky” if the table can still change it.",
+    nowLine: "Standing now · {ending}",
+    sure: "Sure",
+    shaky: "Shaky",
+    answer: { witness: "Testimony", control: "Consent rules", burn: "Burn" },
+    toward: "This answer → toward {ending}",
+    towardShaky: "This answer → toward {ending} · the table can change it",
+    srLabel: "Ending preview for this answer: ",
+  },
   stance: {
     modes: {
       strike: "Faster multiplier · LOCK up to ×1.5",
