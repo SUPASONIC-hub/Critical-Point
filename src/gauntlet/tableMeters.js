@@ -1,5 +1,5 @@
 import { canBreathe, getCaseTwist, getLockPressSeconds, getPaidChips, LOCK_CAP } from "./gauntletEngine.js";
-import { isMarkSevenOn, isNextOn, narrowTrustAt, scoutTrustAt, STRIKE_HOT_CAP, STRIKE_HOT_GAUGE } from "./nextTableRules.js";
+import { getStrikeHotCap, isMarkSevenOn, isNextOn, narrowTrustAt, scoutTrustAt, STRIKE_HOT_GAUGE } from "./nextTableRules.js";
 import { getTableRules } from "./tableUnlocks.js";
 import { decisionWindowSeconds, GAUGE_MAX, getFocusBonus, getFocusModeProfile, getHeartbeatBpm, getMultiplier, getRemainingSeconds, getWindowBand, getWindowSeconds } from "./gauntletEngine.js";
 import { AUDIT_HEAT, readAudit } from "./auditRisk.js";
@@ -116,7 +116,7 @@ export function readTableMeters({ win, schema, selectedCard, run = null, audit, 
     selectedChips: selectedCard ? getPaidChips(selectedCard, schema, win.gauge, getCaseTwist(run, getTableRules(caseId, run)), getTableRules(caseId, run)) : 0,
     multiplier: getMultiplier(win.gauge),
     // `note` is what the LOCK button's description adds under the next rules (G3): the reason when shut, STRIKE's hotter cap otherwise.
-    focusBonus: { ...getFocusBonus(win.focus, win.focusMode, next), note: !next ? "" : lockShut ? ` ${fill(tableCopy.stage.lockShutReason, { cap: LOCK_CAP })}` : fill(tableCopy.stage.lockStrikeHot, { heat: STRIKE_HOT_GAUGE, cap: STRIKE_HOT_CAP }) },
+    focusBonus: { ...getFocusBonus(win.focus, win.focusMode, next), note: !next ? "" : lockShut ? ` ${fill(tableCopy.stage.lockShutReason, { cap: LOCK_CAP })}` : fill(tableCopy.stage.lockStrikeHot, { heat: STRIKE_HOT_GAUGE, cap: getStrikeHotCap(getTableRules(caseId, run)) }) },
     remaining: getRemainingSeconds(win),
     // A bust stops the heart (A2): the pulse reads "—" and the tick light is dark (fxVariables.js).
     // The urgency is read against the clock the stake leaves (`getWindowSeconds`), the one `remaining` counts down.
