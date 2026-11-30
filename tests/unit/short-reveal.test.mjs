@@ -57,15 +57,18 @@ test("where the table is taught, the case plays under everything (or, in 사건 
         assert.ok(LADDER.includes(caseId) && run.veteran !== true);
         continue;
       }
-      // C-4 and N18: 사건 01 to 05 open one rule each on a table already taught.
+      // C-4, N18 and 9-e (RULES_MARK 17): 사건 01 to 05 open a rule or two each on a table already taught --
+      // the stances (and what a charge carries) in 01, OVERCLOCK, the audit, the links with AFTERSHOCK, SILENCE.
       const opening = LADDER.includes(caseId) && run.veteran !== true;
       if (opening && !run.story) {
-        assert.equal(getTableRules(caseId, run, true).size, ALL_RULES.size - (4 - ["case01", "case02", "case03", "case04", "case05"].indexOf(caseId)), `${caseId}: one rule a case`);
-        assert.equal(getUnlockIntro(caseId, run, true).length, 1, `${caseId}: one line`);
+        const missing = { case01: 5, case02: 4, case03: 3, case04: 1, case05: 0 }[caseId];
+        assert.equal(getTableRules(caseId, run, true).size, ALL_RULES.size - missing, `${caseId}: its rules`);
+        assert.equal(getUnlockIntro(caseId, run, true).length, caseId === "case01" || caseId === "case04" ? 2 : 1, `${caseId}: its lines`);
         continue;
       }
       assert.equal(getTableRules(caseId, run, true), run.story ? STORY_RULES : ALL_RULES, `${caseId} ${JSON.stringify(run)}`);
-      assert.deepEqual(getUnlockIntro(caseId, run, true), []);
+      // A story run plays the stances, so 사건 01 tells it their line (9-e), and nothing else is told.
+      assert.equal(getUnlockIntro(caseId, run, true).length, opening && caseId === "case01" ? 1 : 0, `${caseId} ${JSON.stringify(run)}: its lines`);
     }
   }
 });

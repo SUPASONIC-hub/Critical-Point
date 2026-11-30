@@ -72,6 +72,9 @@ const tableCopy = {
     safe: "안전선 ×{count}",
     safeLabel: "안전선 ×{count}, 안전선까지 밀기 {count}번, 열기 {gauge}까지",
     clockHeat: "시계 열기",
+    // 9-a (RULES_MARK 17): the heat this window's own start added, said before the first push.
+    startHeat: "시작 열기 +{heat}",
+    startHeatLabel: "이 판은 열기 {heat}에서 시작합니다",
     bpm: "심박",
     sedated: "교란",
     caseFile: "사건 파일",

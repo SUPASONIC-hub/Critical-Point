@@ -196,8 +196,11 @@ test("the rule is laid over the board at the deal, clamped, and never written in
   assert.equal(getTableSchema(run), board, "one board per saved board, for the stage's memos");
   assert.deepEqual(board.mutations, run.schema.mutations);
   assert.deepEqual(board.relics, run.schema.relics);
-  const plain = normalizeRunState({});
-  assert.equal(getTableSchema(plain), plain.schema, "no rule, the board itself");
+  const plain = normalizeRunState({ rulesMark: 16 });
+  assert.equal(getTableSchema(plain), plain.schema, "no rule, the board itself (a season begun before RULES_MARK 17)");
+  // RULES_MARK 17 (9-a): the board itself and the start heat it may draw, nothing else.
+  const seventeen = normalizeRunState({});
+  assert.deepEqual(getTableSchema(seventeen), { ...seventeen.schema, startDraw: 16 });
 
   // At the ends of the ranges, the clamp holds.
   for (const schema of [normalizeSchema({ wallMin: 38, wallMax: 40 }), normalizeSchema({ wallMin: 96, wallMax: 98, stepMax: 40 }), normalizeSchema({ fractureRate: 2 })]) {

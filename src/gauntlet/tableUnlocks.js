@@ -21,7 +21,7 @@
 import { LOCK_CAP, PEAK_CASES, PEAK_CHIPS, PEAK_MARK, PEAK_WALL, STANCE_CHARGE } from "./gauntletEngine.js";
 import { fill } from "../locale.js";
 import unlocksCopy from "../copy/unlocks.js";
-import { isMarkNineOn, isMarkTenOn, isMarkTwelveOn } from "./nextTableRules.js";
+import { isMarkNineOn, isMarkTenOn, isMarkTwelveOn, runPlaysSeventeen, seventeenByDefault, withMarkSeventeen } from "./nextTableRules.js";
 
 /**
  * The switch, on since 2026-10-09. Off, every case plays under every rule and
@@ -262,6 +262,56 @@ const STEPS = [
 ];
 
 /**
+ * 9-e (게임성 9차, the user's 「1」 of 2026-11-30, 3안; RULES_MARK 17): the
+ * ladder a season begun under 17 plays. 프롤로그 05 opens the relics alone;
+ * the stances open in 사건 01, OVERCLOCK in 02, the audit in 03, and the links
+ * join AFTERSHOCK in 04. 05 had stance and relics together, the most of any
+ * step. The lines are the ones they had, moved with their rules; the two that
+ * are a choice (the stances, the relics) are a card with a practice hand
+ * (`UNLOCK_CARD_RULES`, UnlockCards.jsx). 사건 05 still completes the table,
+ * so `VETERAN_TABLE_CASES` (and the server's list it is held to) is as it was.
+ */
+const UNLOCK_CARD_RULES = Object.freeze(["stance", "relics"]);
+
+/**
+ * Which of a step's lines belong to which of its rules, for the cards: line i
+ * is rule i's unless the step says otherwise (`lines`).
+ */
+function linesByRule(step) {
+  if (step.lines) return step.lines;
+  return Object.fromEntries(step.adds.map((rule, index) => [rule, step.intro[index] === undefined ? [] : [index]]));
+}
+
+/**
+ * RULES_MARK 17's ladder: STEPS with the stances one case later than the
+ * relics, and OVERCLOCK, the audit and the links each one case later. Every
+ * line is the one it had, moved with its rule.
+ */
+function reorderSteps(steps) {
+  const byCase = Object.fromEntries(steps.map((step) => [step.caseId, step]));
+  const p05 = byCase.prologue05;
+  return steps.map((step) => {
+    switch (step.caseId) {
+      case "prologue05":
+        return { ...step, adds: ["relics"], intro: [p05.intro[1]], storyIntro: [0], lines: { relics: [0] } };
+      case "case01":
+        // The stance line and what a charge does at LOCK's cap; a story run hears only the first.
+        return { ...step, adds: ["stance"], intro: [p05.intro[0], p05.intro[2]], storyIntro: [0], lines: { stance: [0, 1] } };
+      case "case02":
+        return { ...step, adds: ["overclock"], intro: byCase.case01.intro, storyIntro: [] };
+      case "case03":
+        return { ...step, adds: ["audit"], intro: byCase.case02.intro, storyIntro: [] };
+      case "case04":
+        return { ...step, adds: ["cascade", "aftershock"], intro: [...byCase.case03.intro, ...step.intro], storyIntro: [] };
+      default:
+        return step;
+    }
+  });
+}
+// The ladder before 17's 프롤로그 05: the second line is the relics', the first and third the stances'.
+STEPS.find((step) => step.caseId === "prologue05").lines = { stance: [0, 2], relics: [1] };
+
+/**
  * The ladder as it is read: each step with the rules it adds, every rule on
  * by then (`rules`, the ones before it and its own), its lines and the line
  * over them. `storyRules` and `storyIntro` are the same two for a story run.
@@ -273,8 +323,8 @@ const STEPS = [
  * module is the runtime's, never the shell's, so the copies are in the page's
  * language (src/locale.js, 2026-10-26).
  */
-export const UNLOCK_LADDER = Object.freeze(
-  STEPS.reduce((ladder, step) => {
+function buildLadder(steps) {
+  return Object.freeze(steps.reduce((ladder, step) => {
     // The copy's blanks are the engine's numbers (copy/unlocks.js).
     const intro = step.intro.map((line) => fill(line, { cap: LOCK_CAP, charge: STANCE_CHARGE }));
     const before = ladder.length ? [...ladder[ladder.length - 1].rules] : [];
@@ -292,16 +342,26 @@ export const UNLOCK_LADDER = Object.freeze(
       intro: Object.freeze(intro),
       storyIntro: Object.freeze(step.storyIntro ? step.storyIntro.map((line) => intro[line]) : [...intro]),
       kicker: step.kicker ?? UNLOCK_INTRO_KICKER,
+      // 9-e: the lines each new rule owns, by index into `intro` (the cards).
+      lines: Object.freeze(linesByRule(step)),
     }));
     return ladder;
-  }, []),
-);
+  }, []));
+}
 
-const STEP_BY_CASE = new Map(UNLOCK_LADDER.map((step) => [step.caseId, step]));
+/** The ladder of a season begun before RULES_MARK 17, and the one of a season begun under it (9-e). */
+export const UNLOCK_LADDER_SIXTEEN = buildLadder(STEPS);
+export const UNLOCK_LADDER_SEVENTEEN = buildLadder(reorderSteps(STEPS));
+/** The ladder this page (or script) plays for a new season: 17's, unless `RULES_MARK17=0`. */
+export const UNLOCK_LADDER = seventeenByDefault() ? UNLOCK_LADDER_SEVENTEEN : UNLOCK_LADDER_SIXTEEN;
+
+const STEP_BY_CASE = new Map(UNLOCK_LADDER_SEVENTEEN.map((step) => [step.caseId, step]));
+const STEP_BY_CASE_SIXTEEN = new Map(UNLOCK_LADDER_SIXTEEN.map((step) => [step.caseId, step]));
 const NO_INTRO = Object.freeze([]);
 
-function findStep(caseId, { veteran = false, staged = STAGED } = {}) {
-  return staged && !veteran ? STEP_BY_CASE.get(caseId) ?? null : null;
+/** `seventeen`: whether the season plays RULES_MARK 17's ladder (`runPlaysSeventeen`); this page's choice when not said. */
+function findStep(caseId, { veteran = false, staged = STAGED, seventeen = seventeenByDefault() } = {}) {
+  return staged && !veteran ? (seventeen ? STEP_BY_CASE : STEP_BY_CASE_SIXTEEN).get(caseId) ?? null : null;
 }
 
 /**
@@ -313,10 +373,16 @@ function findStep(caseId, { veteran = false, staged = STAGED } = {}) {
  * `story` takes the seven next-table rules out of whichever of those it is
  * (`STORY_OFF_RULES`): a prologue's step less the seven, or everything less
  * the seven.
+ *
+ * `seventeen` (RULES_MARK 17, 9-e) picks the ladder; a season that plays the
+ * other one than this page's default has its set marked so (`withMarkSeventeen`),
+ * so the engine plays that season's mark (9-a's start heat) too.
  */
 export function rulesFor(caseId, options) {
   const step = findStep(caseId, options);
-  const rules = options?.story === true ? step?.storyRules ?? STORY_RULES : step?.rules ?? ALL_RULES;
+  const played = options?.story === true ? step?.storyRules ?? STORY_RULES : step?.rules ?? ALL_RULES;
+  const seventeen = options?.seventeen ?? seventeenByDefault();
+  const rules = seventeen === seventeenByDefault() ? played : withMarkSeventeen(played, seventeen);
   return PEAK_CASES.includes(caseId) ? withPeak(rules) : rules;
 }
 
@@ -357,18 +423,21 @@ export function introFor(caseId, options) {
 
 /**
  * The same two questions asked with the run in hand. `run` is the gauntlet's
- * run (the save's `dynamics`), which carries the NEW GAME+ mark and the story
- * mark its case was opened with.
+ * run (the save's `dynamics`), which carries the NEW GAME+ mark, the story
+ * mark its case was opened with and the RULES_MARK its season began under
+ * (`rulesMark`, read by `runPlaysSeventeen`).
  */
+const runOptions = (run, staged) => ({ veteran: run?.veteran === true, story: run?.story === true, staged, seventeen: runPlaysSeventeen(run) });
+
 export function getTableRules(caseId, run, staged = STAGED) {
-  return rulesFor(caseId, { veteran: run?.veteran === true, story: run?.story === true, staged });
+  return rulesFor(caseId, runOptions(run, staged));
 }
 
 export function getUnlockIntro(caseId, run, staged = STAGED) {
-  return introFor(caseId, { veteran: run?.veteran === true, story: run?.story === true, staged });
+  return introFor(caseId, runOptions(run, staged));
 }
 
-/** The line over a case's introduction: the step's own, or the shared one. */
+/** The line over a case's introduction: the step's own, or the shared one (the same in both ladders). */
 export function getUnlockKicker(caseId) {
   return STEP_BY_CASE.get(caseId)?.kicker ?? (PEAK_CASES.includes(caseId) ? PEAK_KICKER : UNLOCK_INTRO_KICKER);
 }
@@ -391,7 +460,7 @@ export function getUnlockKicker(caseId) {
  */
 const TEACHING_CASES = new Set(["prologue01", "prologue02", "prologue03", "prologue04", "prologue05"]);
 export function isTableTaught(caseId, run, staged = STAGED) {
-  const step = findStep(caseId, { veteran: run?.veteran === true, staged });
+  const step = findStep(caseId, runOptions(run, staged));
   return step === null || !TEACHING_CASES.has(step.caseId);
 }
 
@@ -399,8 +468,9 @@ export function isTableTaught(caseId, run, staged = STAGED) {
  * Whether a run begun with NEW GAME+ (`veteran`) plays this case under a
  * different table from a plain run's: the case's step turns on fewer rules
  * than the whole table. Asked of the step, not of a case number, so the answer
- * moves with the ladder -- today 프롤로그 01 to 사건 02 (C-4); 사건 03 plays
- * under everything, and so does every case after it.
+ * moves with the ladder -- 프롤로그 01 to 사건 04 since N18, in both ladders
+ * (RULES_MARK 17 moved rules inside them only); 사건 05 plays under
+ * everything, and so does every case after it.
  *
  * The server reads the same cases off a case row's `newGamePlus` mark and its
  * `case_id` (NEWGAMEPLUS 10-21 답 1), to keep these windows out of a scene's
@@ -412,3 +482,32 @@ export function differsForVeteran(caseId, staged = STAGED) {
 }
 
 export const VETERAN_TABLE_CASES = Object.freeze(UNLOCK_LADDER.map((step) => step.caseId).filter((caseId) => differsForVeteran(caseId)));
+
+/**
+ * 9-e (3안): the case's new choices -- the stances, the relics -- as cards,
+ * one a rule, each with its own lines and a practice hand that deals nothing
+ * (UnlockCards.jsx); null when the case opens neither (the panel says its
+ * lines as before). A story run gets a card only for a rule it plays under,
+ * and of its lines only those a story run is told. Display only: the rules
+ * are the ladder's either way.
+ */
+export function getUnlockCards(caseId, run, staged = STAGED) {
+  const step = findStep(caseId, runOptions(run, staged));
+  if (!step) return null;
+  const story = run?.story === true;
+  const told = new Set(story ? step.storyIntro : step.intro);
+  const cards = step.adds
+    .filter((rule) => UNLOCK_CARD_RULES.includes(rule) && (!story || !STORY_OFF_RULES.includes(rule)))
+    .map((rule) => ({ rule, lines: (step.lines[rule] ?? []).map((index) => step.intro[index]).filter((line) => told.has(line)) }))
+    .filter((card) => card.lines.length > 0);
+  return cards.length ? cards : null;
+}
+
+/** 9-e (3안): the lines that stay in the panel, those no card carries. */
+export function getUnlockPanelLines(caseId, run, staged = STAGED) {
+  const lines = getUnlockIntro(caseId, run, staged);
+  const cards = getUnlockCards(caseId, run, staged);
+  if (!cards) return lines;
+  const carried = new Set(cards.flatMap((card) => card.lines));
+  return lines.filter((line) => !carried.has(line));
+}

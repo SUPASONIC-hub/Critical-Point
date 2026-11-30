@@ -653,6 +653,12 @@ export function GauntletStage({
             {breathable && win.schema.bustHeat > 0 && (
               <span className="gx-breath-bust" data-testid="breath-bust" style={{ color: "var(--c-danger-81)", whiteSpace: "nowrap" }}>{readBreathBust(win.schema)}</span>
             )}
+            {/* 9-a (RULES_MARK 17): the heat this window's own start added, before the first push; an item of the row like G15's. */}
+            {live && !win.pushes && win.startHeat > 0 && (
+              <span className="gx-start-heat" data-testid="start-heat" style={{ whiteSpace: "nowrap" }} aria-label={fill(say.startHeatLabel, { heat: Math.round(win.gauge) })}>
+                {fill(say.startHeat, { heat: win.startHeat })}
+              </span>
+            )}
             {canPush && !win.pushes && safe.pushes > 0 && <button type="button" className="gx-scout" data-testid="commit-safe" onClick={pushToSafe} aria-keyshortcuts={keys("S")}
               aria-label={fill(say.safeLabel, { count: safe.pushes, gauge: Math.round(safe.gauge) })}>{fill(say.safe, { count: safe.pushes })}</button>}
             {/* Each push makes the clock heat the gauge faster; said once it is.

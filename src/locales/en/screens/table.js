@@ -53,6 +53,8 @@ export default {
     safe: "Safe ×{count}",
     safeLabel: "Safe ×{count}, push {count} times to the safe line, up to Heat {gauge}",
     clockHeat: "Clock heat",
+    startHeat: "Start Heat +{heat}",
+    startHeatLabel: "This hand starts at Heat {heat}",
     bpm: "Heartbeat",
     sedated: "Jammed",
     caseFile: "Case File",

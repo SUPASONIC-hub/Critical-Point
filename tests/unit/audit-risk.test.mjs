@@ -4,12 +4,12 @@ import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
 import { test } from "node:test";
 
-import { addAudit, AUDIT_HEAT, AUDIT_LIMIT, AUDIT_RELIEF, AUDIT_RELIEF_HEAT, AUDIT_SHARE, auditStep, CASES_BEFORE_AUDIT, countAudit, describeAuditLedger, findAudit, isAuditOn, judgeAudit, readAudit } from "../../src/gauntlet/auditRisk.js";
+import { addAudit, AUDIT_HEAT, AUDIT_LIMIT, AUDIT_RELIEF, AUDIT_RELIEF_HEAT, AUDIT_SHARE, auditStep, CASES_BEFORE_AUDIT, CASES_BEFORE_AUDIT_MARK4, countAudit, describeAuditLedger, findAudit, isAuditOn, judgeAudit, readAudit } from "../../src/gauntlet/auditRisk.js";
 import { isLinkDue } from "../../src/gauntlet/cascadeRisk.js";
 import { normalizeRunState, openCaseRun, resolveWindow } from "../../src/gauntlet/gauntletEngine.js";
 import { readTableMeters } from "../../src/gauntlet/tableMeters.js";
 import { HEAT_DEBT_GAUGE } from "../../src/gauntlet/tableRules.js";
-import { ALL_RULES, introFor, rulesFor, STORY_RULES, UNLOCK_LADDER } from "../../src/gauntlet/tableUnlocks.js";
+import { ALL_RULES, introFor, rulesFor, STORY_RULES, UNLOCK_LADDER, UNLOCK_LADDER_SIXTEEN } from "../../src/gauntlet/tableUnlocks.js";
 import { DEV_WEEK_RULE, devWeekEntry } from "../../src/gauntlet/weeklyCalendar.js";
 import { getWeekRule, isoWeekKey, pickSeasonWeekRule, WEEK_RULE_DEVICES, WEEKLY_RULES, weekRuleHasDevice } from "../../src/gauntlet/weeklyRules.js";
 
@@ -35,22 +35,27 @@ function playCase(run, windows, rules = ALL_RULES) {
   return { run: current, verdict, log };
 }
 
-test("the audit is a rule of the table from 사건 02 (RULES_MARK 4, C-4; 프롤로그 04 at RULES_MARK 3), and no week switches it any more", () => {
+test("the audit is a rule of the table from 사건 03 (RULES_MARK 17, 9-e; 사건 02 at RULES_MARK 4 to 16, 프롤로그 04 at 3), and no week switches it any more", () => {
   assert.ok(!WEEK_RULE_DEVICES.includes("audit"), "no week switches the audit; the frame stays for a week's own device");
   assert.equal(weekRuleHasDevice("audit-cascade", "audit"), false, "W47's stamp switches nothing now");
   assert.equal(getWeekRule("audit"), null, "the audit week is gone from the catalogue");
   const opens = UNLOCK_LADDER.find((step) => step.adds.includes("audit"));
-  assert.equal(opens.caseId, "case02", "it opens in 사건 02, 가짜 신호, with nothing else");
+  assert.equal(opens.caseId, "case03", "it opens in 사건 03, with nothing else (9-e)");
   assert.deepEqual([...opens.adds], ["audit"]);
   for (const step of UNLOCK_LADDER) assert.equal(step.rules.has("audit"), !CASES_BEFORE_AUDIT.includes(step.caseId), `${step.caseId}: the record's list is the ladder's`);
-  assert.equal(rulesFor("case01").has("audit"), false);
-  assert.ok(rulesFor("case02").has("audit"));
+  // A season begun before RULES_MARK 17 opens it in 사건 02, 가짜 신호, as it did.
+  assert.equal(UNLOCK_LADDER_SIXTEEN.find((step) => step.adds.includes("audit")).caseId, "case02");
+  for (const step of UNLOCK_LADDER_SIXTEEN) assert.equal(step.rules.has("audit"), !CASES_BEFORE_AUDIT_MARK4.includes(step.caseId), `${step.caseId}: 16's record list is 16's ladder`);
+  assert.equal(rulesFor("case02", { seventeen: false }).has("audit"), true);
+  assert.equal(rulesFor("case02").has("audit"), false);
+  assert.ok(rulesFor("case03").has("audit"));
   assert.ok(rulesFor("prologue01", { veteran: true }).has("audit"), "NEW GAME+ has it from the first case");
   assert.equal(STORY_RULES.has("audit"), false, "story mode never has it");
   assert.equal(rulesFor("case02", { story: true }).has("audit"), false);
-  assert.ok(introFor("case02").some((text) => text.includes("감사")), "사건 02 says it opens");
+  assert.ok(introFor("case03").some((text) => text.includes("감사")), "사건 03 says it opens");
+  assert.ok(introFor("case02", { seventeen: false }).some((text) => text.includes("감사")), "16's 사건 02 says it opens");
   assert.equal(introFor("prologue04").some((text) => text.includes("감사")), false, "프롤로그 04 no longer does");
-  assert.equal(introFor("case02", { story: true }).some((text) => text.includes("감사")), false, "a story run is not told it");
+  assert.equal(introFor("case03", { story: true }).some((text) => text.includes("감사")), false, "a story run is not told it");
 });
 
 test("a cash pushed and closed cold adds one; a cash at HEAT DEBT takes two off; nothing else moves it", () => {

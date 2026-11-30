@@ -53,6 +53,8 @@ export default {
     safe: "安全線 ×{count}",
     safeLabel: "安全線 ×{count}、安全線まで押せるのは{count}回、熱 {gauge} まで",
     clockHeat: "時計の熱",
+    startHeat: "開始の熱 +{heat}",
+    startHeatLabel: "この手は熱 {heat} から始まります",
     bpm: "心拍",
     sedated: "攪乱",
     caseFile: "事件ファイル",

@@ -875,3 +875,84 @@ export const ENCORE_BOOST_SIXTEEN = 1.12;
 export const EXPOSE_CARRY_SIXTEEN = 1.35;
 /** EXPOSED HAND's chips under `rules`. */
 export const getExposeCarry = (rules) => (isMarkSixteenOn(rules) ? EXPOSE_CARRY_SIXTEEN : EXPOSE_CARRY_CHIPS);
+
+/* ------------------------------------------ RULES_MARK 17 (게임성 9차) */
+
+/**
+ * 9-a and 9-e (게임성 9차, the user's 「1」 of 2026-11-30): rules that ship as
+ * RULES_MARK 17. 9-a deals every board of a season begun under them a start
+ * heat of its own, 0 to `START_HEAT_DRAW` from the window's seed, shown before
+ * the first push (gauntletEngine.js `getStartHeat`); 9-e moves the ladder
+ * (tableUnlocks.js): 프롤로그 05 opens the relics alone, the stances open in
+ * 사건 01, OVERCLOCK in 02, the audit in 03, the links with AFTERSHOCK in 04.
+ * A row is rechecked under them only when its mark is `RULES_SEVENTEEN_MARK`
+ * or later (rankingRecheck.js `getRowRules`), and a season begun before them
+ * (a saved run with no `rulesMark`) plays them off to its end. They ride on
+ * the marks before. `SEVENTEEN_RULE` in a set plays them, `BEFORE_SEVENTEEN_RULE`
+ * the rules before, and a set with neither what this page plays.
+ * `RULES_MARK17=0` turns them off in a script.
+ */
+export const RULES_SEVENTEEN_MARK = 17;
+export const SEVENTEEN_RULE = "mark17";
+export const BEFORE_SEVENTEEN_RULE = "before17";
+
+/** Whether this page (or this script) plays RULES_MARK 17's rules: `RULES_MARK17=0` turns them off in a script. */
+export function wantsMarkSeventeen(scope = globalThis) {
+  return scope.process?.env?.RULES_MARK17 !== "0";
+}
+
+/**
+ * What a rule set that names neither plays: this page's (or script's) choice,
+ * read once. It rides on 16, so a script that turns an earlier mark off plays
+ * the ladder before 17 too.
+ */
+let seventeenChoice;
+export const seventeenByDefault = () => (seventeenChoice ??= wantsMarkSeventeen() && isMarkSixteenOn(undefined));
+
+/** The mark RULES_MARK 17 rides on (whether `rules` plays the rules before it). */
+const isMarkBeforeSeventeenOn = (rules) => isMarkSixteenOn(rules);
+
+/** Whether `rules` plays RULES_MARK 17's rules (and so those before it too). */
+export function isMarkSeventeenOn(rules) {
+  if (!isMarkBeforeSeventeenOn(rules)) return false;
+  if (rules?.has?.(BEFORE_SEVENTEEN_RULE)) return false;
+  if (rules?.has?.(SEVENTEEN_RULE)) return true;
+  return seventeenByDefault();
+}
+
+const seventeenSets = new WeakMap();
+const beforeSeventeenSets = new WeakMap();
+/** `rules` playing RULES_MARK 17's rules (`on`) or those before; the same set back when it already does. */
+export function withMarkSeventeen(rules, on = seventeenByDefault()) {
+  if (!rules || typeof rules.has !== "function") return rules;
+  if (isMarkSeventeenOn(rules) === Boolean(on) || (on && !isMarkBeforeSeventeenOn(rules))) return rules;
+  const mark = on ? SEVENTEEN_RULE : BEFORE_SEVENTEEN_RULE;
+  const drop = on ? BEFORE_SEVENTEEN_RULE : SEVENTEEN_RULE;
+  if (!(rules instanceof Set)) return { has: (id) => id === mark || (id !== drop && rules.has(id)) };
+  const cache = on ? seventeenSets : beforeSeventeenSets;
+  if (!cache.has(rules)) cache.set(rules, Object.freeze(new Set([...[...rules].filter((id) => id !== drop), mark])));
+  return cache.get(rules);
+}
+
+/**
+ * Whether a run plays RULES_MARK 17 (the ladder and the start heat): a season
+ * stamped with `rulesMark` 17 or later (gauntletEngine.js `RUN_INITIAL_STATE`),
+ * or a run object that says nothing of it (a case row's summary, a test), as
+ * this page plays. A saved season from before 17 is read with `rulesMark` 16
+ * (`normalizeRunState`) and keeps the rules it began under.
+ */
+export function runPlaysSeventeen(run) {
+  const mark = run?.rulesMark;
+  if (mark !== undefined && mark !== null && !(Number(mark) >= RULES_SEVENTEEN_MARK)) return false;
+  return seventeenByDefault();
+}
+
+/**
+ * 9-a (RULES_MARK 17): the most heat a board's own start adds, drawn 0 to this
+ * from the window's seed on top of what the rules already start it at
+ * (AFTERSHOCK, HEAT DEBT's carry), and never past the board's lowest wall
+ * less 8 (`normalizeSchema`'s cap). 120-season probe of 11-30 (near-miss,
+ * rules-next-quick): BUST on the second push 0.2% -> 1.6%, cash there 4.8% ->
+ * 16.7%, the vault and the ×32 share about as they were.
+ */
+export const START_HEAT_DRAW = 16;

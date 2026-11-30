@@ -323,7 +323,8 @@ test("the CI write states every checked run's marks in one statement, quoted, an
 function dealtRow({ runId = "run-s", caseId = "prologue01", first = 10, seeds = null, nodeIds = ["p1_start", "p1_start", "p1_start"] } = {}) {
   const decisionLog = nodeIds.map((nodeId, place) => {
     const seed = seeds?.[place] ?? `${runId}:${first + place}:${nodeId}`;
-    let window = reduceTraced(openTraced({ seed }), { type: "SELECT", id: "a" });
+    // RULES_MARK 17 (9-a): a row of the page's mark was dealt its start heat.
+    let window = reduceTraced(openTraced({ schema: { ...BASE_SCHEMA, startDraw: 16 }, seed }), { type: "SELECT", id: "a" });
     for (let tick = 0; tick < 6; tick += 1) window = reduceTraced(window, { type: "TICK", delta: 0.21 });
     window = reduceTraced(reduceTraced(window, { type: "PUSH" }), { type: "CASH" });
     const threshold = { busted: false, cause: "cash", gauge: Math.round(window.gauge), wall: window.wall, pushes: window.pushes, forced: false };
