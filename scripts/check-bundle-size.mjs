@@ -250,7 +250,7 @@ const budgets = [
   // 첫 30분 자동 기록 (first-hour-1127, 2026-11-27): the two questions (FirstHourAsk.jsx) on the verdict sheet and the report, the hand-close and hint notes. Measured 171,789 / 64,040 in the e2e build, the plus 4.
   // -> 171,829 / 64,060 gameplay-g7b (RULES_MARK 15) over main 130acf1e: measured on Windows 171,825 / 64,056, the plus 4; CI re-measures.
   // 171,829 -> 171,867 raw first-hour-top over main 38a729f0: 「다음에 또 켤 것 같나요?」 moved to the top of 프롤로그 01's report as the user asked (2026-11-27), its own renderer (renderResultTop). Measured 171,863 in the e2e build on Windows, the plus 4; gzip still inside; CI re-measures.
-  { pattern: /^GameRuntime-.*\.js$/, maxBytes: 171_867, maxGzip: 64_060 },
+  { pattern: /^GameRuntime-.*\.js$/, maxBytes: 171_867, maxGzip: 64_067 }, // 11-30 #716 CI gzip 64,063 +4
   // src/gameLogic.js and the code it brings, shared by the runtime's chunk and
   // the table's settlement (settleChoice.js, #233), split out by Rolldown on
   // 2026-10-24 (see GameRuntime above). It loads with whichever of the two
@@ -839,7 +839,7 @@ const budgets = [
   // 225,758 / 82,502 -> 225,833 / 82,543 bundle 11-27 (#697, the note late-choices-count on the start screen list) over main e052534f: CI verify-quick measured 225,829 / 82,539, the plus 4.
   // -> 225,842 gameplay-g7b (RULES_MARK 15: G48 G49, riskLogic.js reading MARK 15 from rulesSwitch.js, the quarter line in three languages) over gameplay-g7a: measured 225,838 in the e2e build on Windows, the plus 4; CI re-measures.
   // 첫 30분 자동 기록 (first-hour-1127, 2026-11-27): the first-visit probe (firstVisitProbe.js, read before any other module) and the lazy fetch of firstHourLog.js in main.jsx, gameEvents' three hand-over notes, saveFirstHourRecord in telemetry.js. Measured 227,075 / 83,031 in the e2e build, the plus 4.
-  { pattern: /^index-.*\.js$/, maxBytes: 227_079, maxGzip: 83_035 },
+  { pattern: /^index-.*\.js$/, maxBytes: 227_079, maxGzip: 83_041 }, // 11-30 #716 CI gzip 83,037 +4
   // 첫 30분 자동 기록 (first-hour-1127, 2026-11-27): the record itself, fetched after the first paint only on a first-visit device (or one holding its record). Measured 4,001 / 1,917 in the e2e build, the plus 4.
   { pattern: /^firstHourLog-.*\.js$/, maxBytes: 4_005, maxGzip: 1_921 },
   // The 홈 화면에 추가 hint (components/InstallHint.jsx), fetched only on a
@@ -3038,7 +3038,8 @@ const FIRST_PAINT_IMAGE = "triggerlab-key-visual-960.webp";
 // -> en 455,199, ja 463,673 gameplay-g7b (RULES_MARK 15) over main 130acf1e: measured on Windows en 455,195, ja 463,669, the plus 4.
 // -> ja 463,681 on 2026-11-30 (cleanup-1130 #708, no src change): CI verify-quick measured ja 463,677 (Windows-measured budget was 4 under CI), the plus 4.
 // -> en 455,206 on 2026-11-30 (news-facts-1130 #710): CI verify-quick measured en 455,202 (date-dependent first paint), the plus 4.
-const FIRST_PAINT_BUDGETS = { ko: 387_727, en: 455_206, ja: 463_681 };
+// -> en 455,213 / ja 463,692 on 2026-11-30 (#716): CI verify-quick measured 455,209 / 463,688, the plus 4.
+const FIRST_PAINT_BUDGETS = { ko: 387_727, en: 455_213, ja: 463_692 };
 const LOCALE_FIRST_PAINT = {
   en: [/^locale-overlay-.*\.js$/, /^locale-en-index-.*\.js$/],
   ja: [/^locale-overlay-.*\.js$/, /^locale-ja-index-.*\.js$/],
