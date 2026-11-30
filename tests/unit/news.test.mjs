@@ -23,6 +23,7 @@ import {
 import { articleMeta, articleSource, LIST_ORDER, NEWS_KINDS, renderNewsPages } from "../../scripts/content-pages/news.mjs";
 import { markdownToHtml } from "../../scripts/content-pages/notes.mjs";
 import { CASE_PAGES } from "../../scripts/content-pages/cases.mjs";
+import { SIDE_CASES } from "../../src/nodes/sidePacks.js";
 import { MENU_KINDS, menuPath, siteHeaderNav } from "../../scripts/content-pages/site-nav.mjs";
 import { mainOf, renderStaticPages, sitemapEntries } from "../../scripts/site-pages.mjs";
 import { readStructuredData } from "../../scripts/structured-data.mjs";
@@ -35,25 +36,28 @@ import { findBannedWords } from "../../scripts/plain-language-rules.mjs";
  * fiction, dated inside the world, linked to the case files it touches, and
  * telling no ending; and the start screen's 오늘의 1면, fixed by the day.
  * Sixty since the second thirty (same day), so the front page turns over every
- * two months rather than every month.
+ * two months rather than every month. Eighty-one since the third batch
+ * (2026-11-30 「1」): one for each case and side case (번외) no article touched,
+ * so the start screen's 오늘의 1면 has an article for whatever case is in play.
  */
 
 const pages = renderNewsPages();
 const textOf = (html) => html.replace(/<[^>]+>/g, "").replace(/&quot;/g, '"').replace(/&amp;/g, "&").replace(/&lt;/g, "<").replace(/&gt;/g, ">");
 const body = (article) => textOf(markdownToHtml(articleSource(article.slug)));
 
-test("sixty articles, each with its words on disk, a date inside the world, a page of the paper and case files that exist", () => {
-  assert.equal(ARTICLES.length, 60);
-  assert.equal(new Set(ARTICLES.map((article) => article.slug)).size, 60);
-  assert.equal(new Set(ARTICLES.map((article) => article.title)).size, 60);
+test("eighty-one articles, each with its words on disk, a date inside the world, a page of the paper and case files that exist", () => {
+  assert.equal(ARTICLES.length, 81);
+  assert.equal(new Set(ARTICLES.map((article) => article.slug)).size, 81);
+  assert.equal(new Set(ARTICLES.map((article) => article.title)).size, 81);
   const cases = new Set(CASE_PAGES);
+  const sides = new Set(SIDE_CASES.map((sideCase) => sideCase.id));
   for (const article of ARTICLES) {
     assert.match(article.slug, /^[a-z0-9-]+$/);
     assert.match(article.day, /^\d{4}-\d{2}-\d{2}$/);
     assert.ok(existsSync(`scripts/content-pages/news/${article.slug}.md`), article.slug);
     assert.ok(article.title.length >= 10 && article.summary.length >= 30, article.slug);
     assert.ok(article.cases.length >= 1, article.slug);
-    for (const caseId of article.cases) assert.ok(cases.has(caseId), `${article.slug}: ${caseId} has a case file page`);
+    for (const caseId of article.cases) assert.ok(cases.has(caseId) || sides.has(caseId), `${article.slug}: ${caseId} has a case file page or is a side case`);
   }
   // Many pages of a paper, not thirty of one kind: news, editorial, column, interview, briefs, letters and more.
   assert.ok(new Set(ARTICLES.map((article) => article.section)).size >= 10);
@@ -88,7 +92,12 @@ test("every article page is Korean, says twice that it is made up, dates itself 
       .slice(0, 20);
     assert.ok(main.indexOf(NEWS_DISCLAIMER) < main.indexOf(words) && main.lastIndexOf(NEWS_DISCLAIMER) > main.indexOf(words), `${article.slug}: one before, one after`);
     assert.ok(main.includes(articleMeta(article)) && articleMeta(article).includes(`<time datetime="${article.day}">${worldDate(article.day)}</time> (게임 속 날짜)`));
-    for (const caseId of article.cases) assert.ok(main.includes(`<a href="/cases/${caseId}.html">`), `${article.slug}: ${caseId}`);
+    for (const caseId of article.cases) {
+      const side = SIDE_CASES.find((sideCase) => sideCase.id === caseId);
+      // A side case has no case file page: named, never linked.
+      if (side) assert.ok(main.includes(`<li>${side.label} ${side.title} (번외 사건, 게임 안에서만 열립니다)</li>`) && !main.includes(`/cases/${caseId}.html`), `${article.slug}: ${caseId}`);
+      else assert.ok(main.includes(`<a href="/cases/${caseId}.html">`), `${article.slug}: ${caseId}`);
+    }
     // Fiction in the data too: a CreativeWork part of the game, never a NewsArticle.
     assert.doesNotMatch(html, /NewsArticle|"@type":"Article"/);
     const [work, trail] = readStructuredData(html);
@@ -118,13 +127,13 @@ test("no article tells an ending or names a real newspaper", () => {
   }
 });
 
-test("오늘의 1면 is fixed by the day in Seoul: the same all day, the next one the next day, all sixty in sixty days", () => {
+test("오늘의 1면 is fixed by the day in Seoul: the same all day, the next one the next day, all eighty-one in eighty-one days", () => {
   assert.equal(dayNumber("1970-01-02"), 1);
   assert.throws(() => dayNumber("11-20"), /YYYY-MM-DD/);
   assert.deepEqual(frontPageFor("2026-11-20"), frontPageFor("2026-11-20"));
   assert.notEqual(frontPageFor("2026-11-20").href, frontPageFor("2026-11-21").href);
-  const days = Array.from({ length: 60 }, (_, at) => frontPageFor(new Date(Date.UTC(2026, 10, 1 + at)).toISOString().slice(0, 10)).href);
-  assert.equal(new Set(days).size, 60);
+  const days = Array.from({ length: ARTICLES.length }, (_, at) => frontPageFor(new Date(Date.UTC(2026, 10, 1 + at)).toISOString().slice(0, 10)).href);
+  assert.equal(new Set(days).size, ARTICLES.length);
   assert.equal(frontPageFor("2026-11-20", []), null);
   const front = frontPageFor("2026-11-20");
   const article = FRONT_ORDER.find((item) => newsPath(item.slug) === front.href);
