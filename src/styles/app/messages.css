@@ -1,0 +1,138 @@
+/* 메신저 (PC 브라우저 테스트 4, 2026-11-30): the table's edge notice as a
+   speech bubble (EdgeNotice.jsx) and the header's list of every one received
+   (MessageInbox.jsx). The bubble sits bottom left over the action bar, where
+   the one grey line sat; it takes no pointer, so a press lands on the table. */
+.gx-edge-notice {
+  position: fixed;
+  z-index: 30;
+  left: max(8px, env(safe-area-inset-left));
+  bottom: calc(96px + env(safe-area-inset-bottom));
+  display: flex;
+  align-items: flex-end;
+  gap: 8px;
+  max-width: min(22rem, 100vw - 16px);
+  pointer-events: none;
+}
+.message-face {
+  flex: none;
+  border-radius: 50%;
+  object-fit: cover;
+  box-shadow:
+    0 0 0 2px var(--ui-surface-1),
+    var(--ui-shadow-1);
+}
+.message-face-mail {
+  display: grid;
+  place-items: center;
+  width: 32px;
+  height: 32px;
+  color: var(--ui-accent-ink);
+  background: var(--ui-text-2);
+}
+.gx-edge-bubble {
+  position: relative;
+  display: grid;
+  gap: 1px;
+  min-width: 0;
+  margin: 0;
+  padding: 7px 12px 8px;
+  color: var(--ui-text);
+  background: var(--ui-surface-1);
+  border: 1px solid var(--ui-line-strong);
+  border-radius: 14px 14px 14px 4px;
+  box-shadow: var(--ui-shadow-2);
+  font-size: 0.875rem;
+  line-height: 1.4;
+}
+/* The tail, toward the face. */
+.gx-edge-bubble::before {
+  content: "";
+  position: absolute;
+  left: -6px;
+  bottom: 8px;
+  width: 10px;
+  height: 10px;
+  background: inherit;
+  border-bottom: 1px solid var(--ui-line-strong);
+  border-left: 1px solid var(--ui-line-strong);
+  transform: rotate(45deg);
+}
+.gx-edge-bubble b {
+  color: var(--ui-accent);
+  font-size: 0.75rem;
+}
+.gx-edge-mail .gx-edge-bubble b {
+  color: var(--ui-text-2);
+}
+.gx-edge-bubble > span {
+  display: -webkit-box;
+  overflow: hidden;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 2;
+}
+
+.message-inbox-button {
+  position: relative;
+}
+.message-inbox-badge {
+  position: absolute;
+  top: -6px;
+  right: -6px;
+  min-width: 17px;
+  height: 17px;
+  padding: 0 4px;
+  color: var(--ui-accent-ink);
+  background: var(--c-danger);
+  border-radius: 9px;
+  font-size: 0.6875rem;
+  font-weight: 800;
+  line-height: 17px;
+  text-align: center;
+  pointer-events: none;
+}
+.message-inbox-list {
+  display: grid;
+  gap: 10px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.message-inbox-list li {
+  display: flex;
+  align-items: flex-start;
+  gap: 10px;
+  padding-top: 10px;
+  border-top: 1px solid var(--ui-line);
+}
+.message-inbox-list .message-face,
+.message-inbox-list .message-face-mail {
+  width: 36px;
+  height: 36px;
+}
+.message-inbox-list b {
+  font-size: 0.875rem;
+}
+.message-inbox-list small {
+  margin-right: 4px;
+  color: var(--ui-text-3);
+  font-size: 0.6875rem;
+  font-weight: 700;
+}
+.message-inbox-list p,
+.message-inbox-empty {
+  margin: 2px 0 0;
+  color: var(--ui-text-2);
+  font-size: 0.875rem;
+  line-height: 1.5;
+}
+/* Five tools since the envelope joined them: on a phone under 380px the row
+   took the case stamp's last 10px, so each button is 26px there, and 초기화
+   stands 6px apart; the finger's 44px area (play.css) is unchanged. */
+@media (max-width: 379px) {
+  .gauntlet-shell .top-actions.compact-actions button {
+    width: 26px;
+  }
+  .gauntlet-shell .top-actions.compact-actions .header-reset {
+    margin-left: 6px;
+  }
+}

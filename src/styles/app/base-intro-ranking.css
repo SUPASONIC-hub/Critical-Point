@@ -386,10 +386,13 @@ summary:focus-visible {
 .intro-ticker {
   margin-inline: calc(-1 * var(--ui-gutter));
 }
+/* It wraps so 오늘의 1면 (.today-front, home-reading.css) takes a line of its
+   own under the copy below 1240px; above, it stands absolute in the right column. */
 .intro-hero {
   position: relative;
   isolation: isolate;
   display: flex;
+  flex-wrap: wrap;
   align-items: stretch;
   min-height: min(100svh, 940px);
   overflow: hidden;
