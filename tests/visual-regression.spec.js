@@ -452,7 +452,15 @@ test("intro fits a phone reading budget", { tag: "@prod" }, async ({ page }) => 
   await expect(page.locator(".intro")).toBeVisible();
   // 읽을거리 (HomeReading.jsx, 2026-11-20) is the site's reading under the game's
   // door, not part of it: the budget is the intro's, taken without that section.
-  const pageHeight = await page.evaluate(() => document.body.scrollHeight - (document.querySelector(".home-reading")?.getBoundingClientRect().height ?? 0));
+  // 오늘의 1면 (.today-front, TodayFront) is the same reading, moved up from that
+  // section to under the start row on 2026-11-30 (PC 브라우저 테스트 2); it is taken
+  // out with its margin, so the door's own budget is the one it was.
+  const pageHeight = await page.evaluate(() => {
+    const reading = document.querySelector(".home-reading")?.getBoundingClientRect().height ?? 0;
+    const front = document.querySelector(".today-front");
+    const frontHeight = front ? front.getBoundingClientRect().height + parseFloat(getComputedStyle(front).marginTop) + parseFloat(getComputedStyle(front).marginBottom) : 0;
+    return document.body.scrollHeight - reading - frontHeight;
+  });
   expect(pageHeight).toBeLessThan(844 * 4);
 });
 
