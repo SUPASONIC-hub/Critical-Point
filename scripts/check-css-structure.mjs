@@ -575,8 +575,8 @@ const fileBudgets = {
   // 97 / 1885 -> 114 / 2274 on 2026-11-20 (world-news): 오늘의 1면 beside the notes, sharing their rules. Measured.
   "home-reading.css": { lines: 114, bytes: 2274 },
   // New on 2026-11-30 (g9f-hud, 9-f 3안): the next threshold's tick on the heat bar, the flag under it,
-  // the tick at the charge on LOCK's bar and the pulse's line, in a file of its own so play.css's budget is not touched. Measured 75 / 1264; 82 / 1349 with the short-screen rule that drops the flag's row and the pulse's /110 on a phone on its side.
-  "threshold.css": { lines: 82, bytes: 1349 },
+  // the tick at the charge on LOCK's bar and the pulse's line, in a file of its own so play.css's budget is not touched. Measured 75 / 1264; 92 / 1533 with the pulse's /110 drawn after its reading (::after, not on a phone, where the row is one line), and the short-screen rule that drops the flag's row and the pulse's /110 on a phone on its side.
+  "threshold.css": { lines: 92, bytes: 1533 },
 };
 
 /** Every rule, in cascade order, tagged with the at-rules it sits inside. */

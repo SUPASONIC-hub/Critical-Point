@@ -67,12 +67,15 @@
   background: var(--ui-text);
 }
 
-.gx-th-beat {
-  margin-left: 1px;
+/* 「/110」 after the pulse (the chain's heartbeat, RULES_MARK 12): drawn after
+   the number, so the reading's text and the row's items stay as they were. */
+.gx-bpm[data-beat]::after {
+  content: "/" attr(data-beat);
+  font-size: 0.6875rem;
   opacity: 0.7;
 }
 
-.gx-th-beat.is-hot {
+.gx-bpm[data-beat-hot]::after {
   color: var(--c-acid);
   opacity: 1;
 }
@@ -81,8 +84,19 @@
    table the height it fits in (season-flow, 667x375 and 640x360), and the
    pulse's 「/110」 would wrap the reading row. The ticks stay on the bars. */
 @media (max-height: 500px) {
-  .gx-th-row,
-  .gx-th-beat {
+  .gx-th-row {
     display: none;
+  }
+
+  .gx-bpm[data-beat]::after {
+    content: none;
+  }
+}
+
+/* A phone upright: the reading row is one line at the widest it reads (a pulse
+   of 190, heat 100, the clock ten pushes in), with no room for 「/110」. */
+@media (max-width: 479px) {
+  .gx-bpm[data-beat]::after {
+    content: none;
   }
 }

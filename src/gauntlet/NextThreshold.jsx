@@ -9,8 +9,9 @@ import { formatMultiplier } from "./tableReadout.js";
  * a flag under it with its multiplier, its short name and the heat still to
  * climb -- 「밀면 넘을 수 있음」 once the next push's top reaches it, red
  * 「밀면 넘음」 once its least step does --, a tick
- * at the stance's charge on LOCK's bar and 「/110」 after the pulse when the
- * chain reads the heartbeat. Display only. Styles in play.css (.gx-th-*).
+ * at the stance's charge on LOCK's bar. 「/110」 after the pulse, when the chain
+ * reads the heartbeat, is threshold.css's, drawn off the pulse's `data-beat`
+ * (no element in the reading row). Display only. Styles in threshold.css.
  */
 const say = () => tableCopy.threshold;
 
@@ -50,10 +51,4 @@ export function ThresholdFlag({ threshold }) {
 export function ChargeTick({ charge }) {
   if (!charge) return null;
   return <u className="gx-th-charge" data-testid="threshold-charge" aria-hidden="true" style={{ left: `${charge.at}%` }} />;
-}
-
-/** 「/110」 after the pulse. */
-export function BeatSuffix({ beat }) {
-  if (!beat) return null;
-  return <small className={`gx-th-beat${beat.gap === 0 ? " is-hot" : ""}`} data-testid="threshold-beat">/{beat.at}</small>;
 }

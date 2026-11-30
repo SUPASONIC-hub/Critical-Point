@@ -676,11 +676,11 @@ export function GauntletStage({
                 <span aria-hidden="true">{say.clockHeat} <b>{clockHeat.text}</b></span>
               </span>
             )}
-            <span className="gx-bpm" data-testid="gauntlet-bpm">
+            <span className="gx-bpm" data-testid="gauntlet-bpm" data-beat={ahead.beat?.at} data-beat-hot={ahead.beat?.gap === 0 ? "" : undefined}>
               {/* The heart is the button that asks the voice for the table (key I): an icon already in the row, so no row grows. */}
               <button type="button" className="gx-listen" data-testid="table-listen" onClick={live ? askStatus : undefined} aria-disabled={!live}
                 aria-label={say.listen} title={say.listen} aria-keyshortcuts={keys("I")}><HeartPulse size={14} aria-hidden="true" /></button>
-              {say.bpm} <b>{schema.sedated ? say.sedated : bpm}</b><Threshold.BeatSuffix beat={ahead.beat} />
+              {say.bpm} <b>{schema.sedated ? say.sedated : bpm}</b>
             </span>
           </div>
         </div>
