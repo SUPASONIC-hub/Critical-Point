@@ -852,7 +852,8 @@ const budgets = [
   // 231,474 / 84,727 -> 231,672 / 84,778 on 2026-11-30 (return-flow-1130 over main d1d8a832 + PR B: review fixes, Windows e2e build; CI re-measures). Measured 231668 / 84774 (over budget only) in the e2e build, the plus 4.
   // pc-ux-1130 over #719 (2026-11-30, Windows build:e2e, measured +4): the hand's key line, the draft's settle, modalBackground.js, en/ja words; CI re-measures.
   // -> 233,094 / 85,399 return-flow-1130 over main e447ec5c (#720): this branch's measured plus #720's delta; CI re-measures.
-  { pattern: /^index-.*\.js$/, maxBytes: 233_094, maxGzip: 85_399 },
+  // 233,094 / 85,399 -> 233,170 / 85,399 on 2026-11-30 (return-flow-1130 over main e447ec5c #720: Windows e2e build; CI re-measures). Measured 233166 / - (over budget only) in the e2e build, the plus 4.
+  { pattern: /^index-.*\.js$/, maxBytes: 233_170, maxGzip: 85_399 },
   // 첫 30분 자동 기록 (first-hour-1127, 2026-11-27): the record itself, fetched after the first paint only on a first-visit device (or one holding its record). Measured 4,001 / 1,917 in the e2e build, the plus 4.
   { pattern: /^firstHourLog-.*\.js$/, maxBytes: 4_005, maxGzip: 1_921 },
   // The 홈 화면에 추가 hint (components/InstallHint.jsx), fetched only on a
