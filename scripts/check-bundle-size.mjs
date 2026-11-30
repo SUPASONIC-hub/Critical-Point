@@ -2535,6 +2535,8 @@ const budgets = [
   // 64,674 / 22,137 -> 66,283 / 22,623 번외 8 over main 29120d32: 새 화자 셋(설경민, 심재만, 비노드 타파) 프로필. Measured ja 66279 / 22619 in the e2e build, the plus 4.
   // 66,283 / 22,623 -> 66,869 / 22,815 season-1214-sides over main 0d83f9fb (번외 10·11 목록·사전·프로필 en/ja·Season 예고). Measured 66865 / 22811 (ja) in the e2e build (local matched CI verify-quick on 11-20), the plus 4.
   { pattern: /^locale-(en|ja)-late-gameDialogue-.*\.js$/, maxBytes: 66_869, maxGzip: 22_815 },
+  // 자리 비운 사이 온 톡 (src/awayMessages.js, 2026-11-30 away-msgs-1130): the away messages in English and Japanese, fetched only when that module loads (no screen imports it yet), never before the first paint. Japanese the larger, measured 9959 / 3530 in a Windows build, the plus 4 (the gzip plus Linux's 4 too).
+  { pattern: /^locale-(en|ja)-late-awayMessages-.*\.js$/, maxBytes: 9_963, maxGzip: 3_538 },
   // 6,589 / 2,026 -> 8,013 / 2,344 on 2026-10-26, 일본어 1단계: the Japanese files in the overlay's import maps and its
   // `addStyle` (a dictionary's own CSS). Loads on a page in another language only. Measured 8,013 / 2,340, the gzip plus 4.
   // 8,013 / 2,344 -> 8,731 / 2,640 on 2026-10-26, en-between-11-20: the between/ files in its import map, fetched once
@@ -2575,7 +2577,8 @@ const budgets = [
   // 14,649 / 3,913 -> 14,806 / 3,949 묶음 11-17 over main 705a809f. Measured 14802 / 3945 (over budget only) in the e2e build, the plus 4.
   // 14,806 / 3,949 -> 15,118 / 4,000 season-1214-sides over main 0d83f9fb (번외 10·11 목록·사전·프로필 en/ja·Season 예고). Measured 15114 / 3996 in the e2e build (local matched CI verify-quick on 11-20), the plus 4.
   // 15,118 / 4,000 -> 15,118 / 4,006 on 2026-11-23: this chunk's size moves with the day's notes (hashed imports). Largest of 26 note days, plus Linux's 4 and the plus 4.
-  { pattern: /^locale-overlay-.*\.js$/, maxBytes: 15_118, maxGzip: 4_006 },
+  // 15,118 / 4,006 -> 15,306 / 4,039 on 2026-11-30, away-msgs-1130 over main 16cf8ff0: the two late/awayMessages.js files in the overlay's import map. Measured 15302 / 4031 in a Windows build, the plus 4 (the gzip plus Linux's 4 too).
+  { pattern: /^locale-overlay-.*\.js$/, maxBytes: 15_306, maxGzip: 4_039 },
   { pattern: /^rolldown-runtime-.*\.js$/, maxBytes: 726, maxGzip: 433 },
 ];
 

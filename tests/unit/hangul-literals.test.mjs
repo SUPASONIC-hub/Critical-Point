@@ -32,6 +32,7 @@ const KOREAN_MODULES = {
   "src/advancedSystems.js": "OPERATOR_PROFILES and ORIGIN_PROLOGUES, laid over through src/copy/intro.js",
   "src/appConfig.js": "DELETION_REQUEST_COPY (src/copy/cloudSaveBody.js) and the default names a row keeps in Korean (ranking.js shows them in the page's words)",
   "src/appCopy.js": "the shell's tables, laid over before the first paint",
+  "src/awayMessages.js": "the away messages (자리 비운 사이 온 톡), laid over from src/locales/<lang>/late/ as they load",
   "src/boardBlockedTerms.js": "the board's blocked words: a filter, never printed",
   "src/boardReport.js": "the report reasons and refusals, laid over through src/copy/board.js",
   "src/caseCopy.js": "the runtime's case tables, laid over as they load (localizeTables)",
