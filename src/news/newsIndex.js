@@ -80,7 +80,7 @@ export const ARTICLES = [
   },
   {
     slug: "onsae-312-homes",
-    day: "2025-06-02",
+    day: "2025-09-11",
     section: "사회",
     title: "돌봄 플랫폼 온새 배차 멈춰 312가구 방문 끊겨… 「책임자가 없다」",
     summary: "혼자 사는 어르신 집에 하루 동안 아무도 오지 않았다. 규정을 거슬러 올라가 보니 맨 위에는 숫자가 있었다.",
@@ -88,7 +88,7 @@ export const ARTICLES = [
   },
   {
     slug: "editorial-no-name-at-the-top",
-    day: "2025-06-04",
+    day: "2025-09-12",
     section: "사설",
     title: "[사설] 맨 위에 사람이 없는 규정은 누가 책임지나",
     summary: "온새 돌봄 공백은 현장 실수로 덮을 일이 아니다. 예산 상한선이 어디서 내려왔는지부터 밝혀야 한다.",
@@ -96,7 +96,7 @@ export const ARTICLES = [
   },
   {
     slug: "missing-dissent-hearing",
-    day: "2025-09-22",
+    day: "2025-09-30",
     section: "종합",
     title: "「사라진 반대 의견」 보도 파장… 국회, KD은행 직원 참고인 채택",
     summary: "3년 전 310억 대출에 혼자 반대한 의견서가 사내 시스템에서 검색되지 않는다는 보도에 국회가 움직였다.",
@@ -345,7 +345,7 @@ export const ARTICLES = [
   },
   {
     slug: "haeon-partners-liquidation",
-    day: "2025-07-07",
+    day: "2025-09-15",
     section: "지역",
     title: "경포 펜션 주소의 컨설팅사 해온파트너스 청산 신청… 「사무실 쓰는 사람 못 봤다」",
     summary: "직원도 매출도 알려지지 않은 자문 회사가 사흘 뒤 사라진다. 분기마다 들어왔다는 자문료의 흐름이 궁금하다.",
@@ -353,7 +353,7 @@ export const ARTICLES = [
   },
   {
     slug: "flowon-creditors-liquidation-vote",
-    day: "2025-07-14",
+    day: "2025-09-16",
     section: "경제",
     title: "플로우온 채권단, 청산안 결의 60시간 앞… 직원 1,140명·협력사 280곳 촉각",
     summary: "선순위 담보를 쥔 은행은 청산을, 뒤 순서의 은행은 회생을 셈한다. 창업주의 장남은 은행 편에 섰다.",
@@ -506,7 +506,7 @@ export const ARTICLES = [
   // The 3rd batch (2026-11-30 「1」): one article for each case and side case no article touched, so 오늘의 1면 has one for every case in play.
   {
     slug: "explainer-leak-audit-logs",
-    day: "2025-05-14",
+    day: "2025-05-19",
     section: "해설",
     title: "[문답 해설] 내부 자료 유출 조사, 「기록이 다 말해 준다」는 말은 맞나",
     summary: "기록이 한 사람을 가리켜도 끝난 것은 아니다. 너무 깔끔한 기록과 조사받는 사람의 권리를 물었다.",
@@ -530,7 +530,7 @@ export const ARTICLES = [
   },
   {
     slug: "field-worker-off-the-books",
-    day: "2025-09-19",
+    day: "2025-09-29",
     section: "사회",
     title: "쓰러진 금융그룹 현장 직원, 회사는 「업무와 상관없는 개인 사정」",
     summary: "3년 동안 퇴근 뒤 피해자들을 찾아다닌 직원이 응급실에 실려 갔다. 그가 적은 기록도 업무 밖이다.",
@@ -565,7 +565,7 @@ export const ARTICLES = [
     day: "2025-12-19",
     section: "지역",
     title: "수유동 시장 골목 세탁소, 연말 셔츠가 줄을 선다",
-    summary: "송년회 철이면 다림질이 밤까지 간다. 은행 창구에서 일하던 사장이 문을 연 지 아홉 해째다.",
+    summary: "송년회 철이면 다림질이 밤까지 간다. 은행 창구에서 일하던 사장이 가게를 연 지 9년이 넘었다.",
     cases: ["side01", "case17"],
   },
   {
@@ -658,7 +658,7 @@ export const ARTICLES = [
   },
   {
     slug: "column-blank-boxes",
-    day: "2026-09-28",
+    day: "2026-09-29",
     section: "칼럼",
     title: "[칼럼] 서명란은 비워 둘 수 있어도 책임은 비워 둘 수 없다",
     summary: "3년 동안 이 사건을 따라오며 가장 자주 본 것은 이름이 아니라 빈칸이었다. 추석 연휴 끝에 적는다.",
