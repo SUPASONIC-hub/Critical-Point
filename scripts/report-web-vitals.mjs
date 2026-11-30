@@ -24,12 +24,12 @@ import { accessToken, readGa4Env, rowsOf, runReport } from "./ga4-data-api.mjs";
  * No secrets: one line saying the read was skipped, exit 0. An API error:
  * the status and Google's reason, exit 0 -- the funnel's other tables stand.
  */
-export const LCP_GOOD_MS = 2500;
-export const INP_GOOD_MS = 200;
+const LCP_GOOD_MS = 2500;
+const INP_GOOD_MS = 200;
 /** Fewer samples than this in a cell and its p75 is marked thin: a baseline, not a verdict (4주 뒤 판단). */
-export const THIN_SAMPLE = 20;
+const THIN_SAMPLE = 20;
 export const EVENTS = { lcp: "cp_lcp", inp: "cp_inp" };
-export const DEVICES = ["mobile", "tablet", "desktop"];
+const DEVICES = ["mobile", "tablet", "desktop"];
 const DEVICE_LABEL = { mobile: "폰", tablet: "태블릿", desktop: "PC", all: "전체" };
 export const WEEKS = [
   { id: "this", label: "지난 7일", startDate: "7daysAgo", endDate: "yesterday" },
@@ -167,7 +167,7 @@ export function describeVitals(weeks) {
 }
 
 /** Both weeks, histogram first and the mean when GA has no `value` dimension. */
-export async function readVitals({ propertyId, token }, { fetch = globalThis.fetch } = {}) {
+async function readVitals({ propertyId, token }, { fetch = globalThis.fetch } = {}) {
   const weeks = [];
   let useMean = false;
   for (const week of WEEKS) {

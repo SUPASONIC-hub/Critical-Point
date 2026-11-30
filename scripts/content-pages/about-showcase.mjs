@@ -29,7 +29,7 @@ const IMG = "/about";
 const PHONE = { width: 480, height: 1039 };
 
 /** Each language's words for the showcase: plain text, except `bullets` and `quote`, which are HTML. */
-export const SHOWCASE = {
+const SHOWCASE = {
   ko: {
     keyAlt: "해 질 녘 고층 옥상에서 도시를 내려다보는 두 분석관의 뒷모습",
     lockupAlt: "CRITICAL POINT 임계점 로고: C자 게이지에서 막 벗어난 점",

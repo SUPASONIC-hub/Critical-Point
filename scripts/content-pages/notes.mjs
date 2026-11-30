@@ -154,7 +154,7 @@ const LIST_DESCRIPTION = "임계점을 만드는 두 사람이 쓰는 노트: �
 export const noteKinds = (day) => ["notes/index", ...publishedNotes(day).map((note) => `notes/${note.slug}`)];
 
 /** The note a kind is, or null for the list. */
-export const noteOfKind = (kind) => NOTES.find((note) => `notes/${note.slug}` === kind) ?? null;
+const noteOfKind = (kind) => NOTES.find((note) => `notes/${note.slug}` === kind) ?? null;
 
 /** The day a note page last changed, for the sitemap: a note's own day; the list's is its newest note's (or null when it has none). */
 export function noteLastmod(kind, day) {

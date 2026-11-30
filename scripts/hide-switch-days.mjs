@@ -29,7 +29,7 @@ import { pathToFileURL } from "node:url";
 /** 스위치를 켜기 전에 거짓 표시 없이 지나야 하는 날 수(F1-3 (1)). */
 export const HIDE_SWITCH_DAYS = 14;
 /** 하루를 셀 때 실행 시각에서 빼는 시간: 늦게 돈 밤 실행도 예약한 날로. */
-export const DAY_SHIFT_HOURS = 12;
+const DAY_SHIFT_HOURS = 12;
 const KST_OFFSET_MS = 9 * 3600 * 1000;
 
 /** 켜는 SQL(마이그레이션 머리말의 「On:」과 같은 문장, 한 줄). */
