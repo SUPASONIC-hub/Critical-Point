@@ -314,6 +314,14 @@ const tableCopy = {
     cashedNoPush: "직전 판 · 밀지 않고 확정{tail}",
     vaultPerCase: "사건당 금고 {vault}",
   },
+  // 9-f 「다음 문턱」 (nextThreshold.js, NextThreshold.jsx): the flag under the heat bar's tick, and the pulse's line.
+  threshold: {
+    short: { chain: "연쇄", record: "기록", harmHalf: "피해 1/2", harmQuarter: "피해 1/4", audit: "감사" },
+    long: { chain: "OVERCLOCK 연쇄", record: "기록 열림", harmHalf: "사람 피해 1/2", harmQuarter: "사람 피해 1/4", audit: "감사 1건", strike: "STRIKE 상한 올라감" },
+    gap: "{gap} 남음",
+    reach: "밀면 넘음",
+    spoken: "다음 문턱 열기 {heat}: {what}, {gap} 남음",
+  },
 };
 export default tableCopy;
 

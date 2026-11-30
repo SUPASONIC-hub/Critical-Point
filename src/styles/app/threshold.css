@@ -1,0 +1,68 @@
+/* 9-f 「다음 문턱」 (NextThreshold.jsx): one tick at the nearest threshold the
+   table's rules read, amber; solid red once the next push reaches it. The
+   flag hangs in a row of its own under the track, never past its ends. */
+.gx-th-tick {
+  position: absolute;
+  inset: 0 auto 0 0;
+  z-index: 4;
+  margin-left: -1px;
+  border-left: 2px dashed var(--c-amber);
+  pointer-events: none;
+}
+
+.gx-th-tick.is-reach {
+  margin-left: -2px;
+  border-left: 3px solid var(--c-danger-81);
+}
+
+.gx-th-row {
+  position: relative;
+  height: 17px;
+  margin-top: -3px;
+}
+
+.gx-th-flag {
+  position: absolute;
+  top: 0;
+  padding: 1px 6px;
+  border: 1px solid var(--c-amber);
+  border-radius: 3px;
+  background: var(--ledger-white);
+  color: var(--ui-text);
+  font: 700 0.6875rem/1.25 var(--font-sans);
+  white-space: nowrap;
+}
+
+.gx-th-flag b {
+  font-weight: 900;
+  font-variant-numeric: tabular-nums;
+}
+
+.gx-th-flag.is-reach {
+  border-color: var(--c-danger-81);
+  background: var(--c-danger-81);
+  color: var(--c-paper);
+}
+
+.gx-focus-signal > i.gx-th-bar {
+  position: relative;
+  overflow: visible;
+}
+
+.gx-th-charge {
+  position: absolute;
+  inset: -2px auto -2px 0;
+  width: 2px;
+  margin-left: -1px;
+  background: var(--ui-text);
+}
+
+.gx-th-beat {
+  margin-left: 1px;
+  opacity: 0.7;
+}
+
+.gx-th-beat.is-hot {
+  color: var(--c-acid);
+  opacity: 1;
+}
