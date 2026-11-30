@@ -18,7 +18,7 @@ import { readFileSync, writeFileSync } from "node:fs";
 import { fileURLToPath } from "node:url";
 import { pageFingerprints } from "./site-pages.mjs";
 
-export const DATES_FILE = fileURLToPath(new URL("./sitemap-dates.json", import.meta.url));
+const DATES_FILE = fileURLToPath(new URL("./sitemap-dates.json", import.meta.url));
 
 /** `{ stale, next }`: the addresses whose hash moved or that are new or gone, and the file's pages with them dated `date`. */
 export function refreshDates(pages, prints, date) {

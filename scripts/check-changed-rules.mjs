@@ -19,7 +19,7 @@ import path from "node:path";
 // --- the checks, by what they read ------------------------------------------
 
 /** The words: every check that reads a line a player sees. */
-export const TEXT_CHECKS = [
+const TEXT_CHECKS = [
   "check:locale:strict",
   "check:canon",
   "check:text",
@@ -35,11 +35,11 @@ export const TEXT_CHECKS = [
 ];
 
 /** A scene file whose data (not only its words) changed: the season's numbers. */
-export const SCENE_DATA_CHECKS = ["check:graph", "check:balance", "check:pressure", "check:endings", "check:runtime-budget", "check:constants", "check:mood", "lint", "check:types"];
+const SCENE_DATA_CHECKS = ["check:graph", "check:balance", "check:pressure", "check:endings", "check:runtime-budget", "check:constants", "check:mood", "lint", "check:types"];
 
-export const CSS_CHECKS = ["format:check", "check:css", "check:css-structure", "check:encoding"];
+const CSS_CHECKS = ["format:check", "check:css", "check:css-structure", "check:encoding"];
 
-export const CODE_CHECKS = [
+const CODE_CHECKS = [
   "lint",
   "check:types",
   "check:runtime-budget",
@@ -284,7 +284,7 @@ export function importClosure(entry, { read, exists, memo = new Map(), stopAt = 
   return { files, folders: [...folders] };
 }
 
-export const closureHas = (closure, file) => closure.files.has(file) || closure.folders.some((folder) => file.startsWith(folder));
+const closureHas = (closure, file) => closure.files.has(file) || closure.folders.some((folder) => file.startsWith(folder));
 
 /**
  * The ways a test can name a file it reads as text: its path with or without
