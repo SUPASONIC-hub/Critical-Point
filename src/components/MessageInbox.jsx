@@ -86,7 +86,8 @@ export function MessageFace({ message, size = 36 }) {
 function InboxDialog({ messages }) {
   const dialogRef = useRef(null);
   const closeRef = useRef(null);
-  const trapTab = useDialogFocus(dialogRef, closeRef);
+  // The page behind is inert while the list is open (modalBackground.js, #720), as the other modal pages.
+  const trapTab = useDialogFocus(dialogRef, closeRef, { inertBackground: true });
   const onKeyDown = (event) => {
     event.stopPropagation();
     if (event.key !== "Escape") return trapTab(event);

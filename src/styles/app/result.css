@@ -2003,6 +2003,13 @@
   gap: 16px;
   text-align: left;
 }
+/* Under the music pills' corner, not beside it: its right end ran ~127px
+   under them at 1366-1920 (PC probe 11-30). A phone stacks it on the left. */
+@media (min-width: 481px) {
+  .ending-sequence-header {
+    top: 64px;
+  }
+}
 .ending-shell .ending-beat {
   align-content: center;
   gap: 26px;

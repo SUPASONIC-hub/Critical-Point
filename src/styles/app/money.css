@@ -197,9 +197,9 @@
     padding-right: calc(92px + 15rem + 14px);
   }
 
-  /* From the two-pane table's width (1100px) the binder spans the same
+  /* From the two-pane table's width (1080px) the binder spans the same
      column, so the cluster sits over its corner. */
-  @media (min-width: 1100px) {
+  @media (min-width: 1080px) {
     /* The page sits in the layer's 16px padding: the window is 100% + 32px. */
     .gauntlet-shell .gx-comic-page {
       width: min(var(--gx-maxw), calc(100% + 32px - 2 * max(16px, var(--gx-gutter))), 100%);
