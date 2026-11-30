@@ -90,7 +90,7 @@ const BACKGROUND_WORDS = {
 };
 
 /** The box's own sheet: a ruled card under the case's question. */
-export const BACKGROUND_STYLE = ".background{margin:28px 0;padding:6px 18px 4px;border:1px solid var(--line-strong);border-left:4px solid var(--accent);border-radius:4px;background:var(--surface)}.background h2{margin-top:14px}";
+const BACKGROUND_STYLE = ".background{margin:28px 0;padding:6px 18px 4px;border:1px solid var(--line-strong);border-left:4px solid var(--accent);border-radius:4px;background:var(--surface)}.background h2{margin-top:14px}";
 
 /**
  * A Korean case page's 「배경 지식」 box (./cases/background-ko.mjs), or "" for

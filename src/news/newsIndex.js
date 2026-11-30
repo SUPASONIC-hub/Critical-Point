@@ -128,10 +128,10 @@ export const ARTICLES = [
   },
   {
     slug: "reader-contract-worker",
-    day: "2025-11-14",
+    day: "2025-11-12",
     section: "독자투고",
     title: "[독자투고] 3년차 계약직이 정규직 면접 전날 쓰는 편지",
-    summary: "수능 날 아침, 동생을 고사장에 데려다주고 돌아와 썼다는 금융권 계약직 독자의 글.",
+    summary: "동생의 수능 날 아침이 바로 면접 날이다. 동생을 고사장에 데려다줄 채비를 마치고 썼다는 금융권 계약직 독자의 글.",
     cases: ["case15"],
   },
   {
@@ -144,7 +144,7 @@ export const ARTICLES = [
   },
   {
     slug: "hoegi-bookshop-72-hours",
-    day: "2026-01-20",
+    day: "2026-01-22",
     section: "르포",
     title: "[르포] 철거 예정일이 석 달 당겨진 회기동 헌책방 골목의 사흘",
     summary: "4월이던 날짜가 1월 22일 새벽 6시로 바뀌었다. 영하 11도 골목에서 종이 상자를 나르는 사람들을 따라갔다.",
@@ -276,7 +276,7 @@ export const ARTICLES = [
     day: "1998-05-18",
     section: "르포",
     title: "「20년 거래한 은행이 하루아침에 남」… 간판 바뀌는 은행, 시장 소액 대출부터 정리",
-    summary: "매각을 앞둔 은행이 작은 대출부터 장부에서 덜어 내고 있다. 등기 우편을 받은 시장 상인들을 만났다.",
+    summary: "매각이 정해져 새 간판을 기다리는 은행이 작은 대출부터 장부에서 덜어 내고 있다. 등기 우편을 받은 시장 상인들을 만났다.",
     cases: ["case19", "case27"],
   },
   {
@@ -291,7 +291,7 @@ export const ARTICLES = [
     slug: "flowon-series-funding-2021",
     day: "2021-11-08",
     section: "산업",
-    title: "새벽 배송 플로우온 대규모 투자 유치… 김포에 두 번째 대형 센터 짓는다",
+    title: "새벽 배송 플로우온 대규모 투자 유치… 김포에 두 번째 대형 센터 연다",
     summary: "밤 11시 주문, 아침 7시 도착. 빠르게 크는 만큼 빠르게 쓰는 회사의 다음 고비는 은행 대출이다.",
     cases: ["prologue02", "case01"],
   },
@@ -361,7 +361,7 @@ export const ARTICLES = [
   },
   {
     slug: "innovation-committee-launch",
-    day: "2025-10-20",
+    day: "2025-10-10",
     section: "종합",
     title: "KD 혁신위원회 다음 주 생중계 출범… 외부 위원 명단은 「당일 공개」",
     summary: "국정감사 뒤 그룹이 꺼낸 외부 점검 기구. 권한과 회의록 공개 여부는 아직 정해지지 않았다.",
@@ -420,7 +420,7 @@ export const ARTICLES = [
     day: "2026-04-03",
     section: "생활",
     title: "여의도 윤중로 벚꽃 만개… 꽃길 위 직장인들 「올해는 꽃보다 인사」",
-    summary: "사원증을 목에 건 점심 산책. 분기 말과 인사철이 겹친 금융가의 봄을 걸었다.",
+    summary: "사원증을 목에 건 점심 산책. 분기 마감과 인사철이 겹친 금융가의 봄을 걸었다.",
     cases: ["case25"],
   },
   {
@@ -457,7 +457,7 @@ export const ARTICLES = [
   },
   {
     slug: "gyeongpo-fireworks",
-    day: "2026-09-04",
+    day: "2026-09-03",
     section: "지역",
     title: "경포 불꽃축제 내일 밤 9시… 펜션 골목 만실, 방파제 명당 경쟁",
     summary: "늦여름 동해안의 축제. 붓펜으로 쓴 「휴가 명령서」를 들고 오는 회사원들도 있다.",

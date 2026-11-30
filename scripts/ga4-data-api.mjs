@@ -15,7 +15,7 @@ import { createSign } from "node:crypto";
  */
 export const GA4_SCOPE = "https://www.googleapis.com/auth/analytics.readonly";
 export const TOKEN_URL = "https://oauth2.googleapis.com/token";
-export const DATA_API = "https://analyticsdata.googleapis.com/v1beta";
+const DATA_API = "https://analyticsdata.googleapis.com/v1beta";
 
 /** { key, propertyId } or { missing: [names] }. A key that is not a service account's JSON is a thrown error. */
 export function readGa4Env(env = {}) {
