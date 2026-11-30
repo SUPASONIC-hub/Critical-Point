@@ -36,6 +36,7 @@
     "report:endings": "node scripts/check-endings.mjs --report",
     "report:judgment": "node scripts/report-judgment.mjs",
     "report:near-miss": "node scripts/report-near-miss.mjs",
+    "report:season-arc": "node scripts/report-season-arc.mjs",
     "report:reading-axis": "node scripts/report-reading-axis.mjs",
     "report:speaker-lines": "node scripts/report-speaker-lines.mjs",
     "check:art": "node scripts/check-art-budget.mjs",
