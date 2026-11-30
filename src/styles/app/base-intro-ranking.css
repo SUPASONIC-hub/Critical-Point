@@ -1051,6 +1051,14 @@ summary:focus-visible {
   margin-top: auto;
   transform: translateY(clamp(12px, 3vh, 28px));
 }
+/* The left column's one width on a wider screen: the resume card's and the
+   cloud save's 580px (PC probe 11-30: the credit ran 76px wider than the boxes
+   over it). A phone keeps the credit at its own width. */
+@media (min-width: 481px) {
+  .intro .studio-credit {
+    width: min(100%, 580px);
+  }
+}
 .studio-credit img {
   width: 34px;
   height: 34px;
@@ -1155,6 +1163,37 @@ summary:focus-visible {
   font-size: 1rem;
   font-weight: 700;
   transition: transform var(--ui-dur-fast) var(--ui-ease);
+}
+/* The side slot holds a button per side case (a dozen by now): a grid that wraps them inside
+   the panel (PC 11-29: one flex row pushed 번외 5 past the screen's right edge
+   and squeezed the heading to one letter per line). Phones keep
+   their stacked column (the 480px rule below), so only wider screens change. */
+@media (min-width: 481px) {
+  .resume-panel.side-case-slot {
+    display: grid;
+    /* The NEW GAME+ button's width above it, not the resume card's 580px. */
+    width: 100%;
+    grid-template-columns: repeat(auto-fill, minmax(min(100%, 170px), 1fr));
+    align-items: stretch;
+    gap: 10px;
+    padding: 16px;
+  }
+  .side-case-slot > div {
+    grid-column: 1 / -1;
+  }
+  .resume-panel.side-case-slot button {
+    justify-content: flex-start;
+    min-width: 0;
+    min-height: 48px;
+    padding: 10px 14px 10px 10px;
+    font-size: 0.9375rem;
+    line-height: 1.3;
+    text-align: start;
+    overflow-wrap: anywhere;
+  }
+  .resume-panel.side-case-slot button svg {
+    flex: none;
+  }
 }
 .resume-panel button:hover,
 .ranking-status-bar button:hover,
