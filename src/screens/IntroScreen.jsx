@@ -350,8 +350,10 @@ export function IntroScreen({ view, renderers = {} }) {
         </small>
         {/* 재방문 Q4: on a return, the case's title, how long ago and that Enter continues (AppContent). */}
         {savedStory.returnVisit && (
-          <small data-testid="resume-away">
-            {[activeCaseMeta?.title, awayText(returnHomeCopy.away, lastSavedAt), returnHomeCopy.enter].filter(Boolean).join(" · ")}
+          <small id="resume-away" data-testid="resume-away">
+            {[activeCaseMeta?.title, awayText(returnHomeCopy.away, lastSavedAt)].filter(Boolean).join(" · ")}
+            {/* A touch screen has no Enter to press (messages.css hides it there). */}
+            <span className="resume-enter-hint"> · {returnHomeCopy.enter}</span>
           </small>
         )}
         {/* 지난 이야기: the last case's ending and what this one is about, or
@@ -367,6 +369,7 @@ export function IntroScreen({ view, renderers = {} }) {
       <button
         type="button"
         data-testid="resume-save"
+        aria-describedby={savedStory.returnVisit ? "resume-away" : undefined}
         onClick={resumeSavedGame}
         onPointerEnter={prefetchGameRuntime}
         onFocus={prefetchGameRuntime}

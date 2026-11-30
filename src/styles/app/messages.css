@@ -216,3 +216,8 @@
 .return-home-since button {
   justify-self: start;
 }
+@media (pointer: coarse) {
+  .resume-enter-hint {
+    display: none;
+  }
+}

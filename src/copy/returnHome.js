@@ -16,6 +16,8 @@ const returnHomeCopy = {
   unread: "안 읽은 톡 {count}개",
   noUnread: "새 톡 없음",
   openMessages: "톡 목록 열기",
+  // The summary button's name for a screen reader: short, the bubbles are read inside the list.
+  messagesLabel: "받은 톡, 안 읽은 {count}개",
 };
 export default returnHomeCopy;
 

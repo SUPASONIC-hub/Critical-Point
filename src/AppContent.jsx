@@ -259,8 +259,9 @@ export function AppContent({ onSuppressSaves = suppressSaves }) {
   );
 
   // Reported once, after the first paint, rather than from inside a render.
-  // The run sent here is written back paused before anything else can write,
-  // so 이어하기 -- and a reload from this screen -- finds it so.
+  // The run sent here is written back paused once the start screen has
+  // mounted (its children's effects run first, and none of them writes the
+  // run), so 이어하기 -- and a reload from this screen -- finds it so.
   useEffect(() => {
     // Storage that will not take it leaves the run as it was; 이어하기 writes the same way and says so.
     if (returnHome) writeSaveState(saved, { force: true });

@@ -9,4 +9,5 @@ export default {
   unread: "未読のトーク {count}件",
   noUnread: "新しいトークはありません",
   openMessages: "トーク一覧を開く",
+  messagesLabel: "届いたトーク、未読 {count}件",
 };

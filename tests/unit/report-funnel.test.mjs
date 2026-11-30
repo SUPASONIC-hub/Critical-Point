@@ -169,13 +169,15 @@ test("재방문: the returns rows carry are summed, with the press times, and a 
     { device: 1, marked: false, new_game_plus: false, cases: [["case01", T0, "ko", flow(1, 1, [2000], 1)], ["case02", T0 + DAY, "ko", JSON.stringify(flow(2, 1, [4000], 0))]] },
     { device: 2, marked: false, new_game_plus: false, cases: [["case01", T0, "ko", null], ["case02", T0 + 600, "ko", "{broken"], ["case03", T0 + 1200, "ko", flow(1, 0, [], 0)]] },
     { device: 3, marked: false, new_game_plus: false, cases: [["case01", T0, "ko", flow(-1, "x", [1.5, 6000], 2)]] },
+    // A season-final row that repeats the finale's returns is not counted again.
+    { device: 4, marked: false, new_game_plus: false, cases: [["final", T0, "ko", flow(1, 1, [3000], 0)], ["season-final", T0 + 60, "ko", flow(1, 1, [3000], 0)]] },
   ];
   const f = readFunnel(rows, NOW);
-  assert.deepEqual(f.returns, { runs: 3, home: 4, resume: 2, inbox: 3, resumeMsMedian: 4000, resumeMsP90: 6000 });
+  assert.deepEqual(f.returns, { runs: 4, home: 5, resume: 3, inbox: 3, resumeMsMedian: 3000, resumeMsP90: 6000 });
   const text = describeFunnel(f, { since: "", at: new Date(NOW * 1000) });
   assert.match(text, /### 재방문/);
-  assert.match(text, /\| 그 메인에서 누른 이어하기 \| 2 \(50\.0%\) \|/);
-  assert.match(text, /\| 메인 → 이어하기까지: 중앙값 \/ P90 \| 4초 \/ 6초 \|/);
+  assert.match(text, /\| 그 메인에서 누른 이어하기 \| 3 \(60\.0%\) \|/);
+  assert.match(text, /\| 메인 → 이어하기까지: 중앙값 \/ P90 \| 3초 \/ 6초 \|/);
   const none = describeFunnel(readFunnel([{ device: 1, marked: false, new_game_plus: false, cases: through("case01", T0) }], NOW), { since: "", at: new Date(NOW * 1000) });
   assert.match(none, /아직 없음: 사건 행 `summary`에 `returnFlow`/);
 });

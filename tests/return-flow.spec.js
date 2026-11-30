@@ -13,7 +13,7 @@ import { readJsonStorage, TEST_STORAGE_KEYS } from "./helpers/storage.js";
 const HOUR = 60 * 60 * 1000;
 const startedRun = (savedAt) => savedRunAt("case02", "c2_logs", { started: true, paused: false, savedAt: new Date(savedAt).toISOString() });
 
-for (const viewport of [{ width: 390, height: 844 }, { width: 360, height: 740 }, { width: 1366, height: 768 }]) {
+for (const viewport of [{ width: 390, height: 844 }, { width: 360, height: 740 }, { width: 412, height: 839 }, { width: 1366, height: 768 }]) {
   test(`a run left two hours ago opens on the start screen with 이어하기 on the first screen (${viewport.width}x${viewport.height})`, async ({ page }) => {
     await page.setViewportSize(viewport);
     await seedSave(page, startedRun(Date.now() - 2 * HOUR));

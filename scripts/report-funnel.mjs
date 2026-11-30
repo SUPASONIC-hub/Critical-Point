@@ -167,7 +167,8 @@ export function readRun(row) {
     ranked: finalRow !== undefined,
     times: plays.map((entry) => entry.at),
     gaps,
-    returns: cases.map((entry) => entry.returnFlow).filter(Boolean),
+    // Case rows only: a season-final row from a build that copied the finale's summary would count its returns twice.
+    returns: plays.map((entry) => entry.returnFlow).filter(Boolean),
   };
 }
 

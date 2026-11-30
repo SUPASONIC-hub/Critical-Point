@@ -9,4 +9,5 @@ export default {
   unread: "{count} unread",
   noUnread: "No new messages",
   openMessages: "Open messages",
+  messagesLabel: "Messages, {count} unread",
 };

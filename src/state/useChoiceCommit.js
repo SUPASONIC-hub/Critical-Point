@@ -128,7 +128,8 @@ export function useChoiceCommit(context) {
     const reading = takeReadingTally();
     // 재방문 funnel (returnVisit.js): the returns since the last row, on the row only.
     const returnFlow = takeReturnTally();
-    const rowSummary = { ...toRowSummary(caseSummary), ...(returnFlow ? { returnFlow } : {}) };
+    const caseRowSummary = toRowSummary(caseSummary);
+    const rowSummary = { ...caseRowSummary, ...(returnFlow ? { returnFlow } : {}) };
     // Whether the case row is in the queue, and so whether a ranking row may follow it.
     let caseRowQueued = false;
     const { saved: localRankingSaved } = appendLocalRankingRow({
@@ -202,7 +203,8 @@ export function useChoiceCommit(context) {
     // and the local ranking row carry nothing new, and nothing ranks on it.
     const seasonStanding = readSeasonStandingMark({ caseResults: seasonResults, resources: finalResources, closing: getSeasonStrain(seasonResults).seasonResources });
     const seasonTelemetryPayload = createSeasonTelemetryPayload({
-      caseSummary: { ...rowSummary, ...seasonScore, seasonStanding },
+      // The case row alone carries the returns (`returnFlow`): the season row would count them twice.
+      caseSummary: { ...caseRowSummary, ...seasonScore, seasonStanding },
       title: seasonTitle,
       completedCaseCount: nextCompletedCases.length,
       cognition: nextCognition,

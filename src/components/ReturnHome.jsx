@@ -49,7 +49,14 @@ export function ReturnHome({ view }) {
   const latest = listMessages(list).slice(0, 2);
   return (
     <section className="return-home" data-testid="return-home" aria-label={words.label}>
-      <button type="button" className="return-home-messages" data-testid="return-home-messages" aria-haspopup="dialog" onClick={() => setMessageInboxOpen(true)}>
+      <button
+        type="button"
+        className="return-home-messages"
+        data-testid="return-home-messages"
+        aria-haspopup="dialog"
+        aria-label={fill(words.messagesLabel, { count: unread })}
+        onClick={() => setMessageInboxOpen(true)}
+      >
         <span className="return-home-messages-head">
           <b>{words.messages}</b>
           <span data-testid="return-home-unread">{unread ? fill(words.unread, { count: unread }) : words.noUnread}</span>
