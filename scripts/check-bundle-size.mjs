@@ -250,7 +250,8 @@ const budgets = [
   // 첫 30분 자동 기록 (first-hour-1127, 2026-11-27): the two questions (FirstHourAsk.jsx) on the verdict sheet and the report, the hand-close and hint notes. Measured 171,789 / 64,040 in the e2e build, the plus 4.
   // -> 171,829 / 64,060 gameplay-g7b (RULES_MARK 15) over main 130acf1e: measured on Windows 171,825 / 64,056, the plus 4; CI re-measures.
   // 171,829 -> 171,867 raw first-hour-top over main 38a729f0: 「다음에 또 켤 것 같나요?」 moved to the top of 프롤로그 01's report as the user asked (2026-11-27), its own renderer (renderResultTop). Measured 171,863 in the e2e build on Windows, the plus 4; gzip still inside; CI re-measures.
-  { pattern: /^GameRuntime-.*\.js$/, maxBytes: 171_867, maxGzip: 64_060 },
+  // -> gzip 64,073 gameplay-g8 (RULES_MARK 16: G52~G55) over main 9895395c: CI verify-quick measured 64,069, the plus 4.
+  { pattern: /^GameRuntime-.*\.js$/, maxBytes: 171_867, maxGzip: 64_073 },
   // src/gameLogic.js and the code it brings, shared by the runtime's chunk and
   // the table's settlement (settleChoice.js, #233), split out by Rolldown on
   // 2026-10-24 (see GameRuntime above). It loads with whichever of the two
@@ -309,7 +310,8 @@ const budgets = [
   // 39,162 / 15,244 -> 39,571 / 15,423 gameplay-g5b (MARK 11) over main 5d2a7431: measured 39,567 / 15,419 in the e2e build on Windows, the plus 4; CI re-measures.
   // 39,571 / 15,423 -> 40,191 / 15,644 gameplay-g6b (G44 G45 G47, MARK 13) over gameplay-g6a: measured 40,187 / 15,640 in the e2e build on Windows, the plus 4; CI re-measures.
   // -> gzip 15,661 gameplay-g7b (RULES_MARK 15: G48 G49, riskLogic.js reading MARK 15 from rulesSwitch.js, the quarter line in three languages) over gameplay-g7a: measured gzip 15,657 in the e2e build on Windows, the plus 4; CI re-measures.
-  { pattern: /^gameLogic-.*\.js$/, maxBytes: 40_191, maxGzip: 15_661 },
+  // -> gzip 15,670 gameplay-g8 (RULES_MARK 16: G52~G55) over main 9895395c: CI verify-quick measured 15,666, the plus 4.
+  { pattern: /^gameLogic-.*\.js$/, maxBytes: 40_191, maxGzip: 15_670 },
   // Rolldown names this shared file after src/gauntlet/RelicDraft.jsx: the
   // modules the table and the runtime both import since #233, split out on
   // 2026-10-24 like gameLogic above.
@@ -839,7 +841,8 @@ const budgets = [
   // 225,758 / 82,502 -> 225,833 / 82,543 bundle 11-27 (#697, the note late-choices-count on the start screen list) over main e052534f: CI verify-quick measured 225,829 / 82,539, the plus 4.
   // -> 225,842 gameplay-g7b (RULES_MARK 15: G48 G49, riskLogic.js reading MARK 15 from rulesSwitch.js, the quarter line in three languages) over gameplay-g7a: measured 225,838 in the e2e build on Windows, the plus 4; CI re-measures.
   // 첫 30분 자동 기록 (first-hour-1127, 2026-11-27): the first-visit probe (firstVisitProbe.js, read before any other module) and the lazy fetch of firstHourLog.js in main.jsx, gameEvents' three hand-over notes, saveFirstHourRecord in telemetry.js. Measured 227,075 / 83,031 in the e2e build, the plus 4.
-  { pattern: /^index-.*\.js$/, maxBytes: 227_079, maxGzip: 83_035 },
+  // -> gzip 83,041 gameplay-g8 (RULES_MARK 16: G52~G55) over main 9895395c: CI verify-quick measured 83,037, the plus 4.
+  { pattern: /^index-.*\.js$/, maxBytes: 227_079, maxGzip: 83_041 },
   // 첫 30분 자동 기록 (first-hour-1127, 2026-11-27): the record itself, fetched after the first paint only on a first-visit device (or one holding its record). Measured 4,001 / 1,917 in the e2e build, the plus 4.
   { pattern: /^firstHourLog-.*\.js$/, maxBytes: 4_005, maxGzip: 1_921 },
   // The 홈 화면에 추가 hint (components/InstallHint.jsx), fetched only on a
@@ -1698,7 +1701,8 @@ const budgets = [
   // -> 71,348 / 26,486 gameplay-g7b (RULES_MARK 15: G48 G49, riskLogic.js reading MARK 15 from rulesSwitch.js, the quarter line in three languages) over gameplay-g7a: measured 71,344 / 26,482 in the e2e build on Windows, the plus 4; CI re-measures.
   // bundle-1127b: both (first-hour gzip +7 on g7a's 71,108 / 26,401), provisional; CI re-measures.
   // -> 71,348 / 26,491 gameplay-g7b (RULES_MARK 15) over main 130acf1e: measured on Windows 71,344 / 26,487, the plus 4; CI re-measures.
-  { pattern: /^gauntletEngine-.*\.js$/, maxBytes: 71_348, maxGzip: 26_491 },
+  // -> 71,872 / 26,683 (STEADY LINE·EXPOSED HAND·hot cap read the rules, the mark notes) gameplay-g8 (RULES_MARK 16: G52~G55) over main 9895395c: CI verify-quick measured 71,868 / 26,679, the plus 4.
+  { pattern: /^gauntletEngine-.*\.js$/, maxBytes: 71_872, maxGzip: 26_683 },
   // The season's result card: the two buttons at the ending, the card's
   // model and the canvas code that draws it, in one chunk the ending asks for
   // when it opens. 8,271 / 3,996 on 2026-10-09, plus 5%. The buttons are in
@@ -3035,7 +3039,8 @@ const FIRST_PAINT_IMAGE = "triggerlab-key-visual-960.webp";
 // -> 387,239 / 454,613 / 463,098 gameplay-g7b (RULES_MARK 15: G48 G49, riskLogic.js reading MARK 15 from rulesSwitch.js, the quarter line in three languages) over gameplay-g7a: measured 387,235 / 454,609 / 463,094 in the e2e build on Windows, the plus 4; CI re-measures.
 // 첫 30분 자동 기록 (first-hour-1127, 2026-11-27): the entry's probe and lazy fetch. Measured 387,706 / 455,161 / 463,630 in the e2e build over 4ff896f3, the plus 4, with #699's +17 / +15 / +18 added.
 // -> en 455,199, ja 463,673 gameplay-g7b (RULES_MARK 15) over main 130acf1e: measured on Windows en 455,195, ja 463,669, the plus 4.
-const FIRST_PAINT_BUDGETS = { ko: 387_727, en: 455_199, ja: 463_673 };
+// -> en 455,208 / ja 463,686 gameplay-g8 (RULES_MARK 16: G52~G55) over main 9895395c: CI verify-quick measured en 455,211 / ja 463,690 against 455,206 / 463,681 (+5 / +9), the plus 4.
+const FIRST_PAINT_BUDGETS = { ko: 387_727, en: 455_208, ja: 463_686 };
 const LOCALE_FIRST_PAINT = {
   en: [/^locale-overlay-.*\.js$/, /^locale-en-index-.*\.js$/],
   ja: [/^locale-overlay-.*\.js$/, /^locale-ja-index-.*\.js$/],
@@ -3259,7 +3264,8 @@ function checkBudget(file, budget) {
 // 12,874 / 4,584 -> 12,874 / 4,589 on 2026-11-23, deps-1123 after merging main bc74cd3c (Season #642 #654): measured 12,870 / 4,573, raw plus 4, gzip plus the largest note day's room (16).
 // 12,874 -> 12,908 raw board-notice over main d5d79552 (만든 사람 공지: boardNotice.js, fetchBoardNotice, 관리 막대 공지 보기). Measured locally (Windows e2e build); provisional until CI verify-quick, then CI plus 4. 12,904 (one more hashed file named).
 // 첫 30분 자동 기록 (first-hour-1127, 2026-11-27): one more chunk name in the worker's list. Measured 12,939 / 4,599 in the e2e build, the plus 4.
-const WORKER_BUDGET = { maxBytes: 12_943, maxGzip: 4_603 };
+// -> gzip 4,608 (chunk hashes) gameplay-g8 (RULES_MARK 16: G52~G55) over main 9895395c: CI verify-quick measured 4,604, the plus 4.
+const WORKER_BUDGET = { maxBytes: 12_943, maxGzip: 4_608 };
 try {
   const worker = readFileSync(path.join(distDir, "sw.js"));
   const gzipBytes = gzipSync(worker).length;
