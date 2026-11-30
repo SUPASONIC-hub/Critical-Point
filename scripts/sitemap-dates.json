@@ -794,27 +794,47 @@
       "date": "2026-11-23"
     },
     "/news/index.html": {
-      "hash": "87be790ada0be0c6",
+      "hash": "115335aca679fdce",
+      "date": "2026-11-30"
+    },
+    "/news/timeline-2023-0412.html": {
+      "hash": "f0fbfad5f1cb25bb",
+      "date": "2026-11-30"
+    },
+    "/news/column-blank-boxes.html": {
+      "hash": "4180177ae679b296",
       "date": "2026-11-30"
     },
     "/news/chuseok-market-steamers.html": {
-      "hash": "f9cec0450df1a7d5",
-      "date": "2026-11-20"
+      "hash": "48373bd0ae5cbd9a",
+      "date": "2026-11-30"
     },
     "/news/loopnow-investment.html": {
-      "hash": "44ba840196f8e153",
-      "date": "2026-11-20"
+      "hash": "3d160e814f5d5b18",
+      "date": "2026-11-30"
+    },
+    "/news/trigger-lab-servers.html": {
+      "hash": "39a381a62cbf60a7",
+      "date": "2026-11-30"
+    },
+    "/news/obituary-lim-gyeongsu.html": {
+      "hash": "2741708f2ae4583f",
+      "date": "2026-11-30"
     },
     "/news/verdict-eve-haeon-fees.html": {
-      "hash": "9bb410112470f808",
-      "date": "2026-11-20"
+      "hash": "a12f1593f2764893",
+      "date": "2026-11-30"
     },
     "/news/board-dismissal-agenda.html": {
-      "hash": "620e2efc36d54005",
-      "date": "2026-11-20"
+      "hash": "41614c804f96dc84",
+      "date": "2026-11-30"
+    },
+    "/news/gyeongpo-buoy-keeper.html": {
+      "hash": "8e307a83182341be",
+      "date": "2026-11-30"
     },
     "/news/gyeongpo-fireworks.html": {
-      "hash": "bc0a4a26e7c6b1c9",
+      "hash": "662a0d16e19a21be",
       "date": "2026-11-30"
     },
     "/news/hearing-witness-will-attend.html": {
@@ -822,12 +842,16 @@
       "date": "2026-11-20"
     },
     "/news/fit-score-41-points.html": {
-      "hash": "217150eb2ff215c3",
+      "hash": "7c265ec646ea3b2a",
+      "date": "2026-11-30"
+    },
+    "/news/money-clinic-inherited-debt.html": {
+      "hash": "ebbcaf20cc2b6145",
       "date": "2026-11-30"
     },
     "/news/reader-courtroom-hallway.html": {
-      "hash": "1a84581c4ba36cf8",
-      "date": "2026-11-20"
+      "hash": "b5b6712e92c7cbf3",
+      "date": "2026-11-30"
     },
     "/news/documentary-ads-pulled.html": {
       "hash": "8d4828383041299c",
@@ -838,35 +862,55 @@
       "date": "2026-11-20"
     },
     "/news/reaction-log-leak.html": {
-      "hash": "ee63e3164d0c18ca",
+      "hash": "9c83c00c7fa74843",
+      "date": "2026-11-30"
+    },
+    "/news/second-summons-sunday.html": {
+      "hash": "b9ceec8790c11290",
       "date": "2026-11-30"
     },
     "/news/monsoon-flood-loans.html": {
-      "hash": "59cd567147a980bc",
+      "hash": "89be42c1f9c69117",
+      "date": "2026-11-30"
+    },
+    "/news/unpaid-retirement-pension.html": {
+      "hash": "58e6718fa6e9adf4",
+      "date": "2026-11-30"
+    },
+    "/news/explainer-family-records.html": {
+      "hash": "1941095edb1ddf08",
       "date": "2026-11-30"
     },
     "/news/whistleblower-three-lines.html": {
-      "hash": "53fff32b23af9c6f",
-      "date": "2026-11-20"
+      "hash": "0f5fcba9e188bbd6",
+      "date": "2026-11-30"
     },
     "/news/prosecutors-raid.html": {
-      "hash": "794ba9ad9294e7ae",
-      "date": "2026-11-20"
+      "hash": "088a7d77eb07b48d",
+      "date": "2026-11-30"
+    },
+    "/news/leavers-payment-rights.html": {
+      "hash": "baac6a1f9ad53a75",
+      "date": "2026-11-30"
     },
     "/news/bulk-sale-singapore.html": {
-      "hash": "c48c441c15b7b55a",
-      "date": "2026-11-20"
+      "hash": "e858771d7c075343",
+      "date": "2026-11-30"
     },
     "/news/fine-print-6-5-points.html": {
       "hash": "eda3c081715303d7",
       "date": "2026-11-20"
     },
     "/news/column-every-decade.html": {
-      "hash": "1e21cddb4909bee4",
+      "hash": "8a58d8f48bfcdd7d",
+      "date": "2026-11-30"
+    },
+    "/news/gangseo-lane-deposits.html": {
+      "hash": "e3884f403926bbf5",
       "date": "2026-11-30"
     },
     "/news/gunsan-credit-union-line.html": {
-      "hash": "d9c947b8c5284fe2",
+      "hash": "c4a742f2d1060b2e",
       "date": "2026-11-30"
     },
     "/news/pyeongtaek-crane.html": {
@@ -890,11 +934,15 @@
       "date": "2026-11-20"
     },
     "/news/rejected-in-0-8-seconds.html": {
-      "hash": "453d5b626fc0c364",
-      "date": "2026-11-20"
+      "hash": "16433064b0b65ea3",
+      "date": "2026-11-30"
+    },
+    "/news/canova-12-percent-banner.html": {
+      "hash": "f59f3f8e40abd73a",
+      "date": "2026-11-30"
     },
     "/news/consent-forms-registered-mail.html": {
-      "hash": "4a692336665585f8",
+      "hash": "c8be8dad024ef6cc",
       "date": "2026-11-30"
     },
     "/news/noah-replaces-echo.html": {
@@ -902,32 +950,52 @@
       "date": "2026-11-20"
     },
     "/news/hoegi-bookshop-72-hours.html": {
-      "hash": "904111656d43e90a",
+      "hash": "d8632c14236b397a",
+      "date": "2026-11-30"
+    },
+    "/news/dongdaemun-night-market.html": {
+      "hash": "e57f8e38b0d635c9",
       "date": "2026-11-30"
     },
     "/news/editorial-new-year-blank-boxes.html": {
-      "hash": "fb233cb207582d26",
-      "date": "2026-11-20"
+      "hash": "9e5595b53f3ecc82",
+      "date": "2026-11-30"
     },
     "/news/year-in-numbers-2025.html": {
       "hash": "06e73b1319006350",
       "date": "2026-11-20"
     },
     "/news/kd-bank-npl-sale-1860.html": {
-      "hash": "f583f6304bc34e15",
-      "date": "2026-11-20"
+      "hash": "8fbf3953265a2d2f",
+      "date": "2026-11-30"
+    },
+    "/news/suyu-laundry-year-end.html": {
+      "hash": "45126c78d70719b6",
+      "date": "2026-11-30"
+    },
+    "/news/sangam-tteokkochi-truck.html": {
+      "hash": "a2a40090fa9b5b5b",
+      "date": "2026-11-30"
+    },
+    "/news/year-end-extension-calls.html": {
+      "hash": "eb81ea766ff1f3fc",
+      "date": "2026-11-30"
     },
     "/news/robots-night-shift.html": {
-      "hash": "2123e715c92b0b26",
+      "hash": "dc07305c0cc1a3aa",
       "date": "2026-11-30"
     },
     "/news/reader-contract-worker.html": {
-      "hash": "4004a35206bbc0d5",
+      "hash": "77f460db907bffbf",
+      "date": "2026-11-30"
+    },
+    "/news/picks-per-hour-ranking.html": {
+      "hash": "bb0c4e16c49d7566",
       "date": "2026-11-30"
     },
     "/news/senior-finance-class.html": {
-      "hash": "ea2b5d4f1d6341a4",
-      "date": "2026-11-20"
+      "hash": "3b330e46573fd2f3",
+      "date": "2026-11-30"
     },
     "/news/sangsaeng-esg-fund.html": {
       "hash": "c533e28a92fa3d4b",
@@ -950,31 +1018,47 @@
       "date": "2026-11-20"
     },
     "/news/missing-dissent-hearing.html": {
-      "hash": "60f2222d538403b0",
+      "hash": "55b78949e7a80167",
+      "date": "2026-11-30"
+    },
+    "/news/field-worker-off-the-books.html": {
+      "hash": "1743387334c1b146",
       "date": "2026-11-30"
     },
     "/news/flowon-creditors-liquidation-vote.html": {
-      "hash": "f466ef2e4fde3518",
-      "date": "2026-11-20"
+      "hash": "98ca482394dd0f98",
+      "date": "2026-11-30"
+    },
+    "/news/onsae-last-reviewer.html": {
+      "hash": "03f347109bef4b22",
+      "date": "2026-11-30"
     },
     "/news/haeon-partners-liquidation.html": {
-      "hash": "927cb8f3d2924be8",
-      "date": "2026-11-20"
+      "hash": "8c93ee3df1732722",
+      "date": "2026-11-30"
+    },
+    "/news/onsae-weekend-hand-dispatch.html": {
+      "hash": "53eefe904a78ebf3",
+      "date": "2026-11-30"
     },
     "/news/editorial-no-name-at-the-top.html": {
-      "hash": "a00f30b2ba05f634",
+      "hash": "d9540928b4346a6c",
       "date": "2026-11-30"
     },
     "/news/onsae-312-homes.html": {
-      "hash": "6772389ebf6f3c26",
-      "date": "2026-11-20"
+      "hash": "e339b123c8656b2a",
+      "date": "2026-11-30"
     },
     "/news/novaworks-tender-2025.html": {
-      "hash": "10b6336a5c19ff53",
-      "date": "2026-11-20"
+      "hash": "80b6777418f005b4",
+      "date": "2026-11-30"
+    },
+    "/news/explainer-leak-audit-logs.html": {
+      "hash": "6d1c7ecb5fd3d726",
+      "date": "2026-11-30"
     },
     "/news/flowon-72-hours.html": {
-      "hash": "476d07a1d6c051ce",
+      "hash": "dcbc02f0f61e69e5",
       "date": "2026-11-30"
     },
     "/news/onsae-care-selected-2024.html": {

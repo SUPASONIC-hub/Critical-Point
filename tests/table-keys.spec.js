@@ -5,6 +5,7 @@ import { CASE_START_NODES } from "../src/gameCases.js";
 import { nodes } from "../src/gameData.js";
 import { getReadingSeconds } from "../src/gauntlet/gauntletEngine.js";
 import { getUnlockPanelLines, MUTATION_RULES, UNLOCK_LADDER } from "../src/gauntlet/tableUnlocks.js";
+import { DRAFT_SETTLE_MS } from "../src/gauntlet/useTableKeys.js";
 import { easyResourceLabels } from "../src/playerLanguage.js";
 import {
   cashStakedCard,
@@ -567,6 +568,10 @@ test("the relic draft keeps focus inside it, and Enter takes the focused relic",
   const options = draft.getByTestId("relic-option");
   await options.nth(1).focus();
   const focused = await options.nth(1).getAttribute("data-relic");
+  // Past the draft's settle (useTableKeys DRAFT_SETTLE_MS): an Enter inside it is a
+  // press meant for the screen before and is nobody's, and the walk above can finish
+  // inside it on a fast machine (seen at 380~400ms, 2026-11-30).
+  await page.waitForTimeout(DRAFT_SETTLE_MS);
   await page.keyboard.press("Enter");
   await expect(draft).toHaveCount(0);
   expect((await readJsonStorage(page, TEST_STORAGE_KEYS.save)).dynamics.relics).toEqual([focused]);

@@ -17,6 +17,7 @@ import { useSceneChoiceLine } from "../state/useSceneChoiceRates.js";
 // so a ×1.75 the table printed as "×1.7" was "×1.8" in the heat record a moment later.
 import { describeLogicMove, describeNextTable, describeVerdictCause, formatMultiplier } from "../gauntlet/tableReadout.js";
 import { isPenaltyMutation } from "../gauntlet/gauntletEngine.js";
+import { holdBackground } from "../gauntlet/modalBackground.js";
 
 function createConsequenceLines({ verdict, busted, nextMutations }) {
   if (!verdict) return [];
@@ -117,6 +118,13 @@ export function DecisionReveal({ view }) {
   useEffect(() => {
     if (decisionReveal) nextRef.current?.focus({ preventScroll: true });
   }, [decisionReveal]);
+  // The page behind is still while the sheet is up: the music pills and the
+  // account strip stood over its backdrop and took clicks (modalBackground.js).
+  const open = Boolean(decisionReveal);
+  useEffect(() => {
+    if (!open) return undefined;
+    return holdBackground(decisionRevealRef.current, () => nextRef.current?.focus({ preventScroll: true }));
+  }, [open, decisionRevealRef]);
   useEffect(() => {
     if (!decisionReveal) return;
     playDecisionRevealCue(busted ? "system-alert" : overclocked ? "chain-reaction" : decisionReveal.clue ? "clue-found" : "decision-locked");

@@ -6,7 +6,7 @@ import { AccessibilityPanel } from "../components/AccessibilityPanel.jsx";
 import { CloudSavePanel } from "../components/CloudSavePanel.jsx";
 import { InstallHintSlot } from "../components/InstallHintSlot.jsx";
 import { GameWordmark } from "../components/GameWordmark.jsx";
-import { HomeReading } from "../components/HomeReading.jsx";
+import { HomeReading, TodayFront } from "../components/HomeReading.jsx";
 import { LanguagePicker } from "../components/LanguagePicker.jsx";
 import { StudioCredit } from "../components/StudioCredit.jsx";
 import { WeeklyRuleNotice } from "../components/WeeklyRuleNotice.jsx";
@@ -169,6 +169,16 @@ function FriendResultLine() {
       {goal && <p className="intro-friend-line" data-testid="friend-target-line">{goal}</p>}
     </>
   );
+}
+
+// What Tab would reach next from `field`, in the page's order.
+const TABBABLE = "button:not([disabled]), summary, a[href], input:not([disabled]), select:not([disabled]), textarea:not([disabled]), [tabindex]:not([tabindex='-1'])";
+function focusNextField(field) {
+  const all = [...document.querySelectorAll(TABBABLE)].filter((node) => node.getClientRects().length > 0 && !node.closest("[inert]"));
+  const next = all[all.indexOf(field) + 1];
+  // A radio group is one stop: the checked one, as Tab would land.
+  const checked = next?.type === "radio" && next.name ? document.querySelector(`input[type="radio"][name="${next.name}"]:checked`) : null;
+  (checked ?? next)?.focus();
 }
 
 export function IntroScreen({ view, renderers = {} }) {
@@ -496,6 +506,8 @@ export function IntroScreen({ view, renderers = {} }) {
               </dl>
               <StudioCredit />
             </div>
+            {/* 오늘의 1면 (HomeReading.jsx): the stage's right column on a laptop, under the start row on a phone. */}
+            <TodayFront copy={introCopy.reading} language={LANG} />
           </div>
           {/* The protocol line runs as a hairline marquee under the stage. The
               painted copies are duplicated for a seamless loop and hidden from
@@ -540,11 +552,13 @@ export function IntroScreen({ view, renderers = {} }) {
                 onChange={(event) => setPlayerName(limitText(event.target.value, PLAYER_NAME_MAX_LENGTH))}
                 onKeyDown={(event) => {
                   // Enter also confirms a Hangul syllable in the IME; that press
-                  // is the name being typed, not a request to start. And with a
-                  // save on the device Enter starts nothing: overwriting a run
-                  // takes the button, not a key pressed while typing a name.
+                  // is the name being typed, not a request to start. Past it,
+                  // Enter ends the name and walks on to the next setting: it
+                  // used to start a new run, past the play style and the data
+                  // drawer, and with a save it would have overwritten the run.
                   if (event.key !== "Enter" || event.nativeEvent.isComposing || event.keyCode === 229) return;
-                  if (!hasResumableSave) startNewRun();
+                  event.preventDefault();
+                  focusNextField(event.currentTarget);
                 }}
                 placeholder={introCopy.setup.namePlaceholder}
               />
@@ -565,7 +579,7 @@ export function IntroScreen({ view, renderers = {} }) {
               </button>
             )}
             {sideSlot && (
-              <div className="resume-panel" data-testid="side-case-slot" role="group" aria-label={introCopy.sideSlot.label}>
+              <div className="resume-panel side-case-slot" data-testid="side-case-slot" role="group" aria-label={introCopy.sideSlot.label}>
                 <div>
                   <span>{fill(introCopy.sideSlot.heading, { book: sideSlot.book })}</span>
                   <small>{introCopy.sideSlot.text}</small>

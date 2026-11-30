@@ -386,3 +386,16 @@ test("the scene's sound is centred in its transform, which the build keeps", () 
     assert.doesNotMatch(sheet(name), /\n\s+(translate|rotate|scale): [^;]+;/, `${name}.css: a separate translate, rotate or scale property does not survive the build`);
   }
 });
+
+/**
+ * A 1366x768 laptop at Windows' 125% is 1093x614 CSS px: the two-pane table
+ * starts at 1080px, and the laptop height rule covers every desk width from
+ * 861px (PC audit 11-30). Both used to start at 1100px, so that laptop got one
+ * column with the cards under the dock.
+ */
+test("the two-pane table and the laptop height rule reach a 1093px window", () => {
+  const play = sheet("play");
+  assert.match(play, /@media \(min-width: 1080px\) \{\s*\.game-shell \{\s*--gx-maxw: 1240px;/);
+  assert.match(play, /@media \(min-width: 1080px\) and \(max-height: 820px\),\s*\(min-width: 861px\) and \(max-height: 820px\) and \(pointer: fine\) \{\s*\.game-shell \{\s*padding-top: 12px;/);
+  assert.doesNotMatch(play, /min-width: 1100px/);
+});

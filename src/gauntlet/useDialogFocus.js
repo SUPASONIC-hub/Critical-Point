@@ -1,5 +1,7 @@
 import { useEffect } from "react";
 
+import { holdBackground } from "./modalBackground.js";
+
 const FOCUSABLE = "button:not([disabled]), [href], input:not([disabled]), select:not([disabled]), textarea:not([disabled]), [tabindex]:not([tabindex='-1'])";
 
 /**
@@ -17,13 +19,19 @@ const FOCUSABLE = "button:not([disabled]), [href], input:not([disabled]), select
  * is a frame after these pages mount: focus landed on the heading behind the
  * page, the trap -- a key handler on the dialog -- never ran, and Tab walked
  * the covered table.
+ *
+ * With `{ inertBackground: true }` the page behind goes inert while the dialog
+ * is up and focus that lands outside it comes back (modalBackground.js): the
+ * music pills and the account strip stood over the draft's backdrop and still
+ * took clicks.
  */
 const SETTLE_FRAMES = 4;
 
-export function useDialogFocus(dialogRef, initialRef = null) {
+export function useDialogFocus(dialogRef, initialRef = null, { inertBackground = false } = {}) {
   useEffect(() => {
     const previous = document.activeElement;
     const take = () => (initialRef?.current ?? dialogRef.current)?.focus({ preventScroll: true });
+    const release = inertBackground ? holdBackground(dialogRef.current, take) : null;
     take();
     let frame = 0;
     let frames = 0;
@@ -35,6 +43,7 @@ export function useDialogFocus(dialogRef, initialRef = null) {
     frame = globalThis.requestAnimationFrame(settle);
     return () => {
       globalThis.cancelAnimationFrame(frame);
+      release?.();
       if (previous instanceof HTMLElement && previous !== document.body && previous.isConnected) {
         previous.focus({ preventScroll: true });
       }

@@ -99,6 +99,10 @@ export default {
     scout: "照会",
     commit: "確定",
     save: "保存",
+    status: "状況",
+    safe: "安全線",
+    leave: "終了",
+    held: "長押し",
   },
   notices: {
     lostKicker: "この勝負は別のタブで握られた",

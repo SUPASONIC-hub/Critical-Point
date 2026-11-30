@@ -99,6 +99,10 @@ export default {
     scout: "Scout",
     commit: "Commit",
     save: "Save",
+    status: "Status",
+    safe: "Safe",
+    leave: "Exit",
+    held: "hold",
   },
   notices: {
     lostKicker: "Another tab took this hand",
