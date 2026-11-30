@@ -1412,7 +1412,8 @@ const budgets = [
   // 221,040 / 42,826 -> 222,322 / 43,069 pc-ui-1130 (#719: the side slot's grid, the reveal's gap, the KD account cluster on the header's edge, the result's lead row in halves): CI verify-quick measured 222,318 / 43,065, the plus 4.
   // pc-ux-1130 over #719 (2026-11-30, Windows build:e2e, measured +4): the hand's key line, the draft's settle, modalBackground.js, en/ja words; CI re-measures.
   // pc-ui-1130b over main e447ec5c (#720): its own Windows delta over the budgets it was cut on, added to #720's; CI to adjust.
-  { pattern: /^index-.*\.css$/, maxBytes: 228_098, maxGzip: 44_237 },
+  // 228,098 / 44,237 -> 228,139 / 44,247 front-1px over main a86d5bae (#721): 오늘의 1면's phone basis takes both gutters off (home-reading.css). Local Windows build 228,135 / 44,243, the plus 4; CI re-measures.
+  { pattern: /^index-.*\.css$/, maxBytes: 228_139, maxGzip: 44_247 },
   // The one font file (scripts/build-fonts.mjs), already compressed, so the raw
   // size is the transfer size. 270,000 bytes on 2026-09-27; it replaced 92
   // dynamic subsets, of which the intro alone pulled ~537KB.
