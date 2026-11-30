@@ -17,7 +17,9 @@
   flex: none;
   border-radius: 50%;
   object-fit: cover;
-  box-shadow: 0 0 0 2px var(--ui-surface-1), var(--ui-shadow-1);
+  box-shadow:
+    0 0 0 2px var(--ui-surface-1),
+    var(--ui-shadow-1);
 }
 .message-face-mail {
   display: grid;
@@ -122,4 +124,15 @@
   color: var(--ui-text-2);
   font-size: 0.875rem;
   line-height: 1.5;
+}
+/* Five tools since the envelope joined them: on a phone under 380px the row
+   took the case stamp's last 10px, so each button is 26px there, and 초기화
+   stands 6px apart; the finger's 44px area (play.css) is unchanged. */
+@media (max-width: 379px) {
+  .gauntlet-shell .top-actions.compact-actions button {
+    width: 26px;
+  }
+  .gauntlet-shell .top-actions.compact-actions .header-reset {
+    margin-left: 6px;
+  }
 }

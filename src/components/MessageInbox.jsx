@@ -1,4 +1,5 @@
 import { useRef, useSyncExternalStore } from "react";
+import { createPortal } from "react-dom";
 import { Mail, MessageCircle } from "lucide-react";
 import { useDialogFocus } from "../gauntlet/useDialogFocus.js";
 import { addMessage, listMessages, markAllRead, parseInbox, saveInbox, unreadCount } from "../messageInbox.js";
@@ -162,7 +163,8 @@ export function MessageInbox() {
           </span>
         )}
       </button>
-      {open && <InboxDialog messages={listMessages(list)} />}
+      {/* On the body, not in the header's row: the row's button rules would size the dialog's 닫기 too. */}
+      {open && createPortal(<InboxDialog messages={listMessages(list)} />, document.body)}
     </>
   );
 }

@@ -571,8 +571,8 @@ const fileBudgets = {
   // start screen as a paper's front (.today-front); the old 1면 rules stay for the static page's copy. Measured.
   "home-reading.css": { lines: 247, bytes: 5182 },
   // New on 2026-11-30 (pc-ui-1130b, PC 브라우저 테스트 4): the table's messenger bubble (EdgeNotice.jsx, its
-  // inline style moved here) and the header's 받은 메시지 list (MessageInbox.jsx). Measured 121 / 2478.
-  "messages.css": { lines: 121, bytes: 2478 },
+  // inline style moved here) and the header's 받은 메시지 list (MessageInbox.jsx). Measured 131 / 2682.
+  "messages.css": { lines: 131, bytes: 2682 },
 };
 
 /** Every rule, in cascade order, tagged with the at-rules it sits inside. */
