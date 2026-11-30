@@ -2,7 +2,7 @@ import assert from "node:assert/strict";
 import test from "node:test";
 
 import { ARTICLES, frontPageFor, NEWS_PAPER, worldDate } from "../../src/news/newsIndex.js";
-import { loadNewsWords, localizedFrontPage, newsDate, splitKicker } from "../../src/news/newsLocale.js";
+import { frontPageIn, loadNewsWords, localizedFrontPage, newsDate, splitKicker } from "../../src/news/newsLocale.js";
 import en from "../../src/locales/en/news.js";
 import ja from "../../src/locales/ja/news.js";
 import { stillKorean } from "../../scripts/locale-words.mjs";
@@ -147,8 +147,8 @@ test("the start screen's 오늘의 1면 fetches the words beside the articles, n
   // The helper and the words are chunks of their own (locale-<lang>-news), asked for with the articles, and not on a Korean page.
   assert.match(reading, /import\("\.\.\/news\/newsLocale\.js"\)/);
   assert.doesNotMatch(reading, /from "\.\.\/news\/newsLocale\.js"|locales\/(en|ja)\/news/);
-  assert.match(reading, /if \(language === "ko"\) return null;/);
-  assert.match(reading, /Promise\.all\(\[import\("\.\.\/news\/newsIndex\.js"\), loadFrontWords\(language\)\]\)/);
+  assert.match(reading, /Promise\.all\(\[import\("\.\.\/news\/newsIndex\.js"\), import\("\.\.\/news\/newsLocale\.js"\)\]\)/);
+  assert.match(reading, /locale\.frontPageIn\(news\.todayFrontPage\(\), language\)/);
   for (const file of ["src/screens/IntroScreen.jsx", "src/App.jsx", "src/main.jsx", "src/AppContent.jsx"]) {
     assert.doesNotMatch(readFileSync(file, "utf8"), /newsLocale|locales\/(en|ja)\/news/, file);
   }
@@ -182,4 +182,22 @@ test("the static page's 오늘의 1면 is in the page's language, with the Korea
     assert.ok(markup.includes(front.summary.replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/"/g, "&quot;")) || markup.includes(front.summary), `${lang}: summary`);
     assert.ok(markup.includes(`<a class="home-reading-original" href="${article.href}" hreflang="ko">`), `${lang}: the Korean original`);
   }
+});
+
+test("frontPageIn draws the start screen's front page: the words fetched for English and Japanese, none for Korean, Korean on a failed chunk", async () => {
+  const article = frontPageFor("2026-11-27");
+  const asked = [];
+  const loaders = {
+    en: async () => (asked.push("en"), { default: en }),
+    ja: async () => {
+      asked.push("ja");
+      throw new Error("offline");
+    },
+  };
+  assert.deepEqual(await frontPageIn(article, "en", loaders), localizedFrontPage(article, "en", en));
+  assert.deepEqual(await frontPageIn(article, "ko", loaders), localizedFrontPage(article, "ko", null));
+  const failed = await frontPageIn(article, "ja", loaders);
+  assert.equal(failed.lang, "ko");
+  assert.equal(failed.original, null);
+  assert.deepEqual(asked, ["en", "ja"]);
 });

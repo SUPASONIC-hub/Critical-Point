@@ -94,3 +94,12 @@ export function localizedFrontPage(article, lang, words) {
     original: { href, lang: "ko", title: article.title },
   };
 }
+
+/**
+ * The front page as the start screen draws it (HomeReading.jsx `TodayFront`):
+ * `localizedFrontPage` with the language's words fetched first. Korean, a
+ * language without words and a words chunk that failed draw the Korean article.
+ */
+export async function frontPageIn(article, lang, loaders = LOADERS) {
+  return localizedFrontPage(article, lang, await loadNewsWords(lang, loaders));
+}

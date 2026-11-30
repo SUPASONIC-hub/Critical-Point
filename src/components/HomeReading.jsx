@@ -2,51 +2,21 @@ import { useEffect, useState } from "react";
 import { NOTES_INDEX_PATH, READING_EYEBROW, readingMenu } from "../homeReading.js";
 import { NEWS_INDEX_PATH, NEWS_PAPER, NEWS_PAPER_LINE } from "../news/newsPaper.js";
 
-/** A headline's bracketed desk tag (`[현장] ...`), printed apart as the kicker over it. */
-const KICKER = /^\[([^\]]+)\]\s*/;
-
-/** The day's article as the Korean page shows it, in the shape `localizedFrontPage` hands back (src/news/newsLocale.js). */
-function koreanFront(article) {
-  if (!article) return null;
-  return {
-    ...article,
-    lang: "ko",
-    paper: NEWS_PAPER,
-    kicker: article.title.match(KICKER)?.[1] ?? null,
-    title: article.title.replace(KICKER, ""),
-    original: null,
-  };
-}
-
 /**
- * The words of an English or Japanese page for 오늘의 1면 (src/locales/<lang>/news.js,
- * chunk `locale-<lang>-news`) with the module that lays them over the article,
- * or null on a Korean page or when either chunk fails: the article then stays Korean.
- */
-function loadFrontWords(language) {
-  if (language === "ko") return null;
-  return import("../news/newsLocale.js")
-    .then(async (locale) => ({ locale, words: await locale.loadNewsWords(language) }))
-    .catch(() => null);
-}
-
-/**
- * 오늘의 1면 for today in Seoul (src/news/newsIndex.js `todayFrontPage`), in the
- * page's language where it has the words, or null until its chunks arrive: the
- * articles (sixty) and their English and Japanese stay out of the first paint,
- * and both are fetched at once so the article is drawn once, in its language.
- * A news chunk that fails leaves the paper's link.
+ * 오늘의 1면 for today in Seoul (src/news/newsIndex.js `todayFrontPage`) in the
+ * page's language (src/news/newsLocale.js `frontPageIn`), or null until its
+ * chunks arrive: the articles, the helper and the English and Japanese words
+ * (chunk `locale-<lang>-news`, not fetched on a Korean page) all stay out of
+ * the first paint, and the article is drawn once, in its language. A chunk
+ * that fails leaves the paper's link.
  */
 function useTodayFront(language) {
   const [front, setFront] = useState(null);
   useEffect(() => {
     let live = true;
-    Promise.all([import("../news/newsIndex.js"), loadFrontWords(language)])
-      .then(([news, local]) => {
-        if (!live) return;
-        const article = news.todayFrontPage();
-        setFront(local?.words ? local.locale.localizedFrontPage(article, language, local.words) : koreanFront(article));
-      })
+    Promise.all([import("../news/newsIndex.js"), import("../news/newsLocale.js")])
+      .then(([news, locale]) => locale.frontPageIn(news.todayFrontPage(), language))
+      .then((page) => live && setFront(page))
       .catch(() => {});
     return () => {
       live = false;
