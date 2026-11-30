@@ -1,6 +1,8 @@
 import { CASE_SEQUENCE } from "../src/gameData.js";
 import { createWindow, drawStep, getMultiplier, normalizeSchema } from "../src/gauntlet/gauntletEngine.js";
+import { AUDIT_HEAT } from "../src/gauntlet/auditRisk.js";
 import { STAGED } from "../src/gauntlet/tableUnlocks.js";
+import { coldCashShare, pushIndexRates } from "./sim/round-nine.mjs";
 import { createSeasonBot, POPULATION } from "./sim/season-bot.mjs";
 
 /**
@@ -45,6 +47,11 @@ const newTally = () => ({
   prevDoomed: 0,
   prevGapSum: 0,
   forgone: [],
+  // 게임성 9차 9-a: each window's pushes by how it settled, and each cash's gauge (the lines at the end).
+  cashPushes: [],
+  pushBustPushes: [],
+  otherBustPushes: [],
+  cashGauges: [],
 });
 
 function addTally(into, from) {
@@ -80,6 +87,8 @@ function watchSeason(seasonIndex) {
       tally.windows += 1;
       if (verdict.outcome === "cash") {
         tally.cashes += 1;
+        tally.cashPushes.push(verdict.pushes);
+        tally.cashGauges.push(verdict.gauge);
         const left = verdict.wall - verdict.gauge;
         tally.leftSum += left;
         if (verdict.gauge + drawStep(board, seed, verdict.pushes + 1) >= verdict.wall) tally.nextBust += 1;
@@ -88,6 +97,7 @@ function watchSeason(seasonIndex) {
       }
       const cause = ["push", "creep", "timeout"].includes(verdict.cause) ? verdict.cause : "other";
       tally.busts[cause] += 1;
+      (cause === "push" ? tally.pushBustPushes : tally.otherBustPushes).push(verdict.pushes);
       if (cause !== "push" || verdict.pushes < 1) continue;
       const before = verdict.gauge - drawStep(board, seed, verdict.pushes);
       const gap = verdict.wall - before;
@@ -182,3 +192,18 @@ for (const [caseNumber, tally] of caseRows) {
 
 console.log("");
 console.log(`Windows left out (rebuilt seed dealt a different wall): ${mismatched}.`);
+
+// 게임성 9차 9-a, added after every line above (which stay as they were).
+const PUSH_INDEX_MAX = 10;
+console.log("");
+console.log(`By push index (게임성 9차 9-a), push 1..${PUSH_INDEX_MAX}: BUST rate = busted on push i / windows that made an i-th push; cash rate = cashed after exactly i pushes / windows standing after i (i 0 = every window).`);
+console.log(`Cold cash = a cash under heat ${AUDIT_HEAT} (the AUDIT zone): share of cashes, share of windows.`);
+for (const name of ["all", "listens to heartbeat", "cashes at a heat", ...new Set(POPULATION)]) {
+  if (!groups.has(name)) continue;
+  const tally = groups.get(name);
+  const rows = pushIndexRates({ cash: tally.cashPushes, pushBust: tally.pushBustPushes, otherBust: tally.otherBustPushes }, PUSH_INDEX_MAX);
+  const cold = coldCashShare(tally.cashGauges, tally.windows, AUDIT_HEAT);
+  console.log(`${name.padEnd(22)} BUST by push ${rows.slice(1).map((entry) => pct(entry.busts, entry.tried)).join(" ")}`);
+  console.log(`${"".padEnd(22)} cash by push ${rows.map((entry) => pct(entry.cashes, entry.stood)).join(" ")}`);
+  console.log(`${"".padEnd(22)} cold cash ${pct(cold.cold, tally.cashes)} of cashes, ${pct(cold.cold, tally.windows)} of windows`);
+}

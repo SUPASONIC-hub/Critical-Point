@@ -250,8 +250,9 @@ const budgets = [
   // 첫 30분 자동 기록 (first-hour-1127, 2026-11-27): the two questions (FirstHourAsk.jsx) on the verdict sheet and the report, the hand-close and hint notes. Measured 171,789 / 64,040 in the e2e build, the plus 4.
   // -> 171,829 / 64,060 gameplay-g7b (RULES_MARK 15) over main 130acf1e: measured on Windows 171,825 / 64,056, the plus 4; CI re-measures.
   // 171,829 -> 171,867 raw first-hour-top over main 38a729f0: 「다음에 또 켤 것 같나요?」 moved to the top of 프롤로그 01's report as the user asked (2026-11-27), its own renderer (renderResultTop). Measured 171,863 in the e2e build on Windows, the plus 4; gzip still inside; CI re-measures.
-  // -> gzip 64,073 gameplay-g8 (RULES_MARK 16: G52~G55) over main 9895395c: CI verify-quick measured 64,069, the plus 4.
-  { pattern: /^GameRuntime-.*\.js$/, maxBytes: 171_867, maxGzip: 64_073 },
+  // -> 171,867 / 64,067 side-notices-1130 (번외 알림 줄): CI verify-quick measured gzip 64,063, the plus 4.
+  // -> gzip 64,080 gameplay-g8 (RULES_MARK 16: G52~G55) over main a89c773b: MARK 16 measured +13 gzip over main 9895395c in CI (64,069), on main's 64,063, the plus 4; provisional until CI re-measures.
+  { pattern: /^GameRuntime-.*\.js$/, maxBytes: 171_867, maxGzip: 64_080 },
   // src/gameLogic.js and the code it brings, shared by the runtime's chunk and
   // the table's settlement (settleChoice.js, #233), split out by Rolldown on
   // 2026-10-24 (see GameRuntime above). It loads with whichever of the two
@@ -1994,7 +1995,8 @@ const budgets = [
   // e72c415f: measured 11,609 / 5,401 in the e2e build, the gzip plus 4.
   // 11,609 / 5,405 -> 11,682 / 5,448 on 2026-10-26, 다국어 틀 (en-step1, on main 1cbdf70e): src/locale.js and the intro's language choice (index), and the screens' words moved into src/copy/*.js tables read by key so another language can be laid over them -- the Korean is the same, the keys and reads are what grew (the table's words now sit in RelicDraft, which the table and the runtime share). Measured in the e2e build, the gzip plus 4.
   // 11,682 / 5,448 -> 11,682 / 5,453 on 2026-11-23: this chunk's size moves with the day's notes (hashed imports). Largest of 26 note days, plus Linux's 4 and the plus 4.
-  { pattern: /^EdgeNotice-.*\.js$/, maxBytes: 11_682, maxGzip: 5_453 },
+  // 11,682 / 5,453 -> 13,774 / 6,253 on 2026-11-30 (side-notices-1130): the eleven 번외 rows (side01-side11); CI verify-quick measured 13,770 / 6,249, the plus 4.
+  { pattern: /^EdgeNotice-.*\.js$/, maxBytes: 13_774, maxGzip: 6_253 },
   // The act title card (src/gauntlet/ActCard.jsx with actCardCopy.js, B-11(1)
   // 막 표지), 2026-10-24: eight acts' names and sentences, the count to the
   // season's end and the dialog, fetched by the PlayScreen chunk's fold only
@@ -2178,7 +2180,8 @@ const budgets = [
   // Measured 10,626 / 5,243, the plus 4.
   // 10,630 / 5,247 -> 20,403 / 9,012 on 2026-11-20 (world-news 2차 30편: newsIndex 60편). Measured 20399 / 9008 (over budget only) in the e2e build, the plus 4.
   // 20,403 / 9,012 -> 20,403 / 9,017 on 2026-11-23: this chunk's size moves with the day's notes (hashed imports). Largest of 26 note days, plus Linux's 4 and the plus 4.
-  { pattern: /^newsIndex-.*\.js$/, maxBytes: 20_403, maxGzip: 9_018 },
+  // 20,403 / 9,018 -> 20,480 / 9,047 on 2026-11-30 (news-facts-1130: 기사 날짜·요약 사실 맞춤). Measured 20476 / 9037 locally on the 11-30 note day, the plus 4, and the 6 gzip bytes the note days were given above.
+  { pattern: /^newsIndex-.*\.js$/, maxBytes: 20_480, maxGzip: 9_047 },
   // The deferred-stylesheet loader (vite.config.js), a fixed string. 153 bytes.
   { pattern: /^deferred-styles-.*\.js$/, maxBytes: 200, maxGzip: 200 },
   // Rolldown's runtime helpers (Vite 8, #225): the CommonJS wrapper React is
@@ -2361,7 +2364,8 @@ const budgets = [
   // -> 214,374 / 71,361 gameplay-g7b (RULES_MARK 15: G48 G49, riskLogic.js reading MARK 15 from rulesSwitch.js, the quarter line in three languages) over gameplay-g7a: measured 214,370 / 71,357 in the e2e build on Windows, the plus 4; CI re-measures.
   // 첫 30분 자동 기록 (first-hour-1127, 2026-11-27): the two questions' words. Measured 214,563 / 71,431 in the e2e build, the plus 4.
   // -> 214,667 / 71,455 gameplay-g7b (RULES_MARK 15) over main 130acf1e: measured on Windows 214,663 / 71,451, the plus 4; CI re-measures.
-  { pattern: /^locale-ja-index-.*\.js$/, maxBytes: 214_667, maxGzip: 71_455 },
+  // -> 217,204 / 72,305 side-notices-1130 (번외 알림 줄 ja): CI verify-quick measured 217,200 / 72,301, the plus 4.
+  { pattern: /^locale-ja-index-.*\.js$/, maxBytes: 217_204, maxGzip: 72_305 },
   // index 91,605 / 33,973 -> 93,179 / 34,900 and overlay 2,894 / 1,183 -> 6,589 / 2,026 on 2026-10-26, en-speakers
   // (사건 11~최종 화자 63명의 영어 이름과 시범 범위 previewThrough: 범위 밖 사건은 영어 파일이 있어도 한국어로).
   // Both load on the English page only. Measured in the e2e build, the gzip plus 4.
@@ -2503,7 +2507,8 @@ const budgets = [
   // -> 179,480 / 63,872 gameplay-g7b (RULES_MARK 15: G48 G49, riskLogic.js reading MARK 15 from rulesSwitch.js, the quarter line in three languages) over gameplay-g7a: measured 179,476 / 63,868 in the e2e build on Windows, the plus 4; CI re-measures.
   // 첫 30분 자동 기록 (first-hour-1127, 2026-11-27): the two questions' words. Measured 179,636 / 63,956 in the e2e build, the plus 4.
   // -> 179,724 / 63,975 gameplay-g7b (RULES_MARK 15) over main 130acf1e: measured on Windows 179,720 / 63,971, the plus 4; CI re-measures.
-  { pattern: /^locale-en-index-.*\.js$/, maxBytes: 179_724, maxGzip: 63_975 },
+  // -> 181,749 / 64,757 side-notices-1130 (번외 알림 줄 en): CI verify-quick measured 181,745 / 64,753, the plus 4.
+  { pattern: /^locale-en-index-.*\.js$/, maxBytes: 181_749, maxGzip: 64_757 },
   // The board's blocked words and how far each is matched (src/boardBlockedTerms.js, 2026-11-03; the scopes and guards
   // 2026-11-04, board-auto-hide over main 2bd9a8ba; 시발점 passed 11-04): fetched only when 글 남기기 is pressed, so nothing at first paint carries them. Measured 3,093 / 1,717, the plus 4.
   // 128,593 / 46,483 -> 128,682 / 46,495 on 2026-10-30, E-11 번외 사건 틀 (draft) over main 430dda1e (#373 #374 #375 #376 #378): the side slot's, the finale line's and the side screen's words in English. Measured 128,678 / 46,491, the plus 4.
@@ -3039,8 +3044,11 @@ const FIRST_PAINT_IMAGE = "triggerlab-key-visual-960.webp";
 // -> 387,239 / 454,613 / 463,098 gameplay-g7b (RULES_MARK 15: G48 G49, riskLogic.js reading MARK 15 from rulesSwitch.js, the quarter line in three languages) over gameplay-g7a: measured 387,235 / 454,609 / 463,094 in the e2e build on Windows, the plus 4; CI re-measures.
 // 첫 30분 자동 기록 (first-hour-1127, 2026-11-27): the entry's probe and lazy fetch. Measured 387,706 / 455,161 / 463,630 in the e2e build over 4ff896f3, the plus 4, with #699's +17 / +15 / +18 added.
 // -> en 455,199, ja 463,673 gameplay-g7b (RULES_MARK 15) over main 130acf1e: measured on Windows en 455,195, ja 463,669, the plus 4.
-// -> en 455,208 / ja 463,686 gameplay-g8 (RULES_MARK 16: G52~G55) over main 9895395c: CI verify-quick measured en 455,211 / ja 463,690 against 455,206 / 463,681 (+5 / +9), the plus 4.
-const FIRST_PAINT_BUDGETS = { ko: 387_727, en: 455_208, ja: 463_686 };
+// -> ja 463,681 on 2026-11-30 (cleanup-1130 #708, no src change): CI verify-quick measured ja 463,677 (Windows-measured budget was 4 under CI), the plus 4.
+// -> en 455,206 on 2026-11-30 (news-facts-1130 #710): CI verify-quick measured en 455,202 (date-dependent first paint), the plus 4.
+// -> en 455,985 / ja 464,531 on 2026-11-30 (side-notices-1130, 번외 알림 줄 in the en/ja overlays): CI verify-quick measured en 455,981 / ja 464,527, the plus 4.
+// -> en 455,990 / ja 464,540 gameplay-g8 (RULES_MARK 16: G52~G55) over main a89c773b: MARK 16 added +5 / +9 over main 9895395c in CI; provisional until CI re-measures (then measured +4).
+const FIRST_PAINT_BUDGETS = { ko: 387_727, en: 455_990, ja: 464_540 };
 const LOCALE_FIRST_PAINT = {
   en: [/^locale-overlay-.*\.js$/, /^locale-en-index-.*\.js$/],
   ja: [/^locale-overlay-.*\.js$/, /^locale-ja-index-.*\.js$/],

@@ -1,6 +1,10 @@
 import assert from "node:assert/strict";
 import test from "node:test";
-import { buildNextSchema, getHandBonus, getLockCap, MUTATIONS, RULES_MARK } from "../../src/gauntlet/gauntletEngine.js";
+import { buildNextSchema, createWindow, getHandBonus, getLockCap, MUTATIONS, RULES_MARK } from "../../src/gauntlet/gauntletEngine.js";
+import mutationsCopy from "../../src/copy/mutations.js";
+import { fill } from "../../src/locale.js";
+import { recheckWindow } from "../../src/gauntlet/windowReplay.js";
+import { createWindowRecorder, thresholdOf } from "./helpers/windowRecorder.mjs";
 import {
   BEFORE_SIXTEEN_RULE, ENCORE_BOOST_SIXTEEN, EXPOSE_CARRY_CHIPS, EXPOSE_CARRY_SIXTEEN, getExposeCarry, getSteadyLine, getStrikeHotCap, isMarkSixteenOn, RULES_SIXTEEN_MARK, SIXTEEN_RULE, STEADY_LINE_SIXTEEN,
   STRIKE_HOT_CAP, STRIKE_HOT_CAP_SIXTEEN, STRIKE_HOT_GAUGE, wantsMarkSixteen, withMarkFifteen, withMarkSixteen, withNextRules,
@@ -45,10 +49,15 @@ test("G52: STEADY LINE opens 12 cooler with the wall 2 further from 16, 8 and 3 
   assert.ok(now.mutations.includes("steadyLine") && before.mutations.includes("steadyLine"), "a charged STEADY cash carries its line");
   assert.equal(now.wallMin - before.wallMin, 2 - STEADY_LINE_WALL, "the wall one nearer than before");
   assert.equal(now.seconds, before.seconds, `the seconds as before (${STEADY_LINE_SECONDS})`);
-  assert.ok(now.startGauge <= before.startGauge, "opens at least as cool");
+  // Against the same cash uncharged: the wall 2 further from 16, 3 before (the base board opens at heat 0, so the cooling reads in the line).
+  const bare = (rules) => buildNextSchema({ ...cash, focusCharge: 0, rules });
+  assert.equal(now.wallMin - bare(SIXTEEN).wallMin, 2);
+  assert.equal(before.wallMin - bare(BEFORE).wallMin, 3);
+  assert.equal(getSteadyLine(SIXTEEN).cool - getSteadyLine(BEFORE).cool, 12 - 8);
   // The card says this page's numbers.
-  assert.match(MUTATIONS.steadyLine.text, /12/);
-  assert.match(MUTATIONS.steadyLine.text, /2/);
+  assert.equal(MUTATIONS.steadyLine.text, fill(mutationsCopy.rules.steadyLine.text, { cool: 12, seconds: STEADY_LINE_SECONDS, wall: 2 }));
+  assert.match(MUTATIONS.steadyLine.text, /열기 12 낮게/);
+  assert.match(MUTATIONS.steadyLine.text, /벽이 2 멀어진다/);
 });
 
 /* ------------------------------------------------------------- G53 */
@@ -93,4 +102,27 @@ test("G55: a charged EXPOSE cash carries ×1.35 chips from 16, ×1.3 before", ()
   const [now, before] = [SIXTEEN, BEFORE].map((rules) => buildNextSchema({ ...cash, rules }));
   assert.ok(now.mutations.includes("exposedHand"));
   assert.ok(Math.abs(now.chipsScale / before.chipsScale - 1.35 / 1.3) < 1e-9);
+});
+
+/* ----------------------------------------------- a row of 15, rechecked */
+
+test("a row of 15 is re-settled under 15's rules: a STEADY and an EXPOSE board laid as they were, and its windows match", () => {
+  const rowRules = getRowRules("case20", {}, 15);
+  assert.equal(isMarkSixteenOn(rowRules), false);
+  for (const focusMode of ["steady", "expose"]) {
+    const cash = { outcome: "cash", cause: "cash", gauge: 40, pushes: 4, streak: 2, focusMode, focusCharge: 100, focusHits: 9 };
+    const laid = buildNextSchema({ ...cash, rules: rowRules });
+    assert.deepEqual(laid, buildNextSchema({ ...cash, rules: BEFORE }), `${focusMode}: the board a row of 15 played`);
+    assert.notDeepEqual(laid, buildNextSchema({ ...cash, rules: SIXTEEN }), `${focusMode}: 16 lays another board`);
+    const recorder = createWindowRecorder();
+    let window = recorder.reduce(createWindow({ schema: laid, seed: `row15:${focusMode}` }), { type: "SELECT", id: "card-a" }, rowRules);
+    for (let tick = 0; tick < 400 && window.status === "live"; tick += 1) {
+      window = recorder.reduce(window, { type: "TICK", delta: 0.13 }, rowRules);
+      if (window.status !== "live") break;
+      if (tick % 9 === 8 && window.pushes < 2) window = recorder.reduce(window, { type: "PUSH" }, rowRules);
+      else if (window.pushes >= 2) window = recorder.reduce(window, { type: "CASH" }, rowRules);
+    }
+    const [{ record, window: closed }] = recorder.closed;
+    assert.equal(recheckWindow(record, thresholdOf(closed), rowRules).status, "match", `${focusMode}: rechecked unchanged`);
+  }
 });

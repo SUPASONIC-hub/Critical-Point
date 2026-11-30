@@ -112,7 +112,7 @@ export function getRowRules(caseId, summary, mark = undefined) {
   // RULES_MARK 13 (G44·G45·G47): a row of 12 or before is played again without them (`before13`),
   // and RULES_MARK 14 (G50·G51) for a row of 13 or before (`before14`), RULES_MARK 15 (G48·G49) for one of 14 or before (`before15`).
   const fourteen = withMarkFourteen(withMarkThirteen(twelve, Number(mark) >= RULES_THIRTEEN_MARK), Number(mark) >= RULES_FOURTEEN_MARK);
-  // RULES_MARK 16 (G52·G53·G54): a row of 15 or before is played again without them (`before16`).
+  // RULES_MARK 16 (G52·G53·G54·G55): a row of 15 or before is played again without them (`before16`).
   return withMarkSixteen(withMarkFifteen(fourteen, Number(mark) >= RULES_FIFTEEN_MARK), Number(mark) >= RULES_SIXTEEN_MARK);
 }
 
