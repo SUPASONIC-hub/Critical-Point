@@ -1,4 +1,5 @@
 import { useEffect, useLayoutEffect, useRef, useState } from "react";
+import { createPortal } from "react-dom";
 import { useAccessibility } from "../state/accessibilitySettings.js";
 import edgeNoticesCopy, { EDGE_SENDERS } from "../copy/edgeNotices.js";
 import { getSpeakerPortrait } from "../speakerPortraits.js";
@@ -142,7 +143,9 @@ export function EdgeNotice({ voice, caseId }) {
   }, [visible]);
 
   // The polite region is on the page before anything is said in it, so the first notice is read too.
-  return (
+  // On the body, not in the stage: the table keeps its one region (table-voice), and the bubble is
+  // the office's, fixed over the screen's edge.
+  return createPortal(
     <div className="gx-edge-live" role="status" aria-live="polite" aria-atomic="true">
       {visible && (
         <div ref={ref} className={`gx-edge-notice gx-edge-${visible.kind}`} data-testid="edge-notice" data-kind={visible.kind}>
@@ -156,6 +159,7 @@ export function EdgeNotice({ voice, caseId }) {
           </p>
         </div>
       )}
-    </div>
+    </div>,
+    document.body,
   );
 }
