@@ -542,7 +542,9 @@ const COIN_SCALE = getCardChips(card) / getCardChips(card, BASE_SCHEMA, withMark
 // (check:pressure 11-26: strike 41,834, steady 40,204, expose 39,879 against 56,086 / 54,352 / 54,729 at 9).
 // G46 (RULES_MARK 12, the user's (1) of 2026-11-27): the chain from heartbeat 110 pays the listening hand again
 // (21,185 -> 24,657 at < 110), and LOCK on the beat with it (check:pressure 11-27: strike 43,398, steady 51,104, expose 46,762).
-const LOCK_ON_THE_BEAT = isMarkTwelveOn() ? { strike: 43398, steady: 51104, expose: 46762 } : isMarkTenOn() ? { strike: 41834, steady: 40204, expose: 39879 } : Object.fromEntries(Object.entries(NEXT_ON ? { strike: 49053, steady: 47968, expose: 46633 } : { strike: 43849, steady: 43633, expose: 36660 }).map(([mode, vault]) => [mode, Math.round(vault * COIN_SCALE)]));
+// G52·G53·G55 (RULES_MARK 16, 게임성 8차): STEADY LINE's wall 2, STRIKE's hot cap ×1.6 and EXPOSED HAND ×1.35 move the three
+// (check:pressure 11-30: strike 44,539, steady 48,143, expose 48,236).
+const LOCK_ON_THE_BEAT = isMarkSixteenOn() ? { strike: 44539, steady: 48143, expose: 48236 } : isMarkTwelveOn() ? { strike: 43398, steady: 51104, expose: 46762 } : isMarkTenOn() ? { strike: 41834, steady: 40204, expose: 39879 } : Object.fromEntries(Object.entries(NEXT_ON ? { strike: 49053, steady: 47968, expose: 46633 } : { strike: 43849, steady: 43633, expose: 36660 }).map(([mode, vault]) => [mode, Math.round(vault * COIN_SCALE)]));
 /**
  * A LOCK hand against the bare hand that sees the wall: never more under the
  * old rules. Under the next ones STRIKE's hot cap and EXPOSE's carry are paid
@@ -1406,7 +1408,8 @@ if (NEXT_ON) {
   // (check:pressure 11-27: strike 42,903, steady 50,490, expose 47,043, 15.0% apart, EXPOSE best in no hand),
   // so from 12 the stances' bests are held within 16% and two of them best somewhere; 11 and before as they were.
   // G52·G53 (RULES_MARK 16, 게임성 8차): STEADY LINE's wall 3 -> 2 (12 cooler) and STRIKE's hot cap ×1.6 put EXPOSE back
-  // as the best somewhere (check:pressure 11-27: strike 44,049, steady 46,998, expose 47,043, 6.4% apart), so 16 holds
+  // as the best somewhere and G55 (EXPOSED HAND ×1.35) by a margin (check:pressure 11-30: strike 44,049, steady 46,998,
+  // expose 48,524, 9.2% apart; EXPOSE best for the listening hand and the hand that holds people), so 16 holds
   // 11's 10% and all three stances again.
   const looseStances = isMarkTwelveOn() && !isMarkSixteenOn();
   const STANCE_SPREAD = looseStances ? 0.16 : 0.1;
