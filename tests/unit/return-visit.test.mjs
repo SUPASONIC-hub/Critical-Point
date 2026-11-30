@@ -113,7 +113,9 @@ test("a return adds the case's own messenger lines, unread-shaped, and never twi
   assert.equal(english[0].speaker, "도윤하");
   assert.equal(english[0].from, en.notices.case05[0][0]);
   assert.equal(english[0].line, en.notices.case05[0][1]);
-  assert.equal(pickAwayMessages({ caseId: "side01", linesFor, now: NOW }).length, 0);
+  // A side case has its own person since #717; a case with no row brings none.
+  assert.equal(pickAwayMessages({ caseId: "side01", linesFor, now: NOW }).length, 2);
+  assert.equal(pickAwayMessages({ caseId: "nowhere", linesFor, now: NOW }).length, 0);
   assert.equal(pickAwayMessages({ caseId: null, linesFor }).length, 0);
   assert.equal(pickAwayMessages().length, 0);
   // Another source table (draft #718's shape, `[speakerKoKey, line]`) is one more reader.
