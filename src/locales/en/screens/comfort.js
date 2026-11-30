@@ -29,7 +29,7 @@ export default {
     },
     edgeNotices: {
       label: "Show edge notifications",
-      text: "The more you Push, the more messages and emails pop up briefly at the top edge.",
+      text: "When you Push, a message or mail bubble pops up briefly at the bottom left. Past ones are under Messages at the top.",
     },
     crisisEdge: {
       label: "Crisis edge alert",

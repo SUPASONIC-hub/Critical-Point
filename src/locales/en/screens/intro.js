@@ -158,6 +158,7 @@ export default {
     frontTitle: "Today's front page (in Korean)",
     frontNote: "A made-up article from the game's world, not about any real event, person or company",
     frontAll: "All in-world articles",
+    frontDated: "In-story date",
   },
   legal: { about: "About", faq: "FAQ", contact: "Contact", privacy: "Privacy Policy", terms: "Terms of Use" },
   opening: {

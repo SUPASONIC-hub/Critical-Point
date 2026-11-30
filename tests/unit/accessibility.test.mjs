@@ -411,10 +411,11 @@ test("the edge notices are on until turned off, and say no number aloud or on sc
   assert.equal(settings.normalizeAccessibility({ edgeNotices: false }).edgeNotices, false);
   assert.equal(settings.normalizeAccessibility({ edgeNotices: "off" }).edgeNotices, true);
   const notice = source("gauntlet/EdgeNotice.jsx");
-  // Noise, not a reading: kept out of the table's one polite region, and off the pointer's way.
-  assert.match(notice, /aria-hidden="true"/);
-  assert.match(notice, /pointerEvents: "none"/);
-  assert.doesNotMatch(notice, /role="(?:status|alert)"|aria-live/);
+  // A speech bubble since 2026-11-30 (PC 브라우저 테스트 4): read out in a polite region of its own,
+  // never an alert, and off the pointer's way (messages.css).
+  assert.match(notice, /role="status" aria-live="polite"/);
+  assert.doesNotMatch(notice, /role="alert"|aria-live="assertive"|\.focus\(/);
+  assert.match(readFileSync(new globalThis.URL("../../src/styles/app/messages.css", import.meta.url), "utf8"), /\.gx-edge-notice \{[^}]*pointer-events: none/);
   // The notices' words are their own copy table (src/copy/edgeNotices.js, `notices`).
   const edgeWords = source("copy/edgeNotices.js");
   const words = edgeWords.slice(edgeWords.indexOf("  notices: {"), edgeWords.indexOf("\n  },", edgeWords.indexOf("  notices: {")));
@@ -452,9 +453,9 @@ return { EDGE_AT, EDGE_NOTICES, pickEdgeNotice };`)(edgeNoticesCopy);
     for (const line of mail.slice(1)) assert.match(line, /^\[[가-힣]+\] \S/, `${caseId}: "${line}" reads as a mail subject`);
     for (const pushes of [0, 1, 2, 4, 5, 7, 9]) assert.equal(edge.pickEdgeNotice(pushes, 0, caseId), null);
   }
-  // A case outside the season's order reads as 프롤로그 01.
-  assert.deepEqual(edge.pickEdgeNotice(3, 0, "nowhere"), edge.pickEdgeNotice(3, 0, "prologue01"));
-  assert.deepEqual(edge.pickEdgeNotice(6, 1, undefined), edge.pickEdgeNotice(6, 1, "prologue01"));
+  // A case with no row brings none: it read as 프롤로그 01 until 2026-11-30.
+  assert.equal(edge.pickEdgeNotice(3, 0, "nowhere"), null);
+  assert.equal(edge.pickEdgeNotice(6, 1, undefined), null);
   // A side story (번외) reads its own row, not 프롤로그 01's (11-30: every 번외 showed 오진우 and 강서지점).
   for (const { id } of SIDE_CASES.filter((c) => !c.fixture)) {
     const [[name], [office]] = edge.EDGE_NOTICES[id];
