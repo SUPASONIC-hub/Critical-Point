@@ -427,6 +427,8 @@ test("the edge notices are on until turned off, and say no number aloud or on sc
 
 test("the edge notices are written case by case, and keep the third and sixth press", async () => {
   const { CASE_SEQUENCE } = await import("../../src/gameCases.js");
+  const { SIDE_CASES } = await import("../../src/nodes/sidePacks.js");
+  const CASES = [...CASE_SEQUENCE, ...SIDE_CASES.filter((c) => !c.fixture).map((c) => c.id)];
   // The JSX cannot be imported here, so its pure part (the table and its reader) is run as written.
   const file = source("gauntlet/EdgeNotice.jsx");
   const body = file.slice(file.indexOf("export const EDGE_AT"), file.indexOf("const STILL")).replaceAll("export ", "");
@@ -435,9 +437,9 @@ test("the edge notices are written case by case, and keep the third and sixth pr
   const edge = new Function("edgeNoticesCopy", `${body}
 return { EDGE_AT, EDGE_NOTICES, pickEdgeNotice };`)(edgeNoticesCopy);
   assert.deepEqual([...edge.EDGE_AT], [3, 6]);
-  // One entry per case of the season, in its order, and none for a case that is not in it (B-15, 2026-10-24).
-  assert.deepEqual(Object.keys(edge.EDGE_NOTICES), CASE_SEQUENCE);
-  for (const caseId of CASE_SEQUENCE) {
+  // One entry per case of the season, in its order, then one per side story (번외), and none for a case that is not in it (B-15, 2026-10-24).
+  assert.deepEqual(Object.keys(edge.EDGE_NOTICES), CASES);
+  for (const caseId of CASES) {
     const [message, mail] = edge.EDGE_NOTICES[caseId];
     for (const [notice, label] of [[message, "메신저 · "], [mail, "메일 · "]]) {
       const [from, ...lines] = notice;
@@ -451,9 +453,16 @@ return { EDGE_AT, EDGE_NOTICES, pickEdgeNotice };`)(edgeNoticesCopy);
     for (const line of mail.slice(1)) assert.match(line, /^\[[가-힣]+\] \S/, `${caseId}: "${line}" reads as a mail subject`);
     for (const pushes of [0, 1, 2, 4, 5, 7, 9]) assert.equal(edge.pickEdgeNotice(pushes, 0, caseId), null);
   }
-  // A case outside the season's order (a 번외 사건) brings none: it read as 프롤로그 01 until 2026-11-30.
-  assert.equal(edge.pickEdgeNotice(3, 0, "side01"), null);
+  // A case with no row brings none: it read as 프롤로그 01 until 2026-11-30.
+  assert.equal(edge.pickEdgeNotice(3, 0, "nowhere"), null);
   assert.equal(edge.pickEdgeNotice(6, 1, undefined), null);
+  // A side story (번외) reads its own row, not 프롤로그 01's (11-30: every 번외 showed 오진우 and 강서지점).
+  for (const { id } of SIDE_CASES.filter((c) => !c.fixture)) {
+    const [[name], [office]] = edge.EDGE_NOTICES[id];
+    assert.equal(edge.pickEdgeNotice(3, 0, id).from, `메신저 · ${name}`);
+    assert.equal(edge.pickEdgeNotice(6, 0, id).from, `메일 · ${office}`);
+    assert.notDeepEqual(edge.pickEdgeNotice(3, 0, id), edge.pickEdgeNotice(3, 0, "prologue01"), `${id} is not 프롤로그 01`);
+  }
 });
 
 test("every edge-notice sender is someone that case's own scenes bring in", async () => {
@@ -465,7 +474,8 @@ test("every edge-notice sender is someone that case's own scenes bring in", asyn
 return { EDGE_NOTICES };`)(edgeNoticesCopy);
   // The messenger and the mail's office are named in the case itself, so neither is news from a later case
   // nor someone the player has not met yet (B-15, per case since 2026-10-24).
-  for (const caseId of CASE_SEQUENCE) {
+  const { SIDE_CASES } = await import("../../src/nodes/sidePacks.js");
+  for (const caseId of [...CASE_SEQUENCE, ...SIDE_CASES.filter((c) => !c.fixture).map((c) => c.id)]) {
     const scenes = readFileSync(new globalThis.URL(`../../src/nodes/${caseId === "final" ? "finalCase" : caseId}.js`, import.meta.url), "utf8");
     const [[name], [office]] = EDGE_NOTICES[caseId];
     assert.ok(scenes.includes(name), `메신저 · ${name} appears in ${caseId}'s scenes`);

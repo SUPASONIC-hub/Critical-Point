@@ -1,4 +1,5 @@
 import { useEffect, useRef } from "react";
+import { createPortal } from "react-dom";
 import { CASE_SEQUENCE } from "../gameCases.js";
 import { fill } from "../locale.js";
 import words from "../copy/returnHome.js";
@@ -65,7 +66,8 @@ export function ReturnHome({ view }) {
         <em>{words.openMessages}</em>
       </button>
       <SinceLastSlot view={view} merged />
-      {open && <InboxDialog messages={listMessages(list)} />}
+      {/* On the body, as the play header's list is (MessageInbox.jsx). */}
+      {open && createPortal(<InboxDialog messages={listMessages(list)} />, document.body)}
     </section>
   );
 }

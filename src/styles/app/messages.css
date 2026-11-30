@@ -125,6 +125,17 @@
   font-size: 0.875rem;
   line-height: 1.5;
 }
+/* Five tools since the envelope joined them: on a phone under 380px the row
+   took the case stamp's last 10px, so each button is 26px there, and 초기화
+   stands 6px apart; the finger's 44px area (play.css) is unchanged. */
+@media (max-width: 379px) {
+  .gauntlet-shell .top-actions.compact-actions button {
+    width: 26px;
+  }
+  .gauntlet-shell .top-actions.compact-actions .header-reset {
+    margin-left: 6px;
+  }
+}
 
 /* 재방문 Q4 (ReturnHome.jsx): on a return, under the 이어하기 card and 오늘의 1면,
    the message summary as a card of the resume card's width, its two newest

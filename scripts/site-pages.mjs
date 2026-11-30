@@ -456,7 +456,7 @@ const BODIES = {
 };
 
 /** The kinds this file writes, in the order of the header. */
-export const SITE_PAGE_KINDS = Object.keys(BODIES);
+const SITE_PAGE_KINDS = Object.keys(BODIES);
 
 /**
  * What the pages say once the web has ads (ADSENSE_ADS=on, docs/web-ads.md),
@@ -506,7 +506,7 @@ export const SITE_AD_EDITS = {
  * (scripts/analytics-config.mjs; the policy's own section is
  * ANALYTICS_POLICY in legal-pages.mjs). Without it the FAQ is as written above.
  */
-export const ANALYTICS_FAQ = {
+const ANALYTICS_FAQ = {
   ko: [["게임은 쿠키와 광고·분석용 추적 도구를 쓰지 않습니다.", "게임은 광고를 싣지 않고, 쿠키는 방문 통계용 Google 애널리틱스 쿠키만 씁니다(거부하는 법은 개인정보처리방침 2번 (5))."]],
   en: [["The game uses no cookies and no advertising or analytics trackers.", "The game has no ads, and its only cookies are the Google Analytics ones for visit statistics (how to opt out is in section 2 (e) of the Privacy Policy)."]],
   ja: [["本ゲームはCookieや、広告・分析用のトラッキングツールを使用しません。", "本ゲームに広告はなく、Cookieは訪問統計用のGoogleアナリティクスのCookieだけを使用します(拒否する方法はプライバシーポリシーの2の(5)をご覧ください)。"]],

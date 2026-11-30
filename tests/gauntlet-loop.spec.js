@@ -1831,8 +1831,8 @@ test("a received message waits in the header's list, which opens as a dialog and
   await expect(page.getByTestId("message-inbox-badge")).toHaveText("1");
   await expect(envelope).toHaveAttribute("aria-label", /1/);
 
-  await envelope.focus();
-  await page.keyboard.press("Enter");
+  // Clicked: Enter on a button the keyboard did not walk to is the table's 확정 (useTableKeys).
+  await envelope.click();
   const dialog = page.getByTestId("message-inbox");
   await expect(dialog).toBeVisible();
   await expect(dialog).toHaveAttribute("role", "dialog");
