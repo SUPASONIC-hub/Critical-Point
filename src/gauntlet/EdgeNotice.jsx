@@ -54,8 +54,8 @@ const EDGE_NOTICE_MS = 4000;
 
 /**
  * The notice a window's press count brings in a case, or null. `n` picks its line, so windows differ.
- * A case not in the table brings none (2026-11-30): a 번외 사건 has no row yet, and read as 프롤로그 01
- * it put 오진우 into every one of them.
+ * A case with no row brings none (2026-11-30): read as 프롤로그 01, it put 오진우 and 강서지점 into
+ * every case without one. The 번외 사건 have their own rows since #717.
  */
 export function pickEdgeNotice(pushes, n = 0, caseId) {
   const kind = EDGE_AT.indexOf(pushes);

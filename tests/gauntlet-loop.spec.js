@@ -361,7 +361,12 @@ test("a closed case deals a relic draft that holds the clock and re-deals the ta
 
 test("passing on the draft carries nothing and the table plays on", async ({ page }) => {
   await closeCaseOneIntoDraft(page);
-  await page.keyboard.press("Escape");
+  // Escape walks to the pass button once the draft has settled (PC audit 11-30); Enter on it passes.
+  await expect(async () => {
+    await page.keyboard.press("Escape");
+    await expect(page.getByTestId("relic-skip")).toBeFocused({ timeout: 200 });
+  }).toPass();
+  await page.keyboard.press("Enter");
   await expect(page.getByTestId("relic-draft")).toHaveCount(0);
   await expect(page.getByTestId("gauntlet-relics")).toHaveCount(0);
   const saved = await readJsonStorage(page, TEST_STORAGE_KEYS.save);
@@ -765,7 +770,12 @@ async function readAccount(page) {
   return page.getByTestId("gauntlet-purse").evaluate((account) => {
     const box = account.getBoundingClientRect();
     const total = account.querySelector('[data-testid="gauntlet-purse-total"]').getBoundingClientRect();
+    // Under the reveal the account is inert (modalBackground.js): shown, not pressed. An inert box is
+    // no hit target, so it is woken for the one look at what is drawn over it.
+    const still = account.closest("[inert]");
+    if (still) still.inert = false;
     const hit = document.elementFromPoint(total.left + total.width / 2, total.top + total.height / 2);
+    if (still) still.inert = true;
     return {
       box: { x: box.left, y: box.top, right: box.right, bottom: box.bottom },
       onTop: Boolean(hit && account.contains(hit)),
@@ -1854,7 +1864,7 @@ test("a received message waits in the header's list, which opens as a dialog and
   expect(await clock.getAttribute("data-gauge")).toBe(before);
 
   // Kept on the device beside the save, read, with the sender's Korean name as its portrait's key.
-  const stored = JSON.parse(await page.evaluate((key) => localStorage.getItem(key), MESSAGE_INBOX_KEY));
+  const stored = JSON.parse(await page.evaluate((key) => localStorage.getItem(key), MESSAGE_INBOX_KEY)).list;
   expect(stored.map(({ caseId, kind, speaker, read }) => ({ caseId, kind, speaker, read }))).toEqual([{ caseId: "case01", kind: "messenger", speaker: "한서윤", read: true }]);
 });
 

@@ -1,8 +1,8 @@
-import { useRef, useSyncExternalStore } from "react";
+import { useEffect, useRef, useSyncExternalStore } from "react";
 import { createPortal } from "react-dom";
 import { Mail, MessageCircle } from "lucide-react";
 import { useDialogFocus } from "../gauntlet/useDialogFocus.js";
-import { addMessage, listMessages, markAllRead, parseInbox, saveInbox, unreadCount } from "../messageInbox.js";
+import { addMessage, markAllRead, parseInbox, saveInbox, unreadCount } from "../messageInbox.js";
 import { MESSAGE_INBOX_KEY, readStoredValue } from "../appConfig.js";
 import { getSpeakerPortrait } from "../speakerPortraits.js";
 import { SpeakerPortrait } from "./SpeakerPortrait.jsx";
@@ -50,10 +50,11 @@ export function receiveMessage(message) {
   store(open ? markAllRead(next) : next, open);
 }
 
-/** The list written, then held with the value it was written as. */
+/** The list written, then held as it was written (trimmed to the record's cap); kept in memory alone where storage is refused. */
 function store(list, open) {
   saveInbox(list);
-  emit({ raw: readStoredValue(MESSAGE_INBOX_KEY), list, open });
+  const raw = readStoredValue(MESSAGE_INBOX_KEY);
+  emit({ raw, list: raw === null ? list : parseInbox(raw), open });
 }
 
 export function setMessageInboxOpen(open) {
@@ -85,7 +86,8 @@ export function MessageFace({ message, size = 36 }) {
 function InboxDialog({ messages }) {
   const dialogRef = useRef(null);
   const closeRef = useRef(null);
-  const trapTab = useDialogFocus(dialogRef, closeRef);
+  // The page behind is inert while the list is open (modalBackground.js, #720), as the other modal pages.
+  const trapTab = useDialogFocus(dialogRef, closeRef, { inertBackground: true });
   const onKeyDown = (event) => {
     event.stopPropagation();
     if (event.key !== "Escape") return trapTab(event);
@@ -121,7 +123,7 @@ function InboxDialog({ messages }) {
         {messages.length ? (
           <ol className="message-inbox-list">
             {messages.map((message) => (
-              <li key={message.key} data-testid="message-inbox-item" data-kind={message.kind}>
+              <li key={message.id} data-testid="message-inbox-item" data-kind={message.kind}>
                 <MessageFace message={message} />
                 <div>
                   <b>
@@ -144,6 +146,8 @@ function InboxDialog({ messages }) {
 export function MessageInbox() {
   const { list, open } = useMessageInbox();
   const unread = unreadCount(list);
+  // Leaving the play screen closes the list, so the next table's clock is not held by it.
+  useEffect(() => () => setMessageInboxOpen(false), []);
   const label = unread ? fill(headerCopy.inboxUnread, { count: unread }) : headerCopy.inbox;
   return (
     <>
@@ -164,7 +168,7 @@ export function MessageInbox() {
         )}
       </button>
       {/* On the body, not in the header's row: the row's button rules would size the dialog's 닫기 too. */}
-      {open && createPortal(<InboxDialog messages={listMessages(list)} />, document.body)}
+      {open && createPortal(<InboxDialog messages={list} />, document.body)}
     </>
   );
 }

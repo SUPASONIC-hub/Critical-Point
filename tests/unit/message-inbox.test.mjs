@@ -31,8 +31,7 @@ test("opening the list reads them all, and a list read already is the same list"
   const read = inbox.markAllRead(list);
   assert.equal(inbox.unreadCount(read), 0);
   assert.equal(inbox.markAllRead(read), read);
-  const shown = inbox.listMessages(read);
-  assert.equal(new Set(shown.map((entry) => entry.key)).size, 2);
+  assert.equal(new Set(read.map((entry) => entry.id)).size, 2);
 });
 
 test("the list is stored beside the save, read back whole, and a reset clears it", () => {
@@ -43,7 +42,8 @@ test("the list is stored beside the save, read back whole, and a reset clears it
   globalThis.localStorage.setItem(MESSAGE_INBOX_KEY, "{not json");
   assert.deepEqual(inbox.loadInbox(), []);
   assert.deepEqual(inbox.parseInbox('{"a":1}'), []);
-  assert.deepEqual(inbox.parseInbox('[{"kind":"messenger","from":"a","line":"b"},null,{"kind":"x"}]').length, 1);
+  assert.deepEqual(inbox.parseInbox('[{"id":"1","kind":"messenger","from":"a","line":"b"}]'), [], "a bare array is not the record");
+  assert.equal(inbox.parseInbox('{"v":1,"list":[{"id":"1","kind":"messenger","from":"a","line":"b"},null,{"kind":"x"}]}').length, 1);
   assert.deepEqual(inbox.parseInbox(null), []);
   assert.ok(RESET_STORAGE_KEYS.includes(MESSAGE_INBOX_KEY));
 });
@@ -53,4 +53,26 @@ test("every case's messenger has a painted face, found by the Korean name", () =
     assert.ok(getSpeakerPortrait(name), `${caseId}: ${name} has a portrait`);
     assert.ok(office, `${caseId}: the mail's office is named`);
   }
+});
+
+test("the stored record always fits the online save's 16,000 characters, dropping the oldest", async () => {
+  const { DEVICE_RECORD_KEYS } = await import("../../src/state/cloudDeviceRecords.js");
+  assert.equal(DEVICE_RECORD_KEYS.messageInbox, MESSAGE_INBOX_KEY);
+  let list = [];
+  const long = "가".repeat(60);
+  for (let n = 1; n <= 200; n += 1) list = inbox.addMessage(list, { ...message(n), from: long, line: long });
+  assert.equal(list.length, inbox.MESSAGE_INBOX_LIMIT);
+  const text = inbox.serializeInbox(list);
+  assert.ok(text.length <= inbox.MESSAGE_INBOX_MAX_CHARS);
+  const kept = inbox.parseInbox(text);
+  assert.ok(kept.length > 0 && kept.length < list.length);
+  assert.equal(kept[0].id, list[0].id, "the newest stay");
+});
+
+test("two lists merge once by id, read when either read it, newest first within the cap", () => {
+  const a = inbox.addMessage(inbox.addMessage([], message(1)), message(2));
+  const b = inbox.markAllRead(inbox.addMessage([a[1]], message(3)));
+  const merged = inbox.mergeInbox({ v: 1, list: a }, { v: 1, list: b });
+  assert.deepEqual(merged.map((entry) => [entry.line, entry.read]), [["줄 3", true], ["줄 2", false], ["줄 1", true]]);
+  assert.deepEqual(inbox.mergeInbox(null, { list: "x" }), []);
 });

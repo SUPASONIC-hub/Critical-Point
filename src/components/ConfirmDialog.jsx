@@ -21,7 +21,7 @@ import confirmCopy from "../copy/confirm.js";
 function Question({ message }) {
   const dialogRef = useRef(null);
   const cancelRef = useRef(null);
-  const trapTab = useDialogFocus(dialogRef, cancelRef);
+  const trapTab = useDialogFocus(dialogRef, cancelRef, { inertBackground: true });
   const onKeyDown = (event) => {
     event.stopPropagation();
     if (event.key !== "Escape") return trapTab(event);
