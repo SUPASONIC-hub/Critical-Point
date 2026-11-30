@@ -1864,7 +1864,7 @@ test("a received message waits in the header's list, which opens as a dialog and
   expect(await clock.getAttribute("data-gauge")).toBe(before);
 
   // Kept on the device beside the save, read, with the sender's Korean name as its portrait's key.
-  const stored = JSON.parse(await page.evaluate((key) => localStorage.getItem(key), MESSAGE_INBOX_KEY));
+  const stored = JSON.parse(await page.evaluate((key) => localStorage.getItem(key), MESSAGE_INBOX_KEY)).list;
   expect(stored.map(({ caseId, kind, speaker, read }) => ({ caseId, kind, speaker, read }))).toEqual([{ caseId: "case01", kind: "messenger", speaker: "한서윤", read: true }]);
 });
 

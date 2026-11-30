@@ -173,7 +173,9 @@
   display: grid;
   align-content: start;
   gap: 6px;
-  min-height: 11.5rem;
+  /* The tallest article measured on a 360px phone (a three-line headline and
+     a three-line summary), so the arrival moves nothing below it. */
+  min-height: 17rem;
 }
 .today-front-dateline {
   display: flex;
@@ -252,8 +254,11 @@
     z-index: 1;
     top: 120px;
     right: var(--ui-gutter);
-    width: clamp(360px, 30vw, 470px);
+    width: clamp(340px, 28vw, 470px);
     margin: 0;
+  }
+  .today-front-story {
+    min-height: 14rem;
   }
   .intro-hero:has(> .today-front) .intro-visual figcaption {
     display: none;

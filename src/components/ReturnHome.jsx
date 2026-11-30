@@ -6,7 +6,7 @@ import words from "../copy/returnHome.js";
 import edgeNoticesCopy, { EDGE_SENDERS } from "../copy/edgeNotices.js";
 import { awayCaseId, edgeNoticeLines, pickAwayMessages } from "../returnMessages.js";
 import { noteInboxOpened } from "../returnVisit.js";
-import { listMessages, unreadCount } from "../messageInbox.js";
+import { unreadCount } from "../messageInbox.js";
 import { InboxDialog, MessageFace, receiveMessage, setMessageInboxOpen, useMessageInbox } from "./MessageInbox.jsx";
 import { SinceLastSlot } from "./SinceLastSlot.jsx";
 
@@ -46,7 +46,7 @@ export function ReturnHome({ view }) {
   }, [open]);
 
   const unread = unreadCount(list);
-  const latest = listMessages(list).slice(0, 2);
+  const latest = list.slice(0, 2);
   return (
     <section className="return-home" data-testid="return-home" aria-label={words.label}>
       <button
@@ -62,7 +62,7 @@ export function ReturnHome({ view }) {
           <span data-testid="return-home-unread">{unread ? fill(words.unread, { count: unread }) : words.noUnread}</span>
         </span>
         {latest.map((message) => (
-          <span key={message.key} className="return-home-bubble" data-testid="return-home-bubble" data-unread={message.read ? undefined : "1"}>
+          <span key={message.id} className="return-home-bubble" data-testid="return-home-bubble" data-unread={message.read ? undefined : "1"}>
             <MessageFace message={message} size={28} />
             <span>
               <b>{message.from}</b>
@@ -74,7 +74,7 @@ export function ReturnHome({ view }) {
       </button>
       <SinceLastSlot view={view} merged />
       {/* On the body, as the play header's list is (MessageInbox.jsx). */}
-      {open && createPortal(<InboxDialog messages={listMessages(list)} />, document.body)}
+      {open && createPortal(<InboxDialog messages={list} />, document.body)}
     </section>
   );
 }

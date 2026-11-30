@@ -61,7 +61,7 @@ test("a return puts the case's person in the message list unread once, and the f
   await page.reload();
   await expect(page.getByTestId("return-home-bubble")).toHaveCount(2);
   await expect(page.getByTestId("return-home-unread")).toHaveText("안 읽은 톡 2개");
-  expect(await readJsonStorage(page, "critical-point-inbox-v1")).toHaveLength(2);
+  expect((await readJsonStorage(page, "critical-point-inbox-v1")).list).toHaveLength(2);
   await page.getByTestId("return-home-messages").click();
   await expect(page.getByTestId("message-inbox")).toBeVisible();
   await expect(page.getByTestId("message-inbox-item")).toHaveCount(2);
