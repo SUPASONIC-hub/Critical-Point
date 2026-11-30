@@ -2023,7 +2023,8 @@ const budgets = [
   // 11,682 / 5,453 -> 13,774 / 6,253 on 2026-11-30 (side-notices-1130): the eleven 번외 rows (side01-side11); CI verify-quick measured 13,770 / 6,249, the plus 4.
   // pc-ui-1130b (PC 테스트 2·4: 1면 신문, 메신저 말풍선·받은 메시지) over main 28a809d3: measured on Windows e2e build, the plus 4 (CI is Linux: adjust to its measurement).
   // -> 14,141 / 6,359: the live region portaled to the body (the table keeps its one voice); measured 14,137 / 6,355 on Windows, the plus 4.
-  { pattern: /^EdgeNotice-.*\.js$/, maxBytes: 14_141, maxGzip: 6_359 },
+  // 14,141 / 6,359 -> 14,162 / 6,371 return-flow-1130 over main a86d5bae: the bubble shares MessageInbox with the return block, so the chunk boundary moves a little. CI verify-quick measured 14,158 / 6,367, the plus 4.
+  { pattern: /^EdgeNotice-.*\.js$/, maxBytes: 14_162, maxGzip: 6_371 },
   // The act title card (src/gauntlet/ActCard.jsx with actCardCopy.js, B-11(1)
   // 막 표지), 2026-10-24: eight acts' names and sentences, the count to the
   // season's end and the dialog, fetched by the PlayScreen chunk's fold only
