@@ -15,20 +15,50 @@
   align-items: baseline;
   justify-content: space-between;
 }
-.gx-unlock-cards .gx-breach-kicker { margin: 0; }
-.gx-unlock-counter { font-size: 0.82rem; font-variant-numeric: tabular-nums; color: var(--ledger-pencil); }
-.gx-unlock-title { margin: 0; font-size: 1.35rem; line-height: 1.2; color: var(--ledger-ink); }
-.gx-unlock-line { margin: 0; font-size: 1rem; line-height: 1.55; color: var(--ledger-ink); }
+.gx-unlock-cards .gx-breach-kicker {
+  margin: 0;
+}
+.gx-unlock-counter {
+  font-size: 0.82rem;
+  font-variant-numeric: tabular-nums;
+  color: var(--ledger-pencil);
+}
+.gx-unlock-title {
+  margin: 0;
+  font-size: 1.35rem;
+  line-height: 1.2;
+  color: var(--ledger-ink);
+}
+.gx-unlock-line {
+  margin: 0;
+  font-size: 1rem;
+  line-height: 1.55;
+  color: var(--ledger-ink);
+}
 .gx-unlock-practice {
   display: grid;
   gap: 8px;
   padding: 10px 12px;
-  background: repeating-linear-gradient(0deg, transparent 0 23px, var(--ledger-ruled) 23px 24px), var(--ledger-white);
+  background:
+    repeating-linear-gradient(0deg, transparent 0 23px, var(--ledger-ruled) 23px 24px), var(--ledger-white);
   border: 1px dashed var(--ledger-pencil);
 }
-.gx-unlock-practice p { margin: 0; font-size: 0.92rem; line-height: 1.45; }
-.gx-unlock-practice-tag { font-size: 0.78rem !important; font-weight: 700; letter-spacing: 0.04em; color: var(--ledger-pencil); }
-.gx-unlock-choices { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 6px; }
+.gx-unlock-practice p {
+  margin: 0;
+  font-size: 0.92rem;
+  line-height: 1.45;
+}
+.gx-unlock-practice-tag {
+  font-size: 0.78rem !important;
+  font-weight: 700;
+  letter-spacing: 0.04em;
+  color: var(--ledger-pencil);
+}
+.gx-unlock-choices {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 6px;
+}
 .gx-unlock-choices button {
   display: grid;
   gap: 2px;
@@ -41,21 +71,85 @@
   border-radius: 6px;
   cursor: pointer;
 }
-.gx-unlock-choices button small { font-size: 0.74rem; line-height: 1.3; }
-.gx-unlock-choices button.is-picked { color: var(--ledger-white); background: var(--ledger-ink); border-color: var(--ledger-ink); }
-.gx-unlock-bars { display: grid; gap: 4px; }
-.gx-unlock-bar { display: grid; grid-template-columns: 6.5em 1fr; gap: 8px; align-items: center; font-size: 0.86rem; }
-.gx-unlock-meter { display: grid; grid-template-columns: repeat(3, 1fr); gap: 3px; }
-.gx-unlock-meter i { display: block; height: 10px; background: var(--ledger-pencil-soft); border: 1px solid var(--ledger-pencil); }
-.gx-unlock-meter i.is-on { background: var(--ledger-ink); }
-.gx-unlock-slots { display: flex; gap: 4px; align-items: center; }
-.gx-unlock-slots i { display: block; width: 26px; height: 26px; background: var(--ledger-pencil-soft); border: 1px solid var(--ledger-pencil); font-style: normal; font-size: 0.8rem; line-height: 24px; text-align: center; }
-.gx-unlock-slots i.is-on { color: var(--ledger-white); background: var(--ledger-ink); }
-.gx-unlock-slots small { margin-left: 6px; font-size: 0.8rem; }
-.gx-unlock-nav { display: flex; gap: 10px; align-items: center; justify-content: flex-end; }
-.gx-unlock-dots { display: flex; gap: 5px; margin-right: auto; }
-.gx-unlock-dots i { width: 8px; height: 8px; background: var(--ledger-pencil-soft); border: 1px solid var(--ledger-pencil); border-radius: 50%; }
-.gx-unlock-dots i.is-on { background: var(--ledger-ink); }
+.gx-unlock-choices button small {
+  font-size: 0.74rem;
+  line-height: 1.3;
+}
+.gx-unlock-choices button.is-picked {
+  color: var(--ledger-white);
+  background: var(--ledger-ink);
+  border-color: var(--ledger-ink);
+}
+.gx-unlock-bars {
+  display: grid;
+  gap: 4px;
+}
+.gx-unlock-bar {
+  display: grid;
+  grid-template-columns: 6.5em 1fr;
+  gap: 8px;
+  align-items: center;
+  font-size: 0.86rem;
+}
+.gx-unlock-meter {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 3px;
+}
+.gx-unlock-meter i {
+  display: block;
+  height: 10px;
+  background: var(--ledger-pencil-soft);
+  border: 1px solid var(--ledger-pencil);
+}
+.gx-unlock-meter i.is-on {
+  background: var(--ledger-ink);
+}
+.gx-unlock-slots {
+  display: flex;
+  gap: 4px;
+  align-items: center;
+}
+.gx-unlock-slots i {
+  display: block;
+  width: 26px;
+  height: 26px;
+  background: var(--ledger-pencil-soft);
+  border: 1px solid var(--ledger-pencil);
+  font-style: normal;
+  font-size: 0.8rem;
+  line-height: 24px;
+  text-align: center;
+}
+.gx-unlock-slots i.is-on {
+  color: var(--ledger-white);
+  background: var(--ledger-ink);
+}
+.gx-unlock-slots small {
+  margin-left: 6px;
+  font-size: 0.8rem;
+}
+.gx-unlock-nav {
+  display: flex;
+  gap: 10px;
+  align-items: center;
+  justify-content: flex-end;
+}
+.gx-unlock-dots {
+  display: flex;
+  gap: 5px;
+  margin-right: auto;
+}
+.gx-unlock-dots i {
+  width: 8px;
+  height: 8px;
+  background: var(--ledger-pencil-soft);
+  border: 1px solid var(--ledger-pencil);
+  border-radius: 50%;
+}
+.gx-unlock-dots i.is-on {
+  background: var(--ledger-ink);
+}
 .gx-unlock-next {
   min-height: 44px;
   padding: 8px 16px;
@@ -66,10 +160,31 @@
   border-radius: 6px;
   cursor: pointer;
 }
-.gx-unlock-cards.is-folded { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; justify-content: space-between; padding: 10px 14px; }
-.gx-unlock-cards.is-folded p { margin: 0; font-size: 0.9rem; }
-.gx-unlock-again { min-height: 36px; padding: 6px 12px; font-weight: 700; color: var(--ledger-ink); background: transparent; border: 1.5px solid var(--ledger-ink); border-radius: 6px; cursor: pointer; }
+.gx-unlock-cards.is-folded {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  align-items: center;
+  justify-content: space-between;
+  padding: 10px 14px;
+}
+.gx-unlock-cards.is-folded p {
+  margin: 0;
+  font-size: 0.9rem;
+}
+.gx-unlock-again {
+  min-height: 36px;
+  padding: 6px 12px;
+  font-weight: 700;
+  color: var(--ledger-ink);
+  background: transparent;
+  border: 1.5px solid var(--ledger-ink);
+  border-radius: 6px;
+  cursor: pointer;
+}
 /* On a wide page the practice hand keeps a phone's width: bars a page wide read as a chart, not a hand. */
 @media (min-width: 720px) {
-  .gx-unlock-practice { max-width: 34rem; }
+  .gx-unlock-practice {
+    max-width: 34rem;
+  }
 }
