@@ -454,7 +454,8 @@ const fileBudgets = {
   // 849 / 16498 -> 854 / 16681 on 2026-11-06, mood-boost, measured: the briefing veil's mood edge and the page's mood frame.
   // 854 / 16681 -> 922 / 17736 on 2026-11-13, n1-act-card, measured: N1's 중간 결산 on the act card (ActTally.jsx) -- its rows, the share buttons and the tallied card's layout.
   // 922 / 17736 -> 925 / 17772 on 2026-11-16, ui-quickwins, measured: hairline panels and the callouts' amber bar for the white ring, the drop shadows and the amber fill.
-  "briefing.css": { lines: 925, bytes: 17772 },
+  // 925 / 17772 -> 938 / 17852 on 2026-11-30, pc-ux-1130, measured 934 / 17848 +4: a page with an ask (case08, case44) undocks its footer on a desk.
+  "briefing.css": { lines: 938, bytes: 17852 },
   // 270 / 5754 -> 330 / 7100 on 2026-10-06, measured 328 / 7068: the
   // developer's overlay came here from the foot of play.css.
   // 330 / 7100 -> 324 / 6702 on 2026-10-13: comments no longer counted
@@ -523,7 +524,8 @@ const fileBudgets = {
   // button, four rules, measured 2545 / 56815. The bytes still fit.
   // 2545 -> 2546 lines on 2026-11-26, g34-cover-e2e (measured): G34's 보상금
   // button joins the leave line's 44px rule (a `.ghost` is 38px). The bytes still fit.
-  "result.css": { lines: 2546, bytes: 57089 },
+  // 2546 -> 2555 lines on 2026-11-30, pc-ux-1130, measured 2551 +4: the ending's header under the music pills' corner.
+  "result.css": { lines: 2555, bytes: 57089 },
   // New on 2026-09-29 for the comfort settings. Measured 131 / 3,633.
   // 140 / 3800 -> 124 / 2691 on 2026-10-13: comments no longer counted
   // (16 lines and 1109 bytes of them that day), the room unchanged.

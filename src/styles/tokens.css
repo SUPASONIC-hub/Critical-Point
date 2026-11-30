@@ -423,3 +423,12 @@ html {
     --hud-rem: calc(1rem / var(--text-scale));
   }
 }
+
+/* From 1600px wide the start screen has the room, and takes the reading
+   screens' 18px (PC audit 11-30). */
+@media (min-width: 1600px) {
+  html:has(.intro) {
+    font-size: calc(112.5% * var(--text-scale));
+    --hud-rem: calc(1rem / 1.125 / var(--text-scale));
+  }
+}

@@ -361,7 +361,12 @@ test("a closed case deals a relic draft that holds the clock and re-deals the ta
 
 test("passing on the draft carries nothing and the table plays on", async ({ page }) => {
   await closeCaseOneIntoDraft(page);
-  await page.keyboard.press("Escape");
+  // Escape walks to the pass button once the draft has settled (PC audit 11-30); Enter on it passes.
+  await expect(async () => {
+    await page.keyboard.press("Escape");
+    await expect(page.getByTestId("relic-skip")).toBeFocused({ timeout: 200 });
+  }).toPass();
+  await page.keyboard.press("Enter");
   await expect(page.getByTestId("relic-draft")).toHaveCount(0);
   await expect(page.getByTestId("gauntlet-relics")).toHaveCount(0);
   const saved = await readJsonStorage(page, TEST_STORAGE_KEYS.save);

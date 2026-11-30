@@ -41,7 +41,8 @@ function letterOf(event) {
  * The table's keys: 1-9 stake a card, Space or W pushes, E locks focus, Q
  * cycles the stance, R scouts the wall (SCOUT, once a window), I asks the
  * table's voice for where the hand stands (지금 상황 듣기, E3), Enter cashes.
- * On the draft, 1-3 take a relic and Escape passes; with the slots full, 1-9
+ * On the draft, 1-3 take a relic and Escape moves to the pass button (Enter
+ * there passes); with the slots full, 1-9
  * then put down a carried relic and Escape goes back to the offer; on the
  * briefing page, Space, Enter, W or a card key opens the table.
  *
@@ -153,6 +154,17 @@ export function endHeldKey(event, current, heldKey) {
 }
 
 /**
+ * How long after the draft comes up Escape, R and B are not yet its. The
+ * reveal before it closes on Escape, and a player mashing Escape through the
+ * reveal passed on the draft with the second press -- the relic gone unseen --
+ * and R or B spent the KD은행 계좌 the same way (PC audit 11-30).
+ */
+export const DRAFT_SETTLE_MS = 400;
+
+/** The draft's pass button, which Escape walks to rather than pressing. */
+const focusDraftPass = () => globalThis.document?.querySelector?.("[data-testid='relic-skip']")?.focus?.();
+
+/**
  * One keydown against the table as it stands. `current` is the stage's
  * actions and state; `walked` is whether focus got where it is by Tab.
  * Exported for the unit tests, which press keys no browser has to be open for.
@@ -189,10 +201,18 @@ export function handleTableKey(event, current, walked = false) {
       else if (activation) event.preventDefault();
       return;
     }
+    // Just up: a press still meant for the reveal is nobody's.
+    // `draftOpenedAt` is the stage's ref to when the draft came up.
+    const openedAt = current.draftOpenedAt?.current ?? 0;
+    const settling = openedAt > 0 && globalThis.performance.now() - openedAt < DRAFT_SETTLE_MS;
+    if (settling && (key === "Escape" || letter === "r" || letter === "b")) return void event.preventDefault();
     // C9: R rerolls the three, B buys one more (each once, out of the KD은행 계좌; a buy that is off pays nothing).
     if ((letter === "r" || letter === "b") && current.spendAtDraft) return take(() => current.spendAtDraft(letter === "r" ? "reroll" : "extra"));
-    const pick = key === "Escape" ? null : current.relicOffer[Number(key) - 1];
-    if (key === "Escape" || pick) take(() => current.pickRelic(pick ?? null));
+    // Escape walks to the pass button and leaves the pass to Enter on it:
+    // passing gives the relics up, and one key should not do that unseen.
+    if (key === "Escape") return take(focusDraftPass);
+    const pick = current.relicOffer[Number(key) - 1];
+    if (pick) take(() => current.pickRelic(pick));
     else if (activation) event.preventDefault();
     return;
   }

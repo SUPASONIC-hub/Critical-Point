@@ -811,6 +811,25 @@
   }
 }
 
+/* A page that asks something before the table -- how to open (case08) or how
+   to sign (case44) -- does the same on a desk: the docked footer covered the
+   ask's buttons on the first screen at 1920x1080 (PC probe 11-30), and the
+   question is the page's to answer first. */
+.gx-comic-page:has([data-testid="opening-ask"], [data-testid="sign-ask"]) .gx-comic-actions {
+  display: contents;
+}
+
+.gx-comic-page:has([data-testid="opening-ask"], [data-testid="sign-ask"]) .gx-comic-actions > * {
+  grid-area: auto;
+}
+
+.gx-comic-page:has([data-testid="opening-ask"], [data-testid="sign-ask"]) .gx-open-table {
+  position: sticky;
+  bottom: 8px;
+  justify-self: end;
+  z-index: 2;
+}
+
 /* The act title card (B-11(1), ActCard.jsx) ----------------------------------- */
 /* In front of the briefing on an act's first case; a tap anywhere on it goes on. */
 .gx-act {

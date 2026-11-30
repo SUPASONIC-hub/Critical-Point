@@ -261,6 +261,39 @@ test("the briefing and the draft take their keys once, and leave their own butto
   assert.equal(draft.calls.length, 1);
 });
 
+test("a draft just up takes no Escape, R or B; after it, Escape walks to the pass and passes nothing (PC audit 11-30)", async () => {
+  const { DRAFT_SETTLE_MS } = await import("../../src/gauntlet/useTableKeys.js");
+  let focused = 0;
+  const realQuery = globalThis.document.querySelector;
+  globalThis.document.querySelector = (selector) => (selector === "[data-testid='relic-skip']" ? { focus: () => (focused += 1) } : realQuery(selector));
+  try {
+    const spend = [];
+    const fresh = table({ draftOpen: true, tableOpen: false, relicOffer: ["metronome", "splint"], spendAtDraft: (what) => spend.push(what), draftOpenedAt: { current: performance.now() } });
+    for (const init of [{ key: "Escape", code: "Escape" }, { key: "r", code: "KeyR" }, { key: "b", code: "KeyB" }]) {
+      const event = keydown(init);
+      handleTableKey(event, fresh.current);
+      assert.equal(event.defaultPrevented, true, `${init.key} is swallowed while the draft settles`);
+    }
+    assert.deepEqual([fresh.calls, spend, focused], [[], [], 0], "nothing passed, nothing spent, focus not moved");
+    // A number is a look at a card the player can see: it still picks.
+    handleTableKey(keydown({ key: "1", code: "Digit1" }), fresh.current);
+    assert.deepEqual(fresh.calls, [["relic", "metronome"]]);
+
+    const settled = table({ draftOpen: true, tableOpen: false, relicOffer: ["metronome"], spendAtDraft: (what) => spend.push(what), draftOpenedAt: { current: performance.now() - DRAFT_SETTLE_MS - 1 } });
+    handleTableKey(keydown({ key: "Escape", code: "Escape" }), settled.current);
+    assert.equal(focused, 1, "Escape moves focus to the pass button");
+    assert.deepEqual(settled.calls, [], "and passes nothing by itself");
+    handleTableKey(keydown({ key: "r", code: "KeyR" }), settled.current);
+    assert.deepEqual(spend, ["reroll"]);
+    // Enter on the pass button is the button's own.
+    const enter = keydown({ key: "Enter", code: "Enter", target: new FakeElement("button", [".gx-draft"]) });
+    handleTableKey(enter, settled.current);
+    assert.equal(enter.defaultPrevented, false);
+  } finally {
+    globalThis.document.querySelector = realQuery;
+  }
+});
+
 test("with the relic slots full, a number puts down the relic in that slot and Escape goes back to the offer", () => {
   const swap = table({ draftOpen: true, tableOpen: false, relicOffer: ["metronome", "splint"], swapFor: "encore", relics: ["coldBlood", "heatSink", "lockpick"] });
   handleTableKey(keydown({ key: "2", code: "Digit2" }), swap.current);

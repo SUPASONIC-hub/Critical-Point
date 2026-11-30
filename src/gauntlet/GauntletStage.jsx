@@ -248,6 +248,13 @@ export function GauntletStage({
   // an empty page (state/retryableLazy.js); and N16·N39, 프롤로그 01 ~ 사건 07's written scene as it comes on screen (gameEvents.js).
   useEffect(() => (firstHour.noteSceneShown(scene.node.caseId, scene.nodeId), prefetchScreenWhenIdle("result")), []); // eslint-disable-line react-hooks/exhaustive-deps
 
+  // When the draft came up, for the keys that wait it out (useTableKeys DRAFT_SETTLE_MS).
+  const draftOpenedAt = useRef(0);
+  useLayoutEffect(() => {
+    if (!draftOpen) draftOpenedAt.current = 0;
+    else if (!draftOpenedAt.current) draftOpenedAt.current = globalThis.performance.now();
+  }, [draftOpen]);
+
   useEffect(() => {
     if (draftOpen) playRelicDealCue(relicOffer.length);
     // The deal plays once, when the draft first shows.
@@ -477,9 +484,12 @@ export function GauntletStage({
   const { letterKeys, keys, drawn } = useTableKeys({
     select, focus: lockOn ? focus : null, push, safe: pushToSafe, cash, cashHold: holdsCash && canCash ? cashHold : null,
     cycleFocusMode: stanceOn ? cycleFocusMode : null, scout: scoutOn ? scout : null, status: live ? askStatus : null,
-    cards, reframeChoice, draftOpen, relicOffer, pickRelic, swapFor, relics, cancelSwap: () => setSwapFor(null), spendAtDraft: onSpendAtDraft,
+    cards, reframeChoice, draftOpen, relicOffer, pickRelic, swapFor, relics, cancelSwap: () => setSwapFor(null), spendAtDraft: onSpendAtDraft, draftOpenedAt,
     briefingOpen, tableOpen, openTable,
   });
+
+  // A held 확정 says so on the key line: Enter is held 0.6s there (holdConfirm.js).
+  const commitKey = holdsCash ? <><kbd>Enter</kbd>({keyWords.held})</> : <kbd>Enter</kbd>;
 
   const boardMark = getBoardMark(schema);
   const bandLeft = (band.wallMin / GAUGE_MAX) * 100;
@@ -745,9 +755,11 @@ export function GauntletStage({
           <small>
             {letterKeys ? (
               <><kbd>1</kbd>–<kbd>{handSize}</kbd> {keyWords.stake} · <kbd>Space</kbd>/<kbd>W</kbd> {keyWords.push} · {lockOn && <><kbd>E</kbd> LOCK · </>}
-                {stanceOn && <><kbd>Q</kbd> {keyWords.stance} · </>}{scoutOn && <><kbd>R</kbd> {keyWords.scout} · </>}<kbd>Enter</kbd> {keyWords.commit} · <kbd>P</kbd> {keyWords.save}</>
+                {stanceOn && <><kbd>Q</kbd> {keyWords.stance} · </>}{scoutOn && <><kbd>R</kbd> {keyWords.scout} · </>}
+                {live && <><kbd>I</kbd> {keyWords.status} · </>}{canPush && !win.pushes && safe.pushes > 0 && <><kbd>S</kbd> {keyWords.safe} · </>}
+                {commitKey} {keyWords.commit} · <kbd>P</kbd> {keyWords.save} · <kbd>Shift</kbd>+<kbd>P</kbd> {keyWords.leave}</>
             ) : drawn && (
-              <><kbd>Space</kbd> {keyWords.push} · <kbd>Enter</kbd> {keyWords.commit}</>
+              <><kbd>Space</kbd> {keyWords.push} · {commitKey} {keyWords.commit}</>
             )}
           </small>
         </div>
