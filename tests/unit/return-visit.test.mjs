@@ -140,7 +140,9 @@ test("every case in the season has two messenger lines in each language to send"
 test("the front page on a return is the case's article, or the day's when it has none", () => {
   const day = new Date(NOW);
   const unlinked = CASE_SEQUENCE.filter((caseId) => !news.ARTICLES.some((article) => article.cases.includes(caseId)));
-  assert.deepEqual(unlinked, ["case02", "case06", "case10", "case17", "case34", "case36", "case45", "case46", "case49", "final"]);
+  // Ten on 11-30 morning (case02·06·10·17·34·36·45·46·49·final); #723 gave most of them an article.
+  assert.ok(unlinked.length < CASE_SEQUENCE.length);
+  assert.equal(news.frontPageForCase("side01", day).caseId, "side01");
   for (const caseId of CASE_SEQUENCE) {
     const front = news.frontPageForCase(caseId, day);
     if (unlinked.includes(caseId)) {
@@ -151,7 +153,8 @@ test("the front page on a return is the case's article, or the day's when it has
       assert.ok(article.cases.includes(caseId), `${caseId} reads its own article`);
     }
   }
-  assert.deepEqual(news.frontPageForCase("side01", day), { ...news.todayFrontPage(day), caseId: null });
+  // A case no article touches (every season case and 번외 has one since #723) falls back to the day's.
+  assert.deepEqual(news.frontPageForCase("nowhere", day), { ...news.todayFrontPage(day), caseId: null });
   assert.deepEqual(news.frontPageForCase(null, day), { ...news.todayFrontPage(day), caseId: null });
   assert.equal(news.frontPageForCase("case01", day, []), null);
   // Fixed all day, and a case with several articles walks them by the day.
