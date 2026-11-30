@@ -1410,8 +1410,8 @@ const budgets = [
   // 220,990 / 42,805 -> 221,040 / 42,826 hotfix-a32-hold (#699, the held 확정 takes no pan) over main 4ff896f3: CI verify-quick measured 221,036 / 42,822, the plus 4.
   // 221,040 / 42,826 -> 222,322 / 43,069 pc-ui-1130 (#719: the side slot's grid, the reveal's gap, the KD account cluster on the header's edge, the result's lead row in halves): CI verify-quick measured 222,318 / 43,065, the plus 4.
   // pc-ux-1130 over #719 (2026-11-30, Windows build:e2e, measured +4): the hand's key line, the draft's settle, modalBackground.js, en/ja words; CI re-measures.
-  // g9f-hud (9-f 3안 다음 문턱) over main e447ec5c: main's budget plus g9f's own measured delta (RelicDraft +420 / +162, index.css +1,045 / +211, locale ja +419 / +161, en +398 / +152), provisional until CI verify-quick re-measures (+4).
-  { pattern: /^index-.*\.css$/, maxBytes: 224_470, maxGzip: 43_543 },
+  // g9f-hud over main a55d764e with the short-screen rule (threshold.css): Windows build:e2e measured 224,526 / 43,556, the plus 4; CI re-measures.
+  { pattern: /^index-.*\.css$/, maxBytes: 224_530, maxGzip: 43_560 },
   // The one font file (scripts/build-fonts.mjs), already compressed, so the raw
   // size is the transfer size. 270,000 bytes on 2026-09-27; it replaced 92
   // dynamic subsets, of which the intro alone pulled ~537KB.
@@ -3065,8 +3065,8 @@ const FIRST_PAINT_IMAGE = "triggerlab-key-visual-960.webp";
 // pc-ux-1130 over #719 (2026-11-30, measured +4).
 // -> 388,004 / 456,265 / 464,809 news-new-1130 (#723) over main d1d8a832: CI verify-quick measured 388,000 / 456,261 / 464,805, the plus 4. Date-dependent: index.html carries the day's 오늘의 1면 (static-shell.mjs), and with 81 articles 11-30 lands on a 250-byte title+summary instead of 231; the longest of all 81 is still an old one (293 bytes), so no day grows past what the 60 could reach.
 // -> 388,934 / 457,283 / 465,860 merging main e447ec5c+ into news-new-1130: pc-ux-1130's budget plus #723's own CI delta (ko +25, en +16, ja +18).
-// -> g9f-hud (9-f 3안 다음 문턱) over main a55d764e: main's budget plus g9f's own measured delta (ko +204, en +352, ja +360); CI verify-quick re-measures (+4).
-const FIRST_PAINT_BUDGETS = { ko: 389_138, en: 457_635, ja: 466_220 };
+// -> g9f-hud (9-f 3안 다음 문턱) over main a55d764e, with the short-screen rule: Windows build:e2e measured 389,142 / 457,647 / 466,231, the plus 4; CI verify-quick re-measures.
+const FIRST_PAINT_BUDGETS = { ko: 389_146, en: 457_651, ja: 466_235 };
 const LOCALE_FIRST_PAINT = {
   en: [/^locale-overlay-.*\.js$/, /^locale-en-index-.*\.js$/],
   ja: [/^locale-overlay-.*\.js$/, /^locale-ja-index-.*\.js$/],
