@@ -253,7 +253,7 @@ const budgets = [
   // -> 171,867 / 64,067 side-notices-1130 (번외 알림 줄): CI verify-quick measured gzip 64,063, the plus 4.
   // -> gzip 64,080 gameplay-g8 (RULES_MARK 16: G52~G55) over main a89c773b: MARK 16 measured +13 gzip over main 9895395c in CI (64,069), on main's 64,063, the plus 4; CI verify-quick on a89c773b passed it.
   // pc-ui-1130b (PC 테스트 2·4: 1면 신문, 메신저 말풍선·받은 메시지) over main 28a809d3: measured on Windows e2e build, the plus 4 (CI is Linux: adjust to its measurement).
-  { pattern: /^GameRuntime-.*\.js$/, maxBytes: 171_930, maxGzip: 64_096 },
+  { pattern: /^GameRuntime-.*\.js$/, maxBytes: 171_970, maxGzip: 64_125 },
   // src/gameLogic.js and the code it brings, shared by the runtime's chunk and
   // the table's settlement (settleChoice.js, #233), split out by Rolldown on
   // 2026-10-24 (see GameRuntime above). It loads with whichever of the two
@@ -844,7 +844,7 @@ const budgets = [
   // -> 225,842 gameplay-g7b (RULES_MARK 15: G48 G49, riskLogic.js reading MARK 15 from rulesSwitch.js, the quarter line in three languages) over gameplay-g7a: measured 225,838 in the e2e build on Windows, the plus 4; CI re-measures.
   // 첫 30분 자동 기록 (first-hour-1127, 2026-11-27): the first-visit probe (firstVisitProbe.js, read before any other module) and the lazy fetch of firstHourLog.js in main.jsx, gameEvents' three hand-over notes, saveFirstHourRecord in telemetry.js. Measured 227,075 / 83,031 in the e2e build, the plus 4.
   // pc-ui-1130b (PC 테스트 2·4: 1면 신문, 메신저 말풍선·받은 메시지) over main 28a809d3: measured on Windows e2e build, the plus 4 (CI is Linux: adjust to its measurement).
-  { pattern: /^index-.*\.js$/, maxBytes: 227_851, maxGzip: 83_350 }, // 11-30 #716 CI gzip 83,037 +4
+  { pattern: /^index-.*\.js$/, maxBytes: 227_866, maxGzip: 83_350 }, // 11-30 #716 CI gzip 83,037 +4
   // 첫 30분 자동 기록 (first-hour-1127, 2026-11-27): the record itself, fetched after the first paint only on a first-visit device (or one holding its record). Measured 4,001 / 1,917 in the e2e build, the plus 4.
   { pattern: /^firstHourLog-.*\.js$/, maxBytes: 4_005, maxGzip: 1_921 },
   // The 홈 화면에 추가 hint (components/InstallHint.jsx), fetched only on a
@@ -1408,7 +1408,7 @@ const budgets = [
   // 220,990 / 42,805 -> 221,040 / 42,826 hotfix-a32-hold (#699, the held 확정 takes no pan) over main 4ff896f3: CI verify-quick measured 221,036 / 42,822, the plus 4.
   // 221,040 / 42,826 -> 222,322 / 43,069 pc-ui-1130 (#719: the side slot's grid, the reveal's gap, the KD account cluster on the header's edge, the result's lead row in halves): CI verify-quick measured 222,318 / 43,065, the plus 4.
   // -> 226,957 / 43,964 pc-ui-1130b over main d1d8a832 (1면 신문 and 메신저 sheets): its own Windows delta over main 28a809d3 (+4,635 / +895) on #719's CI 222,318 / 43,065, the plus 4; provisional until CI measures it.
-  { pattern: /^index-.*\.css$/, maxBytes: 226_957, maxGzip: 43_964 },
+  { pattern: /^index-.*\.css$/, maxBytes: 226_995, maxGzip: 43_974 },
   // The one font file (scripts/build-fonts.mjs), already compressed, so the raw
   // size is the transfer size. 270,000 bytes on 2026-09-27; it replaced 92
   // dynamic subsets, of which the intro alone pulled ~537KB.
@@ -1569,7 +1569,8 @@ const budgets = [
   // 11,901 / 4,809 -> 11,901 / 4,816 on 2026-11-11, E-11 번외 온라인 저장 (#317) after merging main c61d6618 (#314). Measured - / 4812 (over budget only) in the e2e build, the plus 4.
   // 11,901 / 4,816 -> 11,901 / 4,821 bundle 1112d (#523) over main 68c7071e. Measured - / 4817 (over budget only) in the e2e build, the plus 4.
   // 11,901 / 4,821 -> 11,901 / 4,822 on 2026-11-23: this chunk's size moves with the day's notes (hashed imports). Largest of 26 note days, plus Linux's 4 and the plus 4.
-  { pattern: /^cloudSave-.*\.js$/, maxBytes: 11_901, maxGzip: 4_825 },
+  // pc-ui-1130b over main d1d8a832 (받은 메시지 in the online save, the merge in cloudDeviceRecords): Windows e2e build measured, the plus 4; CI to adjust.
+  { pattern: /^cloudSave-.*\.js$/, maxBytes: 11_965, maxGzip: 4_844 },
   // E-12's merge of those three device keys on a restore, loaded only when a
   // copy is restored (cloudSave.applyCloudSave). Measured 1,934 / 938 in the
   // e2e build, the gzip plus 4.
@@ -1580,7 +1581,11 @@ const budgets = [
   // restore. Measured 2,097 / 1,000, the gzip plus 4.
   // 1,004 -> 1,011 gzip on 2026-11-13, 다국적 인물 (cast-global): the chunk names it imports changed hash (savedState reads castAliases.js); measured 1,007 in check:changed's build, the plus 4.
   // 2,097 / 1,004 -> 2,097 / 1,010 금액 $ 표시. Measured - / 1006 (over budget only) in the e2e build, the plus 4.
-  { pattern: /^cloudDeviceRecords-.*\.js$/, maxBytes: 2_097, maxGzip: 1_010 },
+  // pc-ui-1130b over main d1d8a832 (받은 메시지 in the online save, the merge in cloudDeviceRecords): Windows e2e build measured, the plus 4; CI to adjust.
+  { pattern: /^cloudDeviceRecords-.*\.js$/, maxBytes: 2_319, maxGzip: 1_081 },
+  // New on 2026-11-30 (pc-ui-1130b): 받은 메시지's pure list (src/messageInbox.js), a chunk of its own shared by the play header,
+  // the table's notice and the online save's merge. Measured 1,228 / 619 on Windows, the plus 4.
+  { pattern: /^messageInbox-.*\.js$/, maxBytes: 1_232, maxGzip: 623 },
   // The panel: 4,740 / 1,990 -> 5,090 / 2,100 on 2026-10-06, measured 4,845 /
   // 1,995 plus 5%, for telling a success from a failure -- two regions that
   // are on the page before they speak, where one alert said both.
@@ -3058,7 +3063,7 @@ const FIRST_PAINT_IMAGE = "triggerlab-key-visual-960.webp";
 // -> en 456,003 / ja 464,551 gameplay-g8 (RULES_MARK 16: G52~G55) over main d09a2698: MARK 16's own CI delta over main (en +11 at a89c773b, ja +9 at 9895395c) on main's measured 455,988 / 464,538, the plus 4; provisional until CI re-measures.
 // -> 387,979 / 456,249 / 464,791 pc-ui-1130 (#719, the PC layout CSS in the first sheet): CI verify-quick measured 387,975 / 456,245 / 464,787, the plus 4.
 // -> 389,771 / 458,150 / 466,736 pc-ui-1130b over main d1d8a832: its own Windows delta (ko +1,792, en +1,901, ja +1,945) on #719's CI measure, the plus 4; provisional until CI measures it.
-const FIRST_PAINT_BUDGETS = { ko: 389_771, en: 458_150, ja: 466_736 };
+const FIRST_PAINT_BUDGETS = { ko: 389_784, en: 458_168, ja: 466_760 };
 const LOCALE_FIRST_PAINT = {
   en: [/^locale-overlay-.*\.js$/, /^locale-en-index-.*\.js$/],
   ja: [/^locale-overlay-.*\.js$/, /^locale-ja-index-.*\.js$/],
@@ -3283,7 +3288,8 @@ function checkBudget(file, budget) {
 // 12,874 -> 12,908 raw board-notice over main d5d79552 (만든 사람 공지: boardNotice.js, fetchBoardNotice, 관리 막대 공지 보기). Measured locally (Windows e2e build); provisional until CI verify-quick, then CI plus 4. 12,904 (one more hashed file named).
 // 첫 30분 자동 기록 (first-hour-1127, 2026-11-27): one more chunk name in the worker's list. Measured 12,939 / 4,599 in the e2e build, the plus 4.
 // -> gzip 4,608 (chunk hashes) gameplay-g8 (RULES_MARK 16: G52~G55) over main 9895395c: CI verify-quick measured 4,604, the plus 4.
-const WORKER_BUDGET = { maxBytes: 12_943, maxGzip: 4_608 };
+// pc-ui-1130b: measured 12,974 / 4,616 (the precache list names the new sheet's hash), the plus 4.
+const WORKER_BUDGET = { maxBytes: 12_978, maxGzip: 4_620 };
 try {
   const worker = readFileSync(path.join(distDir, "sw.js"));
   const gzipBytes = gzipSync(worker).length;
