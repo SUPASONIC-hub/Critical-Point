@@ -258,7 +258,7 @@ export const findDollar = (strings) => strings.filter(([, text]) => text.include
 export const findTodo = (strings) => strings.filter(([, text]) => /\bTODO\b/.test(text)).map(([path]) => path);
 
 /** 16장 2: 본문 420자 이하. */
-export const TEXT_LIMIT = 420;
+const TEXT_LIMIT = 420;
 export function findLongText(nodes) {
   return Object.entries(nodes ?? {})
     .filter(([, node]) => typeof node?.text === "string" && [...node.text].length > TEXT_LIMIT)

@@ -3036,7 +3036,9 @@ const FIRST_PAINT_IMAGE = "triggerlab-key-visual-960.webp";
 // -> 387,239 / 454,613 / 463,098 gameplay-g7b (RULES_MARK 15: G48 G49, riskLogic.js reading MARK 15 from rulesSwitch.js, the quarter line in three languages) over gameplay-g7a: measured 387,235 / 454,609 / 463,094 in the e2e build on Windows, the plus 4; CI re-measures.
 // 첫 30분 자동 기록 (first-hour-1127, 2026-11-27): the entry's probe and lazy fetch. Measured 387,706 / 455,161 / 463,630 in the e2e build over 4ff896f3, the plus 4, with #699's +17 / +15 / +18 added.
 // -> en 455,199, ja 463,673 gameplay-g7b (RULES_MARK 15) over main 130acf1e: measured on Windows en 455,195, ja 463,669, the plus 4.
-const FIRST_PAINT_BUDGETS = { ko: 387_727, en: 455_199, ja: 463_673 };
+// -> ja 463,681 on 2026-11-30 (cleanup-1130 #708, no src change): CI verify-quick measured ja 463,677 (Windows-measured budget was 4 under CI), the plus 4.
+// -> en 455,206 on 2026-11-30 (news-facts-1130 #710): CI verify-quick measured en 455,202 (date-dependent first paint), the plus 4.
+const FIRST_PAINT_BUDGETS = { ko: 387_727, en: 455_206, ja: 463_681 };
 const LOCALE_FIRST_PAINT = {
   en: [/^locale-overlay-.*\.js$/, /^locale-en-index-.*\.js$/],
   ja: [/^locale-overlay-.*\.js$/, /^locale-ja-index-.*\.js$/],

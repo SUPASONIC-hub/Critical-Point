@@ -40,7 +40,7 @@ export const SCOPE = "https://www.googleapis.com/auth/analytics.readonly";
 export const TOKEN_URL = "https://oauth2.googleapis.com/token";
 export const API = "https://analyticsdata.googleapis.com/v1beta";
 export const WEEKS = 8;
-export const SCENE_DAYS = 28;
+const SCENE_DAYS = 28;
 /** N16's event (#577): until it is on main, its name is written here. */
 export const SCENE_EVENT = GAME_EVENTS.scene ?? "cp_scene";
 /** The first hour's three steps, in order (src/gameEvents.js, #540). */
