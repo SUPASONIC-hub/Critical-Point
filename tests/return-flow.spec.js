@@ -59,25 +59,25 @@ test("a live table left for two hours comes back as it stood, through the start 
   await page.getByTestId("commit-push").click();
   const stage = page.getByTestId("gauntlet-stage");
   await expect(stage).toHaveAttribute("data-status", "live");
-  // The page goes away (pagehide writes the window as suspended); the next
-  // load finds the save two hours older, before the app reads it.
-  await page.addInitScript((key) => {
-    if (sessionStorage.getItem("e2e-aged-once")) return;
-    sessionStorage.setItem("e2e-aged-once", "1");
+  // The tab is closed (pagehide writes the window as suspended), and a new one
+  // opens two hours later: its save is aged before the app reads it.
+  const later = await page.context().newPage();
+  await later.addInitScript((key) => {
     const save = JSON.parse(localStorage.getItem(key) || "null");
-    if (!save) return;
+    if (!save || save.started !== true) return;
     save.savedAt = new Date(Date.now() - 2 * 60 * 60 * 1000).toISOString();
     localStorage.setItem(key, JSON.stringify(save));
   }, TEST_STORAGE_KEYS.save);
-  await page.goto("/");
-  const resume = page.getByTestId("resume-save");
+  await page.close({ runBeforeUnload: true });
+  await later.goto("/");
+  const resume = later.getByTestId("resume-save");
   await expect(resume).toBeVisible();
-  const paused = await readJsonStorage(page, TEST_STORAGE_KEYS.save);
+  const paused = await readJsonStorage(later, TEST_STORAGE_KEYS.save);
   expect(paused.started).toBe(false);
   expect(paused.dynamics.suspended?.window?.pushes, "the live window is kept in the run").toBe(1);
   await resume.click();
-  await expect(page.locator(".game-shell")).toBeVisible({ timeout: TRANSITION_TIMEOUT_MS });
-  await dismissProtocolBreach(page);
-  await expect(stage).toHaveAttribute("data-status", "live");
-  await expect(page.locator(".gx-card.selected")).toHaveCount(1);
+  await expect(later.locator(".game-shell")).toBeVisible({ timeout: TRANSITION_TIMEOUT_MS });
+  await dismissProtocolBreach(later);
+  await expect(later.getByTestId("gauntlet-stage")).toHaveAttribute("data-status", "live");
+  await expect(later.locator(".gx-card.selected")).toHaveCount(1);
 });

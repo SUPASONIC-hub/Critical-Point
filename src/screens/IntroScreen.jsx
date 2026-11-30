@@ -454,7 +454,8 @@ export function IntroScreen({ view, renderers = {} }) {
               {/* The premise reads directly under the wordmark. It also keeps
                   `.intro p` -- one of build-critical-css.mjs's probes --
                   pointing at a rendered element. */}
-              <p>{introCopy.premise}</p>
+              {/* A return (재방문 Q4) knows the premise: without it 이어하기 is on a 360x740 phone's first screen. */}
+              {!savedStory.returnVisit && <p>{introCopy.premise}</p>}
               {hasResumableSave ? (
                 resumePanel
               ) : (
