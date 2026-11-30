@@ -218,7 +218,7 @@ test("a band under 1025px that the shell and the layers start below; a corner bo
   const wide = css.slice(css.indexOf("@media (min-width: 1025px)"));
   assert.match(wide, /--kd-band: 0px;\s*--kd-top: 0px;/);
   // The pills end on the header's right edge and the box stands left of them (PC 11-29).
-  assert.match(wide, /--kd-edge: max\(16px, env\(safe-area-inset-right\), var\(--gx-gutter\), \(100vw - var\(--gx-maxw\)\) \/ 2\);\s*--kd-right: calc\(var\(--kd-edge\) \+ 92px\);/);
+  assert.match(wide, /--kd-edge: max\(16px, env\(safe-area-inset-right\), var\(--gx-gutter\), \(100% - var\(--gx-maxw\)\) \/ 2\);\s*--kd-right: calc\(var\(--kd-edge\) \+ 92px\);/);
   assert.match(wide, /\.gauntlet-shell \.music-controls \{\s*right: var\(--kd-edge\);/);
   assert.match(wide, /\.kd-account \{\s*z-index: 30;\s*top: max\(16px, env\(safe-area-inset-top\)\);\s*right: var\(--kd-right\);\s*left: auto;\s*width: 15rem;/);
   assert.match(wide, /padding-right: calc\(92px \+ 15rem \+ 14px\);/, "the header keeps the cluster's room");

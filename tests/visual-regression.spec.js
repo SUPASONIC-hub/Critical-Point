@@ -710,6 +710,9 @@ test.describe("PC layout", () => {
       expect(boxes.interlude.left).toBeGreaterThan(boxes.outcome.right);
       near(boxes.outcome.top, boxes.interlude.top);
       near(boxes.outcome.bottom, boxes.next.bottom);
+      // Two equal halves, and the page's edges on both sides.
+      expect(Math.abs(boxes.outcome.width - boxes.next.width)).toBeLessThanOrEqual(1.5);
+      near(boxes.interlude.width, boxes.next.width);
       expect(boxes.next.top).toBeGreaterThan(boxes.interlude.bottom);
     });
   }

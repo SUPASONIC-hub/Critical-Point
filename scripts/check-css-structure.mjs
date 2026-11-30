@@ -553,8 +553,8 @@ const fileBudgets = {
   // area, and the reveal's sheet shortened by the band (and under the box).
   // 282 / 5713 -> 283 / 5730 the same day, measured: the band under the music
   // pills (29), the corner box over the layers (30).
-  // 283 / 5730 -> 298 / 6010 on 2026-11-30 (pc-ui-1130), measured: the box and the music pills one cluster on the header's right edge (--kd-edge), the binder on the same column from 1100px.
-  "money.css": { lines: 298, bytes: 6010 },
+  // 283 / 5730 -> 298 / 6010 on 2026-11-30 (pc-ui-1130), measured: the box and the music pills one cluster on the header's right edge (--kd-edge), the binder on the same column from 1100px (6044 bytes once the edge read 100%, not 100vw).
+  "money.css": { lines: 298, bytes: 6044 },
   // New on 2026-11-05 (kd-spend-ui, C9 PR 2 over main 2bd9a8ba): the relic
   // draft's two buys out of the KD은행 계좌 (다시 뽑기, 하나 더: RelicDraft.jsx's
   // DraftBuy), in a file of their own beside relics.css, whose 473 / 9410 was
