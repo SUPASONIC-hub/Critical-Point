@@ -420,7 +420,8 @@ const budgets = [
   // 42,425 / 17,575 -> 43,052 / 17,717 gameplay-g6a (G46, MARK 12) over gameplay-g5b 79c0d5d6: measured 43,048 / 17,713 in the e2e build on Windows, the plus 4; CI re-measures.
   // 43,052 / 17,717 -> 43,520 / 17,927 gameplay-g6b (G44 G45 G47, MARK 13) over gameplay-g6a: measured 43,516 / 17,923 in the e2e build on Windows, the plus 4; CI re-measures.
   // -> 43,601 / 17,937 gameplay-g7b (RULES_MARK 15: G48 G49, riskLogic.js reading MARK 15 from rulesSwitch.js, the quarter line in three languages) over gameplay-g7a: measured 43,597 / 17,933 in the e2e build on Windows, the plus 4; CI re-measures.
-  { pattern: /^RelicDraft-.*\.js$/, maxBytes: 43_601, maxGzip: 17_937 },
+  // 43,601 / 17,937 -> 44,017 / 18,097 g9f-hud (9-f 3안 다음 문턱 눈금·깃발) over main 28a809d3, Windows e2e build measured 44,013 / 18,093 (main 43,593 / 17,931): nextThreshold.js and NextThreshold.jsx ride with the table, the plus 4.
+  { pattern: /^RelicDraft-.*\.js$/, maxBytes: 44_017, maxGzip: 18_097 },
   // The season's store as the app build reads it (src/runtime/gameData.app.js
   // and virtual:season, scripts/vite-season-data.mjs), split out of the
   // runtime's chunk by Rolldown on 2026-10-24 (see GameRuntime above). It is
@@ -1404,7 +1405,8 @@ const budgets = [
   // -> 220,895 / 42,765 on 2026-11-26, g34-cover-e2e: G34's 보상금 button joins the leave line's 44px rule. Measured 220891 / 42761 locally, the plus 4.
   // 220,895 / 42,765 -> 220,990 / 42,805 hotfix-hold-select over main e4a5df69: the action row's buttons refuse text selection and the long-press callout (Galaxy A32 2026-11-26). Local Windows build 220,986 / 42,801, the plus 4; CI re-measures.
   // 220,990 / 42,805 -> 221,040 / 42,826 hotfix-a32-hold (#699, the held 확정 takes no pan) over main 4ff896f3: CI verify-quick measured 221,036 / 42,822, the plus 4.
-  { pattern: /^index-.*\.css$/, maxBytes: 221_040, maxGzip: 42_826 },
+  // 221,040 / 42,826 -> 222,085 / 43,037 g9f-hud (9-f 3안 다음 문턱 눈금·깃발) over main 28a809d3, Windows e2e build measured 222,081 / 43,033 (main 221,036 / 42,822): threshold.css, the plus 4.
+  { pattern: /^index-.*\.css$/, maxBytes: 222_085, maxGzip: 43_037 },
   // The one font file (scripts/build-fonts.mjs), already compressed, so the raw
   // size is the transfer size. 270,000 bytes on 2026-09-27; it replaced 92
   // dynamic subsets, of which the intro alone pulled ~537KB.
@@ -1702,7 +1704,8 @@ const budgets = [
   // bundle-1127b: both (first-hour gzip +7 on g7a's 71,108 / 26,401), provisional; CI re-measures.
   // -> 71,348 / 26,491 gameplay-g7b (RULES_MARK 15) over main 130acf1e: measured on Windows 71,344 / 26,487, the plus 4; CI re-measures.
   // -> 71,872 / 26,683 (STEADY LINE·EXPOSED HAND·hot cap read the rules, the mark notes) gameplay-g8 (RULES_MARK 16: G52~G55) over main 9895395c: CI verify-quick measured 71,868 / 26,679, the plus 4.
-  { pattern: /^gauntletEngine-.*\.js$/, maxBytes: 71_872, maxGzip: 26_683 },
+  // 71,872 -> 71,881 raw g9f-hud (9-f 3안 다음 문턱 눈금·깃발) over main 28a809d3, Windows e2e build measured 71,877 (main 71,868): the chunk's export names shift with the new importer, the plus 4.
+  { pattern: /^gauntletEngine-.*\.js$/, maxBytes: 71_881, maxGzip: 26_683 },
   // The season's result card: the two buttons at the ending, the card's
   // model and the canvas code that draws it, in one chunk the ending asks for
   // when it opens. 8,271 / 3,996 on 2026-10-09, plus 5%. The buttons are in
@@ -2364,7 +2367,8 @@ const budgets = [
   // 첫 30분 자동 기록 (first-hour-1127, 2026-11-27): the two questions' words. Measured 214,563 / 71,431 in the e2e build, the plus 4.
   // -> 214,667 / 71,455 gameplay-g7b (RULES_MARK 15) over main 130acf1e: measured on Windows 214,663 / 71,451, the plus 4; CI re-measures.
   // -> 217,204 / 72,305 side-notices-1130 (번외 알림 줄 ja): CI verify-quick measured 217,200 / 72,301, the plus 4.
-  { pattern: /^locale-ja-index-.*\.js$/, maxBytes: 217_204, maxGzip: 72_305 },
+  // 217,204 / 72,305 -> 217,627 / 72,470 g9f-hud (9-f 3안 다음 문턱 눈금·깃발) over main 28a809d3, Windows e2e build measured 217,623 / 72,466: the flag's words (screens.table.threshold), the plus 4.
+  { pattern: /^locale-ja-index-.*\.js$/, maxBytes: 217_627, maxGzip: 72_470 },
   // index 91,605 / 33,973 -> 93,179 / 34,900 and overlay 2,894 / 1,183 -> 6,589 / 2,026 on 2026-10-26, en-speakers
   // (사건 11~최종 화자 63명의 영어 이름과 시범 범위 previewThrough: 범위 밖 사건은 영어 파일이 있어도 한국어로).
   // Both load on the English page only. Measured in the e2e build, the gzip plus 4.
@@ -2507,7 +2511,8 @@ const budgets = [
   // 첫 30분 자동 기록 (first-hour-1127, 2026-11-27): the two questions' words. Measured 179,636 / 63,956 in the e2e build, the plus 4.
   // -> 179,724 / 63,975 gameplay-g7b (RULES_MARK 15) over main 130acf1e: measured on Windows 179,720 / 63,971, the plus 4; CI re-measures.
   // -> 181,749 / 64,757 side-notices-1130 (번외 알림 줄 en): CI verify-quick measured 181,745 / 64,753, the plus 4.
-  { pattern: /^locale-en-index-.*\.js$/, maxBytes: 181_749, maxGzip: 64_757 },
+  // 181,749 / 64,757 -> 182,151 / 64,913 g9f-hud (9-f 3안 다음 문턱 눈금·깃발) over main 28a809d3, Windows e2e build measured 182,147 / 64,909: the flag's words (screens.table.threshold), the plus 4.
+  { pattern: /^locale-en-index-.*\.js$/, maxBytes: 182_151, maxGzip: 64_913 },
   // The board's blocked words and how far each is matched (src/boardBlockedTerms.js, 2026-11-03; the scopes and guards
   // 2026-11-04, board-auto-hide over main 2bd9a8ba; 시발점 passed 11-04): fetched only when 글 남기기 is pressed, so nothing at first paint carries them. Measured 3,093 / 1,717, the plus 4.
   // 128,593 / 46,483 -> 128,682 / 46,495 on 2026-10-30, E-11 번외 사건 틀 (draft) over main 430dda1e (#373 #374 #375 #376 #378): the side slot's, the finale line's and the side screen's words in English. Measured 128,678 / 46,491, the plus 4.
@@ -3048,7 +3053,8 @@ const FIRST_PAINT_IMAGE = "triggerlab-key-visual-960.webp";
 // -> en 455,985 / ja 464,531 on 2026-11-30 (side-notices-1130, 번외 알림 줄 in the en/ja overlays): CI verify-quick measured en 455,981 / ja 464,527, the plus 4.
 // -> en 455,992 / ja 464,542 on 2026-11-30 (#716 over side-notices): main CI measured plus #716's own CI delta (en +7, ja +11), the plus 4.
 // -> en 456,003 / ja 464,551 gameplay-g8 (RULES_MARK 16: G52~G55) over main d09a2698: MARK 16's own CI delta over main (en +11 at a89c773b, ja +9 at 9895395c) on main's measured 455,988 / 464,538, the plus 4; provisional until CI re-measures.
-const FIRST_PAINT_BUDGETS = { ko: 387_727, en: 456_003, ja: 464_551 };
+// -> ko 387,935 / en 456,359 / ja 464,915 g9f-hud (9-f 3안 다음 문턱 눈금·깃발) over main 28a809d3, Windows e2e build measured 387,931 / 456,355 / 464,911: threshold.css in the stylesheet and the flag's words in the overlays, the plus 4; provisional until CI re-measures.
+const FIRST_PAINT_BUDGETS = { ko: 387_935, en: 456_359, ja: 464_915 };
 const LOCALE_FIRST_PAINT = {
   en: [/^locale-overlay-.*\.js$/, /^locale-en-index-.*\.js$/],
   ja: [/^locale-overlay-.*\.js$/, /^locale-ja-index-.*\.js$/],

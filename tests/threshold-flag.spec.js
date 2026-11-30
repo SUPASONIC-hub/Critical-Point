@@ -25,6 +25,8 @@ const box = (locator) => locator.evaluate((element) => {
 });
 
 test("the next threshold's flag counts down, then says a push crosses it", { tag: "@once" }, async ({ page }) => {
+  // The clock's creep carries the last stretch: about 15 seconds of the table's own.
+  test.setTimeout(120_000);
   await page.addInitScript((uuid) => {
     Object.defineProperty(globalThis.crypto, "randomUUID", { configurable: true, value: () => uuid });
   }, PINNED_RUN_UUID);
@@ -39,6 +41,21 @@ test("the next threshold's flag counts down, then says a push crosses it", { tag
   await expect(flag).toBeVisible();
   await expect(tick).toHaveCount(1);
   await expect(flag).toHaveText(/^×32 기록 · \d+ 남음$/);
+  // On a Pixel 7 (over 800 tall) the row the flag takes must not push the
+  // portrait off screen; at 740 tall the short-phone rules fold it away, as on main.
+  await page.setViewportSize({ width: 412, height: 839 });
+  await expect(page.locator(".gx-portrait")).toBeInViewport();
+  await page.setViewportSize({ width: 360, height: 740 });
+
+  // Inside the bar's ends, and the tick's x within the flag.
+  const track = await box(page.locator(".gx-gauge-track"));
+  const hung = await box(flag);
+  const mark = await box(tick);
+  expect(hung.left).toBeGreaterThanOrEqual(track.left - 1);
+  expect(hung.right).toBeLessThanOrEqual(track.right + 1);
+  expect(mark.left).toBeGreaterThanOrEqual(hung.left - 2);
+  expect(mark.left).toBeLessThanOrEqual(hung.right + 2);
+  expect(await page.evaluate(() => document.documentElement.scrollWidth - document.documentElement.clientWidth)).toBeLessThanOrEqual(1);
 
   const stepMax = Number((await page.getByTestId("commit-push").textContent()).match(/~(\d+)/)[1]);
   const wallMin = Number((await page.locator(".gx-band-label").first().textContent()).match(/(\d+)\s*[-–]/)[1]);
@@ -62,20 +79,4 @@ test("the next threshold's flag counts down, then says a push crosses it", { tag
   await expect(flag).toHaveText(/^×32 기록 · 밀면 넘음$/);
   await expect(tick).toHaveClass(/is-reach/);
   await expect(stage).toHaveAttribute("data-status", "live");
-
-  // Inside the bar's ends, and the tick's x within the flag.
-  const track = await box(page.locator(".gx-gauge-track"));
-  const hung = await box(flag);
-  const mark = await box(tick);
-  expect(hung.left).toBeGreaterThanOrEqual(track.left - 1);
-  expect(hung.right).toBeLessThanOrEqual(track.right + 1);
-  expect(mark.left).toBeGreaterThanOrEqual(hung.left - 2);
-  expect(mark.left).toBeLessThanOrEqual(hung.right + 2);
-  // No page-wide overflow. At 740 tall the short-phone rules fold the portrait
-  // away, as on main; on a phone over 800 tall (Pixel 7) the row the flag
-  // takes must not push it off screen.
-  expect(await page.evaluate(() => document.documentElement.scrollWidth - document.documentElement.clientWidth)).toBeLessThanOrEqual(1);
-  await page.setViewportSize({ width: 412, height: 839 });
-  await expect(flag).toBeVisible();
-  await expect(page.locator(".gx-portrait")).toBeInViewport();
 });
