@@ -112,7 +112,8 @@ select,
 textarea {
   font: inherit;
 }
-button {
+button,
+summary {
   cursor: pointer;
 }
 button:disabled {
@@ -152,6 +153,14 @@ summary:focus-visible {
   align-items: center;
   gap: 6px;
   pointer-events: none;
+}
+/* Off the table the pills scroll away with the page at every width: on a
+   desk the fixed pair rode over the result, ranking, board and ending as they
+   scrolled, onto their cards' buttons (PC audit 11-30). The table keeps them
+   fixed; its head leaves their corner clear. So does the start screen on a
+   desk, where the language pills ride under them (fixed, at 861px and up). */
+.shell:not(.gauntlet-shell, .intro-shell) .music-controls {
+  position: absolute;
 }
 .music-toggle,
 .music-volume-toggle {
@@ -304,6 +313,23 @@ summary:focus-visible {
   border: 1px solid var(--ui-line-field);
   border-radius: 6px;
   font-weight: 800;
+}
+/* One answer to a pointer over the plain buttons that had none -- the ghost
+   buttons, the language pills, 조회, the account strip's head, 자세히, the
+   reveal's way on and the act card's -- where a mouse can hover (PC audit
+   11-30). A shade, so it reads on every surface and theme and moves nothing. */
+@media (hover: hover) {
+  :is(
+      .ghost,
+      .language-picker button,
+      .gx-scout,
+      .kd-account-head,
+      .gx-reveal-more,
+      .decision-reveal-footer button,
+      .gx-act-go
+    ):not(:disabled, [aria-disabled="true"]):hover {
+    filter: brightness(0.94);
+  }
 }
 .data-status {
   width: fit-content;
@@ -3160,6 +3186,18 @@ body {
   }
   .roadmap-heading {
     margin-top: 64px;
+  }
+}
+/* A narrow window with a mouse cannot swipe the rail: its scrollbar is drawn,
+   to drag or to Shift+wheel (PC audit 11-30). A touch screen keeps it hidden. */
+@media (max-width: 760px) and (hover: hover) and (pointer: fine) {
+  .case-roadmap {
+    scrollbar-width: thin;
+    scrollbar-color: var(--ui-line-strong) transparent;
+  }
+  .case-roadmap::-webkit-scrollbar {
+    display: block;
+    height: 8px;
   }
 }
 @media (max-width: 480px) {
