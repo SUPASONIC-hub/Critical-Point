@@ -17,7 +17,9 @@
   flex: none;
   border-radius: 50%;
   object-fit: cover;
-  box-shadow: 0 0 0 2px var(--ui-surface-1), var(--ui-shadow-1);
+  box-shadow:
+    0 0 0 2px var(--ui-surface-1),
+    var(--ui-shadow-1);
 }
 .message-face-mail {
   display: grid;
@@ -122,4 +124,81 @@
   color: var(--ui-text-2);
   font-size: 0.875rem;
   line-height: 1.5;
+}
+
+/* 재방문 Q4 (ReturnHome.jsx): on a return, under the 이어하기 card and 오늘의 1면,
+   the message summary as a card of the resume card's width, its two newest
+   bubbles, and the 「지난번 이후」 lines merged under it. */
+.return-home {
+  display: grid;
+  gap: 10px;
+  width: min(100%, 580px);
+  margin: 12px 0 0;
+}
+.intro-hero-copy > .today-front {
+  flex: none;
+  width: min(100%, 580px);
+  margin: 12px 0 0;
+}
+.return-home-messages {
+  display: grid;
+  gap: 8px;
+  width: 100%;
+  padding: 12px 14px;
+  color: var(--ui-text);
+  text-align: left;
+  background: var(--ui-glass-strong);
+  border: 1px solid var(--ui-line-strong);
+  border-radius: var(--ui-radius-md);
+}
+.return-home-messages-head {
+  display: flex;
+  justify-content: space-between;
+  gap: 8px;
+  font-size: 0.8125rem;
+}
+.return-home-messages-head span {
+  color: var(--ui-accent);
+  font-weight: 700;
+}
+.return-home-bubble {
+  display: flex;
+  align-items: flex-start;
+  gap: 8px;
+  min-width: 0;
+}
+.return-home-bubble > span {
+  display: grid;
+  min-width: 0;
+  padding: 5px 10px 6px;
+  background: var(--ui-surface-1);
+  border: 1px solid var(--ui-line-strong);
+  border-radius: 12px 12px 12px 4px;
+  font-size: 0.8125rem;
+  line-height: 1.4;
+}
+.return-home-bubble b {
+  color: var(--ui-accent);
+  font-size: 0.75rem;
+}
+.return-home-messages em {
+  justify-self: end;
+  color: var(--ui-text-3);
+  font-size: 0.75rem;
+  font-style: normal;
+  text-decoration: underline;
+}
+.return-home-since {
+  display: grid;
+  gap: 4px;
+  padding: 0 4px;
+  color: var(--ui-text-3);
+  font-size: 0.78125rem;
+}
+.return-home-since > span {
+  color: var(--ui-accent);
+  font-weight: 700;
+}
+.return-home-since button {
+  justify-self: start;
 }

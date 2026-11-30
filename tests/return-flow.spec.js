@@ -45,6 +45,31 @@ test("Enter on a return's start screen is 이어하기, and the funnel counts th
   expect(tally.resumeMs).toHaveLength(1);
 });
 
+test("a return puts the case's person in the message list unread once, and the front page is the case's article", { tag: "@once" }, async ({ page }) => {
+  await seedSave(page, savedRunAt("case05", "c5_voice", { started: true, paused: false, savedAt: new Date(Date.now() - 3 * HOUR).toISOString() }));
+  await page.goto("/");
+  const block = page.getByTestId("return-home");
+  await expect(block).toBeVisible();
+  await expect(page.getByTestId("return-home-bubble")).toHaveCount(2);
+  await expect(page.getByTestId("return-home-unread")).toHaveText("안 읽은 톡 2개");
+  await expect(page.getByTestId("today-front-story")).toHaveAttribute("data-case", "case05");
+  // The order of Q4: the card, then the paper, then the messages.
+  const top = async (testId) => (await page.getByTestId(testId).boundingBox()).y;
+  expect(await top("resume-save")).toBeLessThan(await top("today-front"));
+  expect(await top("today-front")).toBeLessThan(await top("return-home-messages"));
+  // A reload adds nothing: the lines are in the list already.
+  await page.reload();
+  await expect(page.getByTestId("return-home-bubble")).toHaveCount(2);
+  await expect(page.getByTestId("return-home-unread")).toHaveText("안 읽은 톡 2개");
+  expect(await readJsonStorage(page, "critical-point-inbox-v1")).toHaveLength(2);
+  await page.getByTestId("return-home-messages").click();
+  await expect(page.getByTestId("message-inbox")).toBeVisible();
+  await expect(page.getByTestId("message-inbox-item")).toHaveCount(2);
+  await page.getByTestId("message-inbox-close").click();
+  await expect(page.getByTestId("return-home-unread")).toHaveText("새 톡 없음");
+  await expect.poll(async () => (await readJsonStorage(page, "critical-point-return-tally-v1"))?.inbox).toBe(1);
+});
+
 test("a reload five minutes after the last play goes straight back into the scene", async ({ page }) => {
   await seedSave(page, startedRun(Date.now() - 5 * 60 * 1000));
   await page.goto("/");

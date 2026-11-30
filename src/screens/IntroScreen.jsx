@@ -11,6 +11,7 @@ import { LanguagePicker } from "../components/LanguagePicker.jsx";
 import { StudioCredit } from "../components/StudioCredit.jsx";
 import { WeeklyRuleNotice } from "../components/WeeklyRuleNotice.jsx";
 import { SinceLastSlot } from "../components/SinceLastSlot.jsx";
+import { ReturnHomeSlot } from "../components/ReturnHomeSlot.jsx";
 import { rankingResetNoticeAt } from "../gauntlet/weeklyCalendar.js";
 import { castAliasLine, castNoticeAt } from "../castAliases.js";
 import { weeklyRuleNow } from "../state/weeklyClock.js";
@@ -479,9 +480,13 @@ export function IntroScreen({ view, renderers = {} }) {
                   {consentLine}
                 </div>
               )}
+              {/* 재방문 Q4: on a return, under the card, 오늘의 1면 of the case in play, then
+                  the messages and 「지난번 이후」 (ReturnHome.jsx), before the rest. */}
+              {savedStory.returnVisit && <TodayFront copy={introCopy.reading} language={LANG} caseId={currentCase} />}
+              {savedStory.returnVisit && <ReturnHomeSlot view={view} />}
               <FriendResultLine />
               <CloudSavePanel />
-              <SinceLastSlot view={view} />
+              {!savedStory.returnVisit && <SinceLastSlot view={view} />}
               {/* The resume card has no row for it, so with a save it reads
                   under the fold that follows the card. */}
               {hasResumableSave && consentLine}
@@ -506,7 +511,7 @@ export function IntroScreen({ view, renderers = {} }) {
               <StudioCredit />
             </div>
             {/* 오늘의 1면 (HomeReading.jsx): the stage's right column on a laptop, under the start row on a phone. */}
-            <TodayFront copy={introCopy.reading} language={LANG} />
+            {!savedStory.returnVisit && <TodayFront copy={introCopy.reading} language={LANG} caseId={hasResumableSave ? currentCase : null} />}
           </div>
           {/* The protocol line runs as a hairline marquee under the stage. The
               painted copies are duplicated for a seamless loop and hidden from

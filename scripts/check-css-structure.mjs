@@ -572,7 +572,9 @@ const fileBudgets = {
   "home-reading.css": { lines: 247, bytes: 5182 },
   // New on 2026-11-30 (pc-ui-1130b, PC 브라우저 테스트 4): the table's messenger bubble (EdgeNotice.jsx, its
   // inline style moved here) and the header's 받은 메시지 list (MessageInbox.jsx). Measured 121 / 2478.
-  "messages.css": { lines: 121, bytes: 2478 },
+  // 121 / 2478 -> 197 / 3957 on 2026-11-30 (return-flow-1130, 재방문 Q4): the return block's message summary,
+  // its two bubbles and the merged 「지난번 이후」 lines (ReturnHome.jsx). Measured.
+  "messages.css": { lines: 197, bytes: 3957 },
 };
 
 /** Every rule, in cascade order, tagged with the at-rules it sits inside. */
