@@ -115,6 +115,7 @@ const DEFAULT_SPECS = [
   "tests/noscript.spec.js",
   "tests/recovery.spec.js",
   "tests/result-card.spec.js",
+  "tests/return-flow.spec.js",
   "tests/save-integrity.spec.js",
   "tests/save-resume.spec.js",
   "tests/save-unavailable-language.spec.js",

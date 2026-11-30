@@ -30,6 +30,8 @@ import { decideCaseCardPress } from "../viewModels/seasonViewModels.js";
 import { legalPagePath, PRIVACY_PAGE_PATH, TERMS_PAGE_PATH } from "../privacyText.js";
 import { fill, LANG } from "../locale.js";
 import introCopy, { newGamePlusLabel } from "../copy/intro.js";
+import returnHomeCopy from "../copy/returnHome.js";
+import { awayText } from "../returnVisit.js";
 import { coldOpeningForced, playsColdOpening } from "../state/coldOpening.js";
 import { GAME_EVENTS, sendGameEventOnce } from "../gameEvents.js";
 import { readSharedHabitId, readSharedScore, sharedHabitTitle } from "../shareLink.js";
@@ -345,6 +347,12 @@ export function IntroScreen({ view, renderers = {} }) {
           {fill(introCopy.resume.savedAt, { time: formatSaveTime(lastSavedAt), count: savedStory.decisions })}
           {progress === null ? "" : fill(introCopy.resume.progress, { progress })}
         </small>
+        {/* 재방문 Q4: on a return, the case's title, how long ago and that Enter continues (AppContent). */}
+        {savedStory.returnVisit && (
+          <small data-testid="resume-away">
+            {[activeCaseMeta?.title, awayText(returnHomeCopy.away, lastSavedAt), returnHomeCopy.enter].filter(Boolean).join(" · ")}
+          </small>
+        )}
         {/* 지난 이야기: the last case's ending and what this one is about, or
             the line the last decision left (introViewModel's getStoryRecap).
             A div, so the card's own grid rule lays it out and no style is added. */}

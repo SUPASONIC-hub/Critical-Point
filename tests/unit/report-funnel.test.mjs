@@ -159,8 +159,25 @@ test("runs are read by the language their rows name, a run naming none is presum
   assert.match(none, /### 영어 런 퍼널[^\n]*\n\n아직 없음/);
 });
 
-test("the query takes each row's language out of its summary and nothing else of it", () => {
-  assert.match(QUERY, /jsonb_build_array\(s\.case_id, extract\(epoch from s\.completed_at\), s\.summary->>'locale'\)/);
+test("the query takes each row's language and return tally out of its summary and nothing else of it", () => {
+  assert.match(QUERY, /jsonb_build_array\(s\.case_id, extract\(epoch from s\.completed_at\), s\.summary->>'locale', s\.summary->'returnFlow'\)/);
+});
+
+test("재방문: the returns rows carry are summed, with the press times, and a funnel without any says so", () => {
+  const flow = (home, resume, resumeMs, inbox) => ({ home, resume, resumeMs, inbox });
+  const rows = [
+    { device: 1, marked: false, new_game_plus: false, cases: [["case01", T0, "ko", flow(1, 1, [2000], 1)], ["case02", T0 + DAY, "ko", JSON.stringify(flow(2, 1, [4000], 0))]] },
+    { device: 2, marked: false, new_game_plus: false, cases: [["case01", T0, "ko", null], ["case02", T0 + 600, "ko", "{broken"], ["case03", T0 + 1200, "ko", flow(1, 0, [], 0)]] },
+    { device: 3, marked: false, new_game_plus: false, cases: [["case01", T0, "ko", flow(-1, "x", [1.5, 6000], 2)]] },
+  ];
+  const f = readFunnel(rows, NOW);
+  assert.deepEqual(f.returns, { runs: 3, home: 4, resume: 2, inbox: 3, resumeMsMedian: 4000, resumeMsP90: 6000 });
+  const text = describeFunnel(f, { since: "", at: new Date(NOW * 1000) });
+  assert.match(text, /### 재방문/);
+  assert.match(text, /\| 그 메인에서 누른 이어하기 \| 2 \(50\.0%\) \|/);
+  assert.match(text, /\| 메인 → 이어하기까지: 중앙값 \/ P90 \| 4초 \/ 6초 \|/);
+  const none = describeFunnel(readFunnel([{ device: 1, marked: false, new_game_plus: false, cases: through("case01", T0) }], NOW), { since: "", at: new Date(NOW * 1000) });
+  assert.match(none, /아직 없음: 사건 행 `summary`에 `returnFlow`/);
 });
 
 test("the funnel's JSON for the run's artifact carries the summary's numbers and no device or row", async () => {
