@@ -1,4 +1,5 @@
 import { useEffect, useRef } from "react";
+import { storyLinkAfter } from "../sideCases.js";
 import { getAccessibility, useShortcutHints } from "./accessibilitySettings.js";
 
 export function usePendingTelemetryRef(saved) {
@@ -49,6 +50,7 @@ export function useRuntimeChoiceShortcuts({
   startCase,
   started,
   screenOpen = false,
+  openStoryLink = null,
 }) {
   const hints = useShortcutHints();
   useEffect(() => {
@@ -70,7 +72,11 @@ export function useRuntimeChoiceShortcuts({
           startCase(currentCase);
         } else if (event.code === "KeyN" && nextCaseSignal) {
           event.preventDefault();
-          startCase(nextCaseSignal.caseId);
+          // 12-01: N goes where the report's next button goes -- into the story
+          // between this case and the next one when there is one (sideCases.storyLinkAfter).
+          const link = openStoryLink ? storyLinkAfter(currentCase) : null;
+          if (link) openStoryLink(link.id);
+          else startCase(nextCaseSignal.caseId);
         }
         return;
       }
@@ -81,6 +87,6 @@ export function useRuntimeChoiceShortcuts({
     };
     window.addEventListener("keydown", handleShortcut);
     return () => window.removeEventListener("keydown", handleShortcut);
-  }, [currentCase, decisionReveal, isAdvancing, isResult, nextCaseSignal, saveCurrentGame, screenOpen, startCase, started]);
+  }, [currentCase, decisionReveal, isAdvancing, isResult, nextCaseSignal, openStoryLink, saveCurrentGame, screenOpen, startCase, started]);
   return hints;
 }

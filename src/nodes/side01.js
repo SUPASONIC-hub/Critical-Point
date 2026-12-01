@@ -35,7 +35,7 @@
  */
 export const side01 = {
   id: "side01",
-  label: "번외 1",
+  label: "사건 17-1",
   title: "아직 찾아가지 못한 일곱 명",
   startNode: "s1_start",
   // A mid-season table: what an analyst holds around 사건 17, not this device's season.
@@ -44,7 +44,7 @@ export const side01 = {
   },
   nodes: {
     s1_start: {
-      phase: "SIDE 01 BRIEFING",
+      phase: "CASE 17-1 BRIEFING",
       title: "일곱 칸",
       speaker: "반재욱",
       place: "합정동 트리거랩 앞 주차장",
@@ -61,7 +61,7 @@ export const side01 = {
       ],
     },
     s1_stickers: {
-      phase: "SIDE 01 ROUTE",
+      phase: "CASE 17-1 ROUTE",
       title: "별 없는 이름",
       speaker: "반서아",
       place: "반재욱의 차 안, 내부순환로",
@@ -77,7 +77,7 @@ export const side01 = {
       ],
     },
     s1_shop: {
-      phase: "SIDE 01 VISIT",
+      phase: "CASE 17-1 VISIT",
       title: "정례세탁",
       speaker: "반재욱",
       place: "수유동 시장 골목 '정례세탁'",
@@ -93,7 +93,7 @@ export const side01 = {
       ],
     },
     s1_fold: {
-      phase: "SIDE 01 COUNTER",
+      phase: "CASE 17-1 COUNTER",
       title: "한 장이 빕니다",
       speaker: "반재욱",
       place: "정례세탁 작업대",
@@ -109,7 +109,7 @@ export const side01 = {
       ],
     },
     s1_slip: {
-      phase: "SIDE 01 RECORD",
+      phase: "CASE 17-1 RECORD",
       title: "사번 한 번",
       speaker: "반재욱",
       place: "정례세탁 작업대",
@@ -125,7 +125,7 @@ export const side01 = {
       ],
     },
     s1_lunch: {
-      phase: "SIDE 01 LUNCH",
+      phase: "CASE 17-1 LUNCH",
       title: "별 반 개",
       speaker: "반서아",
       place: "정례세탁 작업대",
@@ -141,7 +141,7 @@ export const side01 = {
       ],
     },
     s1_tuesday: {
-      phase: "SIDE 01 TAG",
+      phase: "CASE 17-1 TAG",
       title: "화요일 다섯 장",
       speaker: "반재욱",
       place: "정례세탁 옷걸이 줄",
@@ -157,7 +157,7 @@ export const side01 = {
       ],
     },
     s1_call: {
-      phase: "SIDE 01 CALL",
+      phase: "CASE 17-1 CALL",
       title: "트럭 한 대",
       speaker: "정태오",
       place: "정례세탁 앞 골목",
@@ -173,7 +173,7 @@ export const side01 = {
       ],
     },
     s1_record: {
-      phase: "SIDE 01 DRAWER",
+      phase: "CASE 17-1 DRAWER",
       title: "충전기 상자",
       speaker: "반서아",
       place: "정례세탁 계산대",
@@ -189,7 +189,7 @@ export const side01 = {
       ],
     },
     s1_letter: {
-      phase: "SIDE 01 LETTER",
+      phase: "CASE 17-1 LETTER",
       title: "언니가 믿은 종이",
       speaker: "반재욱",
       place: "정례세탁 작업대",
@@ -205,7 +205,7 @@ export const side01 = {
       ],
     },
     s1_aftershock: {
-      phase: "SIDE 01 AFTERMATH",
+      phase: "CASE 17-1 AFTERMATH",
       title: "첫 장",
       speaker: "반재욱",
       place: "정례세탁 앞",

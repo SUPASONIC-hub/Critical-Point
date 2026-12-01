@@ -7,19 +7,22 @@ import sideCaseCopy from "../copy/sideCase.js";
 import { fill } from "../locale.js";
 
 /**
- * E-11 번외 사건: a side case, played on the season's table and kept apart from
- * the season (E11-번외사건-설계안).
+ * A story between the season's cases (사건 17-1; E-11 side cases, 「번외
+ * 사건」 until 2026-12-01), played on the season's table and kept apart from
+ * the season's save (E11-번외사건-설계안).
  *
- * Opened from the start screen's slot (IntroScreen), which it takes the place
- * of until the player leaves; leaving puts the start screen back as it was,
- * and the season save was never read or written in between. The side run is
+ * Opened from the report of the case it follows (components/StoryLinkPanel.jsx)
+ * through the start screen (IntroScreen), which it takes the place of. Its
+ * ending sews it to the next case (`sideCase.links.<id>.after`) and leads on
+ * to it (`onContinue`, IntroScreen's startCase); leaving mid-way puts the start
+ * screen back, and the season save was never read or written in between. The side run is
  * state/sideRun.js, handed over by the runtime's chunk (`sideCaseKit`), and the
  * table is the play screen's own `GauntletStage`: this chunk is the screen
  * around them and nothing else.
  *
  * What the screen does not have, on purpose: no decision reveal, no report, no
- * score, no ranking row, no telemetry. The ending says 「랭킹 밖」 (설계안 8절),
- * so a score on the table is not read as one that ranks.
+ * score, no ranking row, no telemetry (plan Q3 (1)). The ending says so in one
+ * small line, so a score on the table is not read as one that ranks.
  */
 // The words are src/copy/sideCase.js, read at render (a page in another
 // language lays its words over the table in place).
@@ -52,7 +55,7 @@ function useSideCase(caseId) {
   return { loaded, failed };
 }
 
-export function SideCaseScreen({ caseId, Music, onClose }) {
+export function SideCaseScreen({ caseId, Music, onClose, onContinue = null, nextCase = null }) {
   const { loaded, failed } = useSideCase(caseId);
   // The run as each step left it; null until the case has loaded.
   const [taken, setTaken] = useState(null);
@@ -98,6 +101,7 @@ export function SideCaseScreen({ caseId, Music, onClose }) {
 
   if (state.outcomeChoiceId) {
     const ending = pack.outcomes[state.outcomeChoiceId];
+    const link = sideCaseCopy.links?.[pack.id];
     return (
       <main className="shell game-shell" data-testid="side-case-screen" data-side-ending={state.outcomeChoiceId}>
         <Music modeKey={`intro:${pack.id}:side-ending`} />
@@ -112,10 +116,17 @@ export function SideCaseScreen({ caseId, Music, onClose }) {
             <span>{entry.label} · {entry.title}</span>
             <strong>{ending.title}</strong>
             <small>{ending.text}</small>
+            {link?.after && <small data-testid="side-case-link-after">{link.after}</small>}
             <small data-testid="side-case-out-of-ranking">{sideCaseCopy.outOfRanking}</small>
           </div>
-          <button type="button" data-testid="side-case-close" onClick={onClose}>
-            <ChevronRight size={18} />
+          {nextCase && onContinue && (
+            <button type="button" data-testid="side-case-continue" onClick={onContinue}>
+              <ChevronRight size={18} />
+              {fill(sideCaseCopy.next, { label: nextCase.label, title: nextCase.title })}
+            </button>
+          )}
+          <button type="button" className={nextCase && onContinue ? "ghost" : undefined} data-testid="side-case-close" onClick={onClose}>
+            {!(nextCase && onContinue) && <ChevronRight size={18} />}
             {sideCaseCopy.leave}
           </button>
         </section>
@@ -167,7 +178,7 @@ export function SideCaseScreen({ caseId, Music, onClose }) {
           <span>
             <b>{entry.label}</b>
             <i aria-hidden="true"> · </i>
-            {sideCaseCopy.outOfRankingMark}
+            {entry.title}
           </span>
         </div>
       </header>

@@ -757,54 +757,54 @@ export const copy = {
       }
     }
   },
-  // E-11 번외 사건: the side list's label and title (src/nodes/sidePacks.js,
+  // The stories between the cases (E-11 side cases): the list's label and title (src/nodes/sidePacks.js,
   // `SIDE_CASES`), the way seasonCasesBase names a season case; the label in
   // the case labels' form (10-29, the user's choice (1)). A side case's scenes
   // and endings are nodes/sideNN.js.
   "sidePacks": {
     "SIDE_CASES": {
       "side01": {
-        "label": "番外1",
+        "label": "事件17-1",
         "title": "まだ訪ねていない七人"
       },
       "side02": {
-        "label": "番外2",
+        "label": "事件18-1",
         "title": "返すべきもの"
       },
       "side03": {
-        "label": "番外3",
+        "label": "事件14-1",
         "title": "普通の夜"
       },
       "side04": {
-        "label": "番外4",
+        "label": "事件16-1",
         "title": "年末調整"
       },
       "side07": {
-        "label": "番外7",
+        "label": "事件31-1",
         "title": "金曜日17時58分"
       },
       "side06": {
-        "label": "番外6",
+        "label": "事件27-1",
         "title": "保証金"
       },
       "side05": {
-        "label": "番外5",
+        "label": "事件21-1",
         "title": "上場前夜"
       },
       "side08": {
-        "label": "番外8",
+        "label": "事件34-1",
         "title": "正常化"
       },
       "side09": {
-        "label": "番外9",
+        "label": "事件40-1",
         "title": "92日"
       },
       "side10": {
-        "label": "番外10",
+        "label": "事件05-1",
         "title": "挨拶もなく"
       },
       "side11": {
-        "label": "番外11",
+        "label": "事件42-1",
         "title": "ブイまで"
       }
     }

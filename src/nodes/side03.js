@@ -41,7 +41,7 @@
  */
 export const side03 = {
   id: "side03",
-  label: "번외 3",
+  label: "사건 14-1",
   title: "보통의 밤",
   startNode: "s3_start",
   // A table from just before 사건 15, not this device's season.
@@ -50,7 +50,7 @@ export const side03 = {
   },
   nodes: {
     s3_start: {
-      phase: "SIDE 03 BRIEFING",
+      phase: "CASE 14-1 BRIEFING",
       title: "두 개씩",
       speaker: "강태민",
       place: "플로우온 풀필먼트센터 · 야간조 대기실",
@@ -67,7 +67,7 @@ export const side03 = {
       ],
     },
     s3_board: {
-      phase: "SIDE 03 BOARD",
+      phase: "CASE 14-1 BOARD",
       title: "웃는 얼굴",
       speaker: "배수경",
       place: "야간조 대기실 · 순위 화면 앞",
@@ -83,7 +83,7 @@ export const side03 = {
       ],
     },
     s3_line: {
-      phase: "SIDE 03 FLOOR",
+      phase: "CASE 14-1 FLOOR",
       title: "B동 선반",
       speaker: "강태민",
       place: "물류센터 B동 선반 사이",
@@ -99,7 +99,7 @@ export const side03 = {
       ],
     },
     s3_jam: {
-      phase: "SIDE 03 CONVEYOR",
+      phase: "CASE 14-1 CONVEYOR",
       title: "컨베이어 3번",
       speaker: "유하온",
       place: "B동 컨베이어 3번 밑",
@@ -115,7 +115,7 @@ export const side03 = {
       ],
     },
     s3_tape: {
-      phase: "SIDE 03 PACKING",
+      phase: "CASE 14-1 PACKING",
       title: "테이프 세 번",
       speaker: "배수경",
       place: "포장 라인 끝",
@@ -131,7 +131,7 @@ export const side03 = {
       ],
     },
     s3_break: {
-      phase: "SIDE 03 BREAK",
+      phase: "CASE 14-1 BREAK",
       title: "쉬는 시간 30분",
       speaker: "강태민",
       place: "야간조 대기실",
@@ -147,7 +147,7 @@ export const side03 = {
       ],
     },
     s3_count: {
-      phase: "SIDE 03 TALLY",
+      phase: "CASE 14-1 TALLY",
       title: "손으로 세기",
       speaker: "유하온",
       place: "야간조 대기실 · 화이트보드 앞",
@@ -163,7 +163,7 @@ export const side03 = {
       ],
     },
     s3_sheet: {
-      phase: "SIDE 03 SHEET",
+      phase: "CASE 14-1 SHEET",
       title: "사유 칸",
       speaker: "강태민",
       place: "센터 관리자석",
@@ -179,7 +179,7 @@ export const side03 = {
       ],
     },
     s3_dawn: {
-      phase: "SIDE 03 DOCK",
+      phase: "CASE 14-1 DOCK",
       title: "다섯 시의 트럭",
       speaker: "배수경",
       place: "출고장",
@@ -195,7 +195,7 @@ export const side03 = {
       ],
     },
     s3_aftershock: {
-      phase: "SIDE 03 AFTERMATH",
+      phase: "CASE 14-1 AFTERMATH",
       title: "여섯 시 전송",
       speaker: "강태민",
       place: "야간조 대기실",

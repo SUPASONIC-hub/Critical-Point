@@ -56,6 +56,9 @@ const ENDING_EFFECTS = [["a", "{ trust: 3 }"], ["b", "{ legitimacy: 3 }"], ["c",
  * speaker is 반재욱, a season speaker with a portrait, until the case's own
  * people are written: a new speaker needs a portrait the same day (13장).
  */
+/** 12-01: the label a new story starts with until the case it follows is chosen (「사건 NN-1」, state/sidePackCheck.js). */
+const STORY_LABEL_TODO = "사건 00-1";
+
 export function sidePackSource({ id, title }) {
   const n = sideNumber(id);
   if (n === null) throw new Error(`"${id}" is not a side case id (sideNN).`);
@@ -88,7 +91,8 @@ export function sidePackSource({ id, title }) {
     " */",
     `export const ${id} = {`,
     `  id: ${json(id)},`,
-    `  label: ${json(label)},`,
+    // 12-01: a story is named after the case it follows (「사건 17-1」); 00 until its place is chosen.
+    `  label: ${json(STORY_LABEL_TODO)},`,
     `  title: ${json(title)},`,
     `  startNode: ${json(`${p}start`)},`,
     "  startState: {",
@@ -145,9 +149,8 @@ export function localeStubSource({ id, lang, words }) {
 
 /** The side list's line, after the last real side case and before the fixture. */
 export function addSideListing(source, { id, title }) {
-  const n = sideNumber(id);
   if (new RegExp(`id: "${id}"`).test(source)) throw new Error(`${id} is already in SIDE_CASES.`);
-  const line = `  { id: ${json(id)}, label: ${json(`번외 ${n}`)}, title: ${json(title)}, load: () => import("./${id}.js").then(({ ${id} }) => localizeSidePack(${id})) },\n`;
+  const line = `  { id: ${json(id)}, label: ${json(STORY_LABEL_TODO)}, title: ${json(title)}, load: () => import("./${id}.js").then(({ ${id} }) => localizeSidePack(${id})) },\n`;
   const anchor = source.indexOf("  ...(sideFixtureListed");
   if (anchor < 0) throw new Error("src/nodes/sidePacks.js: the fixture line (`...(sideFixtureListed`) was not found.");
   return source.slice(0, anchor) + line + source.slice(anchor);
@@ -340,7 +343,7 @@ export function canonProblems({ id, pack, canon }) {
   const problems = [];
   const expected = `### 번외 ${n}, ${pack?.title} (${id})`;
   if (heading.trim() !== expected) problems.push(`canon 제목 「${heading.trim()}」 ≠ 팩 「${expected}」`);
-  if (pack?.label && pack.label !== `번외 ${n}`) problems.push(`팩 label 「${pack.label}」 ≠ 「번외 ${n}」`);
+  if (pack?.label && !/^사건 \d{2}-1$/.test(pack.label)) problems.push(`팩 label 「${pack.label}」 ≠ 「사건 NN-1」`);
   const start = canon.indexOf(heading);
   const next = canon.slice(start + heading.length).search(/\n#{2,3} /);
   const section = canon.slice(start, next < 0 ? undefined : start + heading.length + next);

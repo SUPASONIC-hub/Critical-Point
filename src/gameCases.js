@@ -190,10 +190,17 @@ export function caseAftermathNodeId(caseId = "") {
   return `${caseNodePrefix(caseId)}_aftershock`;
 }
 
-/** The short code a case is stamped with: `P1`, `07`, `F`, and a side case's `번외 1`. */
+/**
+ * 12-01: the season case each story between cases follows -- src/nodes/sidePacks.js
+ * `unlockAfter`, which tests/unit/side-cases.test.mjs holds equal to this -- so
+ * a story is stamped after it: side01 is `17-1`.
+ */
+const STORY_LINK_AFTER = { side01: "case17", side02: "case18", side03: "case14", side04: "case16", side05: "case21", side06: "case27", side07: "case31", side08: "case34", side09: "case40", side10: "case05", side11: "case42" };
+
+/** The short code a case is stamped with: `P1`, `07`, `F`, and a story between cases' `17-1`. */
 export function caseDisplayCode(caseId = "") {
   if (caseId === "final") return "F";
-  if (/^side\d+$/.test(caseId)) return `번외 ${Number(caseId.slice(4))}`;
+  if (/^side\d+$/.test(caseId)) return `${(STORY_LINK_AFTER[caseId] ?? "case00").replace("case", "")}-1`;
   if (/^prologue\d+$/.test(caseId)) return `P${Number(caseId.slice(8))}`;
   return caseId.replace("case", "");
 }

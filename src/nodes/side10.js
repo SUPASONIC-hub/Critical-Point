@@ -29,7 +29,7 @@
  */
 export const side10 = {
   id: "side10",
-  label: "번외 10",
+  label: "사건 05-1",
   title: "인사 없이",
   startNode: "s10_start",
   // A table from the September of 사건 05, not this device's season.
@@ -38,7 +38,7 @@ export const side10 = {
   },
   nodes: {
     s10_start: {
-      phase: "SIDE 10 BRIEFING",
+      phase: "CASE 05-1 BRIEFING",
       title: "명패",
       speaker: "도윤하",
       place: "트리거랩 · 분석관실",
@@ -55,7 +55,7 @@ export const side10 = {
       ],
     },
     s10_depot: {
-      phase: "SIDE 10 DEPOT",
+      phase: "CASE 05-1 DEPOT",
       title: "수동 배차",
       speaker: "변정순",
       place: "온새 돌봄 강서 거점 · 배차실",
@@ -71,7 +71,7 @@ export const side10 = {
       ],
     },
     s10_car: {
-      phase: "SIDE 10 CAR",
+      phase: "CASE 05-1 CAR",
       title: "조수석",
       speaker: "오진우",
       place: "강서구 · 변정순의 경차 안",
@@ -87,7 +87,7 @@ export const side10 = {
       ],
     },
     s10_house: {
-      phase: "SIDE 10 HOUSE",
+      phase: "CASE 05-1 HOUSE",
       title: "괜찮아요",
       speaker: "변정순",
       place: "강서구 · 다세대 주택 반지하",
@@ -103,7 +103,7 @@ export const side10 = {
       ],
     },
     s10_weights: {
-      phase: "SIDE 10 WEIGHTS",
+      phase: "CASE 05-1 WEIGHTS",
       title: "열네 장",
       speaker: "오진우",
       place: "강서구 · 변정순의 경차 안",
@@ -119,7 +119,7 @@ export const side10 = {
       ],
     },
     s10_former: {
-      phase: "SIDE 10 NIGHT SHIFT",
+      phase: "CASE 05-1 NIGHT SHIFT",
       title: "야간조",
       speaker: "변정순",
       place: "강서구 · 원룸 4층",
@@ -135,7 +135,7 @@ export const side10 = {
       ],
     },
     s10_column: {
-      phase: "SIDE 10 COLUMN",
+      phase: "CASE 05-1 COLUMN",
       title: "말 안 하는 집",
       speaker: "변정순",
       place: "온새 돌봄 강서 거점 · 배차실",
@@ -151,7 +151,7 @@ export const side10 = {
       ],
     },
     s10_dawn: {
-      phase: "SIDE 10 DAWN",
+      phase: "CASE 05-1 DAWN",
       title: "6시 이전",
       speaker: "오진우",
       place: "온새 돌봄 강서 거점 · 주차장",
@@ -167,7 +167,7 @@ export const side10 = {
       ],
     },
     s10_aftershock: {
-      phase: "SIDE 10 AFTERMATH",
+      phase: "CASE 05-1 AFTERMATH",
       title: "한 장",
       speaker: "도윤하",
       place: "트리거랩 · 분석관실",

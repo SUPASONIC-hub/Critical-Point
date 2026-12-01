@@ -50,7 +50,7 @@ test("every language answers each released side case's scenes and endings: none 
   }
 });
 
-test("every language names the side list's label and title in its dictionary; the Korean label stays 「번외 N」", async () => {
+test("every language names the side list's label and title in its dictionary; 12-01: each is 「사건 NN-1」, after the case it follows", async () => {
   const source = flatten(await readCopySource(root));
   const sidePaths = Object.keys(source).filter((path) => path.startsWith("sidePacks."));
   assert.deepEqual(sidePaths.sort(), [
@@ -66,13 +66,14 @@ test("every language names the side list's label and title in its dictionary; th
     "sidePacks.SIDE_CASES.side10.label", "sidePacks.SIDE_CASES.side10.title",
     "sidePacks.SIDE_CASES.side11.label", "sidePacks.SIDE_CASES.side11.title",
   ]);
-  const labels = { en: (n) => `Side case ${n}`, ja: (n) => `番外${n}` };
+  const after = (entry) => entry.unlockAfter.replace("case", "");
+  const labels = { en: (entry) => `Case ${after(entry)}-1`, ja: (entry) => `事件${after(entry)}-1` };
   for (const lang of languages) {
     const copy = flatten(await readLanguageCopy(root, lang));
     for (const path of sidePaths) assert.equal(typeof copy[path], "string", `${lang}: ${path}`);
-    for (const n of [1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11]) assert.equal(copy[`sidePacks.SIDE_CASES.side${String(n).padStart(2, "0")}.label`], labels[lang](n), `${lang}: the label in the case labels' form`);
+    for (const entry of SIDE_CASES) assert.equal(copy[`sidePacks.SIDE_CASES.${entry.id}.label`], labels[lang](entry), `${lang}: the label in the case labels' form`);
   }
-  assert.deepEqual(SIDE_CASES.map((entry) => entry.label), ["번외 1", "번외 2", "번외 3", "번외 4", "번외 5", "번외 6", "번외 7", "번외 8", "번외 9", "번외 10", "번외 11"]);
+  assert.deepEqual(SIDE_CASES.map((entry) => entry.label), ["사건 17-1", "사건 18-1", "사건 14-1", "사건 16-1", "사건 21-1", "사건 27-1", "사건 31-1", "사건 34-1", "사건 40-1", "사건 05-1", "사건 42-1"]);
   for (const pack of RELEASED) assert.deepEqual(checkSidePack(pack), [], pack.id);
 });
 
