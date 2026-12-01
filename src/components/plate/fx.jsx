@@ -307,13 +307,13 @@ export function paintAftermath(mark, { x }) {
   if (mark === "big") {
     return (
       <g key="aftermath" className="gx-plate-aftermath gx-plate-lamp">
-        <path d={`M${x + 10} 92 L${x - 22} 124 L${x + 34} 124 Z`} fill="var(--c-amber)" opacity="0.28" />
-        <g fill="var(--plate-solid)" stroke="var(--plate-near)" strokeWidth="1.4">
-          <rect x={x - 6} y="122" width="20" height="4" />
-          <path d={`M${x + 4} 122 L${x - 2} 102 L${x + 8} 90`} fill="none" />
-          <path d={`M${x + 2} 84 L${x + 18} 84 L${x + 14} 92 L${x + 6} 92 Z`} />
+        <path d={`M${x + 4} 94 L${x - 16} 124 L${x + 30} 124 Z`} fill="var(--c-amber)" opacity="0.2" />
+        <g fill="var(--plate-solid)" stroke="var(--plate-near)" strokeWidth="1.6" strokeLinejoin="round">
+          <rect x={x - 14} y="121" width="22" height="5" rx="1" />
+          <path d={`M${x - 3} 121 L${x - 10} 103 L${x + 2} 91`} fill="none" strokeWidth="2.2" />
+          <path d={`M${x - 8} 80 L${x + 12} 80 L${x + 18} 94 L${x - 10} 94 Z`} />
         </g>
-        <circle cx={x + 10} cy="93" r="3" fill="var(--c-cream)" />
+        <circle cx={x + 4} cy="95" r="3.6" fill="var(--c-cream)" stroke="var(--c-amber)" strokeWidth="1" />
       </g>
     );
   }
