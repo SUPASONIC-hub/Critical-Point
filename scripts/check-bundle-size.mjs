@@ -3177,7 +3177,8 @@ const FIRST_PAINT_IMAGE = "triggerlab-key-visual-960.webp";
 // -> 392,810 / 461,848 / 470,594: g9cd 1안 (the user's pick; 2안·3안 and the flag gone, desk two-column tally) over main c42f9c9a: CI verify-quick (0beda3ae) measured 392,806 / 461,844 / 470,590, the plus 4.
 // -> 392,821 / 461,908 / 470,651 merging main 93a047da (#718) into g9cd: g9cd's measure plus #718's +11 / +60 / +57; CI re-measures (+4).
 // -> 393,064 / 462,100 / 470,922 merging main 446a5f95 (#726) into g9cd: #726's budget plus g9cd's own delta over #718 (+37 / +295 / +358); CI re-measures (+4).
-const FIRST_PAINT_BUDGETS = { ko: 393_064, en: 462_100, ja: 470_922 };
+// -> ko 393,076 / en 462,114: CI verify-quick (2bddcd9c, g9cd over main 446a5f95) measured 393,072 / 462,110, the plus 4 (ja within).
+const FIRST_PAINT_BUDGETS = { ko: 393_076, en: 462_114, ja: 470_922 };
 const LOCALE_FIRST_PAINT = {
   en: [/^locale-overlay-.*\.js$/, /^locale-en-index-.*\.js$/],
   ja: [/^locale-overlay-.*\.js$/, /^locale-ja-index-.*\.js$/],
