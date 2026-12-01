@@ -59,14 +59,6 @@ const resultCopy = {
     label: "쉬어 가기",
     text: "쉬어도 저장됩니다 · 다음: {next} (약 {minutes}분)",
   },
-  // E-11, 11-18: the line on the report of the case a side case follows in the
-  // story (sideCases.sideCasesOpenedBy), and its button into the start screen's slot.
-  sideOpened: {
-    label: "번외 사건",
-    text: "번외 사건이 열렸습니다: {names}. 시작 화면의 번외 사건 칸에서 열 수 있고, 랭킹 밖입니다.",
-    name: "{label} 「{title}」",
-    open: "{name} 열기",
-  },
   why: {
     title: "왜 이렇게 됐나",
     subtitle: "이번 판을 결정한 세 가지",

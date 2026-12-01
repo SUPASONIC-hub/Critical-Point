@@ -21,7 +21,7 @@
  */
 export const side00 = {
   id: "side00",
-  label: "번외 0",
+  label: "사건 00-1",
   title: "틀 확인용 번외 사건",
   fixture: true,
   startNode: "s0_start",
@@ -30,7 +30,7 @@ export const side00 = {
   },
   nodes: {
     s0_start: {
-      phase: "SIDE 00 BRIEFING",
+      phase: "CASE 00-1 BRIEFING",
       title: "TEST DESK",
       speaker: "반재욱",
       kind: "briefing",
@@ -48,7 +48,7 @@ export const side00 = {
       ],
     },
     s0_desk: {
-      phase: "SIDE 00 DESK",
+      phase: "CASE 00-1 DESK",
       title: "SECOND PAGE",
       speaker: "반재욱",
       kind: "scene",
@@ -65,7 +65,7 @@ export const side00 = {
       ],
     },
     s0_aftershock: {
-      phase: "SIDE 00 AFTERMATH",
+      phase: "CASE 00-1 AFTERMATH",
       title: "THREE ENDINGS",
       speaker: "반재욱",
       kind: "aftermath",

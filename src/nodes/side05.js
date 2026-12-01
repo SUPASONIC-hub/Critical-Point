@@ -41,7 +41,7 @@
  */
 export const side05 = {
   id: "side05",
-  label: "번외 5",
+  label: "사건 21-1",
   title: "상장 전야",
   startNode: "s5_start",
   // A table from between 사건 21 and 22, not this device's season.
@@ -50,7 +50,7 @@ export const side05 = {
   },
   nodes: {
     s5_start: {
-      phase: "SIDE 05 BRIEFING",
+      phase: "CASE 21-1 BRIEFING",
       title: "아홉 배",
       speaker: "이민서",
       place: "트리거랩 분석관실",
@@ -67,7 +67,7 @@ export const side05 = {
       ],
     },
     s5_banner: {
-      phase: "SIDE 05 BANNER",
+      phase: "CASE 21-1 BANNER",
       title: "KD은행 제휴",
       speaker: "문하준",
       place: "트리거랩 분석관실 · 휴대폰 화면",
@@ -83,7 +83,7 @@ export const side05 = {
       ],
     },
     s5_partner: {
-      phase: "SIDE 05 PARTNER",
+      phase: "CASE 21-1 PARTNER",
       title: "삼각김밥",
       speaker: "육성빈",
       place: "트리거랩 분석관실 입구",
@@ -99,7 +99,7 @@ export const side05 = {
       ],
     },
     s5_call: {
-      phase: "SIDE 05 CALL",
+      phase: "CASE 21-1 CALL",
       title: "그럼 됐네",
       speaker: "추영복",
       place: "트리거랩 분석관실 · 고객 확인 전화",
@@ -115,7 +115,7 @@ export const side05 = {
       ],
     },
     s5_overseas: {
-      phase: "SIDE 05 OVERSEAS",
+      phase: "CASE 21-1 OVERSEAS",
       title: "민서 씨",
       speaker: "마리사 탄",
       place: "트리거랩 분석관실 · 화상 회의",
@@ -131,7 +131,7 @@ export const side05 = {
       ],
     },
     s5_sort: {
-      phase: "SIDE 05 SORT",
+      phase: "CASE 21-1 SORT",
       title: "세 줄",
       speaker: "이민서",
       place: "트리거랩 분석관실 · 경보 화면",
@@ -147,7 +147,7 @@ export const side05 = {
       ],
     },
     s5_fee: {
-      phase: "SIDE 05 FEE",
+      phase: "CASE 21-1 FEE",
       title: "확인 칸",
       speaker: "육성빈",
       place: "트리거랩 분석관실",
@@ -163,7 +163,7 @@ export const side05 = {
       ],
     },
     s5_morning: {
-      phase: "SIDE 05 MORNING",
+      phase: "CASE 21-1 MORNING",
       title: "은행이 말해 주면",
       speaker: "추영복",
       place: "트리거랩 분석관실 · 걸려 온 전화",
@@ -179,7 +179,7 @@ export const side05 = {
       ],
     },
     s5_aftershock: {
-      phase: "SIDE 05 AFTERMATH",
+      phase: "CASE 21-1 AFTERMATH",
       title: "회의 20분 전",
       speaker: "이민서",
       place: "트리거랩 분석관실",

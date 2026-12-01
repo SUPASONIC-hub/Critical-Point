@@ -7,8 +7,9 @@ import { caseDisplayCode } from "../src/gameCases.js";
 import { ENDING_GATES } from "../src/gameConstants.js";
 import { SEASON_STANDING_NEAR } from "../src/seasonStanding.js";
 import { nextCaseSignals } from "../src/caseCopy.js";
-import { ACCESSIBILITY_SETTINGS_KEY, COLD_OPENING_SEEN_KEY, NEW_GAME_PLUS_KEY, NEW_GAME_PLUS_MEMORY_KEY, PAST_PICKS_KEY, SEASON_RECORD_KEY, SEEN_SCENES_KEY } from "../src/appConfig.js";
+import { ACCESSIBILITY_SETTINGS_KEY, SIDE_CASES_KEY, COLD_OPENING_SEEN_KEY, NEW_GAME_PLUS_KEY, NEW_GAME_PLUS_MEMORY_KEY, PAST_PICKS_KEY, SEASON_RECORD_KEY, SEEN_SCENES_KEY } from "../src/appConfig.js";
 import { encodeSeen } from "../src/state/seenScenes.js";
+import { SIDE_CASES } from "../src/nodes/sidePacks.js";
 import { encodePicks } from "../src/state/pastPicks.js";
 import { createCaseSummary } from "../src/gameLogic.js";
 import { getLogicDirection, getLogicType } from "../src/gauntlet/logicStreak.js";
@@ -200,6 +201,9 @@ test("the table shows the bet on every card and never a forecast of the next pus
  */
 async function walkSeason(page, from, to) {
   await page.goto("/?debug=1");
+  // 12-01: the stories between cases are played by tests/side-case.spec.js; here each is marked closed,
+  // so every report's next button leads to the next season case (sideCases.storyLinkAfter).
+  await page.evaluate(({ key, ids }) => localStorage.setItem(key, JSON.stringify(Object.fromEntries(ids.map((id) => [id, { closedAt: "2026-01-01T00:00:00.000Z", outcomeChoiceId: null, inProgress: null }])))), { key: SIDE_CASES_KEY, ids: SIDE_CASES.map((entry) => entry.id) });
   await page.getByTestId("unlock-all-cases").click();
   await startDebugNode(page, CASE_SEQUENCE[from], CASE_START_NODES[CASE_SEQUENCE[from]]);
 

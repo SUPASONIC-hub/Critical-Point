@@ -69,7 +69,7 @@ const SHELL_TABLES = {
   appCopy: { INSTALL_HINT_COPY, playGuideItems, playStyleOptions, resourceMeta, triggerLabSignals },
   playerLanguage: { easyCognitionLabels, easyResourceLabels },
   gameCases: { caseObjectives, seasonCasesBase },
-  // E-11 번외 사건: the side list's label and title, read by the start screen's slot.
+  // E-11: the stories between the cases (side list): label and title, read by the report's door into them.
   sidePacks: { SIDE_CASES },
 };
 

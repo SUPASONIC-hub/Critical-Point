@@ -42,7 +42,7 @@
  */
 export const side08 = {
   id: "side08",
-  label: "번외 8",
+  label: "사건 34-1",
   title: "정상화",
   startNode: "s8_start",
   // A table from the summer of 사건 34-35, not this device's season.
@@ -51,7 +51,7 @@ export const side08 = {
   },
   nodes: {
     s8_start: {
-      phase: "SIDE 08 BRIEFING",
+      phase: "CASE 34-1 BRIEFING",
       title: "의견 칸",
       speaker: "채이안",
       place: "KD캐피탈 본사 · 위험관리부",
@@ -68,7 +68,7 @@ export const side08 = {
       ],
     },
     s8_ledger: {
-      phase: "SIDE 08 LEDGER",
+      phase: "CASE 34-1 LEDGER",
       title: "여섯 달",
       speaker: "채이안",
       place: "KD캐피탈 본사 · 채권관리팀",
@@ -84,7 +84,7 @@ export const side08 = {
       ],
     },
     s8_factory: {
-      phase: "SIDE 08 FACTORY",
+      phase: "CASE 34-1 FACTORY",
       title: "3번 사출기",
       speaker: "비노드 타파",
       place: "안산 반월공단 · 도담사출 공장",
@@ -100,7 +100,7 @@ export const side08 = {
       ],
     },
     s8_owner: {
-      phase: "SIDE 08 OFFICE",
+      phase: "CASE 34-1 OFFICE",
       title: "일곱 통",
       speaker: "비노드 타파",
       place: "도담사출 · 사무실",
@@ -116,7 +116,7 @@ export const side08 = {
       ],
     },
     s8_pension: {
-      phase: "SIDE 08 NIGHT",
+      phase: "CASE 34-1 NIGHT",
       title: "멈춘 숫자",
       speaker: "비노드 타파",
       place: "도담사출 · 기숙사 컨테이너",
@@ -132,7 +132,7 @@ export const side08 = {
       ],
     },
     s8_rule: {
-      phase: "SIDE 08 RULE",
+      phase: "CASE 34-1 RULE",
       title: "기타 사항",
       speaker: "채이안",
       place: "KD캐피탈 본사 · 위험관리부",
@@ -148,7 +148,7 @@ export const side08 = {
       ],
     },
     s8_saturday: {
-      phase: "SIDE 08 SATURDAY",
+      phase: "CASE 34-1 SATURDAY",
       title: "수첩",
       speaker: "비노드 타파",
       place: "도담사출 · 기숙사 앞 마당",
@@ -164,7 +164,7 @@ export const side08 = {
       ],
     },
     s8_airport: {
-      phase: "SIDE 08 DEPARTURE",
+      phase: "CASE 34-1 DEPARTURE",
       title: "흰 봉투",
       speaker: "비노드 타파",
       place: "인천공항 · 출국장",
@@ -180,7 +180,7 @@ export const side08 = {
       ],
     },
     s8_monday: {
-      phase: "SIDE 08 MONDAY",
+      phase: "CASE 34-1 MONDAY",
       title: "특이사항 없음",
       speaker: "채이안",
       place: "KD캐피탈 본사 · 위험관리부",
@@ -196,7 +196,7 @@ export const side08 = {
       ],
     },
     s8_aftershock: {
-      phase: "SIDE 08 AFTERMATH",
+      phase: "CASE 34-1 AFTERMATH",
       title: "아홉 시",
       speaker: "채이안",
       place: "KD캐피탈 본사 · 회의실",
