@@ -19,8 +19,12 @@ const POST_LIMIT = 50;
  * With none of them it draws nothing. Its two buttons are words only: an
  * icon here would join the icon chunk every first paint downloads. The board is read the way the board
  * screen reads it; a board that cannot be reached just leaves its line out.
+ *
+ * `merged` (재방문 Q4, 2026-11-30): inside the return block (ReturnHome.jsx),
+ * under the 이어하기 card, which already says where the run stopped -- so no
+ * resume line and no close, the rest as lines of that block.
  */
-export function SinceLastCard({ visit, view, onClose }) {
+export function SinceLastCard({ visit, view, onClose, merged = false }) {
   const { start, season, common } = view;
   const [posts, setPosts] = useState(null);
   useEffect(() => {
@@ -35,13 +39,30 @@ export function SinceLastCard({ visit, view, onClose }) {
 
   const slot = getSideSlot({ newGamePlusUnlocked: start.newGamePlusUnlocked, caseResults: season.caseResults });
   const lines = sinceLastLines(words, {
-    resume: start.hasResumableSave ? common.activeCaseMeta : null,
+    resume: start.hasResumableSave && !merged ? common.activeCaseMeta : null,
     rule: weekRuleAt(weeklyRuleNow()),
     sides: newSideCases(slot, visit.sides),
     posts,
     postLimit: POST_LIMIT,
   });
   if (!lines.length) return null;
+  if (merged) {
+    return (
+      <div className="return-home-since" data-testid="since-last-card" aria-label={words.label} role="group">
+        <span>{fill(words.heading, { days: visit.days })}</span>
+        {lines.map((line) => (
+          <small key={line.key} data-testid={`since-last-${line.key}`}>
+            {line.text}
+          </small>
+        ))}
+        {posts > 0 && (
+          <button type="button" className="ghost" onClick={() => common.setShowBoard(true)}>
+            {words.board}
+          </button>
+        )}
+      </div>
+    );
+  }
   return (
     <section className="resume-panel" data-testid="since-last-card" aria-label={words.label}>
       <div>
