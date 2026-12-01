@@ -71,7 +71,7 @@ export const copy = {
         "eyebrow": "Next case unlocked",
         "title": "Case 12 - The 1,740th Person",
         "button": "Start Case 12",
-        "premise": "2 weeks after the parliamentary audit, the group puts forward a 30-billion-won voluntary compensation plan. To take the money, people have to sign that they will never sue again.",
+        "premise": "With Chuseok coming, the group puts forward a 30-billion-won voluntary compensation plan. To take the money, people have to sign that they will never sue again.",
         "hook": "You go to the shops, the factories and the memorial park of the 1,740 people who have been a number until now. The people there don’t thank you for writing the dissent.",
         "movement": "Financial Supervisory Service, Yeouido > Gaeul Rice Cake Shop, Mangwon Market > Namdong Industrial Complex, Incheon > Memorial park, Incheon",
         "reason": "To meet, for the first time as faces, the 1,740 people known only as a number, and to decide whose names go into the criteria for money that comes with conditions",

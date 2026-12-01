@@ -1,7 +1,7 @@
 /** src/copy/returnHome.js in Japanese: the start screen's top block on a return. */
 export default {
   label: "戻ってきた場所",
-  away: { now: "いま中断", minutes: "{n}分前に中断", hours: "{n}時間前に中断", days: "{n}日前に中断" },
+  away: { now: "いま中断", minutes: "{n}分前に中断", hours: "{n}時間前に中断", day: "{n}日前に中断", days: "{n}日前に中断" },
   enter: "Enterキーでも続けられます",
   front: "今日の一面",
   frontCase: "いまの事件につながる記事",

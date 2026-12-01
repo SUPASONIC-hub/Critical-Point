@@ -57,6 +57,8 @@ test("how long ago reads in minutes, hours or days", () => {
   assert.equal(visit.awayText(words, iso(NOW - 42 * MIN), NOW), "42분 전");
   assert.equal(visit.awayText(words, iso(NOW - 5 * 60 * MIN), NOW), "5시간 전");
   assert.equal(visit.awayText(words, iso(NOW - 3 * 24 * 60 * MIN - MIN), NOW), "3일 전");
+  assert.equal(visit.awayText(words, iso(NOW - 25 * 60 * MIN), NOW), "1일 전");
+  assert.equal(visit.awayText({ ...words, day: "{n} day" }, iso(NOW - 25 * 60 * MIN), NOW), "1 day");
   assert.equal(visit.awayText(words, "", NOW), "");
   assert.equal(visit.awayText(null, iso(NOW), NOW), "");
 });
@@ -89,6 +91,38 @@ test("the funnel tally counts a return's screen, its press with the wait, and th
   assert.equal(visit.takeReturnTally(), null);
 });
 
+test("the same return is counted once a tab: a reload or a page away and back keeps its screen's time", () => {
+  globalThis.sessionStorage = createStorage();
+  localStorage.removeItem(visit.RETURN_TALLY_KEY);
+  const savedAt = iso(NOW - 40 * MIN);
+  visit.resetReturnPage();
+  visit.noteReturnHome(NOW, savedAt);
+  // The next page in the same tab (a reload, back from 오늘의 1면) with the same save.
+  visit.resetReturnPage();
+  visit.noteReturnHome(NOW + 60_000, savedAt);
+  visit.noteReturnResume(NOW + 90_000);
+  assert.deepEqual(visit.takeReturnTally(), { home: 1, resume: 1, resumeMs: [90_000], inbox: 0 });
+  // A later return (the save written again since) is a new one.
+  visit.resetReturnPage();
+  visit.noteReturnHome(NOW + 120_000, iso(NOW + 100_000));
+  assert.equal(visit.takeReturnTally().home, 1);
+  // A tab whose storage cannot be read counts its own screen.
+  globalThis.sessionStorage.setItem(visit.RETURN_SHOWN_SESSION_KEY, "{broken");
+  visit.resetReturnPage();
+  visit.noteReturnHome(NOW, savedAt);
+  assert.equal(visit.takeReturnTally().home, 1);
+  // A tab that refuses to write it counts its own screen too.
+  globalThis.sessionStorage = { getItem: () => null, setItem: () => { throw new Error("quota"); } };
+  visit.resetReturnPage();
+  visit.noteReturnHome(NOW, savedAt);
+  assert.equal(visit.takeReturnTally().home, 1);
+  delete globalThis.sessionStorage;
+  visit.resetReturnPage();
+  visit.noteReturnHome(NOW, savedAt);
+  assert.equal(visit.takeReturnTally().home, 1);
+  visit.resetReturnPage();
+});
+
 test("the person of the case in play writes, or of the next case once it is closed", () => {
   assert.equal(awayCaseId({ currentCase: "case05", completedCases: ["case04"], sequence: CASE_SEQUENCE }), "case05");
   assert.equal(awayCaseId({ currentCase: "case05", completedCases: ["case05"], sequence: CASE_SEQUENCE }), "case06");
@@ -103,8 +137,8 @@ test("a return adds the case's own messenger lines, unread-shaped, and never twi
   const linesFor = edgeNoticeLines(notices);
   const added = pickAwayMessages({ caseId: "case05", linesFor, inbox: [], now: NOW });
   assert.deepEqual(added, [
-    { caseId: "case05", kind: "messenger", speaker: "도윤하", lineIndex: 0, from: "도윤하", line: notices.case05[0][1], receivedAt: NOW - 1000 },
-    { caseId: "case05", kind: "messenger", speaker: "도윤하", lineIndex: 1, from: "도윤하", line: notices.case05[0][2], receivedAt: NOW },
+    { id: "return-case05-0", caseId: "case05", kind: "messenger", speaker: "도윤하", lineIndex: 0, from: "도윤하", line: notices.case05[0][1], receivedAt: NOW - 1000 },
+    { id: "return-case05-1", caseId: "case05", kind: "messenger", speaker: "도윤하", lineIndex: 1, from: "도윤하", line: notices.case05[0][2], receivedAt: NOW },
   ]);
   // The list already holds the first (shown in play): only the second is added.
   assert.deepEqual(pickAwayMessages({ caseId: "case05", linesFor, inbox: [added[0]], now: NOW }).map((entry) => entry.lineIndex), [1]);

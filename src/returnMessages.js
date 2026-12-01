@@ -67,7 +67,7 @@ const held = (inbox, caseId, lineIndex) =>
 
 /**
  * The messenger lines to add for `caseId`: at most `count`, oldest first, each
- * `{ caseId, kind: "messenger", speaker, lineIndex, from, line, receivedAt }`.
+ * `{ id, caseId, kind: "messenger", speaker, lineIndex, from, line, receivedAt }`.
  * `linesFor` gives a case's lines (`edgeNoticeLines`), `inbox` is the list as it stands.
  */
 export function pickAwayMessages({ caseId, linesFor, inbox = [], now = Date.now(), count = 2 } = {}) {
@@ -77,6 +77,8 @@ export function pickAwayMessages({ caseId, linesFor, inbox = [], now = Date.now(
     .map((entry, at) => ({ ...entry, lineIndex: Number.isInteger(entry?.lineIndex) ? entry.lineIndex : at }))
     .filter(({ line, from, lineIndex }) => typeof line === "string" && line && typeof from === "string" && !held(inbox, caseId, lineIndex))
     .map(({ speaker, from, line, lineIndex }, order, picked) => ({
+      // The same on every device, so an online save's merge (mergeInbox, by id) keeps it once.
+      id: `return-${caseId}-${lineIndex}`,
       caseId,
       kind: "messenger",
       speaker: typeof speaker === "string" ? speaker : from,
