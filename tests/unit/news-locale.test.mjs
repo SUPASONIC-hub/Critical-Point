@@ -147,7 +147,8 @@ test("the start screen's 오늘의 1면 fetches the words beside the articles, n
   // The helper and the words are chunks of their own (locale-<lang>-news), asked for with the articles, and not on a Korean page.
   assert.match(reading, /import\("\.\.\/news\/newsLocale\.js"\)/);
   assert.doesNotMatch(reading, /from "\.\.\/news\/newsLocale\.js"|locales\/(en|ja)\/news/);
-  assert.match(reading, /import\("\.\.\/news\/newsIndex\.js"\)\.then\(\(news\) => news\.todayFrontPage\(\)\)/);
+  // With a run under way, the article of the case in play (재방문 Q3, #725), else the day's.
+  assert.match(reading, /import\("\.\.\/news\/newsIndex\.js"\)\.then\(\(news\) => \(caseId \? news\.frontPageForCase\(caseId\) : news\.todayFrontPage\(\)\)\)/);
   assert.match(reading, /import\("\.\.\/news\/newsLocale\.js"\)\.then\(\(locale\) => locale\.frontPageIn\)/);
   for (const file of ["src/screens/IntroScreen.jsx", "src/App.jsx", "src/main.jsx", "src/AppContent.jsx"]) {
     assert.doesNotMatch(readFileSync(file, "utf8"), /newsLocale|locales\/(en|ja)\/news/, file);

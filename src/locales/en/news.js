@@ -320,7 +320,7 @@ export default {
       summary: "The call center phones owners whose loans will not be extended, all night long. The reason box holds a single line.",
     },
     "sangam-tteokkochi-truck": {
-      title: "Sangam-dong park rice-cake skewer truck draws a queue even at sub-zero lunchtime",
+      title: "Sangam-dong park rice-cake skewer truck draws a queue at sub-zero noon",
       summary: "The owner shaking the sauce bottle handled business loans at a bank until seven years ago. He spoke only briefly, about dates on papers.",
     },
     "suyu-laundry-year-end": {
