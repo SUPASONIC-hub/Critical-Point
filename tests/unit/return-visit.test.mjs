@@ -109,6 +109,11 @@ test("the same return is counted once a tab: a reload or a page away and back ke
   visit.resetReturnPage();
   visit.noteReturnHome(NOW, savedAt);
   assert.equal(visit.takeReturnTally().home, 1);
+  // A tab that refuses to write it counts its own screen too.
+  globalThis.sessionStorage = { getItem: () => null, setItem: () => { throw new Error("quota"); } };
+  visit.resetReturnPage();
+  visit.noteReturnHome(NOW, savedAt);
+  assert.equal(visit.takeReturnTally().home, 1);
   delete globalThis.sessionStorage;
   visit.resetReturnPage();
   visit.noteReturnHome(NOW, savedAt);

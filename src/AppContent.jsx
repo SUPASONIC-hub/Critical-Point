@@ -205,7 +205,8 @@ export function AppContent({ onSuppressSaves = suppressSaves }) {
   const [returnVisit] = useState(() => !runtimeActive && hasResumableSave && (returnHome || isAwayReturn(saved?.savedAt)));
   useEffect(() => {
     if (returnVisit) noteReturnHome(Date.now(), saved?.savedAt ?? null);
-  }, [returnVisit]);
+    // Once a page whatever the save says later (noteReturnHome keeps the first).
+  }, [returnVisit, saved?.savedAt]);
   const [initialStartState, setInitialStartState] = useState(null);
   const { showRanking, showBoard, setShowRanking, setShowBoard } = useOverlayScreens();
   const newGamePlusMemory = useMemo(() => readNewGamePlusMemory(), []);
