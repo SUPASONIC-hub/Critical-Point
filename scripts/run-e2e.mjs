@@ -112,6 +112,7 @@ const DEFAULT_SPECS = [
   "tests/language-picker.spec.js",
   "tests/legal-pages.spec.js",
   "tests/logic-report.spec.js",
+  "tests/news-front-i18n.spec.js",
   "tests/noscript.spec.js",
   "tests/pc-ux.spec.js",
   "tests/recovery.spec.js",

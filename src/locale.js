@@ -152,11 +152,13 @@ export function previewText(key) {
  * Tables of screen copy a module owns (caseCopy.js, src/copy/*.js), laid over
  * in the page's language: now if its dictionary is in, or as soon as it is (a
  * module of the shell is read before the dictionary arrives). Nothing on a
- * Korean page.
+ * Korean page. Returns the promise of a `late/` file's words when there is
+ * one to wait for (locales/overlay.js), or undefined.
  */
 export function localizeTables(module, tables) {
-  if (overlay) overlay.localizeTables(module, tables);
-  else if (LANG !== SOURCE_LOCALE) waiting.push([module, tables]);
+  if (overlay) return overlay.localizeTables(module, tables);
+  if (LANG !== SOURCE_LOCALE) waiting.push([module, tables]);
+  return undefined;
 }
 
 /**
