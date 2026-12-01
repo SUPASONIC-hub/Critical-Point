@@ -5,7 +5,7 @@ import { ScenePlate } from "../components/ScenePlate.jsx";
 import * as endingCopy from "../endingCopy.js";
 import resultCopy from "../copy/result.js";
 import { fill } from "../locale.js";
-import { SideOpenedPanel } from "../components/SideOpenedPanel.jsx";
+import { StoryLinkPanel } from "../components/StoryLinkPanel.jsx";
 
 export function ResultScreen({ view, renderers, sceneTitleRef: titleRef, shortcuts }) {
   const {
@@ -203,7 +203,8 @@ export function ResultScreen({ view, renderers, sceneTitleRef: titleRef, shortcu
               {[nextCaseSignal.interlude.text].flat().map((line) => <p key={line}>{line}</p>)}
             </section>
           )}
-          {nextCaseSignal && (
+          {/* 12-01: the story between this case and the next, when one is still to be played, in the next case's place (Q2 (1)). */}
+          {nextCaseSignal && (<StoryLinkPanel caseId={currentCase} setStarted={setStarted} shortcut={keys("N")} keyHint={letterKeys && <kbd className="shortcut-hint" aria-hidden="true">N</kbd>}>
             <section className="next-case-panel">
               <div>
                 <span>{nextCaseSignal.eyebrow} · <span lang="en">CONTAMINATED BY YOUR LAST STANDARD</span></span>
@@ -224,8 +225,7 @@ export function ResultScreen({ view, renderers, sceneTitleRef: titleRef, shortcu
                 {nextCaseSignal.button}
               </button>
             </section>
-          )}
-          <SideOpenedPanel caseId={currentCase} caseResults={view.score.caseResults} setStarted={setStarted} />{/* 11-18: under the next case */}
+          </StoryLinkPanel>)}
           {currentCase === "final" && (
             <section className={`ending-variant-panel ${endingVariant.failure ? "failure" : ""}`} aria-label={resultCopy.endingVariantLabel}>
               <span>{endingVariant.label}</span>

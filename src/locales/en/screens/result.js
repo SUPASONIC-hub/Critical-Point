@@ -40,12 +40,6 @@ export default {
     label: "Taking a break",
     text: "Your progress is saved if you stop here · Next: {next} (about {minutes} min)",
   },
-  sideOpened: {
-    label: "Side cases",
-    text: "A side case is now open: {names}. You can start it from the side cases on the start screen, and it’s off the rankings.",
-    name: "{label}, “{title}”",
-    open: "Open {name}",
-  },
   why: {
     title: "Why it turned out this way",
     subtitle: "Three things that decided this run",

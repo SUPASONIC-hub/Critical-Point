@@ -27,7 +27,7 @@ test("the skeleton is a side case checkSidePack accepts, with TODO in every stri
   const pack = await fromSource(kit.sidePackSource({ id: "side09", title: "시험" }), "side09");
   assert.deepEqual(checkSidePack(pack), []);
   assert.equal(Object.keys(pack.nodes).length, kit.SKELETON_SCENES.length);
-  assert.equal(pack.label, "번외 9");
+  assert.equal(pack.label, "사건 00-1");
   const strings = kit.allStrings({ nodes: pack.nodes, outcomes: pack.outcomes });
   const words = strings.filter(([path]) => /\.(title|text|question|lead|label|memo\[0\])$/.test(path));
   assert.ok(words.length > 30);
@@ -54,7 +54,7 @@ test("the side list gets its line before the fixture, once", () => {
   const line = next.split("\n").findIndex((entry) => entry.includes('id: "side99"'));
   const fixture = next.split("\n").findIndex((entry) => entry.includes("...(sideFixtureListed"));
   assert.ok(line > 0 && line === fixture - 1);
-  assert.match(next, /label: "번외 99", title: "끝", load: \(\) => import\("\.\/side99\.js"\)\.then\(\(\{ side99 \}\) => localizeSidePack\(side99\)\)/);
+  assert.match(next, /label: "사건 00-1", title: "끝", load: \(\) => import\("\.\/side99\.js"\)\.then\(\(\{ side99 \}\) => localizeSidePack\(side99\)\)/);
   assert.throws(() => kit.addSideListing(next, { id: "side99", title: "끝" }), /already/);
   assert.throws(() => kit.addSideListing("export const SIDE_CASES = [];", { id: "side99", title: "끝" }), /fixture line/);
 });
@@ -154,14 +154,14 @@ test("the shipped side cases match their canon sections, and a mismatch is said"
   }
   const { side07 } = await import("../../src/nodes/side07.js");
   assert.deepEqual(kit.canonProblems({ id: "side07", pack: { ...side07, title: "다른 제목" }, canon }), ["canon 제목 「### 번외 7, 금요일 17시 58분 (side07)」 ≠ 팩 「### 번외 7, 다른 제목 (side07)」"]);
-  assert.deepEqual(kit.canonProblems({ id: "side07", pack: { ...side07, label: "번외 70" }, canon }), ["팩 label 「번외 70」 ≠ 「번외 7」"]);
+  assert.deepEqual(kit.canonProblems({ id: "side07", pack: { ...side07, label: "번외 7" }, canon }), ["팩 label 「번외 7」 ≠ 「사건 NN-1」"]);
   assert.deepEqual(kit.canonProblems({ id: "side98", pack: side07, canon }), ["docs/canon.md에 「### 번외 98, … (side98)」 절 없음"]);
   assert.deepEqual(kit.canonProblems({ id: "case07", pack: side07, canon }), []);
   const skeleton = kit.addCanonSection(canon, { id: "side99", title: "끝" });
-  assert.deepEqual(kit.canonProblems({ id: "side99", pack: { label: "번외 99", title: "끝", nodes: {} }, canon: skeleton }), ["canon 절에 TODO 남음", "canon When 줄에 YYYY-MM-DD 날짜 없음"]);
+  assert.deepEqual(kit.canonProblems({ id: "side99", pack: { label: "사건 00-1", title: "끝", nodes: {} }, canon: skeleton }), ["canon 절에 TODO 남음", "canon When 줄에 YYYY-MM-DD 날짜 없음"]);
   const dated = skeleton.replace("| When | TODO YYYY-MM-DD (요), between which two of the season's days |", "| When | 2026-07-10 (금) |").replace(/\| (Where|TODO person \(age\)|The endings) \|.*\n/g, "");
-  assert.deepEqual(kit.canonProblems({ id: "side99", pack: { label: "번외 99", title: "끝", nodes: { a: { text: "7월 9일" } } }, canon: dated }), ["canon When 2026-07-10 → 팩 본문에 「7월 10일」 없음"]);
-  assert.deepEqual(kit.canonProblems({ id: "side99", pack: { label: "번외 99", title: "끝", nodes: { a: { text: "7월 10일 (금)" } } }, canon: dated }), []);
+  assert.deepEqual(kit.canonProblems({ id: "side99", pack: { label: "사건 00-1", title: "끝", nodes: { a: { text: "7월 9일" } } }, canon: dated }), ["canon When 2026-07-10 → 팩 본문에 「7월 10일」 없음"]);
+  assert.deepEqual(kit.canonProblems({ id: "side99", pack: { label: "사건 00-1", title: "끝", nodes: { a: { text: "7월 10일 (금)" } } }, canon: dated }), []);
 });
 
 test("check:changed hands check:case the case files a branch touched", () => {
