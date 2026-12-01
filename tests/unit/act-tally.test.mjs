@@ -205,3 +205,54 @@ test("English and Japanese say every line the Korean does, with the same blanks"
   assert.match(enScreens.actTally.note, /\bwe\b/);
   assert.match(jaScreens.actTally.note, /私たち/);
 });
+
+// 9-c·9-d (12-01): the line under the three rows on the act cards of 사건 19 and 37.
+test("9-c: a season at 0.8 of the collapse line or more reads the line and what the cases left may take", async () => {
+  const { buildStandingLine, collapseAllowance, readCollapseLine, STANDING_LINE_CASES } = await import("../../src/actTally.js");
+  assert.deepEqual([...STANDING_LINE_CASES], ["case19", "case37"]);
+  const at = (caseId, harm) => season(upTo(caseId), () => summary({ harm }));
+  // Under 0.8 of 13 (10.4): no collapse line.
+  assert.equal(readCollapseLine(at("case19", 10).caseResults), null);
+  const near = readCollapseLine(at("case19", 11).caseResults);
+  assert.equal(near.left, CASE_SEQUENCE.length - upTo("case19").length);
+  assert.equal(near.over, false);
+  // (13 × 55 − 11 × 23) ÷ 32, cut to a tenth.
+  assert.equal(near.allow, collapseAllowance(11 * 23, 13, 32));
+  assert.equal(near.allow, Math.floor(((13 * 55 - 11 * 23) * 10) / 32) / 10);
+  const over = buildStandingLine("case19", at("case19", 14));
+  assert.equal(over.kind, "collapse");
+  assert.equal(over.level, "over");
+  assert.match(over.sentence, new RegExp(actTallyCopy.collapse.over.split("{")[0]));
+  // Too far for the cases left without harm: the shut sentence, never a negative allowance.
+  const shut = buildStandingLine("case37", at("case37", 20));
+  assert.ok(shut.sentence.startsWith(actTallyCopy.collapse.shut.replace("{left}", "14").split("{")[0]));
+  // Not on the other act cards, and not on 사건 07's small one.
+  assert.equal(buildStandingLine("case01", at("case19", 14)), null);
+  assert.equal(buildActTallyModel("case08", at("case08", 14)).standingLine, null);
+});
+
+test("9-d: under the line, the nearest ending's gaps read as a pace over the main story's cases left", async () => {
+  const { readPace } = await import("../../src/actTally.js");
+  assert.equal(readPace(null, { casesClosed: 23 }), null);
+  assert.equal(readPace({ burn: true }, { casesClosed: 23 }), null);
+  const pace = readPace({ id: "evidence-reform", label: "EVIDENCE REFORM", gaps: [{ key: "legitimacy", value: 4 }, { key: "clues", value: 2 }] }, { casesClosed: 23, clues: 8 });
+  assert.equal(pace.left, 32);
+  // 4 × 55 ÷ 32 = 6.9 → about +7 a case.
+  assert.deepEqual(pace.items[0], { key: "legitimacy", value: 4, pace: 7 });
+  // 10 of 23 asked now → about 24 of 55 by the end: 16 more.
+  assert.equal(pace.items[1].count, Math.ceil((10 / 23) * 55) - 8);
+  const played = season(upTo("case19"), () => summary({ harm: 2 }));
+  const model = buildActTallyModel("case19", played);
+  if (model.standingLine) {
+    assert.equal(model.standingLine.kind, "pace");
+    assert.ok(model.standingLine.sentence.length > 0);
+  }
+});
+
+test("9-c·9-d words are there in every language", () => {
+  for (const words of [actTallyCopy, enScreens.actTally, jaScreens.actTally]) {
+    assert.deepEqual(Object.keys(words.collapse), ["title", "short", "under", "over", "shut", "covers"]);
+    assert.deepEqual(Object.keys(words.pace.items), Object.keys(actTallyCopy.pace.items));
+    assert.ok(words.more);
+  }
+});

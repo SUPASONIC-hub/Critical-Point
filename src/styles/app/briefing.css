@@ -1031,3 +1031,92 @@
     transform: rotate(2deg) scale(1.06);
   }
 }
+
+/* 9-c·9-d (12-01): the act card's collapse line or next act's aim (ActTally.jsx). */
+.gx-tally-line-near dd b,
+.gx-tally-line-over dd b {
+  color: var(--c-gx-heat);
+}
+
+.gx-tally-line-fold summary {
+  cursor: pointer;
+  list-style-position: inside;
+}
+
+.gx-tally-more {
+  color: var(--ui-text-2);
+  font-size: 0.75rem;
+  text-decoration: underline;
+}
+
+.gx-tally-line-fold details[open] {
+  display: grid;
+  gap: 4px;
+}
+
+.gx-tally-band {
+  display: grid;
+  gap: 4px;
+  padding: 8px 10px;
+  border-left: 3px solid var(--c-acid);
+  background: var(--ui-surface-3, var(--ui-surface-4));
+  border-radius: var(--ui-radius-sm);
+}
+
+.gx-tally-band-near,
+.gx-tally-band-over {
+  border-left-color: var(--c-gx-heat);
+}
+
+.gx-tally-band p {
+  margin: 0;
+  color: var(--ui-text);
+  font-size: 0.875rem;
+  word-break: keep-all;
+  overflow-wrap: anywhere;
+}
+
+.gx-tally-band-title {
+  color: var(--ui-text-2);
+  font-size: 0.75rem;
+  letter-spacing: 0.04em;
+}
+
+.gx-tally-band small {
+  color: var(--ui-text-2);
+  font-size: 0.8125rem;
+  line-height: 1.5;
+  word-break: keep-all;
+  overflow-wrap: anywhere;
+}
+
+.gx-tally-meter {
+  position: relative;
+  display: block;
+  height: 4px;
+  background: var(--ui-line-strong);
+  border-radius: 2px;
+}
+
+.gx-tally-meter span {
+  display: block;
+  height: 100%;
+  background: var(--c-acid);
+  border-radius: 2px;
+}
+
+.gx-tally-band-near .gx-tally-meter span,
+.gx-tally-band-over .gx-tally-meter span,
+.gx-tally-line-fold.gx-tally-line-near .gx-tally-meter span,
+.gx-tally-line-fold.gx-tally-line-over .gx-tally-meter span {
+  background: var(--c-gx-heat);
+}
+
+.gx-tally-meter i {
+  position: absolute;
+  top: -3px;
+  width: 2px;
+  height: 10px;
+  margin-left: -2px;
+  background: var(--ui-text);
+}
