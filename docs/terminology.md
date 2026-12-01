@@ -90,7 +90,7 @@ what the copy actually says today.
 | 시작 열기 +N | Start Heat +N | 開始の熱 +N | 판 규칙 17 (9-a) [#722 병합 뒤 채움]. 첫 밀기 전 게이지 줄 |
 | 이 답이면 → {결말} 쪽 · 판에 따라 바뀔 수 있음 | This answer → toward {ending} · the table can change it | この答えなら → {ending}へ · 卓次第で変わりうる | 9-b [#PR 병합 뒤 채움]. 피날레 마지막 장면의 답 카드 한 줄, 표시만 |
 | 받은 톡 (돌아온 첫 화면의 요약) | Messages | 届いたトーク | #725. 판 도중의 목록은 「받은 메시지」이고, 돌아온 첫 화면의 요약 칸·버튼만 화면 말이 「받은 톡」이다 (`src/copy/returnHome.js`) |
-| 타이드마크 가제트 | The Tidemark Gazette | タイドマーク・ガゼット | 세계관 신문(옛 석간 원장 / The Evening Ledger / 夕刊元帳) [#733 병합 뒤 채움] |
+| 타이드마크 가제트 | The Tidemark Gazette | タイドマーク・ガゼット | 세계관 신문(옛 석간 원장 / The Evening Ledger / 夕刊元帳) #733 |
 | 사건 17-1 (앞 사건 번호 + -1) | Case 17-1 | 事件17-1 | 본편에 끼운 옛 번외 11편 [#729 병합 뒤 채움]. 저장 id `side01`…은 그대로 |
 
 ## People (prologue 01 to case 07)
