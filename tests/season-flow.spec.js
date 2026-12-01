@@ -3,6 +3,7 @@ import AxeBuilder from "@axe-core/playwright";
 import { expect, test } from "./helpers/network.js";
 import { acceptConfirms, dismissConfirms } from "./helpers/dialogs.js";
 import { CASE_SEQUENCE, CASE_START_NODES, nodes, seasonCasesBase } from "../src/gameData.js";
+import { caseDisplayCode } from "../src/gameCases.js";
 import { ENDING_GATES } from "../src/gameConstants.js";
 import { SEASON_STANDING_NEAR } from "../src/seasonStanding.js";
 import { nextCaseSignals } from "../src/caseCopy.js";
@@ -1820,6 +1821,34 @@ function worstHarmCases(save) {
 const HARM_SEED = { case07: 60, case05: 90, case02: 40, case03: 90, case04: 10 };
 
 const harmSeededCases = () => Object.fromEntries(Object.entries(HARM_SEED).map(([caseId, harm]) => [caseId, closedOnHarm(caseId, harm)]));
+
+// 12-01 phone test: a season's record ran off the right edge of a phone (the
+// archive's one column grew to its widest panel), and CONSEQUENCE CHAIN was the
+// same sentence thirty times over.
+test("a full season's record fits a 360px phone, and its consequence chain names the last three cases", async ({ page }) => {
+  test.setTimeout(120_000);
+  await page.setViewportSize({ width: 360, height: 740 });
+  const closed = CASE_SEQUENCE.slice(0, 30).map((caseId) => [caseId, { ...closedOnHarm(caseId, 10), outcomeChoiceId: `${caseId}_kept` }]);
+  await openSeededFinaleArchive(page, { caseResults: Object.fromEntries(closed) });
+  const chain = page.locator(".delayed-consequence-strip");
+  await expect(chain.locator("li")).toHaveCount(3);
+  // The thirty seeded, and the finale if it kept a choice too: the last three by name, the rest counted.
+  const named = await chain.locator("li").allTextContents();
+  expect(named.some((line) => line.includes(`CASE ${caseDisplayCode(closed.at(-1)[0])}`)), named.join(" / ")).toBe(true);
+  await expect(chain.locator("p")).toHaveText(/\b2[78]\b/);
+  // A route map ten stops long: its track scrolls on its own, the archive stays the phone's width.
+  await page.evaluate(() => {
+    const track = document.querySelector(".route-atlas-track");
+    for (let copy = 0; copy < 9; copy += 1) track.append(track.firstElementChild.cloneNode(true));
+  });
+  const fit = await page.evaluate(() => {
+    const archive = document.querySelector(".report-archive").getBoundingClientRect();
+    const past = [...document.querySelectorAll(".report-archive-body > *")].map((child) => child.getBoundingClientRect().right - archive.right);
+    return { page: document.documentElement.scrollWidth - innerWidth, panel: Math.max(...past) };
+  });
+  expect(fit.page, "the page does not scroll sideways").toBeLessThanOrEqual(0);
+  expect(fit.panel, "no panel runs past the archive").toBeLessThanOrEqual(0);
+});
 
 for (const season of [
   // The finale closes on next to no harm: the three are other cases, and opening one of them throws nothing away.

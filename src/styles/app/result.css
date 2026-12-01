@@ -787,9 +787,19 @@
 }
 .report-archive-body {
   display: grid;
+  /* One column no wider than the archive (12-01 phone test): an auto column
+     grew to its widest panel's min-content (the route map's track of 170px
+     stops), and every panel, the ledger's grid and chips with it, ran off the
+     right edge of a phone. */
+  grid-template-columns: minmax(0, 1fr);
   gap: 12px;
   padding: 4px 16px 16px;
   color: var(--ui-text);
+}
+.report-archive-body > *,
+.report-archive-body :where(section, .pressure-ledger-grid) > * {
+  min-width: 0;
+  overflow-wrap: break-word;
 }
 /* Every panel in the archive is the same inner surface. */
 .report-archive-body > :is(section, p, details, .result-grid),
@@ -1693,7 +1703,13 @@
   border-radius: var(--ui-radius-sm);
 }
 .result-page .season-goal-strip {
-  grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 180px), 1fr));
+}
+.result-page .delayed-consequence-strip ul {
+  display: grid;
+  gap: 4px;
+  margin: 0;
+  padding-left: 1.1em;
 }
 .result-page :is(.ranking-comparison i, .ending-axis-grid i) {
   background: rgb(22 24 26 / 0.06);
@@ -2207,7 +2223,7 @@
 }
 .ranking-comparison > div {
   display: grid;
-  grid-template-columns: 5.25rem 1fr 2rem;
+  grid-template-columns: 5.25rem minmax(0, 1fr) 2rem;
   gap: 8px;
   align-items: center;
 }

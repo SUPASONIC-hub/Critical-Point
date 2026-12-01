@@ -1,5 +1,5 @@
 /**
- * 오늘의 1면 in the reader's language. The sixty articles of 석간 원장 are
+ * 오늘의 1면 in the reader's language. The sixty articles of 타이드마크 가제트 are
  * written, and their pages kept, in Korean (src/news/newsIndex.js); an English
  * or Japanese page shows the front page's headline, summary, section and the
  * paper's name in its own language and links the Korean article as the
