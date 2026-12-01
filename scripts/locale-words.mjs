@@ -111,13 +111,14 @@ const pick = (table, ids) => Object.fromEntries(ids.filter((id) => table[id] !==
 
 /** The screen copy in scope: the season's copy between cases for the cases in `scope`, and the play guide's tables. */
 export async function readCopySource(root = "..", scope = TRANSLATION_SCOPE) {
-  const [caseCopy, appCopy, playerLanguage, gameCases, sidePacks, gameDialogue] = await Promise.all([
+  const [caseCopy, appCopy, playerLanguage, gameCases, sidePacks, gameDialogue, awayMessages] = await Promise.all([
     import(`${root}/src/caseCopy.js`),
     import(`${root}/src/appCopy.js`),
     import(`${root}/src/playerLanguage.js`),
     import(`${root}/src/gameCases.js`),
     import(`${root}/src/nodes/sidePacks.js`),
     import(`${root}/src/gameDialogue.js`),
+    import(`${root}/src/awayMessages.js`),
   ]);
   // The screens' own copy (src/copy/<name>.js, each a default export laid
   // over as `copy.screens.<name>`).
@@ -163,6 +164,8 @@ export async function readCopySource(root = "..", scope = TRANSLATION_SCOPE) {
         Object.entries(gameDialogue.characterProfiles).map(([name, profile]) => [name, pick(profile, PROFILE_FIELDS)]),
       ),
     },
+    // 자리 비운 사이 온 톡 (src/awayMessages.js; src/locales/<lang>/late/awayMessages.js), every case and side case.
+    awayMessages: { messages: awayMessages.default.messages },
   }, "", COPY_KEY_FIELDS) ?? {};
 }
 

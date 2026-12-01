@@ -314,7 +314,8 @@ const budgets = [
   // 39,571 / 15,423 -> 40,191 / 15,644 gameplay-g6b (G44 G45 G47, MARK 13) over gameplay-g6a: measured 40,187 / 15,640 in the e2e build on Windows, the plus 4; CI re-measures.
   // -> gzip 15,661 gameplay-g7b (RULES_MARK 15: G48 G49, riskLogic.js reading MARK 15 from rulesSwitch.js, the quarter line in three languages) over gameplay-g7a: measured gzip 15,657 in the e2e build on Windows, the plus 4; CI re-measures.
   // -> gzip 15,670 gameplay-g8 (RULES_MARK 16: G52~G55) over main 9895395c: CI verify-quick measured 15,666, the plus 4.
-  { pattern: /^gameLogic-.*\.js$/, maxBytes: 40_191, maxGzip: 15_670 },
+  // 40,191 -> 40,198: g9cd 1안 (the user's pick; 2안·3안 and the flag gone, desk two-column tally) over main c42f9c9a: CI verify-quick (0beda3ae) measured 40,194, the plus 4.
+  { pattern: /^gameLogic-.*\.js$/, maxBytes: 40_198, maxGzip: 15_670 },
   // Rolldown names this shared file after src/gauntlet/RelicDraft.jsx: the
   // modules the table and the runtime both import since #233, split out on
   // 2026-10-24 like gameLogic above.
@@ -426,7 +427,8 @@ const budgets = [
   // pc-ux-1130 (2026-11-30, Windows build:e2e, measured +4): the hand's key line (I·S·Shift+P·held Enter), the draft's settle, modalBackground.js under the reveal, the draft and the confirm, en/ja words for both.
   // g9f-hud (9-f 3안 다음 문턱) over main e447ec5c: main's budget plus g9f's own measured delta (RelicDraft +420 / +162, index.css +1,045 / +211, locale ja +419 / +161, en +398 / +152), provisional until CI verify-quick re-measures (+4).
   // 43,695 / 17,977 -> 44,115 / 18,139 merging main 327472b2 (#724 g9f-hud) into return-flow-1130: both sides' deltas over a86d5bae (return-flow +6 / +6, g9f +420 / +162); CI re-measures (+4).
-  { pattern: /^RelicDraft-.*\.js$/, maxBytes: 44_115, maxGzip: 18_139 },
+  // -> 44,115 / 18,144: bundle-1201 (#711 vite 8.4.0 pglite 0.6.0 axe 4.14.1, #712 lucide-react 1.81.0) over main c42f9c9a: CI verify-quick measured - / 18,140, the plus 4.
+  { pattern: /^RelicDraft-.*\.js$/, maxBytes: 44_115, maxGzip: 18_144 },
   // The season's store as the app build reads it (src/runtime/gameData.app.js
   // and virtual:season, scripts/vite-season-data.mjs), split out of the
   // runtime's chunk by Rolldown on 2026-10-24 (see GameRuntime above). It is
@@ -854,10 +856,19 @@ const budgets = [
   // 231,474 / 84,727 -> 231,672 / 84,778 on 2026-11-30 (return-flow-1130 over main d1d8a832 + PR B: review fixes, Windows e2e build; CI re-measures). Measured 231668 / 84774 (over budget only) in the e2e build, the plus 4.
   // pc-ux-1130 over #719 (2026-11-30, Windows build:e2e, measured +4): the hand's key line, the draft's settle, modalBackground.js, en/ja words; CI re-measures.
   // pc-ui-1130b over main e447ec5c (#720): CI verify-quick (55fa506e) measured 229,359 raw, the plus 4.
+  // news-i18n-wire (오늘의 1면 en/ja) over pc-ui-1130b 8f1b504a: its own Windows e2e-build delta over the same base built beside it (+307 / +99: the front page draws the paper's name, the article and the 「Korean original」 link with their lang, and names the two lazy words chunks and newsLocale in its preload map); CI re-measures.
   // 229,363 / 83,971 -> 233,207 / 85,393 return-flow-1130 over PR B 8f1b504a: the return rule, its words and the return block's slot. Measured 233,203 / 85,389 in the Windows e2e build, the plus 4; CI re-measures.
   // -> 233,778 / 85,538: CI verify-quick (ab5de905, review fixes: the return counted once a tab, the reset clears its tally, stable return ids, the SR label) measured 233,774 / 85,534, the plus 4.
   // gzip -> 85,543: front-1px over main 3f5c9a2f: CI verify-quick (0be30d0b) measured 85,539 (chunk hashes), the plus 4.
-  { pattern: /^index-.*\.js$/, maxBytes: 233_778, maxGzip: 85_543 },
+  // -> 233,953 / 85,636: bundle-1201 (#711 vite 8.4.0 pglite 0.6.0 axe 4.14.1, #712 lucide-react 1.81.0) over main c42f9c9a: CI verify-quick measured 233,949 / 85,632, the plus 4.
+  // -> 233,788 / 85,553: away-msgs-1130 (#718, the return block reads the lines written for returns): CI verify-quick (73dcd5ed) measured 233,784 / 85,549, the plus 4.
+  // -> 233,963 / 85,646 merging main 93a047da (#718) into bundle-1201: main's budget plus the bundle's CI-measured delta over c42f9c9a (+175 / +93); CI re-measures (+4).
+  // -> 234,085 / 85,642 merging main c42f9c9a (#725 #727 #728) into news-i18n-wire: main's budget plus news-i18n-wire's own delta (+307 / +99); CI re-measures (+4).
+  // -> 233,788 / 85,553: away-msgs-1130 (#718, the return block reads the lines written for returns): CI verify-quick (73dcd5ed) measured 233,784 / 85,549, the plus 4.
+  // -> 234,095 / 85,652 merging main 93a047da (#718) into news-i18n-wire: both sides' deltas over c42f9c9a (#718 +10 / +10, this branch +307 / +99); CI re-measures (+4).
+  // -> 234,139 / 85,668: CI verify-quick (f5203cde over main 93a047da) measured 234,135 / 85,664, the plus 4.
+  // -> 234,314 / 85,761 merging main 446a5f95 (#726) into bundle-1201: #726's CI measure plus the bundle's CI-measured delta over c42f9c9a (+175 / +93), the plus 4; CI re-measures.
+  { pattern: /^index-.*\.js$/, maxBytes: 234_314, maxGzip: 85_761 },
   // 첫 30분 자동 기록 (first-hour-1127, 2026-11-27): the record itself, fetched after the first paint only on a first-visit device (or one holding its record). Measured 4,001 / 1,917 in the e2e build, the plus 4.
   { pattern: /^firstHourLog-.*\.js$/, maxBytes: 4_005, maxGzip: 1_921 },
   // The 홈 화면에 추가 hint (components/InstallHint.jsx), fetched only on a
@@ -1424,13 +1435,19 @@ const budgets = [
   // 228,194 / 44,158 -> 228,247 / 44,179 on 2026-11-30 (return-flow-1130 over main d1d8a832 + PR B: review fixes, Windows e2e build; CI re-measures). Measured 228243 / 44175 (over budget only) in the e2e build, the plus 4.
   // pc-ux-1130 over #719 (2026-11-30, Windows build:e2e, measured +4): the hand's key line, the draft's settle, modalBackground.js, en/ja words; CI re-measures.
   // pc-ui-1130b over main e447ec5c (#720): its own Windows delta over the budgets it was cut on, added to #720's; CI to adjust.
+  // news-i18n-wire (오늘의 1면 en/ja) over pc-ui-1130b 8f1b504a: its own Windows e2e-build delta over the same base built beside it (+320 / +68: the English or Japanese paper's name on one line in the Korean name's line box, the small original link).
   // 228,098 / 44,237 -> 228,139 / 44,247 front-1px over main a86d5bae (#721): 오늘의 1면's phone basis takes both gutters off (home-reading.css). Local Windows build 228,135 / 44,243, the plus 4; CI re-measures.
   // g9f-hud (9-f 3안 다음 문턱) over main a86d5bae: main's budget plus g9f's own Windows delta (index.css +1,246 / +250, locale ja +419 / +161, en +398 / +152); CI re-measures (+4).
   // 229,344 / 44,487 -> 229,385 / 44,497 merging main 327472b2 (#724) into front-1px: front-1px's +41 / +10 on main's; CI re-measures (+4).
   // 229,384 / 44,447 -> 230,630 / 44,697 merging main 327472b2 (#724 g9f-hud) into return-flow-1130: both sides' deltas over a86d5bae (return-flow +1,286 / +210, g9f +1,246 / +250); CI re-measures (+4).
   // 44,697 -> 44,704 gzip: CI verify-quick (b05858a6) measured 44,700, the plus 4.
   // -> 230,671 / 44,714 merging main 3f5c9a2f (#725) into front-1px: front-1px's +41 / +10 on main's; CI re-measures (+4).
-  { pattern: /^index-.*\.css$/, maxBytes: 230_671, maxGzip: 44_714 },
+  // 230,671 / 44,714 -> 230,951 / 44,771 on 2026-12-01, mobile-fix-1201 over main 3f5c9a2f+#727: the archive's one column and its panels' min-width 0, the consequence chain's list, the hero photo in colour. CI verify-quick measured 230,947 / 44,767, the plus 4.
+  // -> 230,991 / 44,782 merging main c42f9c9a (#725 #727 #728) into news-i18n-wire: main's budget plus news-i18n-wire's own delta (+320 / +68); CI re-measures (+4).
+  // -> 230,909 / 44,762: g9cd 1안 (the user's pick; 2안·3안 and the flag gone, desk two-column tally) over main c42f9c9a: CI verify-quick (0beda3ae) measured 230,905 / 44,758, the plus 4.
+  // -> 231,229 / 44,830 merging main 446a5f95 (#726) into g9cd: #726's budget plus g9cd's own delta (+238 / +48); CI re-measures (+4).
+  // -> 231,509 / 44,887 merging main 42b38010 (#731) into mobile-fix-1201: main's budget plus mobile-fix's CI delta over 230,671 / 44,714 (+280 / +57); CI re-measures (+4).
+  { pattern: /^index-.*\.css$/, maxBytes: 231_509, maxGzip: 44_887 },
   // The one font file (scripts/build-fonts.mjs), already compressed, so the raw
   // size is the transfer size. 270,000 bytes on 2026-09-27; it replaced 92
   // dynamic subsets, of which the intro alone pulled ~537KB.
@@ -1457,7 +1474,8 @@ const budgets = [
   // 87,100 -> 87,176 on 2026-11-17, N22 over main 705a809f: build:fonts for 땠 and the feedback line's syllables. Measured 87,172, the plus 4.
   // 87,100 -> 87,176 on 2026-11-17, 묶음 11-17 over main 705a809f: build:fonts (N22 글자 등). Measured 87,172, the plus 4.
   // 87,100 -> 87,176 on 2026-11-17, 묶음 11-17 over main 705a809f: build:fonts. Measured 87,172, the plus 4.
-  { pattern: /^pretendard-cp-rest-.*\.woff2$/, maxBytes: 87_176, compressed: true },
+  // 87,176 -> 87,268 on 2026-12-01, mobile-fix-1201: build:fonts for the paper's Japanese name (ガ, ゼ, ッ). CI measured 87,264, the plus 4.
+  { pattern: /^pretendard-cp-rest-.*\.woff2$/, maxBytes: 87_268, compressed: true },
   // The chunks below had no budget until 2026-09-28: the list named six files
   // and the build emits eleven, so a new 400KB lazy screen would have passed a
   // check described as a ratchet on every chunk. Measured that day, plus 5%.
@@ -1492,7 +1510,8 @@ const budgets = [
   // 17,532 / 6,240 -> 17,602 / 6,264 on 2026-11-10, deps-1123: vite 8.3.6 / lucide-react 1.69 after merging main cb8346da (replaces Dependabot #479 and #480; vite 8.3.6 changes the build's bytes, lucide-react 1.69 draws TriangleAlert and ShieldAlert as TriangleExclamationPoint and ShieldExclamationPoint, the names the screens now import). Measured 17,598 / 6,260 in the e2e build, the plus 4.
   // 17,602 / 6,264 -> 17,758 / 6,335 on 2026-11-23, deps-1123: lucide-react 1.76.0 (Dependabot #652). Measured 17,754 / 6,331 in the e2e build and in #652's CI, the plus 4.
   // pc-ui-1130b (PC 테스트 2·4: 1면 신문, 메신저 말풍선·받은 메시지) over main 28a809d3: measured on Windows e2e build, the plus 4 (CI is Linux: adjust to its measurement).
-  { pattern: /^icons-vendor-.*\.js$/, maxBytes: 18_175, maxGzip: 6_495 },
+  // -> 18,175 / 6,518: bundle-1201 (#711 vite 8.4.0 pglite 0.6.0 axe 4.14.1, #712 lucide-react 1.81.0) over main c42f9c9a: CI verify-quick measured - / 6,514, the plus 4.
+  { pattern: /^icons-vendor-.*\.js$/, maxBytes: 18_175, maxGzip: 6_518 },
   // 5,293 / 2,232, with the board's loading, error and retry states.
   // 5,560 / 2,350 -> 6,040 / 2,490 on 2026-10-07, measured 5,748 / 2,373 plus
   // 5%: a button that says why it will not act, and the counters as
@@ -1789,7 +1808,8 @@ const budgets = [
   // 9,313 / 4,442 -> 9,804 / 4,631 묶음 11-17 over main 705a809f. Measured 9800 / 4627 (over budget only) in the e2e build, the plus 4.
   // 9,804 / 4,631 -> 9,804 / 4,637 11-18 2안 감사 장부 over bundle-1117 b78d5938. Measured - / 4633 (over budget only) in the e2e build, the plus 4.
   // 9,804 / 4,637 -> 9,804 / 4,641 on 2026-11-23: this chunk's size moves with the day's notes (hashed imports). Largest of 26 note days, plus Linux's 4 and the plus 4.
-  { pattern: /^ResultCardShare-.*\.js$/, maxBytes: 9_804, maxGzip: 4_641 },
+  // -> 9,886 / 4,678: bundle-1201 (#711 vite 8.4.0 pglite 0.6.0 axe 4.14.1, #712 lucide-react 1.81.0) over main c42f9c9a: CI verify-quick measured 9,882 / 4,674, the plus 4.
+  { pattern: /^ResultCardShare-.*\.js$/, maxBytes: 9_886, maxGzip: 4_678 },
   // What a run and its report read about the analyst, the ending and the
   // record (src/runtimeSystems.js). It was in the entry chunk, inside
   // advancedSystems.js, where the screen before a run never called it: taking
@@ -2055,7 +2075,8 @@ const budgets = [
   // 5,173 / 2,553 -> 5,173 / 2,558 묶음 11-17 CI 수정 뒤 실측 +4 (ecc6b3a5). Measured - / 2554 (over budget only) in the e2e build, the plus 4.
   // 5,173 / 2,558 -> 5,173 / 2,562 on 2026-11-23: this chunk's size moves with the day's notes (hashed imports). Largest of 26 note days, plus Linux's 4 and the plus 4.
   // 5,173 / 2,562 -> 5,178 / 2,562 on 2026-11-30 (return-flow-1130 over PR B pc-ui-1130b: 재방문 동선; Windows e2e build). Measured 5174 / - (over budget only) in the e2e build, the plus 4.
-  { pattern: /^ActTally-.*\.js$/, maxBytes: 5_178, maxGzip: 2_562 },
+  // 5,178 / 2,562 -> 8,589 / 3,841: g9cd 1안 (the user's pick; 2안·3안 and the flag gone, desk two-column tally) over main c42f9c9a: CI verify-quick (0beda3ae) measured 8,585 / 3,837, the plus 4 (the collapse line reads the standing and the 보상금 count).
+  { pattern: /^ActTally-.*\.js$/, maxBytes: 8_589, maxGzip: 3_841 },
   // The reading clock's one question (src/gauntlet/ReadingClockAsk.jsx,
   // READING_CLOCK_ASK in vite.config.js), 2026-10-22: 프롤로그 01-02 start held
   // and the first page the clock would open asks instead (A-11 = D-4).
@@ -2192,7 +2213,8 @@ const budgets = [
   // 2,354 / 1,146 -> 2,396 / 1,155 on 2026-11-30 (return-flow-1130 over main d1d8a832 + PR B: review fixes, Windows e2e build; CI re-measures). Measured 2392 / 1151 (over budget only) in the e2e build, the plus 4.
   // 2,396 / 1,155 -> 2,422 / 1,160 on 2026-11-30 (return-flow-1130 over PR B 8f1b504a: Windows e2e build; CI re-measures). Measured 2418 / 1156 (over budget only) in the e2e build, the plus 4.
   // -> 2,477 / 1,186: CI verify-quick (ab5de905, review fixes: the return counted once a tab, the reset clears its tally, stable return ids, the SR label) measured 2,473 / 1,182, the plus 4.
-  { pattern: /^ReturnHome-.*\.js$/, maxBytes: 2_477, maxGzip: 1_186 },
+  // 2,477 / 1,186 -> 10,636 / 4,805: away-msgs-1130 (#718, the return block reads the lines written for returns): CI verify-quick (73dcd5ed) measured 10,632 / 4,801 (awayMessages.js's Korean table rides in this chunk, fetched on a return only), the plus 4.
+  { pattern: /^ReturnHome-.*\.js$/, maxBytes: 10_636, maxGzip: 4_805 },
   // 받은 메시지 (components/MessageInbox.jsx, PR B) as a chunk of its own: the play header and the return block share it. Measured 5,301 / 2,532, the plus 4.
   { pattern: /^MessageInbox-.*\.js$/, maxBytes: 5_305, maxGzip: 2_536 },
   // The speakers' portraits (speakerPortraits.js), shared by the play and the return block's bubbles. Measured 4,578 / 1,992, the plus 4.
@@ -2233,6 +2255,18 @@ const budgets = [
   // 20,403 / 9,012 -> 20,403 / 9,017 on 2026-11-23: this chunk's size moves with the day's notes (hashed imports). Largest of 26 note days, plus Linux's 4 and the plus 4.
   // 20,403 / 9,018 -> 20,480 / 9,047 on 2026-11-30 (news-facts-1130: 기사 날짜·요약 사실 맞춤). Measured 20476 / 9037 locally on the 11-30 note day, the plus 4, and the 6 gzip bytes the note days were given above.
   // 20,480 / 9,047 -> 27,401 / 11,544 on 2026-11-30 (news-new-1130: 3차 21편, newsIndex 81편). Measured 27397 / 11540 locally over main d1d8a832, the plus 4. Lazy chunk (HomeReading.jsx import()), so the first paint is unchanged.
+  // 오늘의 1면 in English and Japanese (news-i18n-wire, 2026-11-30): the helper that lays a language's words over the
+  // article (src/news/newsLocale.js), fetched with newsIndex, and each language's words (src/locales/<lang>/news.js,
+  // 81 articles), fetched only on that language's page. Measured 1,384 / 762, 20,934 / 9,133 and 22,491 / 10,641 in
+  // the e2e build, the plus 4.
+  { pattern: /^newsLocale-.*\.js$/, maxBytes: 1_388, maxGzip: 766 },
+  // news-i18n-fix-1201 (번역 검토, 나머지 60편 중 13편): the words grew en +23 / ja +87 source bytes; raw and gzip
+  // both raised by that much (gzip grows less), CI re-measures. None of the 13 is the 1면 on 12-01~12-04.
+  // + the first review's 8 (11-30's 21 articles, 12-01): en +82 / ja +51 source bytes more, raised by that much; CI re-measures (+4).
+  // -> 21,025 / 9,173 and 22,633 / 10,709: measured 21,021 / 9,169 and 22,629 / 10,705 on main 446a5f95 (the same file names, so the same bytes, as #726's CI build: DUsFSOEW, C4Ez6-8I), the plus 4.
+  { pattern: /^locale-en-news-.*\.js$/, maxBytes: 21_025, maxGzip: 9_173 },
+  // 22,633 / 10,709 -> 22,654 / 10,720 on 2026-12-01, mobile-fix-1201: the paper's Japanese name タイドマーク・ガゼット for 夕刊元帳. CI verify-quick measured 22,650 / 10,716, the plus 4.
+  { pattern: /^locale-ja-news-.*\.js$/, maxBytes: 22_654, maxGzip: 10_720 },
   // 27,401 / 11,544 -> 27,606 / 11,661 return-flow-1130 over #723: frontPageForCase (재방문 Q3), this branch's measured +205 / +117 on #723's; CI re-measures.
   // 11,661 -> 11,668 gzip: CI verify-quick measured 11,664, the plus 4.
   { pattern: /^newsIndex-.*\.js$/, maxBytes: 27_606, maxGzip: 11_668 },
@@ -2423,12 +2457,16 @@ const budgets = [
   // 218,085 / 72,633 -> 218,140 / 72,649 on 2026-11-30 (return-flow-1130 over main d1d8a832 + PR B: review fixes, Windows e2e build; CI re-measures). Measured 218136 / 72645 (over budget only) in the e2e build, the plus 4.
   // pc-ux-1130 over #719 (2026-11-30, Windows build:e2e, measured +4): the hand's key line, the draft's settle, modalBackground.js, en/ja words; CI re-measures.
   // pc-ui-1130b over main e447ec5c (#720): its own Windows delta over the budgets it was cut on, added to #720's; CI to adjust.
+  // news-i18n-wire (오늘의 1면 en/ja) over pc-ui-1130b 8f1b504a: its own Windows e2e-build delta over the same base built beside it (+24 / +13: frontOriginal, frontTitle without 「(韓国語)」).
   // g9f-hud (9-f 3안 다음 문턱) over main a86d5bae: main's budget plus g9f's own Windows delta (index.css +1,246 / +250, locale ja +419 / +161, en +398 / +152); CI re-measures (+4).
   // 218,473 / 72,757 -> 218,892 / 72,918 merging main 327472b2 (#724 g9f-hud) into return-flow-1130: both sides' deltas over a86d5bae (return-flow +483 / +186, g9f +419 / +161); CI re-measures (+4).
   // date-fix-1201 (사건 08 「부임 첫 달」·사건 12 「추석을 앞두고」, 2026-12-01): Windows e2e build measured 218,414, the plus 4; CI re-measures.
   // -> 218,901 / 72,922 merging main e4077465 (#728 date-fix-1201) into return-flow-1130: #725's budget plus #728's delta (+9 / +4); CI re-measures (+4).
   // -> 218,926 / 72,927: CI verify-quick (ab5de905, review fixes: the return counted once a tab, the reset clears its tally, stable return ids, the SR label) measured 218,922 / 72,923, the plus 4.
-  { pattern: /^locale-ja-index-.*\.js$/, maxBytes: 218_926, maxGzip: 72_927 },
+  // -> 218,950 / 72,940 merging main c42f9c9a (#725 #727 #728) into news-i18n-wire: main's budget plus news-i18n-wire's own delta (+24 / +13); CI re-measures (+4).
+  // -> 219,846 / 73,248: g9cd 1안 (the user's pick; 2안·3안 and the flag gone, desk two-column tally) over main c42f9c9a: CI verify-quick (0beda3ae) measured 219,842 / 73,244, the plus 4.
+  // -> 219,870 / 73,261 merging main 446a5f95 (#726) into g9cd: #726's budget plus g9cd's own delta (+920 / +321); CI re-measures (+4).
+  { pattern: /^locale-ja-index-.*\.js$/, maxBytes: 219_870, maxGzip: 73_261 },
   // index 91,605 / 33,973 -> 93,179 / 34,900 and overlay 2,894 / 1,183 -> 6,589 / 2,026 on 2026-10-26, en-speakers
   // (사건 11~최종 화자 63명의 영어 이름과 시범 범위 previewThrough: 범위 밖 사건은 영어 파일이 있어도 한국어로).
   // Both load on the English page only. Measured in the e2e build, the gzip plus 4.
@@ -2575,12 +2613,16 @@ const budgets = [
   // 182,389 / 65,007 -> 182,430 / 65,019 on 2026-11-30 (return-flow-1130 over main d1d8a832 + PR B: review fixes, Windows e2e build; CI re-measures). Measured 182426 / 65015 (over budget only) in the e2e build, the plus 4.
   // pc-ux-1130 over #719 (2026-11-30, Windows build:e2e, measured +4): the hand's key line, the draft's settle, modalBackground.js, en/ja words; CI re-measures.
   // pc-ui-1130b over main e447ec5c (#720): its own Windows delta over the budgets it was cut on, added to #720's; CI to adjust.
+  // news-i18n-wire (오늘의 1면 en/ja) over pc-ui-1130b 8f1b504a: its own Windows e2e-build delta over the same base built beside it (+20 / +10: frontOriginal, frontTitle without "(in Korean)").
   // g9f-hud (9-f 3안 다음 문턱) over main a86d5bae: main's budget plus g9f's own Windows delta (index.css +1,246 / +250, locale ja +419 / +161, en +398 / +152); CI re-measures (+4).
   // 182,681 / 65,096 -> 183,079 / 65,248 merging main 327472b2 (#724 g9f-hud) into return-flow-1130: both sides' deltas over a86d5bae (return-flow +390 / +145, g9f +398 / +152); CI re-measures (+4).
   // date-fix-1201 (사건 08 「부임 첫 달」·사건 12 「추석을 앞두고」, 2026-12-01): Windows e2e build measured 182,695 / 65,104, the plus 4; CI re-measures.
   // -> 183,089 / 65,253 merging main e4077465 (#728 date-fix-1201) into return-flow-1130: #725's budget plus #728's delta (+10 / +5); CI re-measures (+4).
   // -> 183,115 / 65,263: CI verify-quick (ab5de905, review fixes: the return counted once a tab, the reset clears its tally, stable return ids, the SR label) measured 183,111 / 65,259, the plus 4.
-  { pattern: /^locale-en-index-.*\.js$/, maxBytes: 183_115, maxGzip: 65_263 },
+  // -> 183,135 / 65,273 merging main c42f9c9a (#725 #727 #728) into news-i18n-wire: main's budget plus news-i18n-wire's own delta (+20 / +10); CI re-measures (+4).
+  // -> 183,936 / 65,524: g9cd 1안 (the user's pick; 2안·3안 and the flag gone, desk two-column tally) over main c42f9c9a: CI verify-quick (0beda3ae) measured 183,932 / 65,520, the plus 4.
+  // -> 183,956 / 65,534 merging main 446a5f95 (#726) into g9cd: #726's budget plus g9cd's own delta (+821 / +261); CI re-measures (+4).
+  { pattern: /^locale-en-index-.*\.js$/, maxBytes: 183_956, maxGzip: 65_534 },
   // The board's blocked words and how far each is matched (src/boardBlockedTerms.js, 2026-11-03; the scopes and guards
   // 2026-11-04, board-auto-hide over main 2bd9a8ba; 시발점 passed 11-04): fetched only when 글 남기기 is pressed, so nothing at first paint carries them. Measured 3,093 / 1,717, the plus 4.
   // 128,593 / 46,483 -> 128,682 / 46,495 on 2026-10-30, E-11 번외 사건 틀 (draft) over main 430dda1e (#373 #374 #375 #376 #378): the side slot's, the finale line's and the side screen's words in English. Measured 128,678 / 46,491, the plus 4.
@@ -2616,6 +2658,8 @@ const budgets = [
   // 64,674 / 22,137 -> 66,283 / 22,623 번외 8 over main 29120d32: 새 화자 셋(설경민, 심재만, 비노드 타파) 프로필. Measured ja 66279 / 22619 in the e2e build, the plus 4.
   // 66,283 / 22,623 -> 66,869 / 22,815 season-1214-sides over main 0d83f9fb (번외 10·11 목록·사전·프로필 en/ja·Season 예고). Measured 66865 / 22811 (ja) in the e2e build (local matched CI verify-quick on 11-20), the plus 4.
   { pattern: /^locale-(en|ja)-late-gameDialogue-.*\.js$/, maxBytes: 66_869, maxGzip: 22_815 },
+  // 자리 비운 사이 온 톡 (src/awayMessages.js, 2026-11-30 away-msgs-1130): the away messages in English and Japanese, fetched only when that module loads (no screen imports it yet), never before the first paint. Japanese the larger, measured 9959 / 3530 in a Windows build, the plus 4 (the gzip plus Linux's 4 too).
+  { pattern: /^locale-(en|ja)-late-awayMessages-.*\.js$/, maxBytes: 9_963, maxGzip: 3_538 },
   // 6,589 / 2,026 -> 8,013 / 2,344 on 2026-10-26, 일본어 1단계: the Japanese files in the overlay's import maps and its
   // `addStyle` (a dictionary's own CSS). Loads on a page in another language only. Measured 8,013 / 2,340, the gzip plus 4.
   // 8,013 / 2,344 -> 8,731 / 2,640 on 2026-10-26, en-between-11-20: the between/ files in its import map, fetched once
@@ -2656,8 +2700,11 @@ const budgets = [
   // 14,649 / 3,913 -> 14,806 / 3,949 묶음 11-17 over main 705a809f. Measured 14802 / 3945 (over budget only) in the e2e build, the plus 4.
   // 14,806 / 3,949 -> 15,118 / 4,000 season-1214-sides over main 0d83f9fb (번외 10·11 목록·사전·프로필 en/ja·Season 예고). Measured 15114 / 3996 in the e2e build (local matched CI verify-quick on 11-20), the plus 4.
   // 15,118 / 4,000 -> 15,118 / 4,006 on 2026-11-23: this chunk's size moves with the day's notes (hashed imports). Largest of 26 note days, plus Linux's 4 and the plus 4.
-  { pattern: /^locale-overlay-.*\.js$/, maxBytes: 15_118, maxGzip: 4_006 },
-  { pattern: /^rolldown-runtime-.*\.js$/, maxBytes: 726, maxGzip: 433 },
+  // 15,118 / 4,006 -> 15,306 / 4,039 on 2026-11-30, away-msgs-1130 over main 16cf8ff0: the two late/awayMessages.js files in the overlay's import map. Measured 15302 / 4031 in a Windows build, the plus 4 (the gzip plus Linux's 4 too).
+  // -> 15,319 / 4,046: away-msgs-1130 (#718, the return block reads the lines written for returns): CI verify-quick (73dcd5ed) measured 15,315 / 4,042, the plus 4.
+  { pattern: /^locale-overlay-.*\.js$/, maxBytes: 15_319, maxGzip: 4_046 },
+  // -> 783 / 452: bundle-1201 (#711 vite 8.4.0 pglite 0.6.0 axe 4.14.1, #712 lucide-react 1.81.0) over main c42f9c9a: CI verify-quick measured 779 / 448, the plus 4.
+  { pattern: /^rolldown-runtime-.*\.js$/, maxBytes: 783, maxGzip: 452 },
 ];
 
 /**
@@ -3129,13 +3176,27 @@ const FIRST_PAINT_IMAGE = "triggerlab-key-visual-960.webp";
 // -> 388,004 / 456,265 / 464,809 news-new-1130 (#723) over main d1d8a832: CI verify-quick measured 388,000 / 456,261 / 464,805, the plus 4. Date-dependent: index.html carries the day's 오늘의 1면 (static-shell.mjs), and with 81 articles 11-30 lands on a 250-byte title+summary instead of 231; the longest of all 81 is still an old one (293 bytes), so no day grows past what the 60 could reach.
 // -> 388,934 / 457,283 / 465,860 merging main e447ec5c+ into news-new-1130: pc-ux-1130's budget plus #723's own CI delta (ko +25, en +16, ja +18).
 // -> 390,739 / 459,202 / 467,829 pc-ui-1130b over main a55d764e: its own delta over pc-ux (ko +1,805, en +1,919, ja +1,969, within CI at 55fa506e) on #723's.
+// -> 390,974 / 459,372 / 468,104 news-i18n-wire (오늘의 1면 en/ja) over pc-ui-1130b 8f1b504a: its own Windows e2e-build delta over the same base built beside it (ko +235, en +170, ja +275: index.js +99 gzip, index.css +68, index.html and the critical CSS the rest). The translations themselves stay out of it.
 // -> g9f-hud over main a86d5bae: plus g9f's own Windows delta (ko +247, en +401, ja +408); CI re-measures (+4).
 // -> 392,593 / 461,352 / 470,025 merging main 327472b2 (#724 g9f-hud) into return-flow-1130: both sides' deltas over a86d5bae (return-flow ko +1,607 / en +1,749 / ja +1,788, g9f +247 / +401 / +408); CI re-measures (+4).
 // -> ko 392,598 / en 461,360 / ja 470,031: CI verify-quick (b05858a6, 7bdb78d5) measured 392,594 / 461,356 / 470,027, the plus 4.
 // -> en 461,365 / ja 470,035 merging main e4077465 (#728 date-fix-1201) into return-flow-1130: #725's budget plus #728's delta (en locale +5, ja +4 gzip); CI re-measures (+4).
 // -> 392,747 / 461,521 / 470,189: CI verify-quick (ab5de905, review fixes: the return counted once a tab, the reset clears its tally, stable return ids, the SR label) measured 392,743 / 461,517 / 470,185, the plus 4.
 // -> 392,770 / 461,546 / 470,232: front-1px over main 3f5c9a2f: CI verify-quick (0be30d0b) measured 392,766 / 461,542 / 470,228 (오늘의 1면's phone rule in the critical CSS), the plus 4.
-const FIRST_PAINT_BUDGETS = { ko: 392_770, en: 461_546, ja: 470_232 };
+// -> 392,839 / 461,619 / 470,294: bundle-1201 (#711 vite 8.4.0 pglite 0.6.0 axe 4.14.1, #712 lucide-react 1.81.0) over main c42f9c9a: CI verify-quick measured 392,835 / 461,615 / 470,290, the plus 4.
+// -> 392,781 / 461,606 / 470,289: away-msgs-1130 (#718, the return block reads the lines written for returns): CI verify-quick (73dcd5ed) measured +11 / +60 / +57 over #725's CI measure, on #727's measure, the plus 4; CI re-measures.
+// -> 392,850 / 461,679 / 470,351 merging main 93a047da (#718) into bundle-1201: main's budget plus the bundle's CI-measured delta over c42f9c9a (+69 / +73 / +62); CI re-measures (+4).
+// -> 393,005 / 461,716 / 470,507 merging main c42f9c9a (#725 #727 #728) into news-i18n-wire: main's budget plus news-i18n-wire's own delta (ko +235, en +170, ja +275; growth accepted by the user 2026-12-01); CI re-measures (+4).
+// -> 392,781 / 461,606 / 470,289: away-msgs-1130 (#718, the return block reads the lines written for returns): CI verify-quick (73dcd5ed) measured +11 / +60 / +57 over #725's CI measure, on #727's measure, the plus 4; CI re-measures.
+// -> 393,016 / 461,776 / 470,564 merging main 93a047da (#718) into news-i18n-wire: both sides' deltas over c42f9c9a (#718 +11 / +60 / +57, this branch +235 / +170 / +275); CI re-measures (+4).
+// -> ko 393,027 / en 461,805: CI verify-quick (f5203cde over main 93a047da) measured 393,023 / 461,801, the plus 4 (ja within).
+// -> 393,096 / 461,878 / 470,626 merging main 446a5f95 (#726) into bundle-1201: #726's CI measure plus the bundle's CI-measured delta over c42f9c9a (+69 / +73 / +62), the plus 4; CI re-measures.
+// -> 392,810 / 461,848 / 470,594: g9cd 1안 (the user's pick; 2안·3안 and the flag gone, desk two-column tally) over main c42f9c9a: CI verify-quick (0beda3ae) measured 392,806 / 461,844 / 470,590, the plus 4.
+// -> 392,821 / 461,908 / 470,651 merging main 93a047da (#718) into g9cd: g9cd's measure plus #718's +11 / +60 / +57; CI re-measures (+4).
+// -> 393,064 / 462,100 / 470,922 merging main 446a5f95 (#726) into g9cd: #726's budget plus g9cd's own delta over #718 (+37 / +295 / +358); CI re-measures (+4).
+// -> ko 393,076 / en 462,114: CI verify-quick (2bddcd9c, g9cd over main 446a5f95) measured 393,072 / 462,110, the plus 4 (ja within).
+// -> 393,141 / 462,183 / 470,984 merging main 2eb5a572 (#738) into g9cd: #738's budget plus g9cd's delta over #726 (+45 / +305 / +358); CI re-measures (+4).
+const FIRST_PAINT_BUDGETS = { ko: 393_141, en: 462_183, ja: 470_984 };
 const LOCALE_FIRST_PAINT = {
   en: [/^locale-overlay-.*\.js$/, /^locale-en-index-.*\.js$/],
   ja: [/^locale-overlay-.*\.js$/, /^locale-ja-index-.*\.js$/],
@@ -3361,9 +3422,11 @@ function checkBudget(file, budget) {
 // 첫 30분 자동 기록 (first-hour-1127, 2026-11-27): one more chunk name in the worker's list. Measured 12,939 / 4,599 in the e2e build, the plus 4.
 // -> gzip 4,608 (chunk hashes) gameplay-g8 (RULES_MARK 16: G52~G55) over main 9895395c: CI verify-quick measured 4,604, the plus 4.
 // pc-ui-1130b: measured 12,974 / 4,616 (the precache list names the new sheet's hash), the plus 4.
+// news-i18n-wire (오늘의 1면 en/ja) over pc-ui-1130b 8f1b504a: its own Windows e2e-build delta over the same base built beside it: +33 / +18, three more chunk names in the precache list.
 // -> 13,120 / 4,674 on 2026-11-30 (return-flow-1130 over PR B 8f1b504a: Windows e2e build; CI re-measures), the plus 4.
 // gzip -> 4,680: front-1px over main 3f5c9a2f: CI verify-quick (0be30d0b) measured 4,676, the plus 4.
-const WORKER_BUDGET = { maxBytes: 13_120, maxGzip: 4_680 };
+// -> 13,153 / 4,698 merging main c42f9c9a (#725 #727 #728) into news-i18n-wire: main's budget plus news-i18n-wire's own delta (+33 / +18); CI re-measures (+4).
+const WORKER_BUDGET = { maxBytes: 13_153, maxGzip: 4_698 };
 try {
   const worker = readFileSync(path.join(distDir, "sw.js"));
   const gzipBytes = gzipSync(worker).length;

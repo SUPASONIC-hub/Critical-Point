@@ -1,6 +1,6 @@
 # Critical Point Work Status
 
-Last updated: 2026-11-27 (after #704 RULES_MARK 15 (G48 G49) at `38a729f0`, bundle #703 at `130acf1e` (#700 first-hour in-game record with migration `first_hour_runs`, #702, #701 RULES_MARK 14 (G50 G51)), #699 the Galaxy A32 hold fix, the E1h layout sweep, #697; before that #696 RULES_MARK 13 (G44 G47 G45) with marks 12~13 docs and the note `late-choices-count`, #695 RULES_MARK 12 (G46), #694, #693 docs for marks 8~11, #683 RULES_MARK 11 (G38 G39), #691, #690 CI budgets, #689; before that 2026-11-26 at `7449dcaa`, after #688 (#687 #686 G43 #684 RULES_MARK 10), #685 makers' notice, #682, #681, #680, #679, #678, #673 gameplay round 4 B (G31 G33 G34, migration); before that 2026-11-25 at `aa53c792`, after #671 no ops mode, #670 and #667 every written note out now, #669 side cases 10 and 11 open now, #668 bundle R (#582 #590 #586 #640 #646 #655 #648) with the ranking wipe and RULES_MARK 7, #674 the wipe time, #662 RULES_MARK 8, #672 G37 story-mode ending gates and #660 unused exports; before that 2026-11-24 at `d418828d`, after #664 the quarter-Monday calendar window and #665 the BUST display hotfix; before that 2026-11-23, the state of `main` at `981a2404`, after #635 G5's other acts, G8~G17 and RULES_MARK 6, with #637 the outside guide; #650 (#647 #649 #653) page dates, notes 18 and 20 and text contrast; #642 (#654) the first Season's two side cases, locked until 2026-12-14; #656 (#651 #652) dependencies; #657 day-varying bundle budgets; #659 (#661) dates and bylines on every content page and the note retry; before that 2026-11-20 at `78be3bd4`, after #641 background boxes on the 55 Korean case pages, #645 the 11-20 cleanup, #643 six notes and the November log draft, #644 the gauge-row hotfix, #639 the world-news paper; before that 2026-11-20 at `0d83f9fb`, after #628 bundle 11-20 (G1~G7, N26, RULES_MARK 5), #633, #634, #636 the rule-chip hotfix, #632 the home reading list and notes, #638 fifteen notes; before that 2026-11-17 at `705a809f`, after #553 dev tooling and #580 bundle 11-16b (#572 #571 #563 #559 #560 #564 #568 #567 #570 #569 #565 #574 #573 #575 #576 #578): decision T sheet, ops-mode calendar, the weekly rules page, calendar 2027-W17~W26, stake clock read aloud, share links in the player's language, page heroes, side case 8, board report queue, README showcase, UI quick wins, finish count, link preview pictures per language, the GAUGE logo; before that 2026-11-16 at `60dc8551`, after #566 (#557 #558 #562 #561) board admin tool, market shock result line, case-writing chapter 18, event-week doc test; #551 crisis edge alert, #555 (#550 #552) two weekly rules in the catalogue only, #556 the hall of fame threshold line; before that 2026-11-13 at `bd2bd589`, after #535 #537 #547 (#534 #538 #540 #541 #542 #543 #544 #545 #546) #539 #548 #549; before that 2026-11-11 at `5202715`, after #503 #426 #504 (#350 #301 #501) #477 #314 #317 #321 #333 #509 (#505 #506 #507 #508) #512 (#510 #511); before that 2026-11-10, after #492 #493 #495 #491 #496 #497 #498 #499 #500 #484; before that 2026-11-09, after #476 360px five card hand, #481 studio names and the makers as we, #478 content pages (177 plain pages), #485 about page accuracy, #488 bundle 1109b (#482 #483 #487), #489 page accessibility and #490 judgment tool bot line).
+Last updated: 2026-12-01 (after #719 PC layout fixes from the weekend PC test, #721 오늘의 1면 block with message bubbles and 받은 메시지, #725 the returning-player flow; before that 2026-11-27 at `9895395c`, after #706 the first-hour question on top, #705, E1h at 55 of 55 cases, #704 RULES_MARK 15 (G48 G49) at `38a729f0`, bundle #703 at `130acf1e` (#700 first-hour in-game record with migration `first_hour_runs`, #702, #701 RULES_MARK 14 (G50 G51)), #699 the Galaxy A32 hold fix, the E1h layout sweep, #697; before that #696 RULES_MARK 13 (G44 G47 G45) with marks 12~13 docs and the note `late-choices-count`, #695 RULES_MARK 12 (G46), #694, #693 docs for marks 8~11, #683 RULES_MARK 11 (G38 G39), #691, #690 CI budgets, #689; before that 2026-11-26 at `7449dcaa`, after #688 (#687 #686 G43 #684 RULES_MARK 10), #685 makers' notice, #682, #681, #680, #679, #678, #673 gameplay round 4 B (G31 G33 G34, migration); before that 2026-11-25 at `aa53c792`, after #671 no ops mode, #670 and #667 every written note out now, #669 side cases 10 and 11 open now, #668 bundle R (#582 #590 #586 #640 #646 #655 #648) with the ranking wipe and RULES_MARK 7, #674 the wipe time, #662 RULES_MARK 8, #672 G37 story-mode ending gates and #660 unused exports; before that 2026-11-24 at `d418828d`, after #664 the quarter-Monday calendar window and #665 the BUST display hotfix; before that 2026-11-23, the state of `main` at `981a2404`, after #635 G5's other acts, G8~G17 and RULES_MARK 6, with #637 the outside guide; #650 (#647 #649 #653) page dates, notes 18 and 20 and text contrast; #642 (#654) the first Season's two side cases, locked until 2026-12-14; #656 (#651 #652) dependencies; #657 day-varying bundle budgets; #659 (#661) dates and bylines on every content page and the note retry; before that 2026-11-20 at `78be3bd4`, after #641 background boxes on the 55 Korean case pages, #645 the 11-20 cleanup, #643 six notes and the November log draft, #644 the gauge-row hotfix, #639 the world-news paper; before that 2026-11-20 at `0d83f9fb`, after #628 bundle 11-20 (G1~G7, N26, RULES_MARK 5), #633, #634, #636 the rule-chip hotfix, #632 the home reading list and notes, #638 fifteen notes; before that 2026-11-17 at `705a809f`, after #553 dev tooling and #580 bundle 11-16b (#572 #571 #563 #559 #560 #564 #568 #567 #570 #569 #565 #574 #573 #575 #576 #578): decision T sheet, ops-mode calendar, the weekly rules page, calendar 2027-W17~W26, stake clock read aloud, share links in the player's language, page heroes, side case 8, board report queue, README showcase, UI quick wins, finish count, link preview pictures per language, the GAUGE logo; before that 2026-11-16 at `60dc8551`, after #566 (#557 #558 #562 #561) board admin tool, market shock result line, case-writing chapter 18, event-week doc test; #551 crisis edge alert, #555 (#550 #552) two weekly rules in the catalogue only, #556 the hall of fame threshold line; before that 2026-11-13 at `bd2bd589`, after #535 #537 #547 (#534 #538 #540 #541 #542 #543 #544 #545 #546) #539 #548 #549; before that 2026-11-11 at `5202715`, after #503 #426 #504 (#350 #301 #501) #477 #314 #317 #321 #333 #509 (#505 #506 #507 #508) #512 (#510 #511); before that 2026-11-10, after #492 #493 #495 #491 #496 #497 #498 #499 #500 #484; before that 2026-11-09, after #476 360px five card hand, #481 studio names and the makers as we, #478 content pages (177 plain pages), #485 about page accuracy, #488 bundle 1109b (#482 #483 #487), #489 page accessibility and #490 judgment tool bot line).
 
 This file holds what is true now: the shape of the project, the rules a change
 has to keep, and the commands that prove it. What changed and why is in `git
@@ -1079,7 +1079,49 @@ Still open, on purpose:
   the judge-skill collapse assertion is a paired measure (the same season
   played blind and listening) at 18%p for mark 14 (money pair 37.5%p; 40%p
   comes with G48 at mark 15). Rows marked 13 or less recheck as
-  `before14`. This docs PR adds mark 14 to README and records the afternoon.
+  `before14`. #705 (`93dfbed8`, 18:05) adds mark 14 to README and records
+  the afternoon. #706 (`9895395c`, 18:41) moves the first-hour question
+  「다음에 또 켤 것 같나요?」 to the top of 프롤로그 01's result screen, just
+  under the button row, where the user first asked for it (#700 had it
+  under the act progress line for the result screen's line budget). The
+  E1h sweep's missing case 22, measured on its own, shows no overflow, so
+  E1h now reads no hand overflow and no horizontal overflow in all 55
+  cases.
+- 2026-11-28~29 (KST), the weekend PC test: the user played from the
+  prologue in a desktop browser and found six things the phone-width
+  sweeps did not: the intro's side-case buttons ran off the screen, 오늘의
+  1면 was easy to miss, the gap above 「다음 판」 changed from screen to
+  screen, a messenger line did not say clearly who sent it and could not be
+  read again once gone, the KD은행 account box moved between screens, and
+  the case-end screen's boxes had uneven widths on a PC. The note
+  「넘침 0의 뜻」 (#707) records the lesson: a zero-overflow sweep speaks
+  only for what it measured.
+- 2026-11-30 (KST): #719 (`d1d8a832`, 15:42) PC layout fixes from
+  the weekend test: the intro's side-case buttons wrap inside the screen
+  with no scroll; the gap above 「다음 판」 is the same on every screen; the
+  KD은행 account box sits in the same grid cell; the case-end screen lays
+  its sections out as a grid on a PC, while a phone still swipes between
+  them. #721 (`a86d5bae`, 18:27) 오늘의 1면 moves near the
+  top of the intro as a newspaper-style block; messenger and mail lines
+  during a hand become speech-bubble toasts with the sender's portrait (an
+  institution icon for mail), and an icon at the top opens 받은 메시지, the
+  list of who sent what, with an unread badge, stored on the device. #725
+  (`3f5c9a2f`, 12-01 11:53) the returning-player flow (user 「전부 1」):
+  after 30+ minutes since the last play, or on a new KST date, the game
+  opens on the intro instead of the table; a reload within 30 minutes
+  resumes directly (replay, recovery and the error-report wait are
+  unchanged). The intro's top is the 이어하기 card (where, how long ago,
+  `Enter`), then a front-page article tied to the current case (dated
+  rotation for cases without one and for side cases), then a message
+  summary (unread count, last two bubbles); 「지난번 이후」 is folded into
+  it. The table's clock is paused while the intro is open, as on 저장하고
+  나가기. On return, one or two messages from the current case's people
+  are added unread (#718: two lines written for returns, per case, ko/en/ja). A first-time visitor's flow is
+  unchanged. The funnel counts on the device the intro a return opened, the
+  이어하기 press with its milliseconds, and the message list opened, and
+  sends them with the next case row (`summary.returnFlow`, not GA4;
+  `docs/analytics.md`). This
+  docs PR records 11-27 evening to 11-30.
 - Side cases in the story (2026-11-18, 「현재 준비된 번외 스토리 전부
   공개해줘. 스토리 흐름 순서에 맞게 곳곳에.」): the written side cases
   (nine then, eleven since 11-25) no longer wait for a closed finale. Each entry of `SIDE_CASES`

@@ -457,7 +457,8 @@ const fileBudgets = {
   // 854 / 16681 -> 922 / 17736 on 2026-11-13, n1-act-card, measured: N1's 중간 결산 on the act card (ActTally.jsx) -- its rows, the share buttons and the tallied card's layout.
   // 922 / 17736 -> 925 / 17772 on 2026-11-16, ui-quickwins, measured: hairline panels and the callouts' amber bar for the white ring, the drop shadows and the amber fill.
   // 925 / 17772 -> 938 / 17852 on 2026-11-30, pc-ux-1130, measured 934 / 17848 +4: a page with an ask (case08, case44) undocks its footer on a desk.
-  "briefing.css": { lines: 938, bytes: 17852 },
+  // 938 / 17852 -> 954 / 18146 on 2026-12-01, g9cd, measured 950 / 18142 +4: 9-c·9-d's collapse line in the heat colour (the user's 1안), and on a desk the tallied act card wider with its rows two by two (계속 back above a 1280x800 fold).
+  "briefing.css": { lines: 954, bytes: 18146 },
   // 270 / 5754 -> 330 / 7100 on 2026-10-06, measured 328 / 7068: the
   // developer's overlay came here from the foot of play.css.
   // 330 / 7100 -> 324 / 6702 on 2026-10-13: comments no longer counted
@@ -576,8 +577,11 @@ const fileBudgets = {
   // 97 / 1885 -> 114 / 2274 on 2026-11-20 (world-news): 오늘의 1면 beside the notes, sharing their rules. Measured.
   // 114 / 2274 -> 250 / 5230 on 2026-11-30 (pc-ui-1130b, PC 브라우저 테스트 2): 오늘의 1면 moved to the top of the
   // start screen as a paper's front (.today-front); the old 1면 rules stay for the static page's copy. Measured.
+  // 250 / 5230 -> 264 / 5603 on 2026-11-30 (news-i18n-wire): an English or Japanese paper's name on one line and
+  // the small 「Korean original」 link after the summary (.today-front-original, .home-reading-original). Measured.
   // 250 / 5230 -> 251 / 5275 on 2026-12-01 (front-1px): .today-front's phone basis minus both gutters, and min-width 0. CI measured.
-  "home-reading.css": { lines: 251, bytes: 5275 },
+  // -> 265 / 5648 merging main c42f9c9a (#727) into news-i18n-wire: both rules. Measured.
+  "home-reading.css": { lines: 265, bytes: 5648 },
   // New on 2026-11-30 (pc-ui-1130b, PC 브라우저 테스트 4): the table's messenger bubble (EdgeNotice.jsx, its
   // inline style moved here) and the header's 받은 메시지 list (MessageInbox.jsx). Measured 131 / 2682.
   // 131 / 2682 -> 211 / 4248 on 2026-11-30 (return-flow-1130, 재방문 Q4): the return block's message summary,
