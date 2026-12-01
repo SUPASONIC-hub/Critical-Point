@@ -1,13 +1,15 @@
 import { formatNumber } from "./gameConstants.js";
 import { ACT_TALLY_CASES } from "./gauntlet/actCardCopy.js";
-import { caseDisplayCode } from "./gameCases.js";
+import { CASE_SEQUENCE, caseDisplayCode } from "./gameCases.js";
 import { getEndingVariant, getSeasonLogic, getSeasonStrain } from "./gameLogic.js";
 import { getJudgementHabit, habitCardLine } from "./judgementHabit.js";
 import { nearestEnding } from "./nearestEnding.js";
 import { easyResourceLabels, subjectParticle } from "./playerLanguage.js";
 import { buildResultCardModel } from "./resultCardModel.js";
 import { shareAddress } from "./shareLink.js";
-import { readClosedCases } from "./seasonStanding.js";
+import { cutPerCase, getSeasonStanding, readClosedCases, SEASON_STANDING_NEAR } from "./seasonStanding.js";
+import { countCovers, PAY_MOST } from "./gauntlet/settlementPay.js";
+import { isMarkNineOn } from "./gauntlet/nextTableRules.js";
 import actTallyCopy from "./copy/actTally.js";
 import reportLinesCopy from "./copy/reportLines.js";
 import seasonEndCopy from "./copy/seasonEnd.js";
@@ -78,6 +80,102 @@ export function describeNearLine(nearest) {
 }
 
 /**
+ * 게임성 9차 9-c·9-d (12-01, the user's (1)s): the act cards of 사건 19 and 37
+ * carry one more line, display only. A season whose harm a case stands at
+ * SEASON_STANDING_NEAR (0.8) or more of the collapse line reads how far it is
+ * from it and what the cases left may take (9-c); any other reads the nearest
+ * ending's gaps as a pace over the cases left (9-d). The cases are the main
+ * story's (CASE_SEQUENCE, 55): a side story is never counted (user, 12-01).
+ */
+export const STANDING_LINE_CASES = Object.freeze(["case19", "case37"]);
+const SEASON_CASES = CASE_SEQUENCE.length;
+
+/** What the cases left may take a case and stay under the line: cut to a tenth, never rounded up. */
+export function collapseAllowance(harmTotal, gate, left) {
+  if (left <= 0) return null;
+  return Math.floor(((gate * SEASON_CASES - (Number(harmTotal) || 0)) * 10) / left) / 10;
+}
+
+/** 9-c: the collapse line as the act card reads it, or null under SEASON_STANDING_NEAR. */
+export function readCollapseLine(caseResults = {}, { story = false } = {}) {
+  const standing = getSeasonStanding({ caseResults });
+  const { harm } = standing;
+  const share = harm.gate > 0 ? harm.perCase / harm.gate : 0;
+  if (share < SEASON_STANDING_NEAR - 1e-9) return null;
+  const left = Math.max(0, SEASON_CASES - standing.casesClosed);
+  const allow = collapseAllowance(harm.total, harm.gate, left);
+  const covers = story || !isMarkNineOn() ? null : Math.max(0, PAY_MOST - countCovers(caseResults));
+  return { share, perCase: cutPerCase(harm.total, Math.max(1, standing.casesCounted)), gate: harm.gate, over: harm.level === "over", left, allow, covers };
+}
+
+const RESOURCE_GAPS = new Set(["trust", "legitimacy", "capital", "trustOver", "coldGap", "pactGap"]);
+/**
+ * 9-d: the nearest ending's gaps as a pace. A mean short by `value` over the
+ * season is `value` × 55 ÷ the cases left more a case from here on; a count
+ * (records, reframed routes) is the rate the gap asks for carried to the
+ * season's end. Both near enough to say 「약」: the means pass the softer
+ * curve and the 유지비 first. Null with no gap or no case left.
+ */
+export function readPace(nearest, { casesClosed = 0, casesCounted = casesClosed, clues = 0, reframes = 0 } = {}) {
+  const left = SEASON_CASES - casesClosed;
+  if (!nearest?.gaps?.length || nearest.burn || left <= 0) return null;
+  const items = nearest.gaps.map(({ key, value }) => {
+    if (RESOURCE_GAPS.has(key)) return { key, value, pace: Math.max(1, Math.ceil((value * SEASON_CASES) / left)) };
+    const have = key === "clues" ? clues : key === "reframes" ? reframes : null;
+    if (have === null) return null;
+    const rate = (have + value) / Math.max(1, casesCounted);
+    return { key, value, count: Math.max(value, Math.ceil(rate * SEASON_CASES) - have) };
+  }).filter(Boolean);
+  return items.length ? { id: nearest.id, label: nearest.label, left, items } : null;
+}
+
+/** The pace's items in the card's words. */
+export function describePaceItems(pace) {
+  const { trust, legitimacy } = easyResourceLabels;
+  const words = actTallyCopy.pace.items;
+  return pace.items.map(({ key, pace: step, count }) => fill(words[key], {
+    pace: step,
+    count,
+    label: easyResourceLabels[key === "trustOver" ? "trust" : key] ?? "",
+    trust,
+    legitimacy,
+  })).join(" · ");
+}
+
+/**
+ * The line as the card prints it: `kind` "collapse" or "pace", `level` (the
+ * collapse line's "near" or "over"), a title, the short part in bold and the
+ * sentence under it. Null when neither reads.
+ */
+export function buildStandingLine(caseId, season = {}, nearest = null, input = {}) {
+  if (!STANDING_LINE_CASES.includes(caseId)) return null;
+  const caseResults = season?.caseResults ?? {};
+  const collapse = readCollapseLine(caseResults, { story: season?.dynamics?.story === true });
+  const copy = actTallyCopy;
+  if (collapse) {
+    const covers = collapse.covers === null ? "" : fill(copy.collapse.covers, { n: collapse.covers });
+    const words = collapse.allow === null || collapse.allow < 0 ? copy.collapse.shut : collapse.over ? copy.collapse.over : copy.collapse.under;
+    return {
+      kind: "collapse",
+      level: collapse.over ? "over" : "near",
+      title: copy.collapse.title,
+      short: fill(copy.collapse.short, { perCase: collapse.perCase.toFixed(1), gate: collapse.gate, harmLabel: easyResourceLabels.humanCost }),
+      sentence: fill(words, { left: collapse.left, allow: collapse.allow === null ? "" : Math.max(0, collapse.allow).toFixed(1) }) + covers,
+    };
+  }
+  const closed = readClosedCases(caseResults).length;
+  const pace = readPace(nearest, { casesClosed: closed, casesCounted: Number(input.casesPlayed) || closed, clues: input.discoveredClues?.length ?? 0, reframes: Number(input.seasonReframeRoutes) || 0 });
+  if (!pace) return null;
+  return {
+    kind: "pace",
+    level: null,
+    title: copy.pace.title,
+    short: pace.label,
+    sentence: fill(copy.pace.lead, { left: pace.left, items: describePaceItems(pace) }),
+  };
+}
+
+/**
  * The tally as data, or null for an act card that carries none or a season
  * with no closed case. `season` is the stored run: its case summaries, the
  * clues found, the log and the standing.
@@ -118,6 +216,7 @@ export function buildActTallyModel(caseId, season = {}) {
     endingLabel: ending.label,
     failure: ending.failure === true,
     nearLine: nearest?.burn ? "" : describeNearLine(nearest),
+    standingLine: buildStandingLine(caseId, season, nearest?.burn ? null : nearest, input),
     logicHold: getSeasonLogic(caseResults).logicHold,
     caseResults,
   };
