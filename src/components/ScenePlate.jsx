@@ -2,7 +2,7 @@ import { memo } from "react";
 import { createPlateRandom, getScenePlate } from "../scenePlate.js";
 import { placePlateSound } from "../plateStory.js";
 import { SCREEN_MOTIFS, paintAir } from "./plate/air.jsx";
-import { paintFx } from "./plate/fx.jsx";
+import { paintAftermath, paintFx, placeAftermath } from "./plate/fx.jsx";
 import { MOTIF_PAINTERS } from "./plate/motifs/index.jsx";
 import { collectCast } from "./plate/primitives.jsx";
 
@@ -38,7 +38,7 @@ import { collectCast } from "./plate/primitives.jsx";
  * And a case's result prints the case's last room in the light of how the case
  * closed (`variant="result"`, `outcome` good, mixed or bad).
  */
-function ScenePlateDrawing({ node, nodeId, variant = "panel", sound = "", soundKind = "", outcome = "" }) {
+function ScenePlateDrawing({ node, nodeId, variant = "panel", sound = "", soundKind = "", outcome = "", aftermath = null }) {
   const plate = getScenePlate(node, nodeId);
   const random = createPlateRandom(plate.seed);
   // The air gets its own generator, so adding motes never moves a window the
@@ -52,7 +52,11 @@ function ScenePlateDrawing({ node, nodeId, variant = "panel", sound = "", soundK
   const screens = SCREEN_MOTIFS.has(plate.motif);
   const heat = plate.accent === "heat";
   const [room, cast] = collectCast(() => draw(random, accent, `url(#${id}-halo)`));
-  const spot = sound ? placePlateSound({ kind: soundKind, label: sound, motif: plate.motif, ...cast, place: node.place, clock: node.clock }) : null;
+  // 10-d: the last table's prop, on the floor where no one stands; a BUST's sound comes from it.
+  // The cut over the verdict has no caption to keep clear of.
+  const prop = aftermath ? placeAftermath(cast.figures) : null;
+  const caption = variant === "cut" ? {} : { place: node.place, clock: node.clock };
+  const spot = sound ? placePlateSound({ kind: soundKind, label: sound, motif: plate.motif, ...cast, ...caption, from: aftermath === "bust" ? prop.box : null }) : null;
   const className = [
     "gx-plate",
     `gx-plate-${variant}`,
@@ -65,6 +69,7 @@ function ScenePlateDrawing({ node, nodeId, variant = "panel", sound = "", soundK
     plate.snow ? "gx-plate-winter" : "",
     plate.mood !== "none" ? `gx-plate-mood-${plate.mood}` : "",
     outcome ? `gx-plate-outcome-${outcome}` : "",
+    aftermath ? `gx-plate-after-${aftermath}` : "",
   ]
     .filter(Boolean)
     .join(" ");
@@ -174,6 +179,7 @@ function ScenePlateDrawing({ node, nodeId, variant = "panel", sound = "", soundK
           </g>
         )}
         {room}
+        {prop && paintAftermath(aftermath, prop)}
         {paintAir(air, plate)}
         {screens && (
           <>
@@ -227,5 +233,6 @@ export const ScenePlate = memo(
     && previous.variant === next.variant
     && previous.sound === next.sound
     && previous.soundKind === next.soundKind
-    && previous.outcome === next.outcome,
+    && previous.outcome === next.outcome
+    && previous.aftermath === next.aftermath,
 );

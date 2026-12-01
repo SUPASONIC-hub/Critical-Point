@@ -1949,6 +1949,46 @@
   animation: gx-break 0.9s steps(1);
 }
 
+/* 10-d 2안·3안: one cut of the room over the verdict, a straight comic panel
+   above the word. It lives exactly as long as the slam does; with motion
+   reduced it simply appears. Its sound is set here in full, since every rule
+   above for the slam's own strong would otherwise reach it. */
+.gx-slam-cut {
+  position: relative;
+  width: min(84vw, 420px);
+  margin: 0;
+  container-type: inline-size;
+  background: var(--ledger-paper-a92);
+  border: 3px solid var(--ledger-ink);
+  box-shadow: 6px 6px 0 var(--ledger-ink);
+  animation: gx-cut-in 0.2s var(--ui-ease-out) both;
+}
+
+.gx-slam-cut > .gx-plate {
+  width: 100%;
+  height: auto;
+  aspect-ratio: 320 / 132;
+}
+
+.gx-slam .gx-slam-cut .gx-sfx {
+  display: block;
+  padding: 0;
+  color: var(--c-gx-heat);
+  background: none;
+  border: 0;
+  font: italic 900 calc(var(--sfx-em) * 100cqw / 320) / 1 var(--font-sans);
+  letter-spacing: -0.04em;
+  transform: translate(-50%, -50%) rotate(-9deg);
+  animation: none;
+}
+
+@keyframes gx-cut-in {
+  from {
+    opacity: 0;
+    transform: scale(1.05);
+  }
+}
+
 .gx-slam-cashed strong {
   color: var(--c-acid);
   animation: gx-cash-pop 0.5s var(--ui-ease-out) both;

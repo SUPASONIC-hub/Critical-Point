@@ -244,6 +244,12 @@
   font-weight: 800;
 }
 
+/* 10-d: the last table's prop, stamped in the caption -- on a phone only, where
+   the room is drawn faint behind the title. A wide panel draws it in the room. */
+.gx-after-stamp {
+  display: none;
+}
+
 /* The sound is lettered where it comes from (2026-11-02, D): ScenePlate.jsx
    places its centre in the drawing's own 320x132 units (`--sfx-x`, `--sfx-y`)
    and its size (`--sfx-em`), and these turn the units into the panel's. The
@@ -752,6 +758,40 @@
     inset: auto;
     max-width: none;
     transform: none;
+  }
+
+  .gx-caption-place.has-after {
+    padding-right: 92px;
+  }
+
+  .gx-after-stamp {
+    position: absolute;
+    top: 50%;
+    right: 8px;
+    display: block;
+    width: 72px;
+    height: 50px;
+    transform: translateY(-50%);
+  }
+
+  .gx-after-stamp svg {
+    width: 100%;
+    height: 100%;
+    border: 2px solid var(--ledger-ink);
+  }
+
+  .gx-after-stamp b {
+    position: absolute;
+    top: -9px;
+    left: -14px;
+    color: var(--c-gx-heat);
+    font: italic 900 1.125rem / 1 var(--font-sans);
+    letter-spacing: -0.04em;
+    text-shadow:
+      2px 2px 0 var(--c-black),
+      -1px -1px 0 var(--c-black),
+      1px -1px 0 var(--c-black),
+      -1px 1px 0 var(--c-black);
   }
 
   /* A face a reader can recognise, and a name that reads as one. */

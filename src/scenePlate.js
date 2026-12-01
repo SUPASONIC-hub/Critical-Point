@@ -375,3 +375,33 @@ export function getScenePlate(node = {}, nodeId = "") {
     moon: night && SKY_MOTIFS.has(motif) && readSeason(clock, "moon"),
   };
 }
+
+/** 10-d: a cash at this pot multiplier or more is a 큰 확정, the one a picture keeps. */
+export const BIG_CASH_MULTIPLIER = 32;
+
+/**
+ * 10-d design comparison (temporary, removed when one is picked): which of the
+ * three ways the last table stays in the picture, from `?plate=g10d0|1|2|3`.
+ * 1 (the default): the next scene's picture carries one prop -- papers on the
+ * floor after a BUST, a lamp left on after a cash at ×32 or more -- and a BUST's
+ * sound beside the papers. 2: nothing carries over; the moment itself gets one
+ * cut of the room over the verdict, on every BUST and every ×32 cash. 3: 1, and
+ * the cut only on a ×32 cash and on a second BUST in a row. 0: as before.
+ */
+export function readPlateOption(search = globalThis.location?.search ?? "") {
+  const option = /^g10d([0-3])$/.exec(new URLSearchParams(search).get("plate") ?? "")?.[1];
+  return option === undefined ? 1 : Number(option);
+}
+
+/** The prop the next scene's picture carries, under `option`: the last table's mark, or none. */
+export function getCarriedMark(option, lastMark = null) {
+  return option === 1 || option === 3 ? (lastMark ?? null) : null;
+}
+
+/** The cut over the verdict, under `option`: "bust", "big" or null. */
+export function getSlamCut(option, { busted = false, multiplier = 0, lastMark = null } = {}) {
+  const big = !busted && Number(multiplier) >= BIG_CASH_MULTIPLIER;
+  if (option === 2) return busted ? "bust" : big ? "big" : null;
+  if (option === 3) return busted && lastMark === "bust" ? "bust" : big ? "big" : null;
+  return null;
+}

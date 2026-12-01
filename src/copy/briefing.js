@@ -12,6 +12,8 @@ const briefingCopy = {
   // The panel's sound: drawn by position from the scene id (`pickSfx`).
   sfxCalm: ["째깍", "두근", "지이잉", "툭", "스윽", "딸깍"],
   sfxBroken: ["쾅!", "쩌억!", "콰직!"],
+  // 10-d: the sound a BUST leaves on the next scene, lettered beside the papers it dropped.
+  afterBust: "툭",
   timer: {
     label: "읽는 시간 멈춤",
     held: "멈춤 · 누르면 다시 흐른다",
