@@ -180,6 +180,8 @@ const introCopy = {
     frontAll: "세계관 신문 전체 보기",
     // The article's date is the story's (1997~2026), not today's: said so on the dateline.
     frontDated: "작중 날짜",
+    // An English or Japanese page links the Korean article page as the original (src/news/newsLocale.js); unused in Korean.
+    frontOriginal: "한국어 원문",
   },
   legal: { about: "게임 소개", faq: "자주 묻는 질문", contact: "문의", privacy: "개인정보처리방침", terms: "이용약관" },
   opening: {
