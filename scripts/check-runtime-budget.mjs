@@ -191,8 +191,9 @@ const BUDGETS = {
   // 111 -> 100 on 2026-09-27: ratcheted to what it measures (98).
   // 100 -> 101 on 2026-10-25 (E-11 framework, draft), measured: the stage
   // re-exported for the side screen, which plays its table from this chunk.
+  // 101 -> 102 on 2026-12-01 (g9b-final, 9-b 3안, measured): the finale's preview handed to the stage.
   "src/screens/PlayScreen.jsx": {
-    lines: 101,
+    lines: 102,
     longestLine: 170,
     importedNames: 4,
     hooks: {},
@@ -273,8 +274,9 @@ const BUDGETS = {
   // and flag on the heat bar, the charge's tick on LOCK's bar and the pulse's line, read at once
   // (nextThreshold.js readThresholds, none on a story's auto-cashed table) and drawn through one
   // namespace import (NextThreshold.jsx).
+  // 903 -> 904 on 2026-12-01 (g9b-final, 9-b 3안, measured): the finale's preview passed to the hand.
   "src/gauntlet/GauntletStage.jsx": {
-    lines: 903,
+    lines: 904,
     longestLine: 250,
     importedNames: 82,
     hooks: {},
