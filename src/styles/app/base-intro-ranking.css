@@ -3098,8 +3098,9 @@ body {
   .intro-hero-art {
     height: 82svh;
   }
+  /* The sunset and the two on the roof, not the empty sky above them (12-01). */
   .intro-visual img {
-    object-position: 64% 30%;
+    object-position: 70% 62%;
   }
   .intro-hero-art::after {
     background:
