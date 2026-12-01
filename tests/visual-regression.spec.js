@@ -443,6 +443,29 @@ for (const viewport of [
   }
 }
 
+// 오늘의 1면 (.today-front) flows under the start row on a phone with a gutter on
+// each side. A 100% flex basis plus those margins put it at 33..413 on a
+// 412x839 phone (2026-11-30): a pixel past the edge and no right gutter, which
+// the overflow check above missed because the stage clips it.
+for (const viewport of [
+  { width: 412, height: 839 },
+  { width: 390, height: 844 },
+  { width: 360, height: 740 },
+]) {
+  test(`today's front page keeps equal gutters at ${viewport.width}x${viewport.height}`, { tag: "@prod" }, async ({ page }) => {
+    await page.setViewportSize(viewport);
+    await page.goto("/");
+    const front = page.locator(".today-front");
+    await expect(front).toBeVisible();
+    const box = await front.boundingBox();
+    const left = box?.x ?? -1;
+    const right = viewport.width - ((box?.x ?? 0) + (box?.width ?? Number.POSITIVE_INFINITY));
+    expect(left).toBeGreaterThan(0);
+    expect(right).toBeGreaterThan(0);
+    expect(Math.abs(left - right), `left gutter ${left}, right gutter ${right}`).toBeLessThanOrEqual(1);
+  });
+}
+
 // Budget, not a measurement: ratchet it down, never up. The intro was 6,687px on
 // a 390x844 screen -- 7.9 viewports -- against 3,953px for the play screen it was
 // supposed to be the door to.

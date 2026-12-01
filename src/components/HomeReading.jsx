@@ -10,19 +10,23 @@ import { NEWS_INDEX_PATH, NEWS_PAPER, NEWS_PAPER_LINE } from "../news/newsPaper.
  * the first paint, and the article is drawn once, in its language. A chunk
  * that fails leaves the paper's link.
  */
-function useTodayFront(language) {
+function useTodayFront(language, caseId) {
   const [front, setFront] = useState(null);
   useEffect(() => {
     let live = true;
     // Each module's one export is read inside its own `then`, so the bundler keeps only what is used.
-    Promise.all([import("../news/newsIndex.js").then((news) => news.todayFrontPage()), import("../news/newsLocale.js").then((locale) => locale.frontPageIn)])
-      .then(([article, frontPageIn]) => frontPageIn(article, language))
+    // With a run under way, the article of the case in play (재방문 Q3, `frontPageForCase`).
+    Promise.all([
+      import("../news/newsIndex.js").then((news) => (caseId ? news.frontPageForCase(caseId) : news.todayFrontPage())),
+      import("../news/newsLocale.js").then((locale) => locale.frontPageIn),
+    ])
+      .then(([article, frontPageIn]) => frontPageIn(article, language).then((page) => page && { ...page, caseId: article?.caseId ?? null }))
       .then((page) => live && setFront(page))
       .catch(() => {});
     return () => {
       live = false;
     };
-  }, [language]);
+  }, [language, caseId]);
   return front;
 }
 
@@ -42,8 +46,8 @@ function useTodayFront(language) {
  * `lang`) and links the Korean article as the original. Without the words
  * (Korean, or a chunk that failed) the article is Korean, `lang="ko"`.
  */
-export function TodayFront({ copy, language }) {
-  const front = useTodayFront(language);
+export function TodayFront({ copy, language, caseId = null }) {
+  const front = useTodayFront(language, caseId);
   const paperLang = front?.lang ?? "ko";
   return (
     <section className="today-front" aria-labelledby="today-front-title" data-testid="today-front">
@@ -55,7 +59,7 @@ export function TodayFront({ copy, language }) {
         <p lang="ko">{NEWS_PAPER_LINE}</p>
       </header>
       {front ? (
-        <article className="today-front-story" lang={front.lang} data-testid="today-front-story">
+        <article className="today-front-story" lang={front.lang} data-testid="today-front-story" data-case={front.caseId ?? undefined}>
           <p className="today-front-dateline">
             <span>{front.section}</span>
             <span>

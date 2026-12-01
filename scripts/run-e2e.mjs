@@ -117,6 +117,7 @@ const DEFAULT_SPECS = [
   "tests/pc-ux.spec.js",
   "tests/recovery.spec.js",
   "tests/result-card.spec.js",
+  "tests/return-flow.spec.js",
   "tests/save-integrity.spec.js",
   "tests/save-resume.spec.js",
   "tests/save-unavailable-language.spec.js",
@@ -126,6 +127,7 @@ const DEFAULT_SPECS = [
   "tests/season-telemetry.spec.js",
   "tests/side-case.spec.js",
   "tests/table-keys.spec.js",
+  "tests/threshold-flag.spec.js",
   "tests/visual-regression.spec.js",
   "tests/weekly-rule.spec.js",
 ];
