@@ -314,7 +314,8 @@ const budgets = [
   // 39,571 / 15,423 -> 40,191 / 15,644 gameplay-g6b (G44 G45 G47, MARK 13) over gameplay-g6a: measured 40,187 / 15,640 in the e2e build on Windows, the plus 4; CI re-measures.
   // -> gzip 15,661 gameplay-g7b (RULES_MARK 15: G48 G49, riskLogic.js reading MARK 15 from rulesSwitch.js, the quarter line in three languages) over gameplay-g7a: measured gzip 15,657 in the e2e build on Windows, the plus 4; CI re-measures.
   // -> gzip 15,670 gameplay-g8 (RULES_MARK 16: G52~G55) over main 9895395c: CI verify-quick measured 15,666, the plus 4.
-  { pattern: /^gameLogic-.*\.js$/, maxBytes: 40_191, maxGzip: 15_670 },
+  // 40,191 -> 40,198: g9cd 1안 (the user's pick; 2안·3안 and the flag gone, desk two-column tally) over main c42f9c9a: CI verify-quick (0beda3ae) measured 40,194, the plus 4.
+  { pattern: /^gameLogic-.*\.js$/, maxBytes: 40_198, maxGzip: 15_670 },
   // Rolldown names this shared file after src/gauntlet/RelicDraft.jsx: the
   // modules the table and the runtime both import since #233, split out on
   // 2026-10-24 like gameLogic above.
@@ -1447,9 +1448,12 @@ const budgets = [
   // 44,697 -> 44,704 gzip: CI verify-quick (b05858a6) measured 44,700, the plus 4.
   // -> 230,671 / 44,714 merging main 3f5c9a2f (#725) into front-1px: front-1px's +41 / +10 on main's; CI re-measures (+4).
   // -> 230,991 / 44,782 merging main c42f9c9a (#725 #727 #728) into news-i18n-wire: main's budget plus news-i18n-wire's own delta (+320 / +68); CI re-measures (+4).
+  // -> 230,909 / 44,762: g9cd 1안 (the user's pick; 2안·3안 and the flag gone, desk two-column tally) over main c42f9c9a: CI verify-quick (0beda3ae) measured 230,905 / 44,758, the plus 4.
+  // -> 231,229 / 44,830 merging main 446a5f95 (#726) into g9cd: #726's budget plus g9cd's own delta (+238 / +48); CI re-measures (+4).
   // gameplay-g9 (RULES_MARK 17·18·19: 9-a·9-e 3안 + #735 9-g + #740 10-b) over main 446a5f95: Windows build measured 234,145 / 45,279, the plus 4; CI re-measures.
   // -> 234,192 / 45,290: plus the landscape rule hiding 시작 열기 +N (Windows build measured 234,188 / 45,286), the plus 4; CI re-measures.
-  { pattern: /^index-.*\.css$/, maxBytes: 234_192, maxGzip: 45_290 },
+  // -> 234,430 / 45,338 merging main 42b38010 (#731 g9cd) into gameplay-g9: both sides' deltas over 2eb5a572 (#731 +238 / +48, this branch +3,201 / +508); CI re-measures (+4).
+  { pattern: /^index-.*\.css$/, maxBytes: 234_430, maxGzip: 45_338 },
   // The one font file (scripts/build-fonts.mjs), already compressed, so the raw
   // size is the transfer size. 270,000 bytes on 2026-09-27; it replaced 92
   // dynamic subsets, of which the intro alone pulled ~537KB.
@@ -2078,7 +2082,8 @@ const budgets = [
   // 5,173 / 2,553 -> 5,173 / 2,558 묶음 11-17 CI 수정 뒤 실측 +4 (ecc6b3a5). Measured - / 2554 (over budget only) in the e2e build, the plus 4.
   // 5,173 / 2,558 -> 5,173 / 2,562 on 2026-11-23: this chunk's size moves with the day's notes (hashed imports). Largest of 26 note days, plus Linux's 4 and the plus 4.
   // 5,173 / 2,562 -> 5,178 / 2,562 on 2026-11-30 (return-flow-1130 over PR B pc-ui-1130b: 재방문 동선; Windows e2e build). Measured 5174 / - (over budget only) in the e2e build, the plus 4.
-  { pattern: /^ActTally-.*\.js$/, maxBytes: 5_178, maxGzip: 2_562 },
+  // 5,178 / 2,562 -> 8,589 / 3,841: g9cd 1안 (the user's pick; 2안·3안 and the flag gone, desk two-column tally) over main c42f9c9a: CI verify-quick (0beda3ae) measured 8,585 / 3,837, the plus 4 (the collapse line reads the standing and the 보상금 count).
+  { pattern: /^ActTally-.*\.js$/, maxBytes: 8_589, maxGzip: 3_841 },
   // The reading clock's one question (src/gauntlet/ReadingClockAsk.jsx,
   // READING_CLOCK_ASK in vite.config.js), 2026-10-22: 프롤로그 01-02 start held
   // and the first page the clock would open asks instead (A-11 = D-4).
@@ -2466,8 +2471,11 @@ const budgets = [
   // -> 218,901 / 72,922 merging main e4077465 (#728 date-fix-1201) into return-flow-1130: #725's budget plus #728's delta (+9 / +4); CI re-measures (+4).
   // -> 218,926 / 72,927: CI verify-quick (ab5de905, review fixes: the return counted once a tab, the reset clears its tally, stable return ids, the SR label) measured 218,922 / 72,923, the plus 4.
   // -> 218,950 / 72,940 merging main c42f9c9a (#725 #727 #728) into news-i18n-wire: main's budget plus news-i18n-wire's own delta (+24 / +13); CI re-measures (+4).
+  // -> 219,846 / 73,248: g9cd 1안 (the user's pick; 2안·3안 and the flag gone, desk two-column tally) over main c42f9c9a: CI verify-quick (0beda3ae) measured 219,842 / 73,244, the plus 4.
+  // -> 219,870 / 73,261 merging main 446a5f95 (#726) into g9cd: #726's budget plus g9cd's own delta (+920 / +321); CI re-measures (+4).
   // gameplay-g9 (RULES_MARK 17·18·19: 9-a·9-e 3안 + #735 9-g + #740 10-b) over main 446a5f95: Windows build measured 220,327 / 73,362, the plus 4; CI re-measures.
-  { pattern: /^locale-ja-index-.*\.js$/, maxBytes: 220_331, maxGzip: 73_366 },
+  // -> 221,251 / 73,687 merging main 42b38010 (#731 g9cd) into gameplay-g9: both sides' deltas over 2eb5a572 (#731 +920 / +321, this branch +1,381 / +426); CI re-measures (+4).
+  { pattern: /^locale-ja-index-.*\.js$/, maxBytes: 221_251, maxGzip: 73_687 },
   // index 91,605 / 33,973 -> 93,179 / 34,900 and overlay 2,894 / 1,183 -> 6,589 / 2,026 on 2026-10-26, en-speakers
   // (사건 11~최종 화자 63명의 영어 이름과 시범 범위 previewThrough: 범위 밖 사건은 영어 파일이 있어도 한국어로).
   // Both load on the English page only. Measured in the e2e build, the gzip plus 4.
@@ -2621,8 +2629,11 @@ const budgets = [
   // -> 183,089 / 65,253 merging main e4077465 (#728 date-fix-1201) into return-flow-1130: #725's budget plus #728's delta (+10 / +5); CI re-measures (+4).
   // -> 183,115 / 65,263: CI verify-quick (ab5de905, review fixes: the return counted once a tab, the reset clears its tally, stable return ids, the SR label) measured 183,111 / 65,259, the plus 4.
   // -> 183,135 / 65,273 merging main c42f9c9a (#725 #727 #728) into news-i18n-wire: main's budget plus news-i18n-wire's own delta (+20 / +10); CI re-measures (+4).
+  // -> 183,936 / 65,524: g9cd 1안 (the user's pick; 2안·3안 and the flag gone, desk two-column tally) over main c42f9c9a: CI verify-quick (0beda3ae) measured 183,932 / 65,520, the plus 4.
+  // -> 183,956 / 65,534 merging main 446a5f95 (#726) into g9cd: #726's budget plus g9cd's own delta (+821 / +261); CI re-measures (+4).
   // gameplay-g9 (RULES_MARK 17·18·19: 9-a·9-e 3안 + #735 9-g + #740 10-b) over main 446a5f95: Windows build measured 184,280 / 65,648, the plus 4; CI re-measures.
-  { pattern: /^locale-en-index-.*\.js$/, maxBytes: 184_284, maxGzip: 65_652 },
+  // -> 185,105 / 65,913 merging main 42b38010 (#731 g9cd) into gameplay-g9: both sides' deltas over 2eb5a572 (#731 +821 / +261, this branch +1,149 / +379); CI re-measures (+4).
+  { pattern: /^locale-en-index-.*\.js$/, maxBytes: 185_105, maxGzip: 65_913 },
   // The board's blocked words and how far each is matched (src/boardBlockedTerms.js, 2026-11-03; the scopes and guards
   // 2026-11-04, board-auto-hide over main 2bd9a8ba; 시발점 passed 11-04): fetched only when 글 남기기 is pressed, so nothing at first paint carries them. Measured 3,093 / 1,717, the plus 4.
   // 128,593 / 46,483 -> 128,682 / 46,495 on 2026-10-30, E-11 번외 사건 틀 (draft) over main 430dda1e (#373 #374 #375 #376 #378): the side slot's, the finale line's and the side screen's words in English. Measured 128,678 / 46,491, the plus 4.
@@ -3191,10 +3202,16 @@ const FIRST_PAINT_IMAGE = "triggerlab-key-visual-960.webp";
 // -> 393,016 / 461,776 / 470,564 merging main 93a047da (#718) into news-i18n-wire: both sides' deltas over c42f9c9a (#718 +11 / +60 / +57, this branch +235 / +170 / +275); CI re-measures (+4).
 // -> ko 393,027 / en 461,805: CI verify-quick (f5203cde over main 93a047da) measured 393,023 / 461,801, the plus 4 (ja within).
 // -> 393,096 / 461,878 / 470,626 merging main 446a5f95 (#726) into bundle-1201: #726's CI measure plus the bundle's CI-measured delta over c42f9c9a (+69 / +73 / +62), the plus 4; CI re-measures.
+// -> 392,810 / 461,848 / 470,594: g9cd 1안 (the user's pick; 2안·3안 and the flag gone, desk two-column tally) over main c42f9c9a: CI verify-quick (0beda3ae) measured 392,806 / 461,844 / 470,590, the plus 4.
+// -> 392,821 / 461,908 / 470,651 merging main 93a047da (#718) into g9cd: g9cd's measure plus #718's +11 / +60 / +57; CI re-measures (+4).
+// -> 393,064 / 462,100 / 470,922 merging main 446a5f95 (#726) into g9cd: #726's budget plus g9cd's own delta over #718 (+37 / +295 / +358); CI re-measures (+4).
+// -> ko 393,076 / en 462,114: CI verify-quick (2bddcd9c, g9cd over main 446a5f95) measured 393,072 / 462,110, the plus 4 (ja within).
+// -> 393,141 / 462,183 / 470,984 merging main 2eb5a572 (#738) into g9cd: #738's budget plus g9cd's delta over #726 (+45 / +305 / +358); CI re-measures (+4).
 // -> gameplay-g9 (RULES_MARK 17·18·19) over main 446a5f95: Windows build measured 393,450 / 462,609 / 471,405, the plus 4; CI re-measures.
 // -> 393,553 / 462,719 / 471,504: CI verify-quick (7eb9249c) measured 393,498 / 462,662 / 471,453, plus the landscape start-heat rule and class (Windows +51 / +53 / +47), the plus 4; CI re-measures.
 // -> 393,622 / 462,792 / 471,566 merging main 2eb5a572 (#738 bundle-1201) into gameplay-g9: this branch's budget plus #738's delta over 446a5f95 (+69 / +73 / +62); CI re-measures (+4).
-const FIRST_PAINT_BUDGETS = { ko: 393_622, en: 462_792, ja: 471_566 };
+// -> 393,667 / 463,097 / 471,924 merging main 42b38010 (#731 g9cd) into gameplay-g9: both sides' deltas over 2eb5a572 (#731 +45 / +305 / +358, this branch +526 / +914 / +940); CI re-measures (+4).
+const FIRST_PAINT_BUDGETS = { ko: 393_667, en: 463_097, ja: 471_924 };
 const LOCALE_FIRST_PAINT = {
   en: [/^locale-overlay-.*\.js$/, /^locale-en-index-.*\.js$/],
   ja: [/^locale-overlay-.*\.js$/, /^locale-ja-index-.*\.js$/],

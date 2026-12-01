@@ -43,6 +43,7 @@ import {
 import { applySceneEffect } from "../../src/sceneEffect.js";
 import { RISK_HARM_WEIGHT, withRiskHarmWeight } from "../../src/riskLogic.js";
 import { getSeasonScore } from "../../src/seasonScore.js";
+import { getSeasonStanding, SEASON_STANDING_NEAR } from "../../src/seasonStanding.js";
 import {
   applyGauntletEffect,
   getBustEffect,
@@ -194,6 +195,18 @@ export const ARCHETYPES = {
   balanced: { values: { trust: 0.5, legitimacy: 0.5, capital: 0.5, humanCost: 0.5, fatigue: 0.3, time: 0.3 }, noise: 4 },
   "min-risk": { minRisk: true, noise: 1 },
 };
+/**
+ * 게임성 9차 9-c (12-01): hands that turn. Each plays its archetype until an
+ * act card (the cases after TURN_AT open), and if the season's harm a case
+ * then stands at `turns.line` or more of the collapse line, it plays
+ * `turns.to`'s values from there on (its covers stay). Played only by
+ * report-season-arc.mjs; never in POPULATION, so check-endings.mjs plays as it did.
+ */
+export const TURN_AT = Object.freeze(["case18", "case36"]);
+export const TURNING_HANDS = Object.freeze({
+  "money→turns": { ...ARCHETYPES.money, turns: { line: SEASON_STANDING_NEAR, to: "people-first" } },
+  "spend-people→turns": { ...ARCHETYPES["spend-people"], turns: { line: SEASON_STANDING_NEAR, to: "people-first" } },
+});
 export const POPULATION = ["random", "random", "procedure", "money", "balanced", "min-risk", "people-first", "spend-people"];
 
 /** How far past the scouted band's near end a scouting hand lets the next step reach. */
@@ -591,6 +604,14 @@ export function createSeasonBot({ seed: start, staged, archetypes = { ...ARCHETY
       // a season's end has swapped its way to the strongest, its first acts not yet.
       const closedCaseId = CASE_SEQUENCE[CASE_SEQUENCE.indexOf(caseId) - 1];
       if (RELICS_HELD_AT.includes(closedCaseId)) relicsAt[closedCaseId] = [...run.relics];
+      // 9-c: a turning hand reads the act card's collapse line (TURNING_HANDS); no other hand has `turns`.
+      if (policy.turns && !policy.turned && TURN_AT.includes(closedCaseId)) {
+        const { harm } = getSeasonStanding({ caseResults });
+        if (harm.perCase / harm.gate >= policy.turns.line - 1e-9) {
+          const to = archetypes[policy.turns.to] ?? ARCHETYPES[policy.turns.to];
+          Object.assign(policy, { values: to.values, noise: to.noise, turned: closedCaseId });
+        }
+      }
       let audit = 0;
       // B2, CASCADE_ON only: the case's links off its own log (cascadeRisk.js).
       let linkLog = [];

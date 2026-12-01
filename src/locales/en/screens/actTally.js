@@ -18,6 +18,28 @@ export default {
   prologueNo: "Prologue {n}",
   ending: "Nearest ending",
   nearLine: "One step over: {ending}. Short of it: {gaps}",
+  collapse: {
+    title: "Collapse line",
+    short: "{harmLabel} per case {perCase} / {gate}",
+    under: "Close the {left} cases left under {allow} a case and you stay under the line",
+    over: "You are over the line. Close the {left} cases left under {allow} a case to get back under it",
+    shut: "Closing the {left} cases left without harm is not enough to get back under the line",
+    covers: " · Compensation left: {n}",
+  },
+  pace: {
+    title: "Next act's aim",
+    lead: "Over the {left} cases left: {items}",
+    items: {
+      trust: "about +{pace} {label} a case",
+      legitimacy: "about +{pace} {label} a case",
+      capital: "about +{pace} {label} a case",
+      trustOver: "about −{pace} {label} a case",
+      coldGap: "{legitimacy} about {pace} a case above {trust}",
+      pactGap: "{trust} about {pace} a case above {legitimacy}",
+      clues: "about {count} more clues",
+      reframes: "about {count} more reframes",
+    },
+  },
   note: "At the turn of the act, we put your season so far on one card. Your score and ending are not decided yet.",
   shareLine: "Mid-season in Critical Point ({end}). My judging type: '{habit}'. Nearest ending: '{ending}'.",
   buttons: {
