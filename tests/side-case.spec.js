@@ -142,8 +142,8 @@ test("closing 사건 14 leads into 사건 14-1, which picks up where it was left
   await dismissProtocolBreach(page);
   await clickElement(page.getByTestId("side-case-leave"), "back to the start screen");
   await expect(page.getByTestId("side-case-slot")).toHaveCount(0);
-  // 이어하기 finds the report again, whose door still leads into the story.
-  await resumeSavedRun(page);
+  // 이어하기 finds the report again (not the table: no .game-shell), whose door still leads into the story.
+  await clickElement(page.getByTestId("resume-save"), "resume saved run");
   await expect(page.getByTestId("story-link")).toBeVisible({ timeout: TRANSITION_TIMEOUT_MS });
   await clickElement(page.getByTestId("next-case-button"), "back into 사건 14-1");
 

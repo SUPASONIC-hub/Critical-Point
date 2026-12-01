@@ -6,7 +6,6 @@ import * as endingCopy from "../endingCopy.js";
 import resultCopy from "../copy/result.js";
 import { fill } from "../locale.js";
 import { StoryLinkPanel } from "../components/StoryLinkPanel.jsx";
-import { storyLinkAfter } from "../sideCases.js";
 
 export function ResultScreen({ view, renderers, sceneTitleRef: titleRef, shortcuts }) {
   const {
@@ -30,8 +29,6 @@ export function ResultScreen({ view, renderers, sceneTitleRef: titleRef, shortcu
   // R and N are the runtime's keys (useRuntimeChoiceShortcuts), and it says
   // whether the page may name them: not when the player turned them off.
   const { letterKeys, keys } = shortcuts;
-  // 12-01: the story between this case and the next, when one is still to be played (Q2 (1)).
-  const storyLink = nextCaseSignal ? storyLinkAfter(currentCase) : null;
   const finalChoiceText = finalAftermathEntry?.choice || finalEndingEntry?.choice || endingCopy.endingWords.finalChoiceFallback;
   const firstRouteEntry = routeTimeline[0]; const longestRouteEntry = [...routeTimeline].sort((a, b) => (b.responseTimeSec ?? 0) - (a.responseTimeSec ?? 0))[0]; const costliestAlternative = counterfactualReport.find((report) => !report.actualWasSafest)?.costliest?.label;
   const branchRouteEntry = [...routeTimeline].reverse().find((entry) => entry.reframeOpenedRoute || entry.reframeBranchId);
@@ -206,15 +203,8 @@ export function ResultScreen({ view, renderers, sceneTitleRef: titleRef, shortcu
               {[nextCaseSignal.interlude.text].flat().map((line) => <p key={line}>{line}</p>)}
             </section>
           )}
-          {storyLink && (
-            <StoryLinkPanel
-              link={storyLink}
-              setStarted={setStarted}
-              shortcut={keys("N")}
-              keyHint={letterKeys && <kbd className="shortcut-hint" aria-hidden="true">N</kbd>}
-            />
-          )}
-          {nextCaseSignal && !storyLink && (
+          {/* 12-01: the story between this case and the next, when one is still to be played, in the next case's place (Q2 (1)). */}
+          {nextCaseSignal && (<StoryLinkPanel caseId={currentCase} setStarted={setStarted} shortcut={keys("N")} keyHint={letterKeys && <kbd className="shortcut-hint" aria-hidden="true">N</kbd>}>
             <section className="next-case-panel">
               <div>
                 <span>{nextCaseSignal.eyebrow} · <span lang="en">CONTAMINATED BY YOUR LAST STANDARD</span></span>
@@ -235,7 +225,7 @@ export function ResultScreen({ view, renderers, sceneTitleRef: titleRef, shortcu
                 {nextCaseSignal.button}
               </button>
             </section>
-          )}
+          </StoryLinkPanel>)}
           {currentCase === "final" && (
             <section className={`ending-variant-panel ${endingVariant.failure ? "failure" : ""}`} aria-label={resultCopy.endingVariantLabel}>
               <span>{endingVariant.label}</span>

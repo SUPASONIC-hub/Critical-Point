@@ -163,7 +163,9 @@ test("the resume card's recap is the last case's ending and this case's premise,
   const { nextCaseSignals } = await import("../../src/caseCopy.js");
   const { getCaseOutcome } = await import("../../src/gameLogic.js");
   const { getStoryRecap } = await import("../../src/viewModels/introViewModel.js");
-  assert.deepEqual(intro().start.savedStory, { decisions: 0, recap: [] }, "a first run has no story to recall");
+  assert.deepEqual(intro().start.savedStory, { decisions: 0, recap: [], returnVisit: false }, "a first run has no story to recall");
+  // 재방문: only the shell says a start screen is a return (AppContent, returnVisit.js).
+  assert.equal(intro({ returnVisit: true }).start.savedStory.returnVisit, true);
   // The opening of the second case writes the premise beside the outcome it carries.
   const outcomeChoiceId = "p1_after_record";
   const { openingLegacy } = describeCaseOpening(SECOND, { caseResults: { [FIRST]: { rank: "B", outcomeChoiceId } }, operatorOrigin: "courier" });

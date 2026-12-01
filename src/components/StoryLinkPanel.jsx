@@ -1,7 +1,7 @@
 import { ChevronRight } from "lucide-react";
 import sideCaseCopy from "../copy/sideCase.js";
 import { fill } from "../locale.js";
-import { requestSideCase } from "../sideCases.js";
+import { requestSideCase, storyLinkAfter } from "../sideCases.js";
 
 /**
  * 2026-12-01 (「번외로 두지 말고 전체 이야기에 넣어줘」, plan Q2 (1)): on the
@@ -16,7 +16,10 @@ import { requestSideCase } from "../sideCases.js";
  * (screens/SideCaseScreen.jsx). Until 12-01 this was a 「번외 사건이
  * 열렸습니다」 line under the next case.
  */
-export function StoryLinkPanel({ link, setStarted, shortcut = null, keyHint = null }) {
+export function StoryLinkPanel({ caseId, setStarted, shortcut = null, keyHint = null, children = null }) {
+  // The story after `caseId` still to be played (sideCases.storyLinkAfter); without one, the next case's own panel (`children`).
+  const link = storyLinkAfter(caseId);
+  if (!link) return children;
   const words = sideCaseCopy;
   return (
     <section className="next-case-panel" data-testid="story-link" data-story-link={link.id}>

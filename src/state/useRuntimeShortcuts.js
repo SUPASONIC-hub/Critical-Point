@@ -1,5 +1,5 @@
 import { useEffect, useRef } from "react";
-import { storyLinkAfter } from "../sideCases.js";
+import { requestSideCase, storyLinkAfter } from "../sideCases.js";
 import { getAccessibility, useShortcutHints } from "./accessibilitySettings.js";
 
 export function usePendingTelemetryRef(saved) {
@@ -50,7 +50,7 @@ export function useRuntimeChoiceShortcuts({
   startCase,
   started,
   screenOpen = false,
-  openStoryLink = null,
+  setStarted = null,
 }) {
   const hints = useShortcutHints();
   useEffect(() => {
@@ -73,10 +73,13 @@ export function useRuntimeChoiceShortcuts({
         } else if (event.code === "KeyN" && nextCaseSignal) {
           event.preventDefault();
           // 12-01: N goes where the report's next button goes -- into the story
-          // between this case and the next one when there is one (sideCases.storyLinkAfter).
-          const link = openStoryLink ? storyLinkAfter(currentCase) : null;
-          if (link) openStoryLink(link.id);
-          else startCase(nextCaseSignal.caseId);
+          // between this case and the next one when there is one (sideCases.storyLinkAfter),
+          // played on the start screen's side screen (requestSideCase, as StoryLinkPanel's button).
+          const link = setStarted ? storyLinkAfter(currentCase) : null;
+          if (link) {
+            requestSideCase(link.id);
+            setStarted(false);
+          } else startCase(nextCaseSignal.caseId);
         }
         return;
       }
@@ -87,6 +90,6 @@ export function useRuntimeChoiceShortcuts({
     };
     window.addEventListener("keydown", handleShortcut);
     return () => window.removeEventListener("keydown", handleShortcut);
-  }, [currentCase, decisionReveal, isAdvancing, isResult, nextCaseSignal, openStoryLink, saveCurrentGame, screenOpen, startCase, started]);
+  }, [currentCase, decisionReveal, isAdvancing, isResult, nextCaseSignal, saveCurrentGame, screenOpen, setStarted, startCase, started]);
   return hints;
 }

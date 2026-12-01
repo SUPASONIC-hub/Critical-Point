@@ -93,7 +93,6 @@ import { whenCaseReady } from "./state/caseArrival.js";
 import { retryableLazy } from "./state/retryableLazy.js";
 export { prepareGameRuntime } from "./state/caseArrival.js";
 export { sideCaseKit } from "./state/sideCaseKit.js";
-import { requestSideCase } from "./sideCases.js";
 // The shell has the 결말 도감 written again in the page's language through it (AppContent, advancedSystems.isStaleBook).
 export { refreshSeasonRecord } from "./state/useNewGamePlus.js";
 
@@ -467,12 +466,6 @@ export function GameRuntime({ onSuppressSaves, saveControls, initialStartState =
   const closeRecoveryCenterEvent = useStableEvent(closeRecoveryCenter);
   const saveCurrentGameEvent = useStableEvent(saveCurrentGame);
   const startCaseEvent = useStableEvent(startCase), openCaseEvent = useStableEvent(openCase);
-  // 12-01: the story between this case and the next (sideCases.storyLinkAfter)
-  // plays on the start screen's side screen, as the report's next button opens it.
-  const openStoryLinkEvent = useStableEvent((sideId) => {
-    requestSideCase(sideId);
-    setStarted(false);
-  });
   const resolveGauntletEvent = useStableEvent(resolveGauntlet);
   const resetEvent = useStableEvent(lifecycle.resetRun), retryStorageCleanupEvent = useStableEvent(retryStorageCleanup);
   const startAtNodeEvent = useStableEvent(lifecycle.startAtNode), exportPlaytestLogEvent = useStableEvent(exportPlaytestLog);
@@ -561,8 +554,7 @@ export function GameRuntime({ onSuppressSaves, saveControls, initialStartState =
     nextCaseSignal, screenOpen: showRanking || showBoard,
     saveCurrentGame: saveCurrentGameEvent,
     startCase: openCaseEvent,
-    started,
-    openStoryLink: openStoryLinkEvent,
+    started, setStarted, // 12-01: N into the story between cases (useRuntimeShortcuts)
   });
   useEffect(() => {
     if (decisionReveal) {
