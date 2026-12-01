@@ -655,7 +655,7 @@ test("consent is only real once the save holds it, and the box says why it snapp
   const withdrawn = { tone: "local", text: "데이터 제공 동의를 해제했습니다. 미전송 원격 대기열도 삭제했습니다." };
   assert.equal(correct(withdrawn).tone, "ready");
   assert.match(correct(withdrawn).text, /동의했습니다/);
-  const offline = { tone: "local", text: "오프라인. 이 플레이는 브라우저와 JSON 로그로만 저장됩니다." };
+  const offline = { tone: "local", text: "오프라인. 이 플레이는 이 기기에만 저장됩니다." };
   assert.equal(correct(offline), offline, "a line about something else is left as it is");
 
   // A tick it refused: the box snaps back and says so beside itself.

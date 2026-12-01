@@ -55,7 +55,7 @@ export default {
     empty: "As your choice log grows, other routes through past scenes open here.",
   },
   session: {
-    text: "A short session code to use when asking for your record to be deleted.",
+    text: "A short record code to use when asking for your record to be deleted.",
     noRemote: "Remote rankings aren’t set up, so this is saved only in this browser.",
     noConsent: "You haven’t consented to data sharing, so nothing was sent to the remote rankings.",
     pending: "{count} waiting for remote saving",
@@ -95,7 +95,7 @@ export default {
     basis: "How this report reads you: {label}",
   },
   feedback: {
-    title: "Playtest feedback",
+    title: "Send feedback",
     subtitle: "Tell us how hard this case made you think.",
     prompts: "Questions to check in this case",
     clarity: "Clarity",
@@ -104,7 +104,7 @@ export default {
     clarityOptions: ["1 · Hardly understood", "2 · Partly understood", "3 · Average", "4 · Mostly clear", "5 · Very clear"],
     difficultyOptions: ["1 · Decided right away", "2 · Thought a little", "3 · Average", "4 · Thought for quite a while", "5 · Very hard to decide"],
     placeholder: "Briefly note scenes where you got stuck, terms you didn’t understand, or choices you’d like to see again.",
-    commentLabel: "Playtest feedback, free comment",
+    commentLabel: "Free comment",
     note: "Don’t write real names, contact details, company names or the names of people in real cases. {count}/{max}",
     privacyTitle: "Your feedback has wording that may look like identifying information.",
     privacyText: "Detected: {signals}. To save it, change it to anonymous wording before it goes into the interview and remote records.",
