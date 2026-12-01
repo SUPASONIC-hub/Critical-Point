@@ -2469,7 +2469,7 @@ const budgets = [
   // -> 219,846 / 73,248: g9cd 1안 (the user's pick; 2안·3안 and the flag gone, desk two-column tally) over main c42f9c9a: CI verify-quick (0beda3ae) measured 219,842 / 73,244, the plus 4.
   // -> 219,870 / 73,261 merging main 446a5f95 (#726) into g9cd: #726's budget plus g9cd's own delta (+920 / +321); CI re-measures (+4).
   // -> 224,475 / 75,234 side-into-story (#729) over main 42b38010 (#731): #729 value plus #731 delta (+920 / +321); CI re-measures (+4).
-  { pattern: /^locale-ja-index-.*.js$/, maxBytes: 224_475, maxGzip: 75_234 },
+  { pattern: /^locale-ja-index-.*\.js$/, maxBytes: 224_475, maxGzip: 75_234 },
   // index 91,605 / 33,973 -> 93,179 / 34,900 and overlay 2,894 / 1,183 -> 6,589 / 2,026 on 2026-10-26, en-speakers
   // (사건 11~최종 화자 63명의 영어 이름과 시범 범위 previewThrough: 범위 밖 사건은 영어 파일이 있어도 한국어로).
   // Both load on the English page only. Measured in the e2e build, the gzip plus 4.
@@ -2627,7 +2627,7 @@ const budgets = [
   // -> 183,936 / 65,524: g9cd 1안 (the user's pick; 2안·3안 and the flag gone, desk two-column tally) over main c42f9c9a: CI verify-quick (0beda3ae) measured 183,932 / 65,520, the plus 4.
   // -> 183,956 / 65,534 merging main 446a5f95 (#726) into g9cd: #726's budget plus g9cd's own delta (+821 / +261); CI re-measures (+4).
   // -> 188,027 / 67,354 side-into-story (#729) over main 42b38010 (#731): #729 value plus #731 delta (+821 / +261); CI re-measures (+4).
-  { pattern: /^locale-en-index-.*.js$/, maxBytes: 188_027, maxGzip: 67_354 },
+  { pattern: /^locale-en-index-.*\.js$/, maxBytes: 188_027, maxGzip: 67_354 },
   // The board's blocked words and how far each is matched (src/boardBlockedTerms.js, 2026-11-03; the scopes and guards
   // 2026-11-04, board-auto-hide over main 2bd9a8ba; 시발점 passed 11-04): fetched only when 글 남기기 is pressed, so nothing at first paint carries them. Measured 3,093 / 1,717, the plus 4.
   // 128,593 / 46,483 -> 128,682 / 46,495 on 2026-10-30, E-11 번외 사건 틀 (draft) over main 430dda1e (#373 #374 #375 #376 #378): the side slot's, the finale line's and the side screen's words in English. Measured 128,678 / 46,491, the plus 4.
