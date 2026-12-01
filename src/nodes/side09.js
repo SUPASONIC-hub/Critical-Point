@@ -45,7 +45,7 @@
  */
 export const side09 = {
   id: "side09",
-  label: "번외 9",
+  label: "사건 40-1",
   title: "92일",
   startNode: "s9_start",
   // A table from the August of 사건 40-41, not this device's season.
@@ -54,7 +54,7 @@ export const side09 = {
   },
   nodes: {
     s9_start: {
-      phase: "SIDE 09 BRIEFING",
+      phase: "CASE 40-1 BRIEFING",
       title: "92일",
       speaker: "채이안",
       place: "KD캐피탈 본사 · 위험관리부",
@@ -71,7 +71,7 @@ export const side09 = {
       ],
     },
     s9_rule: {
-      phase: "SIDE 09 RULE",
+      phase: "CASE 40-1 RULE",
       title: "유족 배려",
       speaker: "채이안",
       place: "KD캐피탈 본사 · 고객채권부",
@@ -87,7 +87,7 @@ export const side09 = {
       ],
     },
     s9_list: {
-      phase: "SIDE 09 LIST",
+      phase: "CASE 40-1 LIST",
       title: "하루 남은 이름",
       speaker: "채이안",
       place: "KD캐피탈 본사 · 위험관리부",
@@ -103,7 +103,7 @@ export const side09 = {
       ],
     },
     s9_villa: {
-      phase: "SIDE 09 NIGHT",
+      phase: "CASE 40-1 NIGHT",
       title: "넉 달",
       speaker: "아이굴 세리코바",
       place: "인천 남동구 · 빌라 앞 주차장",
@@ -119,7 +119,7 @@ export const side09 = {
       ],
     },
     s9_home: {
-      phase: "SIDE 09 HOME",
+      phase: "CASE 40-1 HOME",
       title: "마흔째 날",
       speaker: "아이굴 세리코바",
       place: "인천 남동구 · 빌라 거실",
@@ -135,7 +135,7 @@ export const side09 = {
       ],
     },
     s9_name: {
-      phase: "SIDE 09 PAPERS",
+      phase: "CASE 40-1 PAPERS",
       title: "세리꼬바",
       speaker: "아이굴 세리코바",
       place: "인천 남동구 · 행정복지센터",
@@ -151,7 +151,7 @@ export const side09 = {
       ],
     },
     s9_balance: {
-      phase: "SIDE 09 BALANCE",
+      phase: "CASE 40-1 BALANCE",
       title: "확인 불가",
       speaker: "채이안",
       place: "KD캐피탈 본사 · 위험관리부",
@@ -167,7 +167,7 @@ export const side09 = {
       ],
     },
     s9_buyer: {
-      phase: "SIDE 09 TRUCK",
+      phase: "CASE 40-1 TRUCK",
       title: "열쇠",
       speaker: "아이굴 세리코바",
       place: "인천 남동구 · 빌라 앞 주차장",
@@ -183,7 +183,7 @@ export const side09 = {
       ],
     },
     s9_court: {
-      phase: "SIDE 09 COURT",
+      phase: "CASE 40-1 COURT",
       title: "16시 52분",
       speaker: "아이굴 세리코바",
       place: "인천가정법원 · 민원실",
@@ -199,7 +199,7 @@ export const side09 = {
       ],
     },
     s9_aftershock: {
-      phase: "SIDE 09 AFTERMATH",
+      phase: "CASE 40-1 AFTERMATH",
       title: "첫 줄",
       speaker: "채이안",
       place: "KD캐피탈 본사 · 위험관리부",

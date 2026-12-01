@@ -47,7 +47,7 @@
  */
 export const side02 = {
   id: "side02",
-  label: "번외 2",
+  label: "사건 18-1",
   title: "돌려줄 것",
   startNode: "s2_start",
   // A table from just before 사건 19, not this device's season.
@@ -56,7 +56,7 @@ export const side02 = {
   },
   nodes: {
     s2_start: {
-      phase: "SIDE 02 BRIEFING",
+      phase: "CASE 18-1 BRIEFING",
       title: "빨간 테이프",
       speaker: "임소율",
       place: "회기동 헌책방 앞",
@@ -73,7 +73,7 @@ export const side02 = {
       ],
     },
     s2_shelf: {
-      phase: "SIDE 02 SHELF",
+      phase: "CASE 18-1 SHELF",
       title: "왼쪽 세 번째 칸",
       speaker: "임경수",
       place: "회기동 헌책방 2층",
@@ -89,7 +89,7 @@ export const side02 = {
       ],
     },
     s2_ledger: {
-      phase: "SIDE 02 FILE",
+      phase: "CASE 18-1 FILE",
       title: "대학노트 여섯 권",
       speaker: "임소율",
       place: "회기동 헌책방 2층",
@@ -105,7 +105,7 @@ export const side02 = {
       ],
     },
     s2_why: {
-      phase: "SIDE 02 RECORD",
+      phase: "CASE 18-1 RECORD",
       title: "깨끗한 장부",
       speaker: "임경수",
       place: "회기동 헌책방 2층 · 영상 통화",
@@ -121,7 +121,7 @@ export const side02 = {
       ],
     },
     s2_address: {
-      phase: "SIDE 02 ROUTE",
+      phase: "CASE 18-1 ROUTE",
       title: "창신동 계단 골목",
       speaker: "도윤하",
       place: "창신동 봉제 골목",
@@ -137,7 +137,7 @@ export const side02 = {
       ],
     },
     s2_market: {
-      phase: "SIDE 02 MARKET",
+      phase: "CASE 18-1 MARKET",
       title: "밤 열 시의 도매상가",
       speaker: "도윤하",
       place: "동대문 도매상가 1층 통로",
@@ -153,7 +153,7 @@ export const side02 = {
       ],
     },
     s2_stall: {
-      phase: "SIDE 02 STALL",
+      phase: "CASE 18-1 STALL",
       title: "87호 미진",
       speaker: "임소율",
       place: "동대문 도매상가 2층 87호",
@@ -169,7 +169,7 @@ export const side02 = {
       ],
     },
     s2_drawing: {
-      phase: "SIDE 02 DRAWING",
+      phase: "CASE 18-1 DRAWING",
       title: "주말의 미싱",
       speaker: "임소율",
       place: "동대문 도매상가 2층 87호",
@@ -185,7 +185,7 @@ export const side02 = {
       ],
     },
     s2_mother: {
-      phase: "SIDE 02 CALL",
+      phase: "CASE 18-1 CALL",
       title: "키 큰 심사역",
       speaker: "도윤하",
       place: "동대문 도매상가 2층 87호",
@@ -201,7 +201,7 @@ export const side02 = {
       ],
     },
     s2_notebook: {
-      phase: "SIDE 02 NOTEBOOK",
+      phase: "CASE 18-1 NOTEBOOK",
       title: "오늘 밤의 장부",
       speaker: "임소율",
       place: "동대문 도매상가 2층 87호",
@@ -217,7 +217,7 @@ export const side02 = {
       ],
     },
     s2_aftershock: {
-      phase: "SIDE 02 AFTERMATH",
+      phase: "CASE 18-1 AFTERMATH",
       title: "돌려주는 법",
       speaker: "임소율",
       place: "동대문 도매상가 2층 87호",

@@ -50,7 +50,7 @@ what the copy actually says today.
 | 판단 DNA / 판단 유형 | Judgment DNA / judging type | 判断DNA / 判断タイプ | |
 | 결말 / 판결 | Ending / Verdict | 結末 / 判決 | |
 | 이번 주의 규칙 | Rule of the Week | 今週のルール | |
-| 번외 사건 | side case | 番外事件 | |
+| 사건 17-1 (사건 사이 이야기; 「번외 사건」은 12-01까지) | Case 17-1 (story between cases) | 事件17-1（事件のあいだの物語） | never "side case" / 番外 on screen |
 | 스토리 모드 / 테이블 시간 | Story Mode / Table Time | ストーリーモード / テーブル時間 | |
 | 명예의 전당 | Hall of Fame | 名誉の殿堂 | **held** (ja): not 殿堂 alone |
 | 도구 드래프트 / 도감 | Tool Draft / Tool Index | ツール / ツール図鑑 | |

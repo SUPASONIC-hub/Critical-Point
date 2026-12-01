@@ -15,7 +15,7 @@ import { ReturnHomeSlot } from "../components/ReturnHomeSlot.jsx";
 import { getArtSources, PHONE_ART_MEDIA } from "../responsiveArt.js";
 import { getAnalystTitle } from "../analystTitle.js";
 import { caseDisplayCode } from "../gameCases.js";
-import { getSideSlot, peekRequestedSideCase, requestSideCase } from "../sideCases.js";
+import { caseAfterStoryLink, peekRequestedSideCase, requestSideCase, SIDE_CASES } from "../sideCases.js";
 import { LazyScreen } from "../components/LazyScreen.jsx";
 import { loadedChunk } from "../state/chunkReload.js";
 import { retryableLazy } from "../state/retryableLazy.js";
@@ -181,12 +181,22 @@ function focusNextField(field) {
   (checked ?? next)?.focus();
 }
 
+// A debug build (the dev server) opens a story between cases straight from the
+// address, `?side=side03` (or `?side-fixture=1` for the placeholder side00): the
+// e2e specs play each one that way. A release folds `__CP_DEBUG_BUILD__` to false.
+function debugSideCaseFromAddress() {
+  if (!__CP_DEBUG_BUILD__) return null;
+  const search = new URLSearchParams(globalThis.location?.search ?? "");
+  const id = search.get("side-fixture") === "1" ? "side00" : search.get("side");
+  return SIDE_CASES.some((entry) => entry.id === id) ? id : null;
+}
+
 export function IntroScreen({ view, renderers = {} }) {
   // The case the burst is opening, or null when there is none.
   const [openingBurst, setOpeningBurst] = useState(null);
   // E-11: the side case open in this screen's place, or null.
   // A side case asked for from a case report opens as the start screen mounts (sideCases.requestSideCase).
-  const [sideCaseId, setSideCaseId] = useState(peekRequestedSideCase);
+  const [sideCaseId, setSideCaseId] = useState(() => peekRequestedSideCase() ?? debugSideCaseFromAddress());
   useEffect(() => requestSideCase(null), []);
   const openingBurstRef = useRef(false);
   const openingTimerRef = useRef(null);
@@ -386,14 +396,23 @@ export function IntroScreen({ view, renderers = {} }) {
       </button>
     </div>
   );
-  // E-11 번외 사건: hidden until a side case is open on this device (11-18: at
-  // its place in the story) and written (sideCases.getSideSlot). Read on each draw, so a case
-  // closed in the side screen is counted when the start screen comes back.
-  const sideSlot = getSideSlot({ newGamePlusUnlocked, caseResults });
+  // A story between cases (사건 17-1), opened from the report of the case it
+  // follows; its ending leads on to the next season case (12-01, Q2 (1)).
   if (sideCaseId) {
+    const nextCaseId = caseAfterStoryLink(SIDE_CASES.find((entry) => entry.id === sideCaseId));
+    const nextCase = seasonCasesBase.find((caseItem) => caseItem.id === nextCaseId) ?? null;
     return (
       <LazyScreen>
-        <SideCaseScreen caseId={sideCaseId} Music={Music} onClose={() => setSideCaseId(null)} />
+        <SideCaseScreen
+          caseId={sideCaseId}
+          Music={Music}
+          nextCase={nextCase}
+          onClose={() => setSideCaseId(null)}
+          onContinue={() => {
+            setSideCaseId(null);
+            if (nextCase) startCase(nextCase.id);
+          }}
+        />
       </LazyScreen>
     );
   }
@@ -585,27 +604,6 @@ export function IntroScreen({ view, renderers = {} }) {
                 <Sparkles size={16} />
                 <span>{newGamePlusLabel()[0]}<span lang="en">NEW GAME+</span>{newGamePlusLabel()[1]}</span>
               </button>
-            )}
-            {sideSlot && (
-              <div className="resume-panel side-case-slot" data-testid="side-case-slot" role="group" aria-label={introCopy.sideSlot.label}>
-                <div>
-                  <span>{fill(introCopy.sideSlot.heading, { book: sideSlot.book })}</span>
-                  <small>{introCopy.sideSlot.text}</small>
-                </div>
-                {sideSlot.cases.map((sideCase) => (
-                  <button
-                    key={sideCase.id}
-                    type="button"
-                    data-testid={`side-case-open-${sideCase.id}`}
-                    onClick={() => setSideCaseId(sideCase.id)}
-                    disabled={Boolean(openingBurst)}
-                  >
-                    <ChevronRight size={18} />
-                    {sideCase.label} {sideCase.title}
-                    {sideCase.resumable ? introCopy.sideSlot.resumable : sideCase.closed ? introCopy.sideSlot.closed : ""}
-                  </button>
-                ))}
-              </div>
             )}
             {__CP_DEBUG_BUILD__ && debugToolsEnabled && (
               <button type="button" data-testid="unlock-all-cases" className="test-unlock" onClick={unlockAllCasesForTest}>
