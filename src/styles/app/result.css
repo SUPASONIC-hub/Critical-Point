@@ -797,12 +797,9 @@
   color: var(--ui-text);
 }
 .report-archive-body > *,
-.report-archive-body .pressure-ledger > *,
-.report-archive-body :is(.pressure-ledger-grid, section.delayed-consequence-strip, section.ranking-comparison, section.season-goal-strip, section.aftermath-panel) > * {
+.report-archive-body :where(section, .pressure-ledger-grid) > * {
   min-width: 0;
-}
-.report-archive-body :is(.pressure-ledger-grid b, .pressure-ledger-note, section.aftermath-panel p, section.delayed-consequence-strip li) {
-  overflow-wrap: anywhere;
+  overflow-wrap: break-word;
 }
 /* Every panel in the archive is the same inner surface. */
 .report-archive-body > :is(section, p, details, .result-grid),

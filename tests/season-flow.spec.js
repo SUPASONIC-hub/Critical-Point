@@ -1831,7 +1831,7 @@ test("a full season's record fits a 360px phone, and its consequence chain names
   // The thirty seeded, and the finale if it kept a choice too: the last three by name, the rest counted.
   const named = await chain.locator("li").allTextContents();
   expect(named.some((line) => line.includes(`CASE ${caseDisplayCode(closed.at(-1)[0])}`)), named.join(" / ")).toBe(true);
-  await expect(chain.locator("p")).toHaveText(/2[78]/);
+  await expect(chain.locator("p")).toHaveText(/\b2[78]\b/);
   // A route map ten stops long: its track scrolls on its own, the archive stays the phone's width.
   await page.evaluate(() => {
     const track = document.querySelector(".route-atlas-track");

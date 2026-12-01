@@ -528,7 +528,8 @@ const fileBudgets = {
   // button joins the leave line's 44px rule (a `.ghost` is 38px). The bytes still fit.
   // 2546 / 57089 -> 2558 / 57343 on 2026-11-30 (pc-ui-1130), measured: with 막간 the lead row stacks the interlude over the next case in the right seven columns.
   // -> 2567 / 57424 on 2026-11-30 (pc-ux-1130 over #719): the ending's header under the music pills' corner. Measured 2563 / 57420 +4.
-  "result.css": { lines: 2567, bytes: 57424 },
+  // -> 2579 / 57738 on 2026-12-01 (mobile-fix-1201): the archive's one column no wider than a phone, its panels' min-width 0 and the consequence chain's list. Measured 2575 / 57734 +4.
+  "result.css": { lines: 2579, bytes: 57738 },
   // New on 2026-09-29 for the comfort settings. Measured 131 / 3,633.
   // 140 / 3800 -> 124 / 2691 on 2026-10-13: comments no longer counted
   // (16 lines and 1109 bytes of them that day), the room unchanged.
