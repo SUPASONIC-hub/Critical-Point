@@ -15,7 +15,7 @@ const BEFORE = withMarkEighteen(ALL_RULES, false);
 
 test("RULES_MARK 18: on by default, off in a script with RULES_MARK18=0, riding on 17, and a row of 17 or before played without it", () => {
   assert.equal(RULES_EIGHTEEN_MARK, 18);
-  assert.equal(RULES_MARK, 18);
+  assert.ok(RULES_MARK >= 18, "RULES_MARK 19 keeps 18's rules");
   assert.equal(wantsMarkEighteen({}), true);
   assert.equal(wantsMarkEighteen({ process: { env: { RULES_MARK18: "0" } } }), false);
   assert.equal(isMarkEighteenOn(ALL_RULES), true);
@@ -60,7 +60,7 @@ test("9-g 1안: FRONT PAGE's card says 1~2 of +4~6, not half, and keeps its +12%
 test("9-g: a new season is stamped 18; one begun under 17 plays 17's FRONT PAGE to its end and its rows say 17", () => {
   const fresh = normalizeRunState(RUN_INITIAL_STATE);
   const seventeen = normalizeRunState({ ...RUN_INITIAL_STATE, rulesMark: 17 });
-  assert.equal(fresh.rulesMark, 18);
+  assert.equal(fresh.rulesMark, RULES_MARK, "a new season is stamped with the page's mark (19 since 10-b)");
   assert.equal(runPlaysEighteen(fresh), true);
   assert.equal(runPlaysEighteen(seventeen), false);
   assert.equal(runPlaysEighteen({}), true, "a run that says nothing is this page's");
@@ -68,6 +68,6 @@ test("9-g: a new season is stamped 18; one begun under 17 plays 17's FRONT PAGE 
   assert.equal(getFrontPageStep(getTableRules("case20", seventeen)), FRONT_PAGE_STEP);
   assert.equal(isMarkSeventeenOn(getTableRules("case20", seventeen)), true, "and keeps 17's own rules");
   assert.equal(isMarkSeventeenOn(getTableRules("case20", { rulesMark: 16 })), false);
-  assert.equal(createRunSummary(fresh)[RULES_MARK_KEY], 18);
+  assert.equal(createRunSummary(fresh)[RULES_MARK_KEY], RULES_MARK);
   assert.equal(createRunSummary(seventeen)[RULES_MARK_KEY], 17, "rechecked by 17 (before18), as it played");
 });

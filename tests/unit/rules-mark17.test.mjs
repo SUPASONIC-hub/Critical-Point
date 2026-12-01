@@ -159,6 +159,6 @@ test("9-a: the recheck replays a window from its start heat and holds the board'
   assert.deepEqual(recheckCaseWindows(row(16, drawn)).findings[0]?.differs, ["startHeat"], "nor a row of 16 that drew one");
   // The table record's audit sentence reads each ladder: a 사건 02 of 17 has no audit yet, one of 16 has.
   const log = [{ threshold: { busted: false, gauge: 30, pushes: 1 } }];
-  assert.equal(describeAuditLedger(log, { tableRules: 18 }, "case02"), null);
+  assert.equal(describeAuditLedger(log, { tableRules: 19 }, "case02"), null);
   assert.notEqual(describeAuditLedger(log, { tableRules: 16 }, "case02"), null);
 });

@@ -1,4 +1,4 @@
-import { countNarrows, countScouts, isMarkNineOn } from "../gauntlet/nextTableRules.js";
+import { countNarrows, countScouts, isMarkNineOn, isScoutFree } from "../gauntlet/nextTableRules.js";
 import { useEffect, useMemo } from "react";
 
 import { readSettledWindowSeeds } from "../appConfig.js";
@@ -171,7 +171,9 @@ export function useRunReadout({ log, resources, triggers, cognition, caseResults
   const narrowCount = useMemo(() => countNarrows(log), [log]);
   // G13 (RULES_MARK 7): the first looks, which price the next one the same way.
   const scoutCount = useMemo(() => countScouts(log), [log]);
-  const tableRisk = useMemo(() => ({ audit: auditCount, links: linkReading, narrows: narrowCount, scouts: scoutCount }), [auditCount, linkReading, narrowCount, scoutCount]);
+  // 10-b (RULES_MARK 19): the case opened a record, so its next first look is free (the table asks the rules).
+  const scoutFree = useMemo(() => isScoutFree(log), [log]);
+  const tableRisk = useMemo(() => ({ audit: auditCount, links: linkReading, narrows: narrowCount, scouts: scoutCount, scoutFree }), [auditCount, linkReading, narrowCount, scoutCount, scoutFree]);
   // The trace is session storage, not state, and only the debug overlay prints
   // it, so only a debug build reads it on render.
   const silentFailureCount = debugTools
