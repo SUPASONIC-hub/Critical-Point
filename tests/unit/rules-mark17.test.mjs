@@ -21,7 +21,7 @@ const adds = (ladder) => Object.fromEntries(ladder.map((step) => [step.caseId, [
 
 test("RULES_MARK 17: on by default, off in a script with RULES_MARK17=0, riding on 16, and a row of 16 or before played without it", () => {
   assert.equal(RULES_SEVENTEEN_MARK, 17);
-  assert.equal(RULES_MARK, 17);
+  assert.ok(RULES_MARK >= 17, "RULES_MARK 18 keeps 17's rules");
   assert.equal(wantsMarkSeventeen({}), true);
   assert.equal(wantsMarkSeventeen({ process: { env: { RULES_MARK17: "0" } } }), false);
   assert.equal(isMarkSeventeenOn(ALL_RULES), true);
@@ -159,6 +159,6 @@ test("9-a: the recheck replays a window from its start heat and holds the board'
   assert.deepEqual(recheckCaseWindows(row(16, drawn)).findings[0]?.differs, ["startHeat"], "nor a row of 16 that drew one");
   // The table record's audit sentence reads each ladder: a 사건 02 of 17 has no audit yet, one of 16 has.
   const log = [{ threshold: { busted: false, gauge: 30, pushes: 1 } }];
-  assert.equal(describeAuditLedger(log, { tableRules: 17 }, "case02"), null);
+  assert.equal(describeAuditLedger(log, { tableRules: 18 }, "case02"), null);
   assert.notEqual(describeAuditLedger(log, { tableRules: 16 }, "case02"), null);
 });

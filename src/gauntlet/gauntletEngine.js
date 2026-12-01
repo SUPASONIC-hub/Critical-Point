@@ -11,7 +11,6 @@ import {
   COLD_BLOOD_START,
   COLD_FEET_CHIPS,
   FRACTURE_RATE,
-  FRONT_PAGE_STEP,
   HEAT_DEBT_GAUGE,
   HEAT_DEBT_SECONDS,
   HEAT_DEBT_SHARE,
@@ -55,7 +54,7 @@ import { LATE_BILL_CHIPS, LATE_BILL_KEEP, MERGER_EIGHT, PASSED_DOWN_HARM, readSi
 import { COLD_BLOOD_WALL, listRefinable, NEXT_REROLL_COST, readRelicBoost, REFINE_COST, RELIC_BOOST_CAP } from "./relicsNext.js";
 import { BEFORE_EIGHT_RULE, BEFORE_SEVEN_RULE, COIN_GAIN_KEYS, COIN_GAIN_WEIGHT, getHotCashMultiplier, HOT_CASH_BPM, isHotCash, isMarkNineOn, isMarkTwelveOn, readEdgeCash, withEdgeBonus, BREATH_GAUGE, BREATH_HOT_FROM, BREATH_HOT_GAUGE, BREATH_HOT_WALL, BREATH_SECONDS, BREATH_WALL, CHARGE_LEAK_GRACE, CHARGE_LEAK_STEP, EIGHT_RULE, isMarkEightOn, isRefineOn, isOpeningCase, METRONOME_HOLD, OPEN_BIG_CHIPS, OPEN_BIG_WALL, OPEN_WAYS, trialByDefault, EXPOSURE_HEAT, getCatchChance, getExposure, isMarkSevenOn, isNextOn, narrowTrustAt, NEXT_RULE, OLD_RULE, scoutTrustAt, SEVEN_RULE, SIGN_CHIPS, SIGN_MARK, STEADY_NEXT, STRIKE_HOT_GAUGE } from "./nextTableRules.js";
 import { getExposeCarry, getSteadyLine, getStrikeHotCap, isMarkSixteenOn, STEADY_LINE_SIXTEEN } from "./nextTableRules.js";
-import { RULES_SEVENTEEN_MARK, runPlaysSeventeen, START_HEAT_DRAW } from "./nextTableRules.js";
+import { getFrontPageStep, RULES_SEVENTEEN_MARK, runPlaysSeventeen, START_HEAT_DRAW } from "./nextTableRules.js";
 import { CASCADE_MUTATION, CASCADE_MUTATION_TOP, describeLinkMade, getLinkShift, normalizeLinks } from "./cascadeRisk.js";
 import mutationsCopy from "../copy/mutations.js";
 import runLines from "../copy/runLines.js";
@@ -1570,8 +1569,10 @@ export function applyRelics(schema, relics = [], rules = ALL_RULES) {
       next.wallMax += CARBON_COPY_HOLD;
     }
     if (id === "frontPage" && next.mutations.includes("overclock")) {
-      next.stepMin = Math.max(BASE_SCHEMA.stepMin, next.stepMin - FRONT_PAGE_STEP[0]);
-      next.stepMax = Math.max(BASE_SCHEMA.stepMax, next.stepMax - FRONT_PAGE_STEP[1]);
+      // 9-g (RULES_MARK 18): 1 to 2 back, not 2 to 3 (nextTableRules.js `getFrontPageStep`).
+      const [backMin, backMax] = getFrontPageStep(rules);
+      next.stepMin = Math.max(BASE_SCHEMA.stepMin, next.stepMin - backMin);
+      next.stepMax = Math.max(BASE_SCHEMA.stepMax, next.stepMax - backMax);
     }
   }
   return normalizeSchema(next);
@@ -2731,8 +2732,11 @@ export function createTableRecord(log = []) {
 }
 
 /**
- * The mark of a case closed at the table of RULES_MARK 17 (9-a and 9-e of the
- * ninth gameplay notes, the user's 「1」 of 2026-11-30: each window's own start
+ * The mark of a case closed at the table of RULES_MARK 18 (9-g 1안 of the
+ * ninth gameplay notes, the user's 「1」 of 2026-12-01: FRONT PAGE takes back
+ * 1 to 2 of OVERCLOCK's wider push, not 2 to 3; nextTableRules.js
+ * `isMarkEighteenOn`, for a row marked 18 or later only). 17 was 9-a and 9-e
+ * of the ninth gameplay notes, the user's 「1」 of 2026-11-30: each window's own start
  * heat 0 to 16, and the ladder that opens the stances in 사건 01, OVERCLOCK
  * in 02, the audit in 03 and the links in 04; nextTableRules.js
  * `isMarkSeventeenOn` and `runPlaysSeventeen`, for a row marked 17 or later and
@@ -2789,7 +2793,7 @@ export function createTableRecord(log = []) {
  * ranking only (src/state/useLocalRanking.js).
  */
 export const RULES_MARK_KEY = "tableRules";
-export const RULES_MARK = 17;
+export const RULES_MARK = 18;
 
 export function createRunSummary(run) {
   const state = normalizeRunState(run);
