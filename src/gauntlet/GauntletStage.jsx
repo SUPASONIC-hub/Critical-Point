@@ -852,7 +852,7 @@ export function GauntletStage({
 
       {act.card}
       {draftOpen && (
-        <RelicDraft offer={relicOffer} owned={relics} swapFor={swapFor} run={run} handedName={scene.sideEcho?.giver ?? null} onSpend={onSpendAtDraft} onPick={pickRelic} onBack={() => setSwapFor(null)} onSkip={() => pickRelic(null)} />
+        <RelicDraft offer={relicOffer} owned={relics} swapFor={swapFor} run={run} onSpend={onSpendAtDraft} handedName={scene.sideEcho?.giver ?? null} onPick={pickRelic} onBack={() => setSwapFor(null)} onSkip={() => pickRelic(null)} />
       )}
 
       {briefingOpen && (

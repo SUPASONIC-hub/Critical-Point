@@ -67,6 +67,7 @@ const KEPT_WORDS = {
   "src/components/LanguagePicker.jsx": { "\"언어 · Language\"": "the picker is named in both languages" },
   "src/credits.js": { "\"찹쌀떡\"": "the studio's Korean name, on the Korean page only" },
   "src/gauntlet/relics.js": Object.fromEntries(["\"도윤하\"", "\"오진우\"", "\"이민서\""].map((word) => [word, "G33 HANDED_BY: speaker names as keys, printed through speakerName()"])),
+  "src/sideCases.js": Object.fromEntries(["\"변정순\"", "\"강태민\"", "\"오민정\"", "\"반재욱\"", "\"임소율\"", "\"문하준\"", "\"송하율\"", "\"한지우\"", "\"비노드 타파\"", "\"아이굴 세리코바\"", "\"한서윤\""].map((word) => [word, "10-a SIDE_GIVERS: speaker names as keys, printed through speakerName() (RelicDraft.jsx)"])),
   "src/locale.js": { "\"한국어\"": "the Korean page's name in the picker" },
   "src/state/errorRecovery.js": { "} 에러 로그`": "a queued error row's own label; src/screens/ReportArchive.jsx prints the page's (report.session.errorRow)" },
   "src/state/useChoiceCommit.js": { "\"익명 분석관\"": "the name a sent row carries (the server sets it too)" },
