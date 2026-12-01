@@ -579,6 +579,9 @@ const fileBudgets = {
   // New on 2026-11-30 (pc-ui-1130b, PC 브라우저 테스트 4): the table's messenger bubble (EdgeNotice.jsx, its
   // inline style moved here) and the header's 받은 메시지 list (MessageInbox.jsx). Measured 131 / 2682.
   "messages.css": { lines: 131, bytes: 2682 },
+  // New on 2026-11-30 (g9f-hud, 9-f 3안): the next threshold's tick on the heat bar, the flag under it,
+  // the tick at the charge on LOCK's bar and the pulse's line, in a file of its own so play.css's budget is not touched. Measured 75 / 1264; 92 / 1533 with the pulse's /110 drawn after its reading (::after, not on a phone, where the row is one line), and the short-screen rule that drops the flag's row and the pulse's /110 on a phone on its side.
+  "threshold.css": { lines: 92, bytes: 1533 },
   // New on 2026-11-30 (gameplay-g9, RULES_MARK 17 9-e 3안): the stances and the relics as a card with a
   // practice hand (UnlockCards.jsx), in a file of its own so briefing.css's budget is not touched. Measured.
   "unlock-cards.css": { lines: 188, bytes: 3808 },
