@@ -273,4 +273,12 @@ export default {
     cashedNoPush: "Last hand · Committed without a push{tail}",
     vaultPerCase: "Vault per case {vault}",
   },
+  threshold: {
+    short: { chain: "Chain", record: "Record", harmHalf: "Harm 1/2", harmQuarter: "Harm 1/4", audit: "Audit" },
+    long: { chain: "OVERCLOCK chain", record: "Record opens", harmHalf: "Harm to people 1/2", harmQuarter: "Harm to people 1/4", audit: "1 audit mark", strike: "STRIKE cap rises" },
+    gap: "{gap} to go",
+    reach: "A push crosses it",
+    reachMaybe: "A push may cross it",
+    spoken: "Next line at Heat {heat}: {what}, {gap} to go",
+  },
 };
