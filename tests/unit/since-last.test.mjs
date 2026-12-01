@@ -82,13 +82,13 @@ test("the card's lines say what is there, in order, and leave the rest out", () 
   const all = sinceLastLines(ko, {
     resume: { label: "사건 03", title: "새벽 결재" },
     rule: { title: "위기 주간" },
-    sides: [{ label: "번외 8", title: "정상화" }],
+    sides: [{ label: "사건 34-1", title: "정상화" }],
     posts: 3,
   });
   assert.deepEqual(all, [
     { key: "resume", text: "이어할 곳: 사건 03 새벽 결재" },
     { key: "rule", text: "이번 주 규칙: 위기 주간" },
-    { key: "sides", text: "새 번외 사건: 번외 8 정상화" },
+    { key: "sides", text: "새로 이어진 이야기: 사건 34-1 정상화" },
     { key: "posts", text: "게시판 새 글 3개" },
   ]);
   assert.deepEqual(sinceLastLines(ko, { posts: 50 }), [{ key: "posts", text: "게시판 새 글 50개 이상" }]);

@@ -4,7 +4,7 @@ export default {
   heading: "Since last time · {days} days away",
   resume: "Pick up at: {case}",
   rule: "This week’s rule: {title}",
-  sides: "New side case: {names}",
+  sides: "New story between cases: {names}",
   posts: "New board posts: {count}",
   postsMany: "New board posts: {count}+",
   board: "Open the board",

@@ -76,7 +76,7 @@ const SHOWCASE = {
     cards: [
       ["🃏", "45-second calls", "Push or stop. The clock runs every hand"],
       ["💓", "A Wall you read by heartbeat", "You never see the Wall; only the heartbeat shakes"],
-      ["🧾", `${CASES} cases`, "Five prologue cases and side cases"],
+      ["🧾", `${CASES} cases`, "Five prologue cases and the stories between cases"],
       ["🎭", "Endings and a judgment report", "Share your ending card and title"],
       ["🗓️", "Rules that change every week", "Like a crisis week, the table shifts week by week"],
       ["🌏", "Three languages, anywhere", "Korean, English, Japanese; works offline as a PWA"],
@@ -111,7 +111,7 @@ const SHOWCASE = {
     cards: [
       ["🃏", "45秒の判断", "押すか、止まるか。時計は勝負ごとに回る"],
       ["💓", "心拍で読む壁", "壁は見えず、心拍だけが揺れる"],
-      ["🧾", `${CASES}の事件`, "プロローグの五章と番外事件"],
+      ["🧾", `${CASES}の事件`, "プロローグの五章と事件のあいだの物語"],
       ["🎭", "結末と判断レポート", "結末カードと称号をシェアしよう"],
       ["🗓️", "毎週変わるルール", "危機の週のように、一週ごとに勝負が変わる"],
       ["🌏", "三つの言語、どこでも", "日・韓・英、オフラインでも動くPWA"],
