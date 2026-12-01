@@ -1,6 +1,6 @@
 /** src/copy/sideCase.js in English: the stories between the cases (until 12-01 「번외 사건」). */
 export default {
-  name: "Story between cases",
+  name: "The story continues",
   leave: "Back to the start screen",
   outOfRanking: "Your calls in this story aren’t added to the season score or the rankings.",
   failed: {
