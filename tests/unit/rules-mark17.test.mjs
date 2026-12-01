@@ -21,7 +21,7 @@ const adds = (ladder) => Object.fromEntries(ladder.map((step) => [step.caseId, [
 
 test("RULES_MARK 17: on by default, off in a script with RULES_MARK17=0, riding on 16, and a row of 16 or before played without it", () => {
   assert.equal(RULES_SEVENTEEN_MARK, 17);
-  assert.equal(RULES_MARK, 17);
+  assert.ok(RULES_MARK >= 17, "RULES_MARK 18 keeps 17's rules");
   assert.equal(wantsMarkSeventeen({}), true);
   assert.equal(wantsMarkSeventeen({ process: { env: { RULES_MARK17: "0" } } }), false);
   assert.equal(isMarkSeventeenOn(ALL_RULES), true);
@@ -57,7 +57,7 @@ test("9-e: the ladder of 17 opens the draft alone in 프롤로그 05, the stance
 
 test("9-e: a season begun before 17 keeps its ladder to its end; one begun under it plays 17's, and a run that says nothing plays this page's", () => {
   const fresh = normalizeRunState(RUN_INITIAL_STATE);
-  assert.equal(fresh.rulesMark, 17, "a new season is stamped with the page's mark");
+  assert.equal(fresh.rulesMark, RULES_MARK, "a new season is stamped with the page's mark (18 since 9-g)");
   assert.equal(runPlaysSeventeen(fresh), true);
   assert.equal(runPlaysSeventeen(OLD_SEASON), false);
   assert.equal(runPlaysSeventeen({}), true, "a run that says nothing is this page's");
@@ -70,8 +70,8 @@ test("9-e: a season begun before 17 keeps its ladder to its end; one begun under
   assert.deepEqual(getUnlockIntro("case01", OLD_SEASON), UNLOCK_LADDER_SIXTEEN[5].intro);
   assert.deepEqual(getUnlockIntro("case01", fresh), UNLOCK_LADDER_SEVENTEEN[5].intro);
   // The mark is carried through a window's settle and a save, and stamped on the case's rows.
-  assert.equal(serializeRunState(fresh).rulesMark, 17);
-  assert.equal(createRunSummary(fresh)[RULES_MARK_KEY], 17);
+  assert.equal(serializeRunState(fresh).rulesMark, RULES_MARK);
+  assert.equal(createRunSummary(fresh)[RULES_MARK_KEY], RULES_MARK);
   assert.equal(createRunSummary(normalizeRunState(OLD_SEASON))[RULES_MARK_KEY], 16, "an old season's rows say 16, and are rechecked by 16");
 });
 
@@ -86,7 +86,7 @@ test("9-e: a save from before 17 is read as a season begun under 16, without a r
   const current = repairSavedState(save(serializeRunState(RUN_INITIAL_STATE)));
   assert.equal(repaired, current.repaired, "marking the season is no repair: the same answer as a save of 17's");
   assert.equal(state.dynamics.rulesMark, 16);
-  assert.equal(current.state.dynamics.rulesMark, 17, "a save of 17 keeps 17");
+  assert.equal(current.state.dynamics.rulesMark, RULES_MARK, "a save of this page's mark keeps it");
 });
 
 test("9-e (3안): the stances and the relics are cards with a practice hand; every other rule keeps its line in the panel", () => {
@@ -159,6 +159,6 @@ test("9-a: the recheck replays a window from its start heat and holds the board'
   assert.deepEqual(recheckCaseWindows(row(16, drawn)).findings[0]?.differs, ["startHeat"], "nor a row of 16 that drew one");
   // The table record's audit sentence reads each ladder: a 사건 02 of 17 has no audit yet, one of 16 has.
   const log = [{ threshold: { busted: false, gauge: 30, pushes: 1 } }];
-  assert.equal(describeAuditLedger(log, { tableRules: 17 }, "case02"), null);
+  assert.equal(describeAuditLedger(log, { tableRules: 18 }, "case02"), null);
   assert.notEqual(describeAuditLedger(log, { tableRules: 16 }, "case02"), null);
 });

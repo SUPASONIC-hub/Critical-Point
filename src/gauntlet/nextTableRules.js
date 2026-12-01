@@ -1,5 +1,5 @@
 import { rulesNextOn, rulesTrialOn } from "./rulesNext.js";
-import { HOT_CASH_MULTIPLIER, STEADY_LINE_COOL, STEADY_LINE_WALL } from "./tableRules.js";
+import { FRONT_PAGE_STEP, HOT_CASH_MULTIPLIER, STEADY_LINE_COOL, STEADY_LINE_WALL } from "./tableRules.js";
 
 /**
  * G1·G2·G3·G6·G7 (2026-11-19, 「전부 1」): the numbers of the next table rules
@@ -956,3 +956,77 @@ export function runPlaysSeventeen(run) {
  * 16.7%, the vault and the ×32 share about as they were.
  */
 export const START_HEAT_DRAW = 16;
+
+/* ------------------------------------------ RULES_MARK 18 (게임성 9차 9-g) */
+
+/**
+ * 9-g 1안 (게임성 9차, the user's 「1」 of 2026-12-01, taken only if FRONT
+ * PAGE's share of the listening hand still ran over +32% on RULES_MARK 17):
+ * rules that ship as RULES_MARK 18. A row is rechecked under them only when
+ * its mark is `RULES_EIGHTEEN_MARK` or later (rankingRecheck.js
+ * `getRowRules`), so a row of 17 or before is played again as it was. They
+ * ride on the marks before. `EIGHTEEN_RULE` in a set plays them,
+ * `BEFORE_EIGHTEEN_RULE` the rules before, and a set with neither what this
+ * page plays. `RULES_MARK18=0` turns them off in a script.
+ */
+export const RULES_EIGHTEEN_MARK = 18;
+export const EIGHTEEN_RULE = "mark18";
+export const BEFORE_EIGHTEEN_RULE = "before18";
+
+/** Whether this page (or this script) plays RULES_MARK 18's rules: `RULES_MARK18=0` turns them off in a script. */
+export function wantsMarkEighteen(scope = globalThis) {
+  return scope.process?.env?.RULES_MARK18 !== "0";
+}
+
+/** What a rule set that names neither plays: this page's (or script's) choice, read once. It rides on 17. */
+let eighteenChoice;
+export const eighteenByDefault = () => (eighteenChoice ??= wantsMarkEighteen() && isMarkSeventeenOn(undefined));
+
+/** The mark RULES_MARK 18 rides on (whether `rules` plays the rules before it). */
+const isMarkBeforeEighteenOn = (rules) => isMarkSeventeenOn(rules);
+
+/** Whether `rules` plays RULES_MARK 18's rules (and so those before it too). */
+export function isMarkEighteenOn(rules) {
+  if (!isMarkBeforeEighteenOn(rules)) return false;
+  if (rules?.has?.(BEFORE_EIGHTEEN_RULE)) return false;
+  if (rules?.has?.(EIGHTEEN_RULE)) return true;
+  return eighteenByDefault();
+}
+
+const eighteenSets = new WeakMap();
+const beforeEighteenSets = new WeakMap();
+/** `rules` playing RULES_MARK 18's rules (`on`) or those before; the same set back when it already does. */
+export function withMarkEighteen(rules, on = eighteenByDefault()) {
+  if (!rules || typeof rules.has !== "function") return rules;
+  if (isMarkEighteenOn(rules) === Boolean(on) || (on && !isMarkBeforeEighteenOn(rules))) return rules;
+  const mark = on ? EIGHTEEN_RULE : BEFORE_EIGHTEEN_RULE;
+  const drop = on ? BEFORE_EIGHTEEN_RULE : EIGHTEEN_RULE;
+  if (!(rules instanceof Set)) return { has: (id) => id === mark || (id !== drop && rules.has(id)) };
+  const cache = on ? eighteenSets : beforeEighteenSets;
+  if (!cache.has(rules)) cache.set(rules, Object.freeze(new Set([...[...rules].filter((id) => id !== drop), mark])));
+  return cache.get(rules);
+}
+
+/**
+ * Whether a run plays RULES_MARK 18: a season stamped with `rulesMark` 18 or
+ * later (gauntletEngine.js `RUN_INITIAL_STATE`), or a run that says nothing of
+ * it, as this page plays. A season begun under 17 (or before) keeps the rules
+ * it began under to its end, so its rows (marked 17) recheck as it played.
+ */
+export function runPlaysEighteen(run) {
+  const mark = run?.rulesMark;
+  if (mark !== undefined && mark !== null && !(Number(mark) >= RULES_EIGHTEEN_MARK)) return false;
+  return eighteenByDefault();
+}
+
+/**
+ * 9-g 1안 (RULES_MARK 18): FRONT PAGE takes back 1 to 2 of OVERCLOCK's wider
+ * push (OVERCLOCK_STEP +4 to +6), not FRONT_PAGE_STEP's 2 to 3 (about half).
+ * Its ×1.12 on an OVERCLOCK cash (FRONT_PAGE_BOOST_FOURTEEN) stays, so it is
+ * still the OVERCLOCK hand's tool; the hot board's risk comes partly back.
+ * On RULES_MARK 16 its share of the listening hand ran +32.3% (check:pressure
+ * 11-30) over G51's aim of +32% or less.
+ */
+export const FRONT_PAGE_STEP_EIGHTEEN = Object.freeze([1, 2]);
+/** How much of OVERCLOCK's wider push FRONT PAGE takes back under `rules` ([from stepMin, from stepMax]). */
+export const getFrontPageStep = (rules) => (isMarkEighteenOn(rules) ? FRONT_PAGE_STEP_EIGHTEEN : FRONT_PAGE_STEP);
