@@ -60,6 +60,8 @@ import tableCopy from "../copy/table.js";
 import { fill } from "../locale.js";
 import { SignAsk } from "./WeekRulePanel.jsx";
 import { HandKeyLine } from "./HandKeyLine.jsx";
+import { readThresholds } from "./nextThreshold.js";
+import * as Threshold from "./NextThreshold.jsx";
 import { isAutoCashTable, planAutoCash } from "./storyAutoCash.js";
 import { getAccessibility } from "../state/accessibilitySettings.js";
 
@@ -240,6 +242,9 @@ export function GauntletStage({
   const canScout = scoutOn && live && !paused && !locked && (win.scouted ? !win.narrowed && win.schema?.trained !== true && canPayNarrow : canPayScout);
   // A press of STEADY on a cold board cools nothing (`belowRelief`); the LOCK button says so.
   const steadyCold = lockOn && win.focusMode === "steady" && belowRelief;
+  // 9-f 「다음 문턱」 (nextThreshold.js): the nearest threshold this table's rules read, on each meter. Display only.
+  const ahead = readThresholds({ live, lockOn, sedated: schema.sedated, gauge: win.gauge, nextLow, nextHigh, rules, run, win, audit, card: selectedCard, bpm,
+    auto: isAutoCashTable({ run, caseId: scene.node.caseId, node: scene.node, playAll: getAccessibility().playAllTables }) });
   const handSize = cards.length + (reframeChoice ? 1 : 0);
   const handBlocked = !live || isAdvancing || !tableOpen;
   // The folded briefing on the table draws its own copy of the plate; nothing
@@ -577,7 +582,7 @@ export function GauntletStage({
               <Crosshair size={13} aria-hidden="true" />
               <b lang="en">{focusBonus.label} {Math.round(win.focus)}</b>
               <small>{lockCapped ? say.lockCap : say.lockMultiplier} {formatMultiplier(lockPot)} · {say.lockResource} {formatMultiplier(focusBonus.resource)}</small>
-              <i aria-hidden="true"><em style={{ width: `${Math.round(win.focus)}%` }} /></i>
+              <i aria-hidden="true" className={ahead.charge ? "gx-th-bar" : undefined}><em style={{ width: `${Math.round(win.focus)}%` }} /><Threshold.ChargeTick charge={ahead.charge} /></i>
             </span>
             )}
             {logic && <LogicLine logic={logic} />}
@@ -647,7 +652,9 @@ export function GauntletStage({
               <span className="gx-gauge-wall" style={{ left: `${win.wall}%` }} />
             )}
             <span className="gx-gauge-seal" style={{ left: `${schema.sealBreak}%` }} hidden={!sealedId} />
+            <Threshold.ThresholdTick threshold={ahead.heat} />
           </div>
+          <Threshold.ThresholdFlag threshold={ahead.heat} />
           <div className="gx-gauge-read">
             {/* The meter says the first two. The pulse is named text and no live region: read when asked for. */}
             <span aria-hidden="true">
@@ -670,7 +677,7 @@ export function GauntletStage({
                 <span aria-hidden="true">{say.clockHeat} <b>{clockHeat.text}</b></span>
               </span>
             )}
-            <span className="gx-bpm" data-testid="gauntlet-bpm">
+            <span className="gx-bpm" data-testid="gauntlet-bpm" data-beat={ahead.beat?.at} data-beat-hot={ahead.beat?.gap === 0 ? "" : undefined}>
               {/* The heart is the button that asks the voice for the table (key I): an icon already in the row, so no row grows. */}
               <button type="button" className="gx-listen" data-testid="table-listen" onClick={live ? askStatus : undefined} aria-disabled={!live}
                 aria-label={say.listen} title={say.listen} aria-keyshortcuts={keys("I")}><HeartPulse size={14} aria-hidden="true" /></button>
