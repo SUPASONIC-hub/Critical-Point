@@ -1462,6 +1462,7 @@ const budgets = [
   // -> 231,469 / 44,862 merging main 446a5f95 (#726) into g9b-final: main's budget plus g9b's own delta over 93a047da (+478 / +80); CI re-measures (+4).
   // -> 231,583 / 44,887: g10d (10-d 1안: the briefing's plate story) over main 446a5f95: CI verify-quick (08059d2b over 93a047da) measured 231,259 / 44,815, i.e. +592 / +105 over that main's budget, on #726's; CI re-measures (+4).
   // -> 232,579 / 45,072 bundle-1201b (#733 #741 #731 #742 #739) over main 2eb5a572: main's budget plus each PR's own delta; CI re-measures (+4) (main 230,991 / 44,782 + #733 +280 / +57, #731 +238 / +48, #742 +478 / +80, #739 +592 / +105).
+  // -> 231,509 / 44,887 merging main 42b38010 (#731) into mobile-fix-1201: main's budget plus mobile-fix's CI delta over 230,671 / 44,714 (+280 / +57); CI re-measures (+4).
   { pattern: /^index-.*\.css$/, maxBytes: 232_579, maxGzip: 45_072 },
   // The one font file (scripts/build-fonts.mjs), already compressed, so the raw
   // size is the transfer size. 270,000 bytes on 2026-09-27; it replaced 92
