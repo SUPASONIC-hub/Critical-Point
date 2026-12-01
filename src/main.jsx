@@ -11,12 +11,6 @@ import { loadLocale } from "./locale.js";
 import { installInstallPrompt } from "./state/installPrompt.js";
 import { startVitalsSample } from "./gameEvents.js";
 
-// TEMP design probe (photo-color-1201, never merge): ?photo=1|2|3 picks an intro photo option.
-try {
-  const photoOption = new URLSearchParams(location.search).get("photo");
-  if (/^[123]$/.test(photoOption ?? "")) document.documentElement.dataset.photo = photoOption;
-} catch {}
-
 // Cloud sync is opt-in: a device that never turned it on sends nothing, and
 // does not download the code that would. Turning it on in CloudSavePanel
 // installs it then (setCloudSaveEnabled).
