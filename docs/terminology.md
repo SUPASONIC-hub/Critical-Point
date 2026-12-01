@@ -82,10 +82,14 @@ what the copy actually says today.
 | 심박 110 넘게 두 번 끊으면 오버클럭 | Commit twice at Heartbeat 110+ for Overclock | 心拍110以上で2回確定するとオーバークロック | 판 규칙 12 (G46). 판의 OVERCLOCK 줄(꺼짐). 이어짐 「한 번 더 심박 110+에서 확정하면 오버클럭」, 해금 안내 `introTwelve` |
 | 운영비 | running costs | 運営費 | 판 규칙 13 (G44). 사건 파일의 「현금 100 → 70(운영비)」, 11의 유지비를 대신함 |
 | ×32 이상 확정하면 사람 피해 절반 | Commit at ×32+ and human cost is halved | ×32以上で確定すると人的被害は半分 | 판 규칙 13 (G47). 사람 피해가 붙는 카드의 판 위 한 줄 |
+| STEADY LINE / EXPOSED HAND / ENCORE | as is | as is | 판 규칙 16 (G52 G55 G54). 충전한 STEADY·EXPOSE 확정이 다음 판에 남기는 카드(벽 +2·열기 −12·4초 / 칩 ×1.35)와 도구(판돈 +12%). 번역하지 않음 |
+| 받은 메시지 / 메신저 / 메일 | Messages / Message / Mail | 受信メッセージ / メッセンジャー / メール | 2026-11-30. 머리의 아이콘이 여는 목록, 안 읽은 수 표시. 「톡」이라 부르지 않음 |
+| 오늘의 1면 | Today's front page | 今日の一面 | 첫 화면 위쪽의 신문 지면 블록. 기사의 날짜는 작중 날짜(작중 날짜 / In-story date / 作中の日付) |
+| 이어하기 카드 | Where you left off | 戻ってきた場所 | 2026-11-30. 다시 온 사람의 첫 화면 맨 위, 어디서·몇 분/며칠 전·`Enter` |
 | {gap} 남음 / 밀면 넘을 수 있음 / 밀면 넘음 | {gap} to go / A push may cross it / A push crosses it | あと {gap} / 押せば越えうる / 押せば越える | 2026-12-01 #724 (9-f). 열기 막대 아래 다음 문턱 깃발, 표시만 |
 | 시작 열기 +N | Start Heat +N | 開始の熱 +N | 판 규칙 17 (9-a) [#722 병합 뒤 채움]. 첫 밀기 전 게이지 줄 |
 | 이 답이면 → {결말} 쪽 · 판에 따라 바뀔 수 있음 | This answer → toward {ending} · the table can change it | この答えなら → {ending}へ · 卓次第で変わりうる | 9-b [#PR 병합 뒤 채움]. 피날레 마지막 장면의 답 카드 한 줄, 표시만 |
-| 돌아온 자리 / 받은 톡 | Where you left off / Messages | 戻ってきた場所 / 届いたトーク | 다시 온 사람의 첫 화면 맨 위 묶음 #725. #709는 「톡」이라 부르지 않는다고 적었으나 #725 화면 말은 「받은 톡」 — 병합 때 한쪽으로 맞춤 |
+| 받은 톡 (돌아온 첫 화면의 요약) | Messages | 届いたトーク | #725. 판 도중의 목록은 「받은 메시지」이고, 돌아온 첫 화면의 요약 칸·버튼만 화면 말이 「받은 톡」이다 (`src/copy/returnHome.js`) |
 | 타이드마크 가제트 | The Tidemark Gazette | タイドマーク・ガゼット | 세계관 신문(옛 석간 원장 / The Evening Ledger / 夕刊元帳) [#733 병합 뒤 채움] |
 | 사건 17-1 (앞 사건 번호 + -1) | Case 17-1 | 事件17-1 | 본편에 끼운 옛 번외 11편 [#729 병합 뒤 채움]. 저장 id `side01`…은 그대로 |
 

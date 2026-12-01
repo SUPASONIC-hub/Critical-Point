@@ -128,7 +128,10 @@
    nothing tilted. It flows under the start row on a phone and a tablet, and
    stands in the stage's right column, over the photograph, on a laptop. */
 .today-front {
-  flex: 1 0 100%;
+  /* The line minus both side margins: a 100% basis with flex-shrink 0 pushed
+     the box a gutter past the right edge (412x839, 1px over and off-centre). */
+  flex: 1 0 calc(100% - 2 * var(--ui-gutter));
+  min-width: 0;
   display: grid;
   gap: 10px;
   margin: 0 var(--ui-gutter) 28px;
@@ -163,6 +166,15 @@
   font-weight: 800;
   letter-spacing: 0.12em;
   line-height: 1.15;
+}
+/* An English or Japanese paper's name (src/news/newsLocale.js) on one line at
+   any width, in the Korean name's line box (its size times 1.15), so the
+   masthead keeps the height it was drawn at when the name arrives. */
+.today-front-masthead h2:not(:lang(ko)) {
+  font-size: clamp(1.25rem, 2.2vw, 1.875rem);
+  line-height: calc(clamp(1.75rem, 2.6vw, 2.25rem) * 1.15);
+  letter-spacing: 0.02em;
+  white-space: nowrap;
 }
 .today-front-masthead p {
   margin: 0;
@@ -222,6 +234,16 @@
   font-size: 0.9375rem;
   line-height: 1.65;
   word-break: keep-all;
+}
+/* 「Korean original」 at the end of an English or Japanese summary: small,
+   inline, no row of its own. The static page's copy shares it. */
+.today-front-original,
+.home-reading .home-reading-original {
+  display: inline;
+  min-height: 0;
+  color: var(--ui-text-3);
+  font-size: 0.8125rem;
+  white-space: nowrap;
 }
 .today-front-foot {
   display: flex;
