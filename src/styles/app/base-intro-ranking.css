@@ -3487,3 +3487,148 @@ body {
     margin-top: clamp(16px, 2vh, 24px);
   }
 }
+
+/* TEMP design probe (photo-color-1201, draft only, never merge) ------------
+   ?photo=1 tune: the photograph at full strength, the paper only behind
+   the text block. ?photo=2 band: the photograph as a full-colour band above
+   the title, the copy on plain paper under it. ?photo=3 combine: the band's
+   full colour, the title overlapping its foot on a paper panel. */
+:root[data-photo] .intro-visual img {
+  animation: none;
+  transform: scale(1.02);
+}
+/* Found on the way: on main the <picture> and <img> have no box size, so the
+   img paints at its 1672x941 attributes from the top-left corner and
+   object-fit/object-position never apply (a phone shows the photo's top-left
+   clouds, never the sunset). Every option sizes them to the stage. */
+:root[data-photo] .intro-visual picture,
+:root[data-photo] .intro-visual img {
+  display: block;
+  width: 100%;
+  height: 100%;
+}
+/* 1안 --------------------------------------------------------------------- */
+:root[data-photo="1"] .intro-visual img {
+  filter: saturate(1.12) contrast(1.04);
+  opacity: 0.96;
+}
+:root[data-photo="1"] .intro-hero-art::after {
+  background:
+    linear-gradient(0deg, var(--ui-bg), transparent 26%),
+    linear-gradient(rgb(247 242 230 / 0.42), transparent 14%),
+    linear-gradient(
+      90deg,
+      var(--ui-bg),
+      rgb(247 242 230 / 0.93) 34%,
+      rgb(247 242 230 / 0.4) 50%,
+      transparent 64%
+    );
+}
+/* 2안 --------------------------------------------------------------------- */
+:root[data-photo="2"] .intro-hero {
+  --photo-band: min(44vh, 340px);
+  min-height: 0;
+}
+:root[data-photo="2"] .intro-hero-art {
+  height: var(--photo-band);
+}
+:root[data-photo="2"] .intro-visual img {
+  filter: none;
+  mix-blend-mode: normal;
+  opacity: 1;
+  object-position: 70% 46%;
+}
+:root[data-photo="2"] .intro-hero-art::after {
+  background:
+    linear-gradient(rgb(247 242 230 / 0.38), transparent 30%),
+    linear-gradient(0deg, var(--ui-bg), transparent 7%);
+}
+:root[data-photo="2"] .intro .brand-row {
+  min-height: calc(var(--photo-band) - clamp(18px, 3vw, 32px));
+  margin-bottom: 0;
+  padding-bottom: 0;
+  align-content: flex-start;
+}
+:root[data-photo="2"] .game-wordmark {
+  margin-top: clamp(20px, 3.4vh, 32px);
+}
+/* 3안 --------------------------------------------------------------------- */
+:root[data-photo="3"] .intro-visual img {
+  filter: saturate(1.05);
+  mix-blend-mode: normal;
+  opacity: 1;
+}
+:root[data-photo="3"] .intro-hero-art::after {
+  background:
+    linear-gradient(0deg, var(--ui-bg), transparent 22%),
+    linear-gradient(rgb(247 242 230 / 0.3), transparent 12%),
+    linear-gradient(90deg, var(--ui-bg), var(--ui-bg) 36%, rgb(247 242 230 / 0.6) 46%, transparent 58%);
+}
+@media (max-width: 860px) {
+  /* 1안: the sun in the open top, a paper panel from the title down. */
+  :root[data-photo="1"] .intro-hero-art {
+    height: 40svh;
+  }
+  :root[data-photo="1"] .intro-visual img {
+    object-position: 100% 50%;
+  }
+  :root[data-photo="1"] .intro-hero-art::after {
+    background: linear-gradient(rgb(247 242 230 / 0.36), transparent 22%);
+  }
+  :root[data-photo="1"] .game-wordmark,
+  :root[data-photo="3"] .game-wordmark {
+    position: relative;
+  }
+  :root[data-photo="1"] .game-wordmark::before,
+  :root[data-photo="3"] .game-wordmark::before {
+    content: "";
+    position: absolute;
+    top: -40px;
+    left: calc(-1 * var(--ui-gutter));
+    right: calc(-1 * var(--ui-gutter));
+    z-index: -1;
+    height: 300vh;
+    background: linear-gradient(rgb(247 242 230 / 0), rgb(247 242 230 / 0.9) 48px, var(--ui-bg) 220px);
+    pointer-events: none;
+  }
+  :root[data-photo="1"] .wordmark-reading::before,
+  :root[data-photo="3"] .wordmark-reading::before {
+    content: none;
+  }
+  /* 2안 */
+  :root[data-photo="2"] .intro-hero {
+    --photo-band: 46svh;
+  }
+  :root[data-photo="2"] .intro-hero-art {
+    height: var(--photo-band);
+  }
+  :root[data-photo="2"] .intro-visual img {
+    object-position: 96% 50%;
+  }
+  :root[data-photo="2"] .intro-hero-art::after {
+    background:
+      linear-gradient(rgb(247 242 230 / 0.38), transparent 36%),
+      linear-gradient(0deg, var(--ui-bg), transparent 8%);
+  }
+  :root[data-photo="2"] .intro .brand-row {
+    min-height: calc(var(--photo-band) - 64px);
+  }
+  :root[data-photo="2"] .wordmark-reading::before {
+    content: none;
+  }
+  /* 3안: full colour in the top 58%, the title rides its foot. */
+  :root[data-photo="3"] .intro-hero-art {
+    height: 58svh;
+  }
+  :root[data-photo="3"] .intro-visual img {
+    object-position: 96% 50%;
+  }
+  :root[data-photo="3"] .intro-hero-art::after {
+    background:
+      linear-gradient(rgb(247 242 230 / 0.3), transparent 18%),
+      linear-gradient(0deg, var(--ui-bg), transparent 10%);
+  }
+  :root[data-photo="3"] .intro .brand-row {
+    padding-bottom: clamp(48px, 18svh, 160px);
+  }
+}
