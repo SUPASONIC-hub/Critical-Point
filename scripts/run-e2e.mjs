@@ -108,6 +108,7 @@ const DEFAULT_SPECS = [
   "tests/cloud-save.spec.js",
   "tests/cold-opening.spec.js",
   "tests/contrast.spec.js",
+  "tests/finale-preview.spec.js",
   "tests/gauntlet-loop.spec.js",
   "tests/language-picker.spec.js",
   "tests/legal-pages.spec.js",

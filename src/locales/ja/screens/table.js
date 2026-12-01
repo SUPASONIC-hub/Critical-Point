@@ -147,6 +147,12 @@ export default {
     seal: "最高チップを封印",
     locked: "ロック · {reason}",
   },
+  finalePreview: {
+    weight: { burn: "記録を封印" },
+    toward: "この答えなら → {ending}へ",
+    towardShaky: "この答えなら → {ending}へ · 卓次第で変わりうる",
+    srLabel: "この答えの結末プレビュー: ",
+  },
   stance: {
     modes: {
       strike: "倍率を速く · LOCKで1.5倍まで",

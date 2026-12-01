@@ -176,6 +176,14 @@ const tableCopy = {
     seal: "최고 칩 봉인",
     locked: "잠김 · {reason}",
   },
+  // 9-b 마지막 답 미리보기 (게임성 9차, 3안; src/finalePreview.js): the line on each last answer's card.
+  finalePreview: {
+    weight: { witness: "{label} +{weight}", control: "{label} +{weight}", burn: "기록 봉인" },
+    toward: "이 답이면 → {ending} 쪽",
+    towardShaky: "이 답이면 → {ending} 쪽 · 판에 따라 바뀔 수 있음",
+    // What a screen reader is told first.
+    srLabel: "이 답의 결말 미리보기: ",
+  },
   stance: {
     // The engine's profiles are written for the engine; the row prints these.
     modes: {
