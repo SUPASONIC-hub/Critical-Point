@@ -204,7 +204,7 @@ export function AppContent({ onSuppressSaves = suppressSaves }) {
   // message list are what the funnel counts (returnVisit.js).
   const [returnVisit] = useState(() => !runtimeActive && hasResumableSave && (returnHome || isAwayReturn(saved?.savedAt)));
   useEffect(() => {
-    if (returnVisit) noteReturnHome();
+    if (returnVisit) noteReturnHome(Date.now(), saved?.savedAt ?? null);
   }, [returnVisit]);
   const [initialStartState, setInitialStartState] = useState(null);
   const { showRanking, showBoard, setShowRanking, setShowBoard } = useOverlayScreens();

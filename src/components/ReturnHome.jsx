@@ -54,7 +54,7 @@ export function ReturnHome({ view }) {
         className="return-home-messages"
         data-testid="return-home-messages"
         aria-haspopup="dialog"
-        aria-label={fill(words.messagesLabel, { count: unread })}
+        aria-label={unread ? fill(words.messagesLabel, { count: unread }) : `${words.messages}, ${words.noUnread}`}
         onClick={() => setMessageInboxOpen(true)}
       >
         <span className="return-home-messages-head">

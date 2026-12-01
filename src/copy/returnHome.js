@@ -8,7 +8,7 @@ import { localizeTables } from "../locale.js";
  */
 const returnHomeCopy = {
   label: "돌아온 자리",
-  away: { now: "방금 멈춤", minutes: "{n}분 전에 멈춤", hours: "{n}시간 전에 멈춤", days: "{n}일 전에 멈춤" },
+  away: { now: "방금 멈춤", minutes: "{n}분 전에 멈춤", hours: "{n}시간 전에 멈춤", day: "{n}일 전에 멈춤", days: "{n}일 전에 멈춤" },
   enter: "Enter 키로도 이어집니다",
   front: "오늘의 1면",
   frontCase: "지금 사건과 이어진 기사",

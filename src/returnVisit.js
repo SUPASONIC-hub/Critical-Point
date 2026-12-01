@@ -70,7 +70,7 @@ export function pausedForHome(saved) {
 
 /**
  * How long ago the run was left, in `words` ({ minutes, hours, days, now }
- * with `{n}`): under a minute "now", then minutes, hours, days. Empty for no time.
+ * with `{n}`, and `day` for one day where it differs): under a minute "now", then minutes, hours, days. Empty for no time.
  */
 export function awayText(words, savedAt, now = Date.now()) {
   const at = lastPlayedAt({ savedAt });
@@ -80,7 +80,9 @@ export function awayText(words, savedAt, now = Date.now()) {
   if (gone < MINUTE) return words.now ?? "";
   if (gone < HOUR) return say(words.minutes, Math.floor(gone / MINUTE));
   if (gone < DAY) return say(words.hours, Math.floor(gone / HOUR));
-  return say(words.days, Math.floor(gone / DAY));
+  const days = Math.floor(gone / DAY);
+  // One day in the singular where the language has one (en "1 day").
+  return say(days === 1 && words.day ? words.day : words.days, days);
 }
 
 const count = (value) => (Number.isInteger(value) && value > 0 ? value : 0);
@@ -108,10 +110,41 @@ function addToTally(change) {
 // When this page showed a return's start screen: the press is timed from it.
 let homeShownAt = null;
 
-/** A return opened the start screen (once a page). */
-export function noteReturnHome(now = Date.now()) {
+/**
+ * The return this tab has already counted, in sessionStorage as `{ savedAt, at }`:
+ * the start screen a return opened is written back with the save's own `savedAt`
+ * (pausedForHome), so a reload, a language switch or coming back from 오늘의 1면's
+ * page would read as the same return again. Counted once, and timed from its first screen.
+ */
+export const RETURN_SHOWN_SESSION_KEY = "critical-point-return-shown-v1";
+
+function readShown() {
+  try {
+    const shown = JSON.parse(globalThis.sessionStorage?.getItem(RETURN_SHOWN_SESSION_KEY) ?? "null");
+    return shown && typeof shown.savedAt === "string" && Number.isFinite(shown.at) ? shown : null;
+  } catch {
+    return null;
+  }
+}
+
+function writeShown(savedAt, at) {
+  try {
+    globalThis.sessionStorage?.setItem(RETURN_SHOWN_SESSION_KEY, JSON.stringify({ savedAt, at }));
+  } catch {
+    // No storage: each page counts its own screen, as before.
+  }
+}
+
+/** A return opened the start screen (once a page, and once a tab for the same save's `savedAt`). */
+export function noteReturnHome(now = Date.now(), savedAt = null) {
   if (homeShownAt !== null) return;
+  const shown = typeof savedAt === "string" ? readShown() : null;
+  if (shown && shown.savedAt === savedAt) {
+    homeShownAt = shown.at;
+    return;
+  }
   homeShownAt = now;
+  if (typeof savedAt === "string") writeShown(savedAt, now);
   addToTally((tally) => ({ ...tally, home: tally.home + 1 }));
 }
 
