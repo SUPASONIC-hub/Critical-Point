@@ -27,7 +27,7 @@
  */
 export const side11 = {
   id: "side11",
-  label: "번외 11",
+  label: "사건 42-1",
   title: "부표까지",
   startNode: "s11_start",
   // A table from the September of 사건 42-43, not this device's season.
@@ -36,7 +36,7 @@ export const side11 = {
   },
   nodes: {
     s11_start: {
-      phase: "SIDE 11 BRIEFING",
+      phase: "CASE 42-1 BRIEFING",
       title: "재경기",
       speaker: "강태민",
       place: "경포 물결스테이 펜션 · 마당",
@@ -53,7 +53,7 @@ export const side11 = {
       ],
     },
     s11_flag: {
-      phase: "SIDE 11 FLAG",
+      phase: "CASE 42-1 FLAG",
       title: "09:00",
       speaker: "염봉수",
       place: "경포 해변 · 백사장 감시탑",
@@ -69,7 +69,7 @@ export const side11 = {
       ],
     },
     s11_count: {
-      phase: "SIDE 11 COUNT",
+      phase: "CASE 42-1 COUNT",
       title: "또 대기",
       speaker: "권도현",
       place: "경포 해변 · 백사장",
@@ -85,7 +85,7 @@ export const side11 = {
       ],
     },
     s11_card: {
-      phase: "SIDE 11 CARD",
+      phase: "CASE 42-1 CARD",
       title: "출근 카드",
       speaker: "한서윤",
       place: "경포 해변 · 감시탑 그늘",
@@ -101,7 +101,7 @@ export const side11 = {
       ],
     },
     s11_ladder: {
-      phase: "SIDE 11 LADDER",
+      phase: "CASE 42-1 LADDER",
       title: "3초",
       speaker: "오진우",
       place: "경포 해변 · 감시탑 사다리",
@@ -117,7 +117,7 @@ export const side11 = {
       ],
     },
     s11_shore: {
-      phase: "SIDE 11 SHORE",
+      phase: "CASE 42-1 SHORE",
       title: "여기까지",
       speaker: "염봉수",
       place: "경포 해변 · 물가",
@@ -133,7 +133,7 @@ export const side11 = {
       ],
     },
     s11_swim: {
-      phase: "SIDE 11 SWIM",
+      phase: "CASE 42-1 SWIM",
       title: "40미터",
       speaker: "한서윤",
       place: "경포 해변 · 물속",
@@ -149,7 +149,7 @@ export const side11 = {
       ],
     },
     s11_buoy: {
-      phase: "SIDE 11 BUOY",
+      phase: "CASE 42-1 BUOY",
       title: "손 흔들기",
       speaker: "오진우",
       place: "경포 해변 · 부표",
@@ -165,7 +165,7 @@ export const side11 = {
       ],
     },
     s11_aftershock: {
-      phase: "SIDE 11 AFTERMATH",
+      phase: "CASE 42-1 AFTERMATH",
       title: "방명록",
       speaker: "강태민",
       place: "경포 물결스테이 펜션 · 마당",

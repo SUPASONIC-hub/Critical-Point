@@ -3,8 +3,7 @@ import { existsSync, readFileSync } from "node:fs";
 import { cashStakedCard, completeCurrentCase, startDebugNode, TRANSITION_TIMEOUT_MS } from "./helpers/gameFlow.js";
 import { measureTable } from "./helpers/layout.js";
 import { readJsonStorage, TEST_STORAGE_KEYS } from "./helpers/storage.js";
-import { savedRunAt } from "./helpers/seededSave.js";
-import { ACCESSIBILITY_SETTINGS_KEY, NEW_GAME_PLUS_KEY } from "../src/appConfig.js";
+import { ACCESSIBILITY_SETTINGS_KEY } from "../src/appConfig.js";
 
 test.use({ colorScheme: "light" });
 
@@ -615,80 +614,14 @@ test.describe("a device that has not seen the cold opening", () => {
   });
 });
 
-test("side case slot mobile visual baseline @visual", async ({ page }, testInfo) => {
-  await openPhone(page);
-  await page.addInitScript(
-    ({ saveKey, save, newGamePlusKey }) => {
-      if (sessionStorage.getItem("visual-side-seeded")) return;
-      sessionStorage.setItem("visual-side-seeded", "1");
-      localStorage.setItem(saveKey, JSON.stringify(save));
-      localStorage.setItem(newGamePlusKey, "true");
-    },
-    { saveKey: TEST_STORAGE_KEYS.save, save: savedRunAt("case12", "c12_start"), newGamePlusKey: NEW_GAME_PLUS_KEY },
-  );
-  await page.goto("/");
-  const slot = page.getByTestId("side-case-slot");
-  await expect(slot).toBeVisible();
-  await stabilizeVisualPage(page);
-  await expectCaptureGeometry(slot, testInfo, "side-case-slot-mobile.png");
-  await expect(slot).toHaveScreenshot("side-case-slot-mobile.png", PANEL_SHOT);
-});
-
-// PC browser pass (2026-11-29 report): the start screen's side slot, the
-// reveal's way on, the KD은행 계좌 and the result's lead row, measured at the
-// common laptop and desktop sizes. Desktop Chrome only: the sizes are set here.
-const PC_VIEWPORTS = [
-  { width: 1280, height: 720 },
-  { width: 1366, height: 768 },
-  { width: 1920, height: 1080 },
-];
+// PC browser pass (2026-11-29 report; the start screen's side slot left on
+// 12-01 with the 번외 칸): the reveal's way on, the KD은행 계좌 and the result's lead row, measured at the
+// common laptop and desktop sizes. Desktop Chrome only: the sizes are set in each test.
 
 test.describe("PC layout", () => {
   test.beforeEach(({ browserName }, testInfo) => {
     test.skip(testInfo.project.name !== "chromium" || browserName !== "chromium", "desktop sizes are set by the test");
   });
-
-  for (const viewport of PC_VIEWPORTS) {
-    test(`side case slot wraps its buttons inside the screen at ${viewport.width}x${viewport.height}`, async ({ page }) => {
-      await page.setViewportSize(viewport);
-      await page.addInitScript(
-        ({ saveKey, save, newGamePlusKey }) => {
-          if (sessionStorage.getItem("pc-side-seeded")) return;
-          sessionStorage.setItem("pc-side-seeded", "1");
-          localStorage.setItem(saveKey, JSON.stringify(save));
-          localStorage.setItem(newGamePlusKey, "true");
-        },
-        { saveKey: TEST_STORAGE_KEYS.save, save: savedRunAt("case12", "c12_start"), newGamePlusKey: NEW_GAME_PLUS_KEY },
-      );
-      await page.goto("/");
-      const slot = page.getByTestId("side-case-slot");
-      await expect(slot).toBeVisible({ timeout: TRANSITION_TIMEOUT_MS });
-      await slot.scrollIntoViewIfNeeded();
-      const geometry = await slot.evaluate((node) => {
-        const box = node.getBoundingClientRect();
-        const heading = node.querySelector(":scope > div").getBoundingClientRect();
-        const buttons = [...node.querySelectorAll("button")].map((button) => button.getBoundingClientRect());
-        return {
-          pageOverflow: document.documentElement.scrollWidth - document.documentElement.clientWidth,
-          slotOverflow: node.scrollWidth - node.clientWidth,
-          viewportWidth: innerWidth,
-          slotLeft: box.left,
-          slotRight: box.right,
-          headingWidth: heading.width,
-          buttons: buttons.map((rect) => ({ left: rect.left, right: rect.right })),
-        };
-      });
-      expect(geometry.pageOverflow, "the page scrolls sideways").toBeLessThanOrEqual(0);
-      expect(geometry.slotOverflow, "the slot scrolls sideways").toBeLessThanOrEqual(0);
-      // The heading reads across the panel, not one letter per line.
-      expect(geometry.headingWidth).toBeGreaterThan(200);
-      expect(geometry.buttons.length).toBeGreaterThan(1);
-      for (const button of geometry.buttons) {
-        expect(button.left).toBeGreaterThanOrEqual(geometry.slotLeft - 0.5);
-        expect(button.right).toBeLessThanOrEqual(Math.min(geometry.slotRight, geometry.viewportWidth) + 0.5);
-      }
-    });
-  }
 
   for (const viewport of [{ width: 1920, height: 1080 }, { width: 1366, height: 900 }]) {
     test(`the reveal's next button keeps its gap from the box above at ${viewport.width}x${viewport.height}`, async ({ page }) => {

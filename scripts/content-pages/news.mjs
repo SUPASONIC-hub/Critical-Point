@@ -50,7 +50,7 @@ const SIDE_NAMES = Object.fromEntries(SIDE_CASES.map((sideCase) => [sideCase.id,
  */
 function relatedCases(article) {
   const links = article.cases.map((caseId) => {
-    if (SIDE_NAMES[caseId]) return `<li>${escapeHtml(SIDE_NAMES[caseId].label)} ${escapeHtml(SIDE_NAMES[caseId].title)} (번외 사건, 게임 안에서만 열립니다)</li>`;
+    if (SIDE_NAMES[caseId]) return `<li>${escapeHtml(SIDE_NAMES[caseId].label)} ${escapeHtml(SIDE_NAMES[caseId].title)} (사건 사이 이야기, 게임 안에서만 열립니다)</li>`;
     const { label, title } = caseName(caseId, "ko");
     return `<li><a href="/cases/${caseId}.html">${escapeHtml(label)} ${escapeHtml(title)}</a></li>`;
   });

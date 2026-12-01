@@ -554,7 +554,7 @@ export function GameRuntime({ onSuppressSaves, saveControls, initialStartState =
     nextCaseSignal, screenOpen: showRanking || showBoard,
     saveCurrentGame: saveCurrentGameEvent,
     startCase: openCaseEvent,
-    started,
+    started, setStarted, // 12-01: N into the story between cases (useRuntimeShortcuts)
   });
   useEffect(() => {
     if (decisionReveal) {

@@ -27,7 +27,8 @@ export function checkSidePack(pack, { seasonNodeIds = [] } = {}) {
   const aftershock = caseAftermathNodeId(id);
   const result = sideResultNodeId(id);
   const season = new Set(seasonNodeIds);
-  if (pack.label !== `번외 ${Number(id.slice(4))}`) problems.push(`${id}: label should be 「번외 ${Number(id.slice(4))}」`);
+  // 12-01: a side case is a link of the story, named after the case it follows (「사건 17-1」).
+  if (typeof pack.label !== "string" || !/^사건 \d{2}-1$/.test(pack.label)) problems.push(`${id}: label should be 「사건 NN-1」, after the case it follows`);
   if (typeof pack.title !== "string" || !pack.title) problems.push(`${id}: no title`);
   if (!nodes[pack.startNode]) problems.push(`${id}: startNode ${pack.startNode} is not a scene`);
   if (!nodes[aftershock]) problems.push(`${id}: no ${aftershock}, the scene the case closes on`);

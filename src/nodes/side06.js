@@ -42,7 +42,7 @@
  */
 export const side06 = {
   id: "side06",
-  label: "번외 6",
+  label: "사건 27-1",
   title: "보증금",
   startNode: "s6_start",
   // A table from between 사건 27 and 28, not this device's season.
@@ -51,7 +51,7 @@ export const side06 = {
   },
   nodes: {
     s6_start: {
-      phase: "SIDE 06 BRIEFING",
+      phase: "CASE 27-1 BRIEFING",
       title: "아래층",
       speaker: "송하율",
       place: "KD캐피탈 본사 12층 · 위험관리부",
@@ -68,7 +68,7 @@ export const side06 = {
       ],
     },
     s6_tenant: {
-      phase: "SIDE 06 TENANT",
+      phase: "CASE 27-1 TENANT",
       title: "상자 열두 개",
       speaker: "레 티 호아",
       place: "강서구 은행나무빌 · 2층 복도",
@@ -84,7 +84,7 @@ export const side06 = {
       ],
     },
     s6_agent: {
-      phase: "SIDE 06 AGENT",
+      phase: "CASE 27-1 AGENT",
       title: "카네이션",
       speaker: "레 티 호아",
       place: "강서구 은행나무빌 · 1층 주차장",
@@ -100,7 +100,7 @@ export const side06 = {
       ],
     },
     s6_branch: {
-      phase: "SIDE 06 BRANCH",
+      phase: "CASE 27-1 BRANCH",
       title: "셔터 안쪽",
       speaker: "도윤하",
       place: "KD은행 강서지점 · 셔터 내린 창구",
@@ -116,7 +116,7 @@ export const side06 = {
       ],
     },
     s6_row: {
-      phase: "SIDE 06 THE ROW",
+      phase: "CASE 27-1 THE ROW",
       title: "같은 숫자 세 개",
       speaker: "도윤하",
       place: "KD은행 강서지점 · 4번 창구",
@@ -132,7 +132,7 @@ export const side06 = {
       ],
     },
     s6_window: {
-      phase: "SIDE 06 NEXT WINDOW",
+      phase: "CASE 27-1 NEXT WINDOW",
       title: "옆 창구",
       speaker: "도윤하",
       place: "KD은행 강서지점 · 5번 창구 앞",
@@ -148,7 +148,7 @@ export const side06 = {
       ],
     },
     s6_call: {
-      phase: "SIDE 06 KITCHEN",
+      phase: "CASE 27-1 KITCHEN",
       title: "다행이라는 말",
       speaker: "송하율",
       place: "영상 통화 · 송하율의 부엌",
@@ -164,7 +164,7 @@ export const side06 = {
       ],
     },
     s6_rule: {
-      phase: "SIDE 06 RULE",
+      phase: "CASE 27-1 RULE",
       title: "월요일 09:30",
       speaker: "도윤하",
       place: "KD은행 강서지점 · 4번 창구",
@@ -180,7 +180,7 @@ export const side06 = {
       ],
     },
     s6_aftershock: {
-      phase: "SIDE 06 AFTERMATH",
+      phase: "CASE 27-1 AFTERMATH",
       title: "셔터 뒷문",
       speaker: "도윤하",
       place: "KD은행 강서지점 · 뒷문",
