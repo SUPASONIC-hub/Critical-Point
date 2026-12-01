@@ -193,6 +193,7 @@ export function IntroScreen({ view, renderers = {} }) {
   const [sideCaseId, setSideCaseId] = useState(peekRequestedSideCase);
   // 10-e: each case's stamps on this device (src/caseStamps.js), read when the screen opens.
   const [caseStamps] = useState(readCaseStamps);
+  const stampLine = (ids) => <span data-testid="case-stamps">{fill(introCopy.roadmap.stamps, { count: ids.length, list: ids.map((id) => introCopy.roadmap.stampNames[id]).join(", ") })}</span>;
   useEffect(() => requestSideCase(null), []);
   const openingBurstRef = useRef(false);
   const openingTimerRef = useRef(null);
@@ -1015,13 +1016,11 @@ export function IntroScreen({ view, renderers = {} }) {
                         seconds: savedResult.averageResponseTime,
                         count: savedResult.reframeCount,
                       })}
+                      {caseStamps[caseItem.id] && <> · {stampLine(caseStamps[caseItem.id])}</>}
                     </small>
                   )}
-                  {caseStamps[caseItem.id] && (
-                    <small className="case-stamps" data-testid="case-stamps">
-                      {fill(introCopy.roadmap.stamps, { count: caseStamps[caseItem.id].length, list: caseStamps[caseItem.id].map((id) => introCopy.roadmap.stampNames[id]).join(", ") })}
-                    </small>
-                  )}
+                  {/* 10-e: the case's stamps on this device, in the result line (or a line of their own after NEW GAME+). */}
+                  {caseStamps[caseItem.id] && !savedResult && <small className="case-result-mini">{stampLine(caseStamps[caseItem.id])}</small>}
                 </article>
               );
             })}

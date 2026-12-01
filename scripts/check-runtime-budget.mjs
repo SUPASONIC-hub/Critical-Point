@@ -211,10 +211,12 @@ const BUDGETS = {
   // that the side slot opened. 339 lines fit main's 340.
   // 340 / 13 -> 342 / 14 on 2026-11-03, E-11 over main 425eb4da: the side list
   // beside plate-story's ScenePlate. Measured 342 / 14.
+  // 342 / 14 -> 343 / 15 on 2026-12-01 (g10ce, 10-e 사건 도장, measured): the case's stamps
+  // (components/CaseStamps.jsx) beside the season standing; one import, one line.
   "src/screens/ResultScreen.jsx": {
-    lines: 342,
+    lines: 343,
     longestLine: 280,
-    importedNames: 14,
+    importedNames: 15,
     hooks: {},
   },
   // 7 -> 9 on 2026-10-26, 다국어 틀: the archive's copy table
@@ -273,8 +275,10 @@ const BUDGETS = {
   // and flag on the heat bar, the charge's tick on LOCK's bar and the pulse's line, read at once
   // (nextThreshold.js readThresholds, none on a story's auto-cashed table) and drawn through one
   // namespace import (NextThreshold.jsx).
+  // 903 -> 904 lines on 2026-12-01 (g10ce, 10-c 지난 회차 손, measured): one line reads the past runs'
+  // hands (NextThreshold.jsx useSelfTrace, through the namespace import); the marks share existing lines.
   "src/gauntlet/GauntletStage.jsx": {
-    lines: 903,
+    lines: 904,
     longestLine: 250,
     importedNames: 82,
     hooks: {},

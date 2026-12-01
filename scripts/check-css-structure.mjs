@@ -528,7 +528,8 @@ const fileBudgets = {
   // button joins the leave line's 44px rule (a `.ghost` is 38px). The bytes still fit.
   // 2546 / 57089 -> 2558 / 57343 on 2026-11-30 (pc-ui-1130), measured: with 막간 the lead row stacks the interlude over the next case in the right seven columns.
   // -> 2567 / 57424 on 2026-11-30 (pc-ux-1130 over #719): the ending's header under the music pills' corner. Measured 2563 / 57420 +4.
-  "result.css": { lines: 2567, bytes: 57424 },
+  // -> 2607 / 58183 on 2026-12-01 (g10ce, 10-e 사건 도장): the case's three stamps in the outcome panel, earned or not yet. Measured 2603 / 58179 +4.
+  "result.css": { lines: 2607, bytes: 58183 },
   // New on 2026-09-29 for the comfort settings. Measured 131 / 3,633.
   // 140 / 3800 -> 124 / 2691 on 2026-10-13: comments no longer counted
   // (16 lines and 1109 bytes of them that day), the room unchanged.
@@ -583,7 +584,9 @@ const fileBudgets = {
   "messages.css": { lines: 211, bytes: 4248 },
   // New on 2026-11-30 (g9f-hud, 9-f 3안): the next threshold's tick on the heat bar, the flag under it,
   // the tick at the charge on LOCK's bar and the pulse's line, in a file of its own so play.css's budget is not touched. Measured 75 / 1264; 92 / 1533 with the pulse's /110 drawn after its reading (::after, not on a phone, where the row is one line), and the short-screen rule that drops the flag's row and the pulse's /110 on a phone on its side.
-  "threshold.css": { lines: 92, bytes: 1533 },
+  // 92 / 1533 -> 141 / 2353 on 2026-12-01 (g10ce, 10-c 지난 회차 손): the past runs' marks rising from the bar's lower edge
+  // and their words in a row above it (dropped on a phone on its side with the flag's row). Measured 137 / 2349 +4.
+  "threshold.css": { lines: 141, bytes: 2353 },
 };
 
 /** Every rule, in cascade order, tagged with the at-rules it sits inside. */
