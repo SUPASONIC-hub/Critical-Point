@@ -328,7 +328,7 @@ export default {
       summary: "In party season the ironing runs into the night. The owner, once a bank teller, opened the shop more than nine years ago.",
     },
     "dongdaemun-night-market": {
-      title: "Dongdaemun wholesale market opens at 10 p.m., wakes for Lunar New Year rush",
+      title: "Dongdaemun wholesale market opens at 10 p.m. for the Lunar New Year",
       summary: "Some markets start work as everyone else goes home. A trader who grew up in Changsin-dong's sewing alleys is one of them.",
     },
     "canova-12-percent-banner": {
