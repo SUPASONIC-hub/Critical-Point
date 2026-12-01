@@ -215,6 +215,8 @@ test("the letters work on a Hangul layout", { tag: "@once" }, async ({ page }) =
 
 test("a key held with Ctrl, Cmd or Alt is the browser's, and a repeat is not a press", { tag: "@once" }, async ({ page }) => {
   await openTable(page);
+  // RULES_MARK 17 (9-a): the window opens at its own start heat (0~16), not at 0.
+  const start = await gaugeOf(page);
   for (const modifier of ["ctrlKey", "metaKey", "altKey"]) {
     await sendKey(page, { key: "1", code: "Digit1", [modifier]: true });
     await sendKey(page, { key: " ", code: "Space", [modifier]: true });
@@ -222,7 +224,7 @@ test("a key held with Ctrl, Cmd or Alt is the browser's, and a repeat is not a p
   }
   await sendKey(page, { key: " ", code: "Space", repeat: true });
   await expect(page.locator(".gx-card.selected")).toHaveCount(0);
-  expect(await gaugeOf(page)).toBe(0);
+  expect(await gaugeOf(page)).toBe(start);
   const saved = await readJsonStorage(page, TEST_STORAGE_KEYS.save);
   expect(saved.dynamics?.openSeed ?? null, "nothing touched the window").toBeNull();
 
@@ -481,6 +483,8 @@ test("an untouched window that runs out cannot be replayed by reloading under th
 
 test("Space and Enter belong to the control the keyboard walked to", async ({ page }) => {
   await openTable(page);
+  // RULES_MARK 17 (9-a): the window opens at its own start heat (0~16), not at 0.
+  const start = await gaugeOf(page);
   const cards = page.locator(".choices .choice");
   const labels = await page.locator(".choices .choice").getByTestId("card-label").allTextContents();
 
@@ -494,14 +498,14 @@ test("Space and Enter belong to the control the keyboard walked to", async ({ pa
   await page.keyboard.press("Shift+Tab");
   await page.keyboard.press("Space");
   await expect(selectedLabel(page)).toHaveText(labels[0]);
-  expect(await gaugeOf(page), "Space on a focused card does not push").toBe(0);
+  expect(await gaugeOf(page), "Space on a focused card does not push").toBe(start);
 
   await page.getByRole("button", { name: "저장", exact: true }).focus();
   await page.keyboard.press("Shift+Tab");
   await page.keyboard.press("Tab");
   await expect(page.getByRole("button", { name: "저장", exact: true })).toBeFocused();
   await page.keyboard.press("Space");
-  expect(await gaugeOf(page), "Space on 저장 saves").toBe(0);
+  expect(await gaugeOf(page), "Space on 저장 saves").toBe(start);
   await expect(stageOf(page)).toHaveAttribute("data-status", "live");
 
   // Left there by the pointer: the hand is back on the keys, and they are the table's.
@@ -509,7 +513,7 @@ test("Space and Enter belong to the control the keyboard walked to", async ({ pa
   await cards.nth(0).click();
   await expect(selectedLabel(page)).toHaveText(labels[0]);
   await page.keyboard.press("Space");
-  await expect.poll(() => gaugeOf(page)).toBeGreaterThanOrEqual(7);
+  await expect.poll(() => gaugeOf(page)).toBeGreaterThanOrEqual(start + 7);
   await expect(selectedLabel(page), "the card the pointer left focused is still staked").toHaveText(labels[0]);
   await page.keyboard.press("Enter");
   await expect(stageOf(page)).toHaveAttribute("data-status", "cashed");
