@@ -5,7 +5,7 @@ import { getReadingSeconds, hashSeed, isPenaltyMutation, REFRAME_CARD_ID } from 
 import { RELICS } from "./relics.js";
 import { RelicIcon } from "./RelicDraft.jsx";
 import { describeStanding } from "./tableReadout.js";
-import { getBriefingCaseRuleCase, getBriefingIntro, getBriefingOpening, getBriefingWeekRuleId, opensCase } from "./tableStaging.js";
+import { getBriefingCaseRuleCase, getBriefingIntro, getBriefingOpening, getBriefingWeekRuleId, opensCase, recordFreesLook } from "./tableStaging.js";
 import { getSpeakerLine } from "./speakerLine.js";
 import { SPEAKER_NAMES } from "../speakerPortraits.js";
 import { fill, speakerName } from "../locale.js";
@@ -193,7 +193,8 @@ export function SceneBriefing({
     ? upkeep.map(([key, from, to, kind]) => fill(kind === "operating" ? briefingCopy.operating : briefingCopy.upkeep, { name: easyResourceLabels[key] ?? key, from, to })).join(" · ")
     : "";
   // G39 (RULES_MARK 11): while the case's record is still shut, the cash a scene's record opens at.
-  const recordLine = recordAt ? fill(briefingCopy.recordAt, { at: recordAt }) : "";
+  // 10-b 3안 (RULES_MARK 19): and what opening it buys, the case's next first look free (`recordFreesLook`).
+  const recordLine = recordAt ? `${fill(briefingCopy.recordAt, { at: recordAt })}${recordFreesLook(node, run) ? ` ${briefingCopy.recordFree}` : ""}` : "";
   // 이번 주의 규칙, a panel of its own under the page (결정 28), on the same
   // clock; above it, on a NEW GAME+ season's first page of a case, what the
   // season before left there (`echo`, an object of two lines: secondSeason.js).

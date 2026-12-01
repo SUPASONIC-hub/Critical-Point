@@ -23,6 +23,7 @@ export default {
   upkeep: "{name} {from} → {to}(維持費)",
   operating: "{name} {from} → {to}(運営費)",
   recordAt: "このシーンの記録: ×{at}以上で確定すると開く",
+  recordFree: "→ 最初の照会は無料",
   breach: " · この勝負のルールが変わった",
   hint: "カードを選ぶと、そのカードを賭けた状態で卓が開く",
   cardsLabel: "すぐ賭けるカード",

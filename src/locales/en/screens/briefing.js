@@ -23,6 +23,7 @@ export default {
   upkeep: "{name} {from} → {to} (upkeep)",
   operating: "{name} {from} → {to} (running costs)",
   recordAt: "This scene’s record: opens on a cash of ×{at} or more",
+  recordFree: "→ first scout free",
   breach: " · this hand’s rules have changed",
   hint: "Pick a card to open the table with it already staked",
   cardsLabel: "Cards to stake now",

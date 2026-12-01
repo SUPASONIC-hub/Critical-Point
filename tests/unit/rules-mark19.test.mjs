@@ -9,9 +9,15 @@ import { readTableMeters } from "../../src/gauntlet/tableMeters.js";
 import { describeScout } from "../../src/gauntlet/tableVoice.js";
 import { getRowRules } from "../../src/rankingRecheck.js";
 import { ALL_RULES, getTableRules } from "../../src/gauntlet/tableUnlocks.js";
+import { recordFreesLook } from "../../src/gauntlet/tableStaging.js";
+import { CASE_RESULT_NODES } from "../../src/gameCases.js";
+import { nodes } from "../../src/gameData.js";
 import koTable from "../../src/copy/table.js";
 import enTable from "../../src/locales/en/screens/table.js";
 import jaTable from "../../src/locales/ja/screens/table.js";
+import koBriefing from "../../src/copy/briefing.js";
+import enBriefing from "../../src/locales/en/screens/briefing.js";
+import jaBriefing from "../../src/locales/ja/screens/briefing.js";
 
 const NINETEEN = withMarkNineteen(ALL_RULES, true);
 const BEFORE = withMarkNineteen(ALL_RULES, false);
@@ -89,4 +95,21 @@ test("10-b: a new season is stamped 19; one begun under 18 keeps paying for ever
   assert.equal(isMarkNineteenOn(getTableRules("case20", eighteen)), false);
   assert.equal(createRunSummary(fresh)[RULES_MARK_KEY], 19);
   assert.equal(createRunSummary(eighteen)[RULES_MARK_KEY], 18, "rechecked by 18 (before19), as it played");
+});
+
+test("10-b 3안: the case file's record line says the first look it buys, under 19, not on a case's closing scene, in ko, en and ja", () => {
+  const result = CASE_RESULT_NODES.case20;
+  const choices = Object.values(nodes).filter((node) => node?.caseId === "case20" && Array.isArray(node.choices));
+  const mid = choices.find((node) => node.choices.some((choice) => choice.type !== "reframe" && choice.next !== result));
+  const sign = choices.find((node) => node.choices.filter((choice) => choice.type !== "reframe").every((choice) => choice.next === result));
+  assert.ok(mid && sign, "case20 has a scene that goes on and its 결재 판");
+  assert.equal(recordFreesLook(mid, normalizeRunState(RUN_INITIAL_STATE)), true);
+  assert.equal(recordFreesLook(mid, {}), true, "a run that says nothing is this page's");
+  assert.equal(recordFreesLook(mid, { rulesMark: 18 }), false, "a season begun under 18: the record buys no look");
+  assert.equal(recordFreesLook(sign, {}), false, "no table of the case is left after its 결재 판");
+  assert.equal(recordFreesLook(null, {}), false);
+  assert.equal(recordFreesLook({ caseId: "case20", choices: [] }, {}), true, "a scene with no cards closes nothing");
+  assert.equal(koBriefing.recordFree, "→ 첫 보기 무료");
+  assert.equal(enBriefing.recordFree, "→ first scout free");
+  assert.equal(jaBriefing.recordFree, "→ 最初の照会は無料");
 });
