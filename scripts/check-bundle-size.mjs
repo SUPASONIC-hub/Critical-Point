@@ -1443,10 +1443,12 @@ const budgets = [
   // 229,384 / 44,447 -> 230,630 / 44,697 merging main 327472b2 (#724 g9f-hud) into return-flow-1130: both sides' deltas over a86d5bae (return-flow +1,286 / +210, g9f +1,246 / +250); CI re-measures (+4).
   // 44,697 -> 44,704 gzip: CI verify-quick (b05858a6) measured 44,700, the plus 4.
   // -> 230,671 / 44,714 merging main 3f5c9a2f (#725) into front-1px: front-1px's +41 / +10 on main's; CI re-measures (+4).
+  // 230,671 / 44,714 -> 230,951 / 44,771 on 2026-12-01, mobile-fix-1201 over main 3f5c9a2f+#727: the archive's one column and its panels' min-width 0, the consequence chain's list, the hero photo in colour. CI verify-quick measured 230,947 / 44,767, the plus 4.
   // -> 230,991 / 44,782 merging main c42f9c9a (#725 #727 #728) into news-i18n-wire: main's budget plus news-i18n-wire's own delta (+320 / +68); CI re-measures (+4).
   // -> 230,909 / 44,762: g9cd 1안 (the user's pick; 2안·3안 and the flag gone, desk two-column tally) over main c42f9c9a: CI verify-quick (0beda3ae) measured 230,905 / 44,758, the plus 4.
   // -> 231,229 / 44,830 merging main 446a5f95 (#726) into g9cd: #726's budget plus g9cd's own delta (+238 / +48); CI re-measures (+4).
-  { pattern: /^index-.*\.css$/, maxBytes: 231_229, maxGzip: 44_830 },
+  // -> 231,509 / 44,887 merging main 42b38010 (#731) into mobile-fix-1201: main's budget plus mobile-fix's CI delta over 230,671 / 44,714 (+280 / +57); CI re-measures (+4).
+  { pattern: /^index-.*\.css$/, maxBytes: 231_509, maxGzip: 44_887 },
   // The one font file (scripts/build-fonts.mjs), already compressed, so the raw
   // size is the transfer size. 270,000 bytes on 2026-09-27; it replaced 92
   // dynamic subsets, of which the intro alone pulled ~537KB.
@@ -1473,7 +1475,8 @@ const budgets = [
   // 87,100 -> 87,176 on 2026-11-17, N22 over main 705a809f: build:fonts for 땠 and the feedback line's syllables. Measured 87,172, the plus 4.
   // 87,100 -> 87,176 on 2026-11-17, 묶음 11-17 over main 705a809f: build:fonts (N22 글자 등). Measured 87,172, the plus 4.
   // 87,100 -> 87,176 on 2026-11-17, 묶음 11-17 over main 705a809f: build:fonts. Measured 87,172, the plus 4.
-  { pattern: /^pretendard-cp-rest-.*\.woff2$/, maxBytes: 87_176, compressed: true },
+  // 87,176 -> 87,268 on 2026-12-01, mobile-fix-1201: build:fonts for the paper's Japanese name (ガ, ゼ, ッ). CI measured 87,264, the plus 4.
+  { pattern: /^pretendard-cp-rest-.*\.woff2$/, maxBytes: 87_268, compressed: true },
   // The chunks below had no budget until 2026-09-28: the list named six files
   // and the build emits eleven, so a new 400KB lazy screen would have passed a
   // check described as a ratchet on every chunk. Measured that day, plus 5%.
@@ -2267,7 +2270,8 @@ const budgets = [
   // + the first review's 8 (11-30's 21 articles, 12-01): en +82 / ja +51 source bytes more, raised by that much; CI re-measures (+4).
   // -> 21,025 / 9,173 and 22,633 / 10,709: measured 21,021 / 9,169 and 22,629 / 10,705 on main 446a5f95 (the same file names, so the same bytes, as #726's CI build: DUsFSOEW, C4Ez6-8I), the plus 4.
   { pattern: /^locale-en-news-.*\.js$/, maxBytes: 21_025, maxGzip: 9_173 },
-  { pattern: /^locale-ja-news-.*\.js$/, maxBytes: 22_633, maxGzip: 10_709 },
+  // 22,633 / 10,709 -> 22,654 / 10,720 on 2026-12-01, mobile-fix-1201: the paper's Japanese name タイドマーク・ガゼット for 夕刊元帳. CI verify-quick measured 22,650 / 10,716, the plus 4.
+  { pattern: /^locale-ja-news-.*\.js$/, maxBytes: 22_654, maxGzip: 10_720 },
   // 27,401 / 11,544 -> 27,606 / 11,661 return-flow-1130 over #723: frontPageForCase (재방문 Q3), this branch's measured +205 / +117 on #723's; CI re-measures.
   // 11,661 -> 11,668 gzip: CI verify-quick measured 11,664, the plus 4.
   { pattern: /^newsIndex-.*\.js$/, maxBytes: 27_606, maxGzip: 11_668 },
@@ -2627,7 +2631,8 @@ const budgets = [
   // -> 183,936 / 65,524: g9cd 1안 (the user's pick; 2안·3안 and the flag gone, desk two-column tally) over main c42f9c9a: CI verify-quick (0beda3ae) measured 183,932 / 65,520, the plus 4.
   // -> 183,956 / 65,534 merging main 446a5f95 (#726) into g9cd: #726's budget plus g9cd's own delta (+821 / +261); CI re-measures (+4).
   // -> 188,027 / 67,354 side-into-story (#729) over main 42b38010 (#731): #729 value plus #731 delta (+821 / +261); CI re-measures (+4).
-  { pattern: /^locale-en-index-.*\.js$/, maxBytes: 188_027, maxGzip: 67_354 },
+  // gzip: CI verify-quick (7132c936) measured 67,356, the plus 4.
+  { pattern: /^locale-en-index-.*\.js$/, maxBytes: 188_027, maxGzip: 67_360 },
   // The board's blocked words and how far each is matched (src/boardBlockedTerms.js, 2026-11-03; the scopes and guards
   // 2026-11-04, board-auto-hide over main 2bd9a8ba; 시발점 passed 11-04): fetched only when 글 남기기 is pressed, so nothing at first paint carries them. Measured 3,093 / 1,717, the plus 4.
   // 128,593 / 46,483 -> 128,682 / 46,495 on 2026-10-30, E-11 번외 사건 틀 (draft) over main 430dda1e (#373 #374 #375 #376 #378): the side slot's, the finale line's and the side screen's words in English. Measured 128,678 / 46,491, the plus 4.
@@ -3435,7 +3440,8 @@ function checkBudget(file, budget) {
 // gzip -> 4,680: front-1px over main 3f5c9a2f: CI verify-quick (0be30d0b) measured 4,676, the plus 4.
 // -> 13,153 / 4,698 merging main c42f9c9a (#725 #727 #728) into news-i18n-wire: main's budget plus news-i18n-wire's own delta (+33 / +18); CI re-measures (+4).
 // -> 13,184 / 4,698 merging main 446a5f95 into side-into-story (#729): main's budget plus #729's own local delta (+31 / 0); CI re-measures (+4).
-const WORKER_BUDGET = { maxBytes: 13_184, maxGzip: 4_698 };
+// gzip: CI verify-quick (7132c936, side-into-story) measured 4,700, the plus 4.
+const WORKER_BUDGET = { maxBytes: 13_184, maxGzip: 4_704 };
 try {
   const worker = readFileSync(path.join(distDir, "sw.js"));
   const gzipBytes = gzipSync(worker).length;

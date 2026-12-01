@@ -1,5 +1,5 @@
 /**
- * 석간 원장: the newspaper of the game's world (세계관 신문). Made-up articles
+ * 타이드마크 가제트: the newspaper of the game's world (세계관 신문). Made-up articles
  * about what happened, or could have, inside the season's world -- markets,
  * rules, company news, editorials, interviews, briefs -- one page each under
  * /news/ (scripts/content-pages/news.mjs writes them from the Markdown in
@@ -18,7 +18,7 @@
 import { newsPath } from "./newsPaper.js";
 
 // The paper's name, fiction line and addresses live in ./newsPaper.js, which the first paint carries.
-export { NEWS_DISCLAIMER, NEWS_INDEX_PATH, NEWS_PAPER, NEWS_PAPER_LINE, newsPath } from "./newsPaper.js";
+export { NEWS_DISCLAIMER, NEWS_INDEX_PATH, NEWS_PAPER, NEWS_PAPER_LINE, NEWS_PAPER_NAMES, newsPath } from "./newsPaper.js";
 
 /** Each article: `slug`, `day` (inside the world), `section` (지면), `title`, `summary` and `cases`, the case files it touches. */
 export const ARTICLES = [
