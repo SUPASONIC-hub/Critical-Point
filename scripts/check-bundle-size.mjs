@@ -1430,7 +1430,8 @@ const budgets = [
   // 229,384 / 44,447 -> 230,630 / 44,697 merging main 327472b2 (#724 g9f-hud) into return-flow-1130: both sides' deltas over a86d5bae (return-flow +1,286 / +210, g9f +1,246 / +250); CI re-measures (+4).
   // 44,697 -> 44,704 gzip: CI verify-quick (b05858a6) measured 44,700, the plus 4.
   // -> 230,671 / 44,714 merging main 3f5c9a2f (#725) into front-1px: front-1px's +41 / +10 on main's; CI re-measures (+4).
-  { pattern: /^index-.*\.css$/, maxBytes: 230_671, maxGzip: 44_714 },
+  // 230,671 / 44,714 -> 230,951 / 44,771 on 2026-12-01, mobile-fix-1201 over main 3f5c9a2f+#727: the archive's one column and its panels' min-width 0, the consequence chain's list, the hero photo in colour. CI verify-quick measured 230,947 / 44,767, the plus 4.
+  { pattern: /^index-.*\.css$/, maxBytes: 230_951, maxGzip: 44_771 },
   // The one font file (scripts/build-fonts.mjs), already compressed, so the raw
   // size is the transfer size. 270,000 bytes on 2026-09-27; it replaced 92
   // dynamic subsets, of which the intro alone pulled ~537KB.
@@ -1457,7 +1458,8 @@ const budgets = [
   // 87,100 -> 87,176 on 2026-11-17, N22 over main 705a809f: build:fonts for 땠 and the feedback line's syllables. Measured 87,172, the plus 4.
   // 87,100 -> 87,176 on 2026-11-17, 묶음 11-17 over main 705a809f: build:fonts (N22 글자 등). Measured 87,172, the plus 4.
   // 87,100 -> 87,176 on 2026-11-17, 묶음 11-17 over main 705a809f: build:fonts. Measured 87,172, the plus 4.
-  { pattern: /^pretendard-cp-rest-.*\.woff2$/, maxBytes: 87_176, compressed: true },
+  // 87,176 -> 87,268 on 2026-12-01, mobile-fix-1201: build:fonts for the paper's Japanese name (ガ, ゼ, ッ). CI measured 87,264, the plus 4.
+  { pattern: /^pretendard-cp-rest-.*\.woff2$/, maxBytes: 87_268, compressed: true },
   // The chunks below had no budget until 2026-09-28: the list named six files
   // and the build emits eleven, so a new 400KB lazy screen would have passed a
   // check described as a ratchet on every chunk. Measured that day, plus 5%.
