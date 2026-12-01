@@ -28,11 +28,25 @@ const keep = (event) => {
   if (event.key !== "Tab") event.stopPropagation();
 };
 
+// 9-c·9-d (12-01, the user's 1안): the collapse line or the next act's aim, a row like the three above it.
+function StandingRow({ line }) {
+  return (
+    <div className={line.level ? `gx-tally-line gx-tally-line-${line.level}` : "gx-tally-line"}>
+      <dt>{line.title}</dt>
+      <dd data-testid={line.kind === "collapse" ? "act-tally-collapse" : "act-tally-pace"}>
+        <b>{line.short}</b>
+        <small>{line.sentence}</small>
+      </dd>
+    </div>
+  );
+}
+
 // `compact` (N23, 사건 07's report): the heading and the three rows, without the
 // makers' note and the share buttons -- a smaller card on a page that has its own.
 export default function ActTally({ caseId, compact = false }) {
   const [model] = useState(() => buildActTallyModel(caseId, readSeason()));
   if (!model) return null;
+  const line = compact ? null : model.standingLine;
   const build = (host, origin) => ({ model: toResultCardModel(model, host), text: buildActTallyShareText(model, origin) });
   return (
     <section className={compact ? "gx-tally gx-tally-compact" : "gx-tally"} data-testid="act-tally" aria-labelledby="gx-tally-title" onClick={keep} onKeyDown={keep}>
@@ -58,6 +72,7 @@ export default function ActTally({ caseId, compact = false }) {
             {model.nearLine && <small>{model.nearLine}</small>}
           </dd>
         </div>
+        {line && <StandingRow line={line} />}
       </dl>
       {!compact && <p className="gx-tally-note">{actTallyCopy.note}</p>}
       {!compact && <ResultCardShare build={build} words={actTallyCopy.buttons} />}
