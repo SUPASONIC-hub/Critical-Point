@@ -112,7 +112,8 @@ select,
 textarea {
   font: inherit;
 }
-button {
+button,
+summary {
   cursor: pointer;
 }
 button:disabled {
@@ -152,6 +153,14 @@ summary:focus-visible {
   align-items: center;
   gap: 6px;
   pointer-events: none;
+}
+/* Off the table the pills scroll away with the page at every width: on a
+   desk the fixed pair rode over the result, ranking, board and ending as they
+   scrolled, onto their cards' buttons (PC audit 11-30). The table keeps them
+   fixed; its head leaves their corner clear. So does the start screen on a
+   desk, where the language pills ride under them (fixed, at 861px and up). */
+.shell:not(.gauntlet-shell, .intro-shell) .music-controls {
+  position: absolute;
 }
 .music-toggle,
 .music-volume-toggle {
@@ -305,6 +314,23 @@ summary:focus-visible {
   border-radius: 6px;
   font-weight: 800;
 }
+/* One answer to a pointer over the plain buttons that had none -- the ghost
+   buttons, the language pills, 조회, the account strip's head, 자세히, the
+   reveal's way on and the act card's -- where a mouse can hover (PC audit
+   11-30). A shade, so it reads on every surface and theme and moves nothing. */
+@media (hover: hover) {
+  :is(
+      .ghost,
+      .language-picker button,
+      .gx-scout,
+      .kd-account-head,
+      .gx-reveal-more,
+      .decision-reveal-footer button,
+      .gx-act-go
+    ):not(:disabled, [aria-disabled="true"]):hover {
+    filter: brightness(0.94);
+  }
+}
 .data-status {
   width: fit-content;
   margin-top: 2px;
@@ -360,10 +386,13 @@ summary:focus-visible {
 .intro-ticker {
   margin-inline: calc(-1 * var(--ui-gutter));
 }
+/* It wraps so 오늘의 1면 (.today-front, home-reading.css) takes a line of its
+   own under the copy below 1240px; above, it stands absolute in the right column. */
 .intro-hero {
   position: relative;
   isolation: isolate;
   display: flex;
+  flex-wrap: wrap;
   align-items: stretch;
   min-height: min(100svh, 940px);
   overflow: hidden;
@@ -1025,6 +1054,14 @@ summary:focus-visible {
   margin-top: auto;
   transform: translateY(clamp(12px, 3vh, 28px));
 }
+/* The left column's one width on a wider screen: the resume card's and the
+   cloud save's 580px (PC probe 11-30: the credit ran 76px wider than the boxes
+   over it). A phone keeps the credit at its own width. */
+@media (min-width: 481px) {
+  .intro .studio-credit {
+    width: min(100%, 580px);
+  }
+}
 .studio-credit img {
   width: 34px;
   height: 34px;
@@ -1129,6 +1166,37 @@ summary:focus-visible {
   font-size: 1rem;
   font-weight: 700;
   transition: transform var(--ui-dur-fast) var(--ui-ease);
+}
+/* The side slot holds a button per side case (a dozen by now): a grid that wraps them inside
+   the panel (PC 11-29: one flex row pushed 번외 5 past the screen's right edge
+   and squeezed the heading to one letter per line). Phones keep
+   their stacked column (the 480px rule below), so only wider screens change. */
+@media (min-width: 481px) {
+  .resume-panel.side-case-slot {
+    display: grid;
+    /* The NEW GAME+ button's width above it, not the resume card's 580px. */
+    width: 100%;
+    grid-template-columns: repeat(auto-fill, minmax(min(100%, 170px), 1fr));
+    align-items: stretch;
+    gap: 10px;
+    padding: 16px;
+  }
+  .side-case-slot > div {
+    grid-column: 1 / -1;
+  }
+  .resume-panel.side-case-slot button {
+    justify-content: flex-start;
+    min-width: 0;
+    min-height: 48px;
+    padding: 10px 14px 10px 10px;
+    font-size: 0.9375rem;
+    line-height: 1.3;
+    text-align: start;
+    overflow-wrap: anywhere;
+  }
+  .resume-panel.side-case-slot button svg {
+    flex: none;
+  }
 }
 .resume-panel button:hover,
 .ranking-status-bar button:hover,
@@ -3121,6 +3189,18 @@ body {
   }
   .roadmap-heading {
     margin-top: 64px;
+  }
+}
+/* A narrow window with a mouse cannot swipe the rail: its scrollbar is drawn,
+   to drag or to Shift+wheel (PC audit 11-30). A touch screen keeps it hidden. */
+@media (max-width: 760px) and (hover: hover) and (pointer: fine) {
+  .case-roadmap {
+    scrollbar-width: thin;
+    scrollbar-color: var(--ui-line-strong) transparent;
+  }
+  .case-roadmap::-webkit-scrollbar {
+    display: block;
+    height: 8px;
   }
 }
 @media (max-width: 480px) {

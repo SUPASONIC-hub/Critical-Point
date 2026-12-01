@@ -217,8 +217,11 @@ test("a band under 1025px that the shell and the layers start below; a corner bo
   assert.match(band, /\.kd-account \{\s*position: fixed;\s*top: 0;\s*right: 0;\s*left: 0;\s*(?:\/\*[^]*?\*\/\s*)?z-index: 29;/, "under the music pills on a phone");
   const wide = css.slice(css.indexOf("@media (min-width: 1025px)"));
   assert.match(wide, /--kd-band: 0px;\s*--kd-top: 0px;/);
-  assert.match(wide, /\.kd-account \{\s*z-index: 30;\s*top: max\(16px, env\(safe-area-inset-top\)\);\s*right: calc\(max\(16px, env\(safe-area-inset-right\)\) \+ 92px\);\s*left: auto;\s*width: 15rem;/);
-  assert.match(wide, /padding-right: max\(0px, calc\(122px \+ 15rem - /, "the header keeps the box's room");
+  // The pills end on the header's right edge and the box stands left of them (PC 11-29).
+  assert.match(wide, /--kd-edge: max\(16px, env\(safe-area-inset-right\), var\(--gx-gutter\), \(100% - var\(--gx-maxw\)\) \/ 2\);\s*--kd-right: calc\(var\(--kd-edge\) \+ 92px\);/);
+  assert.match(wide, /\.gauntlet-shell \.music-controls \{\s*right: var\(--kd-edge\);/);
+  assert.match(wide, /\.kd-account \{\s*z-index: 30;\s*top: max\(16px, env\(safe-area-inset-top\)\);\s*right: var\(--kd-right\);\s*left: auto;\s*width: 15rem;/);
+  assert.match(wide, /padding-right: calc\(92px \+ 15rem \+ 14px\);/, "the header keeps the cluster's room");
   assert.match(wide, /\.gauntlet-shell \.decision-reveal-backdrop \{\s*padding-top: calc\(max\(16px, env\(safe-area-inset-top\)\) \+ 62px\);/, "and the layers start under it");
   // The minifier drops a standalone translate, rotate or scale property.
   assert.doesNotMatch(css, /^\s*(?:translate|rotate|scale):/m);

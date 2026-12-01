@@ -65,10 +65,29 @@ const edgeNoticesCopy = {
     case48: [["나준혁", "이번엔 이름을 다 적는대요.", "그 조항이 그대로예요."], ["심사위원회", "[소집] 루프나우 심사", "[안내] 실명 서명 원칙"]],
     case49: [["윤상혁", "이제 빈 서명란 이야기를 하지.", "내일 밤, 옛 사무실로 오게."], ["비서실", "[안내] 사무실 정리 일정", "[요청] 옛 전략실 출입"]],
     final: [["윤상혁", "이야기는 거기서 하지.", "올라오게. 문은 열어 두지."], ["그룹전략실", "[첨부] 인사평가 보조지표", "[확인] 빈 승인자 칸"]],
+    side01: [["반재욱", "오늘은 이유 없이 가는 날이에요.", "이번엔 닷새 말고 하루 다 써요."], ["수유지점", "[회신] 옛 감사 기록 열람", "[확인] 옛 사번 조회"]],
+    side02: [["임소율", "오늘 밤 안에 돌려줘야 해요.", "할아버지 숙제, 같이 해 줘요."], ["이음병원", "[안내] 야간 면회 제한", "[확인] 보호자 연락처"]],
+    side03: [["강태민", "오늘 밤만 옆에서 봐 줘요.", "고친 일은 사유 칸에 없어요."], ["풀필먼트센터", "[공지] 개인별 처리량 측정", "[요청] 대기 사유 입력"]],
+    side04: [["오민정", "응원합니다, 또 붙여야 해요?", "대본 아닌 말, 적어 줘요."], ["본점", "[요청] 통보 완료율 보고", "[안내] 공감 표현 점검"]],
+    side05: [["이민서", "경보, 아침까지 같이 봐 줘요.", "은행 이름 보고 넣었대요."], ["디지털자산제휴팀", "[협조] 상장 일정 공유", "[확인] 제휴 배너 문구"]],
+    side06: [["송하율", "아래층 호아 씨 얘기예요.", "다행이라는 말이 안 나와요."], ["강서지점", "[안내] 월요일 대출 실행", "[회신] 보류 요청은 월요일에"]],
+    side07: [["한지우", "검사 마지막 날인데 못 가겠네요.", "승인자 칸, 다시 봐야겠어요."], ["대표이사실", "[요청] 대외 입장문 검토", "[안내] 주말 보고 일정"]],
+    side08: [["채이안", "정상화, 누구 말이었을까요?", "특이사항 없음, 그대로 둬요?"], ["채권관리팀", "[안내] 회수심의 안건", "[참고] 정상화 약속 메모"]],
+    side09: [["채이안", "배려라는 말, 다시 읽어 봐요.", "한 집만 내일까지예요."], ["고객채권부", "[검토] 유족 배려 안내문", "[안내] 명단 마감 시각"]],
+    side10: [["도윤하", "인사도 없이 간 사람, 찾았어요?", "월요일에 낼 한 장, 같이 봐요."], ["강서 거점", "[공지] 자동 배차 재개", "[안내] 수동 배차 명단"]],
+    side11: [["강태민", "심판은 그쪽이 해 줘요.", "초시계, 아직 멈추지 마요."], ["물결스테이", "[안내] 퇴실은 정오까지", "[요청] 방명록 한 줄"]],
   },
   // Put before the sender when the notice is read: the message's, the mail's.
   kinds: ["메신저 · ", "메일 · "],
 };
 export default edgeNoticesCopy;
+
+/**
+ * Who sends each case's message and mail, as [name, office], in Korean, taken before another language is
+ * laid over the table: the Korean name is the key a portrait is found by
+ * (speakerPortraits.js), and an English or Japanese page prints the name in
+ * its own words (PC 브라우저 테스트 4, 2026-11-30: no face drawn as a silhouette).
+ */
+export const EDGE_SENDERS = Object.freeze(Object.fromEntries(Object.entries(edgeNoticesCopy.notices).map(([caseId, [[name], [office]]]) => [caseId, [name, office]])));
 
 localizeTables("screens", { edgeNotices: edgeNoticesCopy });

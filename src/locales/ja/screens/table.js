@@ -97,6 +97,10 @@ export default {
     scout: "照会",
     commit: "確定",
     save: "保存",
+    status: "状況",
+    safe: "安全線",
+    leave: "終了",
+    held: "長押し",
   },
   notices: {
     lostKicker: "この勝負は別のタブで握られた",
@@ -298,5 +302,13 @@ export default {
     cashed: "直前の勝負 · {pushes}回押して熱 {gauge}で確定{tail}",
     cashedNoPush: "直前の勝負 · 押さずに確定{tail}",
     vaultPerCase: "事件あたりの金庫 {vault}",
+  },
+  threshold: {
+    short: { chain: "連鎖", record: "記録", harmHalf: "被害 1/2", harmQuarter: "被害 1/4", audit: "監査" },
+    long: { chain: "OVERCLOCK 連鎖", record: "記録が開く", harmHalf: "人の被害 1/2", harmQuarter: "人の被害 1/4", audit: "監査 1件", strike: "STRIKE 上限が上がる" },
+    gap: "あと {gap}",
+    reach: "押せば越える",
+    reachMaybe: "押せば越えうる",
+    spoken: "次の境目は熱 {heat}: {what}、あと {gap}",
   },
 };

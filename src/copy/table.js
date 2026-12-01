@@ -120,6 +120,11 @@ const tableCopy = {
     scout: "조회",
     commit: "확정",
     save: "저장",
+    // The rest of the table's keys (PC audit 11-30): the read-out, the safe pushes, save and leave, and 확정 held on the closing scene.
+    status: "상황",
+    safe: "안전선",
+    leave: "나가기",
+    held: "길게",
   },
   notices: {
     lostKicker: "이 판은 다른 탭에서 잡혔다",
@@ -313,6 +318,15 @@ const tableCopy = {
     cashed: "직전 판 · {pushes}번 밀고 열기 {gauge}에서 확정{tail}",
     cashedNoPush: "직전 판 · 밀지 않고 확정{tail}",
     vaultPerCase: "사건당 금고 {vault}",
+  },
+  // 9-f 「다음 문턱」 (nextThreshold.js, NextThreshold.jsx): the flag under the heat bar's tick, and the pulse's line.
+  threshold: {
+    short: { chain: "연쇄", record: "기록", harmHalf: "피해 1/2", harmQuarter: "피해 1/4", audit: "감사" },
+    long: { chain: "OVERCLOCK 연쇄", record: "기록 열림", harmHalf: "사람 피해 1/2", harmQuarter: "사람 피해 1/4", audit: "감사 1건", strike: "STRIKE 상한 올라감" },
+    gap: "{gap} 남음",
+    reach: "밀면 넘음",
+    reachMaybe: "밀면 넘을 수 있음",
+    spoken: "다음 문턱 열기 {heat}: {what}, {gap} 남음",
   },
 };
 export default tableCopy;

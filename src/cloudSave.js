@@ -4,6 +4,7 @@ import {
   CLOUD_SAVE_SYNC_KEY,
   DEVICE_RECORD_WRITTEN_EVENT,
   isSavedStateShapeValid,
+  MESSAGE_INBOX_KEY,
   NEW_GAME_PLUS_KEY,
   parseCurrentSavedState,
   PAST_PICKS_KEY,
@@ -203,9 +204,11 @@ export function createCloudSavePayload(save, deviceRecords = null) {
  * record, or is far past that, stays behind rather than risk the payload cap.
  *
  * E-11's side cases ride the same way (`sideCases`), as their completion marks
- * only (`sideCaseMarks`): a side run in progress stays on its device.
+ * only (`sideCaseMarks`): a side run in progress stays on its device. So does
+ * 받은 메시지 (`messageInbox`, src/messageInbox.js), stored as `{ v: 1, list }`
+ * and kept under the cap where it is written.
  */
-const DEVICE_RECORD_KEYS = { seasonRecord: SEASON_RECORD_KEY, pastPicks: PAST_PICKS_KEY, seenScenes: SEEN_SCENES_KEY, sideCases: SIDE_CASES_KEY };
+const DEVICE_RECORD_KEYS = { seasonRecord: SEASON_RECORD_KEY, pastPicks: PAST_PICKS_KEY, seenScenes: SEEN_SCENES_KEY, sideCases: SIDE_CASES_KEY, messageInbox: MESSAGE_INBOX_KEY };
 const DEVICE_RECORD_SHAPES = { sideCases: sideCaseMarks };
 const DEVICE_RECORD_MAX_LENGTH = 16_000;
 

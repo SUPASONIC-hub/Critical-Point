@@ -1,6 +1,7 @@
 import {
   createRunId as createRunIdDefault,
   DEFAULT_PLAYER_NAME,
+  MESSAGE_INBOX_KEY,
   normalizePlayerName,
   OPERATOR_ORIGIN_KEY,
   RECOVERY_CENTER_STORAGE_KEY,
@@ -98,6 +99,8 @@ export function createRunLifecycle({
       now: nowMs(),
     });
     removeStoredValue(RECOVERY_CENTER_STORAGE_KEY);
+    // 받은 메시지 (src/messageInbox.js): a new season's story starts its mail over.
+    removeStoredValue(MESSAGE_INBOX_KEY);
     // A new season reads from nothing: what the last one's open case had read is not this one's (D-11).
     clearReadingTally();
     // Written over whatever another tab held: a new run is this tab's own.

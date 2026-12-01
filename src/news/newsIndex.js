@@ -80,7 +80,7 @@ export const ARTICLES = [
   },
   {
     slug: "onsae-312-homes",
-    day: "2025-06-02",
+    day: "2025-09-11",
     section: "사회",
     title: "돌봄 플랫폼 온새 배차 멈춰 312가구 방문 끊겨… 「책임자가 없다」",
     summary: "혼자 사는 어르신 집에 하루 동안 아무도 오지 않았다. 규정을 거슬러 올라가 보니 맨 위에는 숫자가 있었다.",
@@ -88,7 +88,7 @@ export const ARTICLES = [
   },
   {
     slug: "editorial-no-name-at-the-top",
-    day: "2025-06-04",
+    day: "2025-09-12",
     section: "사설",
     title: "[사설] 맨 위에 사람이 없는 규정은 누가 책임지나",
     summary: "온새 돌봄 공백은 현장 실수로 덮을 일이 아니다. 예산 상한선이 어디서 내려왔는지부터 밝혀야 한다.",
@@ -96,7 +96,7 @@ export const ARTICLES = [
   },
   {
     slug: "missing-dissent-hearing",
-    day: "2025-09-22",
+    day: "2025-09-30",
     section: "종합",
     title: "「사라진 반대 의견」 보도 파장… 국회, KD은행 직원 참고인 채택",
     summary: "3년 전 310억 대출에 혼자 반대한 의견서가 사내 시스템에서 검색되지 않는다는 보도에 국회가 움직였다.",
@@ -128,10 +128,10 @@ export const ARTICLES = [
   },
   {
     slug: "reader-contract-worker",
-    day: "2025-11-14",
+    day: "2025-11-12",
     section: "독자투고",
     title: "[독자투고] 3년차 계약직이 정규직 면접 전날 쓰는 편지",
-    summary: "수능 날 아침, 동생을 고사장에 데려다주고 돌아와 썼다는 금융권 계약직 독자의 글.",
+    summary: "동생의 수능 날 아침이 바로 면접 날이다. 동생을 고사장에 데려다줄 채비를 마치고 썼다는 금융권 계약직 독자의 글.",
     cases: ["case15"],
   },
   {
@@ -144,7 +144,7 @@ export const ARTICLES = [
   },
   {
     slug: "hoegi-bookshop-72-hours",
-    day: "2026-01-20",
+    day: "2026-01-22",
     section: "르포",
     title: "[르포] 철거 예정일이 석 달 당겨진 회기동 헌책방 골목의 사흘",
     summary: "4월이던 날짜가 1월 22일 새벽 6시로 바뀌었다. 영하 11도 골목에서 종이 상자를 나르는 사람들을 따라갔다.",
@@ -276,7 +276,7 @@ export const ARTICLES = [
     day: "1998-05-18",
     section: "르포",
     title: "「20년 거래한 은행이 하루아침에 남」… 간판 바뀌는 은행, 시장 소액 대출부터 정리",
-    summary: "매각을 앞둔 은행이 작은 대출부터 장부에서 덜어 내고 있다. 등기 우편을 받은 시장 상인들을 만났다.",
+    summary: "매각이 정해져 새 간판을 기다리는 은행이 작은 대출부터 장부에서 덜어 내고 있다. 등기 우편을 받은 시장 상인들을 만났다.",
     cases: ["case19", "case27"],
   },
   {
@@ -291,7 +291,7 @@ export const ARTICLES = [
     slug: "flowon-series-funding-2021",
     day: "2021-11-08",
     section: "산업",
-    title: "새벽 배송 플로우온 대규모 투자 유치… 김포에 두 번째 대형 센터 짓는다",
+    title: "새벽 배송 플로우온 대규모 투자 유치… 김포에 두 번째 대형 센터 연다",
     summary: "밤 11시 주문, 아침 7시 도착. 빠르게 크는 만큼 빠르게 쓰는 회사의 다음 고비는 은행 대출이다.",
     cases: ["prologue02", "case01"],
   },
@@ -345,7 +345,7 @@ export const ARTICLES = [
   },
   {
     slug: "haeon-partners-liquidation",
-    day: "2025-07-07",
+    day: "2025-09-15",
     section: "지역",
     title: "경포 펜션 주소의 컨설팅사 해온파트너스 청산 신청… 「사무실 쓰는 사람 못 봤다」",
     summary: "직원도 매출도 알려지지 않은 자문 회사가 사흘 뒤 사라진다. 분기마다 들어왔다는 자문료의 흐름이 궁금하다.",
@@ -353,7 +353,7 @@ export const ARTICLES = [
   },
   {
     slug: "flowon-creditors-liquidation-vote",
-    day: "2025-07-14",
+    day: "2025-09-16",
     section: "경제",
     title: "플로우온 채권단, 청산안 결의 60시간 앞… 직원 1,140명·협력사 280곳 촉각",
     summary: "선순위 담보를 쥔 은행은 청산을, 뒤 순서의 은행은 회생을 셈한다. 창업주의 장남은 은행 편에 섰다.",
@@ -361,7 +361,7 @@ export const ARTICLES = [
   },
   {
     slug: "innovation-committee-launch",
-    day: "2025-10-20",
+    day: "2025-10-10",
     section: "종합",
     title: "KD 혁신위원회 다음 주 생중계 출범… 외부 위원 명단은 「당일 공개」",
     summary: "국정감사 뒤 그룹이 꺼낸 외부 점검 기구. 권한과 회의록 공개 여부는 아직 정해지지 않았다.",
@@ -420,7 +420,7 @@ export const ARTICLES = [
     day: "2026-04-03",
     section: "생활",
     title: "여의도 윤중로 벚꽃 만개… 꽃길 위 직장인들 「올해는 꽃보다 인사」",
-    summary: "사원증을 목에 건 점심 산책. 분기 말과 인사철이 겹친 금융가의 봄을 걸었다.",
+    summary: "사원증을 목에 건 점심 산책. 분기 마감과 인사철이 겹친 금융가의 봄을 걸었다.",
     cases: ["case25"],
   },
   {
@@ -457,7 +457,7 @@ export const ARTICLES = [
   },
   {
     slug: "gyeongpo-fireworks",
-    day: "2026-09-04",
+    day: "2026-09-03",
     section: "지역",
     title: "경포 불꽃축제 내일 밤 9시… 펜션 골목 만실, 방파제 명당 경쟁",
     summary: "늦여름 동해안의 축제. 붓펜으로 쓴 「휴가 명령서」를 들고 오는 회사원들도 있다.",
@@ -503,6 +503,175 @@ export const ARTICLES = [
     summary: "소송하지 않겠다는 한 문장 앞에서 망설이는 일흔세 살 독자의 질문에 답했다.",
     cases: ["case12"],
   },
+  // The 3rd batch (2026-11-30 「1」): one article for each case and side case no article touched, so 오늘의 1면 has one for every case in play.
+  {
+    slug: "explainer-leak-audit-logs",
+    day: "2025-05-19",
+    section: "해설",
+    title: "[문답 해설] 내부 자료 유출 조사, 「기록이 다 말해 준다」는 말은 맞나",
+    summary: "기록이 한 사람을 가리켜도 끝난 것은 아니다. 너무 깔끔한 기록과 조사받는 사람의 권리를 물었다.",
+    cases: ["case02"],
+  },
+  {
+    slug: "onsae-weekend-hand-dispatch",
+    day: "2025-09-12",
+    section: "사회",
+    title: "온새 강서 거점, 주말 이틀 「손 배차」… 자동 배차는 월요일 새벽 다시 켠다",
+    summary: "배차 사고 뒤 남은 집들을 요양보호사들이 손으로 찾아간다. 남은 집일수록 찾아가기 어려운 집이다.",
+    cases: ["side10", "case05"],
+  },
+  {
+    slug: "onsae-last-reviewer",
+    day: "2025-09-15",
+    section: "사회",
+    title: "온새 돌봄 공백, 「마지막 검토자」 한 사람에게 묻나… 이틀 뒤 인사위원회",
+    summary: "자동 배차가 다시 켜진 날, 그룹은 징계 회의를 잡았다. 대상은 은행에서 파견 온 분석관이다.",
+    cases: ["case06"],
+  },
+  {
+    slug: "field-worker-off-the-books",
+    day: "2025-09-29",
+    section: "사회",
+    title: "쓰러진 금융그룹 현장 직원, 회사는 「업무와 상관없는 개인 사정」",
+    summary: "3년 동안 퇴근 뒤 피해자들을 찾아다닌 직원이 응급실에 실려 갔다. 그가 적은 기록도 업무 밖이다.",
+    cases: ["case10"],
+  },
+  {
+    slug: "picks-per-hour-ranking",
+    day: "2025-11-07",
+    section: "산업",
+    title: "물류센터 휴게실에 「실시간 순위」 화면… 처리량 측정이 계약 갱신 참고로",
+    summary: "시간당 몇 개를 집었는지가 막대로 뜬다. 고친 컨베이어와 다시 싼 상자는 어디에도 세지 않는다.",
+    cases: ["side03"],
+  },
+  {
+    slug: "year-end-extension-calls",
+    day: "2025-12-11",
+    section: "금융",
+    title: "연말 만기 소상공인 대출, 「연장 불가」 안내 전화는 밤에 온다",
+    summary: "만기 연장이 안 된 사장님들에게 고객센터가 밤새 전화를 건다. 이유 칸에는 한 줄만 적혀 있다.",
+    cases: ["side04"],
+  },
+  {
+    slug: "sangam-tteokkochi-truck",
+    day: "2025-12-15",
+    section: "생활",
+    title: "상암동 공원 주차장 떡꼬치 트럭, 영하의 점심에도 줄이 선다",
+    summary: "소스 통을 흔드는 사장은 7년 전까지 은행에서 기업 대출을 맡았다. 그는 서류 날짜 이야기만 짧게 했다.",
+    cases: ["case17"],
+  },
+  {
+    slug: "suyu-laundry-year-end",
+    day: "2025-12-19",
+    section: "지역",
+    title: "수유동 시장 골목 세탁소, 연말 셔츠가 줄을 선다",
+    summary: "송년회 철이면 다림질이 밤까지 간다. 은행 창구에서 일하던 사장이 가게를 연 지 9년이 넘었다.",
+    cases: ["side01", "case17"],
+  },
+  {
+    slug: "dongdaemun-night-market",
+    day: "2026-01-09",
+    section: "르포",
+    title: "밤 10시에 문 여는 동대문 도매시장, 설 대목 앞 옷 상가가 깨어난다",
+    summary: "남들이 퇴근할 때 출근하는 시장이 있다. 창신동 봉제 골목에서 자란 상인도 그중 한 사람이다.",
+    cases: ["side02", "case19"],
+  },
+  {
+    slug: "canova-12-percent-banner",
+    day: "2026-02-12",
+    section: "생활·소비자",
+    title: "「연 12% 예치」 거래소 광고에 은행 이름… 약관 끝엔 「예금자 보호 대상 아님」",
+    summary: "새 가상자산 상장을 하루 앞두고 거래소로 돈이 몰린다. 광고 속 은행 이름이 무슨 뜻인지부터 따져 봤다.",
+    cases: ["side05"],
+  },
+  {
+    slug: "gangseo-lane-deposits",
+    day: "2026-05-08",
+    section: "사회",
+    title: "강서구 한 골목 빌라 37채 집주인은 한 회사… 「보증금은 다음 세입자 오면」",
+    summary: "계약이 끝났는데 보증금이 돌아오지 않는다. 세입자가 직접 떼어 본 등기부에는 같은 이름이 줄지어 있었다.",
+    cases: ["side06"],
+  },
+  {
+    slug: "leavers-payment-rights",
+    day: "2026-06-12",
+    section: "해설",
+    title: "[문답 해설] 퇴사한 직원의 송금 권한, 왜 그대로 남아 있나",
+    summary: "인사 명단에서는 지워졌는데 권한 명단에는 남아 있다. 금융회사 내부 통제의 오래된 빈틈을 물었다.",
+    cases: ["side07", "case31"],
+  },
+  {
+    slug: "explainer-family-records",
+    day: "2026-06-29",
+    section: "법조",
+    title: "[문답 해설] 가족의 수첩은 가족에게 불리한 증거가 될 수 있나",
+    summary: "검찰이 금융그룹 임원의 개인 기록을 찾고 있다. 가족이 증언과 자료 제출을 거부할 수 있는지 물었다.",
+    cases: ["case34"],
+  },
+  {
+    slug: "unpaid-retirement-pension",
+    day: "2026-07-10",
+    section: "생활·재테크",
+    title: "회사가 안 낸 퇴직연금, 직원은 모른다… 「납입 지연」 안내는 회사로만",
+    summary: "월급은 나오는데 퇴직연금 계좌는 몇 달째 비어 있을 수 있다. 내 계좌를 직접 확인하는 법을 정리했다.",
+    cases: ["side08"],
+  },
+  {
+    slug: "second-summons-sunday",
+    day: "2026-07-24",
+    section: "법조",
+    title: "윤상혁 KD캐피탈 대표, 일요일 두 번째 검찰 소환… 그룹은 「개혁 마무리」 저울질",
+    summary: "자문료 배임 의혹 수사가 두 번째 소환으로 이어진다. 그룹 안에서는 여름 안에 정리하자는 말이 나온다.",
+    cases: ["case36"],
+  },
+  {
+    slug: "money-clinic-inherited-debt",
+    day: "2026-08-13",
+    section: "생활·소비자",
+    title: "[돈 상담소] 돌아가신 가족의 빚, 「석 달」을 놓치지 마세요",
+    summary: "아버지가 돌아가신 뒤 빚 안내문을 기다리고 있다는 마흔여덟 살 독자의 질문에 답했다.",
+    cases: ["side09"],
+  },
+  {
+    slug: "gyeongpo-buoy-keeper",
+    day: "2026-09-05",
+    section: "지역",
+    title: "경포 해변 「부표 지기」 서른한 번째 여름… 불꽃 지나간 아침 바다",
+    summary: "불꽃축제 다음 날 아침, 청소가 끝난 바다에 부표가 떠 있다. 그 부표를 해마다 띄우는 사람을 만났다.",
+    cases: ["side11", "case42"],
+  },
+  {
+    slug: "obituary-lim-gyeongsu",
+    day: "2026-09-15",
+    section: "인사",
+    title: "[부음] 「종이를 버리지 못한 심사역」 임경수 전 KD은행 기업대출심사팀장",
+    summary: "40년 가까이 기업 대출을 심사하고 종이 원본을 모아 온 회기동 헌책방 주인이 15일 새벽 세상을 떠났다.",
+    cases: ["case45"],
+  },
+  {
+    slug: "trigger-lab-servers",
+    day: "2026-09-18",
+    section: "IT",
+    title: "해체된 트리거랩의 서버는 어디로… 「반납 장비 정리」에 기록 보존 논란",
+    summary: "그룹 데이터 계열사가 옛 연구 조직의 서버를 정리하고 있다. 지우기 전에 남길 기록은 없는지 묻는다.",
+    cases: ["case46"],
+  },
+  {
+    slug: "column-blank-boxes",
+    day: "2026-09-29",
+    section: "칼럼",
+    title: "[칼럼] 서명란은 비워 둘 수 있어도 책임은 비워 둘 수 없다",
+    summary: "3년 동안 이 사건을 따라오며 가장 자주 본 것은 이름이 아니라 빈칸이었다. 추석 연휴 끝에 적는다.",
+    cases: ["case49"],
+  },
+  {
+    slug: "timeline-2023-0412",
+    day: "2026-09-30",
+    section: "기획",
+    title: "[기획] 대출번호 2023-0412, 3년 5개월의 연표",
+    summary: "한 장의 대출 서류에서 시작된 일들을 날짜순으로 다시 적었다. 아직 채우지 못한 줄도 함께 적는다.",
+    cases: ["final"],
+  },
 ];
 
 /** `2025년 6월 2일` */
@@ -540,3 +709,19 @@ export function frontPageFor(day, articles = FRONT_ORDER) {
 
 /** 오늘의 1면 as a reader sees it now: the article for today in Seoul (`frontPageFor`). */
 export const todayFrontPage = (now = new Date()) => frontPageFor(seoulToday(now));
+
+/**
+ * 오늘의 1면 on a return (재방문 Q3, 2026-11-30 「전부 1」): an article linked to
+ * the case in play (`cases`), walked by the day like the front page when the
+ * case has several, so it holds all day. A case no article touches, a side
+ * case and no case at all fall back to today's rotation (`todayFrontPage`).
+ * The page it returns says which case picked it (`caseId`, null for the rotation).
+ */
+export function frontPageForCase(caseId, now = new Date(), articles = FRONT_ORDER) {
+  const linked = caseId ? articles.filter((article) => Array.isArray(article.cases) && article.cases.includes(caseId)) : [];
+  if (!linked.length) {
+    const front = frontPageFor(seoulToday(now), articles);
+    return front && { ...front, caseId: null };
+  }
+  return { ...frontPageFor(seoulToday(now), linked), caseId };
+}

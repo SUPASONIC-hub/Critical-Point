@@ -3,6 +3,7 @@ import { ARTICLES, FRONT_ORDER, NEWS_DISCLAIMER, NEWS_INDEX_PATH, NEWS_PAPER, NE
 import { NOTE_AUTHOR } from "../../src/notes/noteIndex.js";
 import { escapeHtml, GAME_NAME, gamePath, renderDocumentPage } from "../legal-pages.mjs";
 import { breadcrumbStructuredData, structuredDataTag } from "../structured-data.mjs";
+import { SIDE_CASES } from "../../src/nodes/sidePacks.js";
 import { caseName } from "./cases.mjs";
 import { markdownToHtml } from "./notes.mjs";
 
@@ -41,9 +42,15 @@ const disclaimer = `<p class="news-fiction" role="note">${escapeHtml(NEWS_DISCLA
 /** The line under an article's heading: the paper, its page, the world's date. */
 export const articleMeta = (article) => `<p class="news-meta">${escapeHtml(NEWS_PAPER)} · ${escapeHtml(article.section)} · ${worldTime(article.day)} (게임 속 날짜)</p>`;
 
-/** The case files an article touches, by the game's own names. */
+const SIDE_NAMES = Object.fromEntries(SIDE_CASES.map((sideCase) => [sideCase.id, sideCase]));
+
+/**
+ * The case files an article touches, by the game's own names. A side case
+ * (`sideNN`, 번외) has no case file page, so it is named without a link.
+ */
 function relatedCases(article) {
   const links = article.cases.map((caseId) => {
+    if (SIDE_NAMES[caseId]) return `<li>${escapeHtml(SIDE_NAMES[caseId].label)} ${escapeHtml(SIDE_NAMES[caseId].title)} (번외 사건, 게임 안에서만 열립니다)</li>`;
     const { label, title } = caseName(caseId, "ko");
     return `<li><a href="/cases/${caseId}.html">${escapeHtml(label)} ${escapeHtml(title)}</a></li>`;
   });

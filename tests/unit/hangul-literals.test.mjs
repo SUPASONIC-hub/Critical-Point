@@ -76,7 +76,6 @@ const KEPT_WORDS = {
   "src/screens/IntroScreen.jsx": Object.fromEntries(["에러 로그", "테스트용 전체 사건 열기", "\"개발용 장면 바로 시작\"", "특정 장면 바로 시작", "\"디버그 사건 선택\"", "\"디버그 장면 선택\"", "장면 시작"].map((word) => [word, "debug build only"])),
   "src/screens/PlayScreen.jsx": { "\"개발자 진행 추적\"": "debug build only" },
   "src/screens/ReportArchive.jsx": Object.fromEntries(["\"운영 진단\"", "\"플레이테스트 상태\"", "완료 사건", "재전송 대기", "로컬 오류", "분리된 런"].map((word) => [word, "debug build only"])),
-  "src/screens/ResultScreen.jsx": Object.fromEntries(["에러 로그", "\"진단 로그에는 원문 선택 로그, 피드백 원문, 에러 stack, DOM 스냅샷, 복구 슬롯이 포함됩니다. 내보낼까요?\"", "진단 로그"].map((word) => [word, "debug build only"])),
 };
 
 function sourceFiles(dir) {

@@ -6,11 +6,12 @@ import { AccessibilityPanel } from "../components/AccessibilityPanel.jsx";
 import { CloudSavePanel } from "../components/CloudSavePanel.jsx";
 import { InstallHintSlot } from "../components/InstallHintSlot.jsx";
 import { GameWordmark } from "../components/GameWordmark.jsx";
-import { HomeReading } from "../components/HomeReading.jsx";
+import { HomeReading, TodayFront } from "../components/HomeReading.jsx";
 import { LanguagePicker } from "../components/LanguagePicker.jsx";
 import { StudioCredit } from "../components/StudioCredit.jsx";
 import { WeeklyRuleNotice } from "../components/WeeklyRuleNotice.jsx";
 import { SinceLastSlot } from "../components/SinceLastSlot.jsx";
+import { ReturnHomeSlot } from "../components/ReturnHomeSlot.jsx";
 import { rankingResetNoticeAt } from "../gauntlet/weeklyCalendar.js";
 import { castAliasLine, castNoticeAt } from "../castAliases.js";
 import { weeklyRuleNow } from "../state/weeklyClock.js";
@@ -30,6 +31,8 @@ import { decideCaseCardPress } from "../viewModels/seasonViewModels.js";
 import { legalPagePath, PRIVACY_PAGE_PATH, TERMS_PAGE_PATH } from "../privacyText.js";
 import { fill, LANG } from "../locale.js";
 import introCopy, { newGamePlusLabel } from "../copy/intro.js";
+import returnHomeCopy from "../copy/returnHome.js";
+import { awayText } from "../returnVisit.js";
 import { coldOpeningForced, playsColdOpening } from "../state/coldOpening.js";
 import { GAME_EVENTS, sendGameEventOnce } from "../gameEvents.js";
 import { readSharedHabitId, readSharedScore, sharedHabitTitle } from "../shareLink.js";
@@ -169,6 +172,16 @@ function FriendResultLine() {
       {goal && <p className="intro-friend-line" data-testid="friend-target-line">{goal}</p>}
     </>
   );
+}
+
+// What Tab would reach next from `field`, in the page's order.
+const TABBABLE = "button:not([disabled]), summary, a[href], input:not([disabled]), select:not([disabled]), textarea:not([disabled]), [tabindex]:not([tabindex='-1'])";
+function focusNextField(field) {
+  const all = [...document.querySelectorAll(TABBABLE)].filter((node) => node.getClientRects().length > 0 && !node.closest("[inert]"));
+  const next = all[all.indexOf(field) + 1];
+  // A radio group is one stop: the checked one, as Tab would land.
+  const checked = next?.type === "radio" && next.name ? document.querySelector(`input[type="radio"][name="${next.name}"]:checked`) : null;
+  (checked ?? next)?.focus();
 }
 
 export function IntroScreen({ view, renderers = {} }) {
@@ -345,6 +358,14 @@ export function IntroScreen({ view, renderers = {} }) {
           {fill(introCopy.resume.savedAt, { time: formatSaveTime(lastSavedAt), count: savedStory.decisions })}
           {progress === null ? "" : fill(introCopy.resume.progress, { progress })}
         </small>
+        {/* 재방문 Q4: on a return, the case's title, how long ago and that Enter continues (AppContent). */}
+        {savedStory.returnVisit && (
+          <small id="resume-away" data-testid="resume-away">
+            {[activeCaseMeta?.title, awayText(returnHomeCopy.away, lastSavedAt)].filter(Boolean).join(" · ")}
+            {/* A touch screen has no Enter to press (messages.css hides it there). */}
+            <span className="resume-enter-hint"> · {returnHomeCopy.enter}</span>
+          </small>
+        )}
         {/* 지난 이야기: the last case's ending and what this one is about, or
             the line the last decision left (introViewModel's getStoryRecap).
             A div, so the card's own grid rule lays it out and no style is added. */}
@@ -358,6 +379,7 @@ export function IntroScreen({ view, renderers = {} }) {
       <button
         type="button"
         data-testid="resume-save"
+        aria-describedby={savedStory.returnVisit ? "resume-away" : undefined}
         onClick={resumeSavedGame}
         onPointerEnter={prefetchGameRuntime}
         onFocus={prefetchGameRuntime}
@@ -446,7 +468,8 @@ export function IntroScreen({ view, renderers = {} }) {
               {/* The premise reads directly under the wordmark. It also keeps
                   `.intro p` -- one of build-critical-css.mjs's probes --
                   pointing at a rendered element. */}
-              <p>{introCopy.premise}</p>
+              {/* A return (재방문 Q4) knows the premise: without it 이어하기 is on a 360x740 phone's first screen. */}
+              {!savedStory.returnVisit && <p>{introCopy.premise}</p>}
               {hasResumableSave ? (
                 resumePanel
               ) : (
@@ -470,9 +493,13 @@ export function IntroScreen({ view, renderers = {} }) {
                   {consentLine}
                 </div>
               )}
+              {/* 재방문 Q4: on a return, under the card, 오늘의 1면 of the case in play, then
+                  the messages and 「지난번 이후」 (ReturnHome.jsx), before the rest. */}
+              {savedStory.returnVisit && <TodayFront copy={introCopy.reading} language={LANG} caseId={currentCase} />}
+              {savedStory.returnVisit && <ReturnHomeSlot view={view} />}
               <FriendResultLine />
               <CloudSavePanel />
-              <SinceLastSlot view={view} />
+              {!savedStory.returnVisit && <SinceLastSlot view={view} />}
               {/* The resume card has no row for it, so with a save it reads
                   under the fold that follows the card. */}
               {hasResumableSave && consentLine}
@@ -496,6 +523,8 @@ export function IntroScreen({ view, renderers = {} }) {
               </dl>
               <StudioCredit />
             </div>
+            {/* 오늘의 1면 (HomeReading.jsx): the stage's right column on a laptop, under the start row on a phone. */}
+            {!savedStory.returnVisit && <TodayFront copy={introCopy.reading} language={LANG} caseId={hasResumableSave ? currentCase : null} />}
           </div>
           {/* The protocol line runs as a hairline marquee under the stage. The
               painted copies are duplicated for a seamless loop and hidden from
@@ -540,11 +569,13 @@ export function IntroScreen({ view, renderers = {} }) {
                 onChange={(event) => setPlayerName(limitText(event.target.value, PLAYER_NAME_MAX_LENGTH))}
                 onKeyDown={(event) => {
                   // Enter also confirms a Hangul syllable in the IME; that press
-                  // is the name being typed, not a request to start. And with a
-                  // save on the device Enter starts nothing: overwriting a run
-                  // takes the button, not a key pressed while typing a name.
+                  // is the name being typed, not a request to start. Past it,
+                  // Enter ends the name and walks on to the next setting: it
+                  // used to start a new run, past the play style and the data
+                  // drawer, and with a save it would have overwritten the run.
                   if (event.key !== "Enter" || event.nativeEvent.isComposing || event.keyCode === 229) return;
-                  if (!hasResumableSave) startNewRun();
+                  event.preventDefault();
+                  focusNextField(event.currentTarget);
                 }}
                 placeholder={introCopy.setup.namePlaceholder}
               />
@@ -565,7 +596,7 @@ export function IntroScreen({ view, renderers = {} }) {
               </button>
             )}
             {sideSlot && (
-              <div className="resume-panel" data-testid="side-case-slot" role="group" aria-label={introCopy.sideSlot.label}>
+              <div className="resume-panel side-case-slot" data-testid="side-case-slot" role="group" aria-label={introCopy.sideSlot.label}>
                 <div>
                   <span>{fill(introCopy.sideSlot.heading, { book: sideSlot.book })}</span>
                   <small>{introCopy.sideSlot.text}</small>
