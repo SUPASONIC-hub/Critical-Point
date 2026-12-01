@@ -855,7 +855,8 @@ const budgets = [
   // pc-ux-1130 over #719 (2026-11-30, Windows build:e2e, measured +4): the hand's key line, the draft's settle, modalBackground.js, en/ja words; CI re-measures.
   // pc-ui-1130b over main e447ec5c (#720): CI verify-quick (55fa506e) measured 229,359 raw, the plus 4.
   // 229,363 / 83,971 -> 233,207 / 85,393 return-flow-1130 over PR B 8f1b504a: the return rule, its words and the return block's slot. Measured 233,203 / 85,389 in the Windows e2e build, the plus 4; CI re-measures.
-  { pattern: /^index-.*\.js$/, maxBytes: 233_207, maxGzip: 85_393 },
+  // -> 233,778 / 85,538: CI verify-quick (ab5de905, review fixes: the return counted once a tab, the reset clears its tally, stable return ids, the SR label) measured 233,774 / 85,534, the plus 4.
+  { pattern: /^index-.*\.js$/, maxBytes: 233_778, maxGzip: 85_538 },
   // 첫 30분 자동 기록 (first-hour-1127, 2026-11-27): the record itself, fetched after the first paint only on a first-visit device (or one holding its record). Measured 4,001 / 1,917 in the e2e build, the plus 4.
   { pattern: /^firstHourLog-.*\.js$/, maxBytes: 4_005, maxGzip: 1_921 },
   // The 홈 화면에 추가 hint (components/InstallHint.jsx), fetched only on a
@@ -1604,7 +1605,8 @@ const budgets = [
   { pattern: /^cloudDeviceRecords-.*\.js$/, maxBytes: 2_359, maxGzip: 1_110 },
   // New on 2026-11-30 (pc-ui-1130b): 받은 메시지's pure list (src/messageInbox.js), a chunk of its own shared by the play header,
   // the table's notice and the online save's merge. Measured 1,228 / 619 on Windows, the plus 4.
-  { pattern: /^messageInbox-.*\.js$/, maxBytes: 1_232, maxGzip: 623 },
+  // -> 1,266 / 635: CI verify-quick (ab5de905, review fixes: the return counted once a tab, the reset clears its tally, stable return ids, the SR label) measured 1,262 / 631, the plus 4.
+  { pattern: /^messageInbox-.*\.js$/, maxBytes: 1_266, maxGzip: 635 },
   // The panel: 4,740 / 1,990 -> 5,090 / 2,100 on 2026-10-06, measured 4,845 /
   // 1,995 plus 5%, for telling a success from a failure -- two regions that
   // are on the page before they speak, where one alert said both.
@@ -2184,7 +2186,8 @@ const budgets = [
   // 재방문 Q2·Q4 (components/ReturnHome.jsx, 2026-11-30): the return block, fetched only on a return. Measured 2,350 / 1,142, the plus 4.
   // 2,354 / 1,146 -> 2,396 / 1,155 on 2026-11-30 (return-flow-1130 over main d1d8a832 + PR B: review fixes, Windows e2e build; CI re-measures). Measured 2392 / 1151 (over budget only) in the e2e build, the plus 4.
   // 2,396 / 1,155 -> 2,422 / 1,160 on 2026-11-30 (return-flow-1130 over PR B 8f1b504a: Windows e2e build; CI re-measures). Measured 2418 / 1156 (over budget only) in the e2e build, the plus 4.
-  { pattern: /^ReturnHome-.*\.js$/, maxBytes: 2_422, maxGzip: 1_160 },
+  // -> 2,477 / 1,186: CI verify-quick (ab5de905, review fixes: the return counted once a tab, the reset clears its tally, stable return ids, the SR label) measured 2,473 / 1,182, the plus 4.
+  { pattern: /^ReturnHome-.*\.js$/, maxBytes: 2_477, maxGzip: 1_186 },
   // 받은 메시지 (components/MessageInbox.jsx, PR B) as a chunk of its own: the play header and the return block share it. Measured 5,301 / 2,532, the plus 4.
   { pattern: /^MessageInbox-.*\.js$/, maxBytes: 5_305, maxGzip: 2_536 },
   // The speakers' portraits (speakerPortraits.js), shared by the play and the return block's bubbles. Measured 4,578 / 1,992, the plus 4.
@@ -2419,7 +2422,8 @@ const budgets = [
   // 218,473 / 72,757 -> 218,892 / 72,918 merging main 327472b2 (#724 g9f-hud) into return-flow-1130: both sides' deltas over a86d5bae (return-flow +483 / +186, g9f +419 / +161); CI re-measures (+4).
   // date-fix-1201 (사건 08 「부임 첫 달」·사건 12 「추석을 앞두고」, 2026-12-01): Windows e2e build measured 218,414, the plus 4; CI re-measures.
   // -> 218,901 / 72,922 merging main e4077465 (#728 date-fix-1201) into return-flow-1130: #725's budget plus #728's delta (+9 / +4); CI re-measures (+4).
-  { pattern: /^locale-ja-index-.*\.js$/, maxBytes: 218_901, maxGzip: 72_922 },
+  // -> 218,926 / 72,927: CI verify-quick (ab5de905, review fixes: the return counted once a tab, the reset clears its tally, stable return ids, the SR label) measured 218,922 / 72,923, the plus 4.
+  { pattern: /^locale-ja-index-.*\.js$/, maxBytes: 218_926, maxGzip: 72_927 },
   // index 91,605 / 33,973 -> 93,179 / 34,900 and overlay 2,894 / 1,183 -> 6,589 / 2,026 on 2026-10-26, en-speakers
   // (사건 11~최종 화자 63명의 영어 이름과 시범 범위 previewThrough: 범위 밖 사건은 영어 파일이 있어도 한국어로).
   // Both load on the English page only. Measured in the e2e build, the gzip plus 4.
@@ -2570,7 +2574,8 @@ const budgets = [
   // 182,681 / 65,096 -> 183,079 / 65,248 merging main 327472b2 (#724 g9f-hud) into return-flow-1130: both sides' deltas over a86d5bae (return-flow +390 / +145, g9f +398 / +152); CI re-measures (+4).
   // date-fix-1201 (사건 08 「부임 첫 달」·사건 12 「추석을 앞두고」, 2026-12-01): Windows e2e build measured 182,695 / 65,104, the plus 4; CI re-measures.
   // -> 183,089 / 65,253 merging main e4077465 (#728 date-fix-1201) into return-flow-1130: #725's budget plus #728's delta (+10 / +5); CI re-measures (+4).
-  { pattern: /^locale-en-index-.*\.js$/, maxBytes: 183_089, maxGzip: 65_253 },
+  // -> 183,115 / 65,263: CI verify-quick (ab5de905, review fixes: the return counted once a tab, the reset clears its tally, stable return ids, the SR label) measured 183,111 / 65,259, the plus 4.
+  { pattern: /^locale-en-index-.*\.js$/, maxBytes: 183_115, maxGzip: 65_263 },
   // The board's blocked words and how far each is matched (src/boardBlockedTerms.js, 2026-11-03; the scopes and guards
   // 2026-11-04, board-auto-hide over main 2bd9a8ba; 시발점 passed 11-04): fetched only when 글 남기기 is pressed, so nothing at first paint carries them. Measured 3,093 / 1,717, the plus 4.
   // 128,593 / 46,483 -> 128,682 / 46,495 on 2026-10-30, E-11 번외 사건 틀 (draft) over main 430dda1e (#373 #374 #375 #376 #378): the side slot's, the finale line's and the side screen's words in English. Measured 128,678 / 46,491, the plus 4.
@@ -3123,7 +3128,8 @@ const FIRST_PAINT_IMAGE = "triggerlab-key-visual-960.webp";
 // -> 392,593 / 461,352 / 470,025 merging main 327472b2 (#724 g9f-hud) into return-flow-1130: both sides' deltas over a86d5bae (return-flow ko +1,607 / en +1,749 / ja +1,788, g9f +247 / +401 / +408); CI re-measures (+4).
 // -> ko 392,598 / en 461,360 / ja 470,031: CI verify-quick (b05858a6, 7bdb78d5) measured 392,594 / 461,356 / 470,027, the plus 4.
 // -> en 461,365 / ja 470,035 merging main e4077465 (#728 date-fix-1201) into return-flow-1130: #725's budget plus #728's delta (en locale +5, ja +4 gzip); CI re-measures (+4).
-const FIRST_PAINT_BUDGETS = { ko: 392_598, en: 461_365, ja: 470_035 };
+// -> 392,747 / 461,521 / 470,189: CI verify-quick (ab5de905, review fixes: the return counted once a tab, the reset clears its tally, stable return ids, the SR label) measured 392,743 / 461,517 / 470,185, the plus 4.
+const FIRST_PAINT_BUDGETS = { ko: 392_747, en: 461_521, ja: 470_189 };
 const LOCALE_FIRST_PAINT = {
   en: [/^locale-overlay-.*\.js$/, /^locale-en-index-.*\.js$/],
   ja: [/^locale-overlay-.*\.js$/, /^locale-ja-index-.*\.js$/],
