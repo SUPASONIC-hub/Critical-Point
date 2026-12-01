@@ -852,7 +852,7 @@ export function GauntletStage({
 
       {act.card}
       {draftOpen && (
-        <RelicDraft offer={relicOffer} owned={relics} swapFor={swapFor} run={run} onSpend={onSpendAtDraft} onPick={pickRelic} onBack={() => setSwapFor(null)} onSkip={() => pickRelic(null)} />
+        <RelicDraft offer={relicOffer} owned={relics} swapFor={swapFor} run={run} handedName={scene.sideEcho?.giver ?? null} onSpend={onSpendAtDraft} onPick={pickRelic} onBack={() => setSwapFor(null)} onSkip={() => pickRelic(null)} />
       )}
 
       {briefingOpen && (
@@ -861,7 +861,7 @@ export function GauntletStage({
           nodeId={scene.nodeId}
           portrait={scene.speakerPortrait}
           speakerRole={scene.speakerRole}
-          question={scene.question} bridge={scene.bridge} reaction={scene.reaction} opening={scene.opening} echo={scene.echo} upkeep={scene.upkeep} recordAt={scene.recordAt}
+          question={scene.question} bridge={scene.bridge} reaction={scene.reaction} opening={scene.opening} echo={scene.echo} upkeep={scene.upkeep} recordAt={scene.recordAt} sideEcho={scene.sideEcho ?? null}
           run={run}
           tableSeconds={schema.seconds}
           cards={cards}

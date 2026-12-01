@@ -78,6 +78,11 @@ export function withOpeningCosts(narrativeSpine, openingLegacy) {
   return { ...narrativeSpine, upkeep: [...(openingLegacy.upkeep ?? []), ...operating] };
 }
 
+// 10-a (12-01): the story between cases played just before this case (sideCases.storyJustClosedBefore), for its first briefing and draft; the spine as it was when there is none.
+export function withSideEcho(narrativeSpine, sideEcho) {
+  return sideEcho ? { ...narrativeSpine, sideEcho } : narrativeSpine;
+}
+
 export function createInheritedChallenge({ isOpeningNode, openingLegacy }) {
   return openingLegacy && isOpeningNode
     ? (openingLegacy.continuityChallenge ?? {
