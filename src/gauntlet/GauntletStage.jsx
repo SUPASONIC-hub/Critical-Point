@@ -34,7 +34,6 @@ import { listOfferedDirections } from "./logicStreak.js";
 import { GAUGE_MARKS } from "./tableRules.js";
 import { GauntletFx } from "./GauntletFx.jsx";
 import { GauntletHand } from "./GauntletHand.jsx";
-import { FinalePanel } from "./FinalePreview.jsx";
 import { LogicLine, RelicChips, ScoutBand, TableGlossary, TableNotices } from "./TableNotices.jsx";
 import {
   playBustCue,
@@ -758,7 +757,6 @@ export function GauntletStage({
             statusOn={live} safeOn={canPush && !win.pushes && safe.pushes > 0} holdsCash={holdsCash} />
         </div>
 
-        <FinalePanel preview={scene.finalePreview ?? null} cards={cards} />
         <GauntletHand
           cards={cards}
           reframeChoice={reframeChoice}

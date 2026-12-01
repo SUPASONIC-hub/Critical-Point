@@ -18,7 +18,7 @@ import {
   getSuspenseState,
 } from "../gameLogic.js";
 import { getRecordCashBar } from "../seasonStanding.js";
-import { FINALE_PREVIEW_NODE, previewFinaleAnswers, readFinalePreviewVariant } from "../finalePreview.js";
+import { FINALE_PREVIEW_NODE, previewFinaleAnswers } from "../finalePreview.js";
 import { holdRiskStory } from "../riskLogic.js";
 import { getJudgementHabit, habitCardLine } from "../judgementHabit.js";
 import { countAudit, isAuditOn } from "../gauntlet/auditRisk.js";
@@ -92,7 +92,6 @@ export function useRunReadout({ log, resources, triggers, cognition, caseResults
     () => getSeasonPage({ secondSeason, currentCase, firstPage, opening: seasonLine, read, picked }),
     [secondSeason, currentCase, firstPage, seasonLine, read, picked],
   );
-  const finaleLook = readFinalePreviewVariant();
   const narrativeSpine = useMemo(() => {
     const suspenseState = getSuspenseState({ riskPressure, log, currentCase });
     // `bridge` (D-7) and `caseCast` (D-8), the case file's cast drawn from
@@ -115,12 +114,12 @@ export function useRunReadout({ log, resources, triggers, cognition, caseResults
       seasonOpening,
       // G39 (RULES_MARK 11): the cash this case's record opens at, while it is still shut (the case file's line).
       recordAt: readRecordCashBar(currentCase, discoveredClues, log),
-      // 9-b (design branch): each last answer's ending, on the finale's last scene, for the look the page asked for.
-      finalePreview: finaleLook && nodeId === FINALE_PREVIEW_NODE
-        ? { look: finaleLook, ...previewFinaleAnswers({ nodeId, cards: node?.choices ?? [], caseResults, resources, discoveredClues, log }) }
+      // 9-b (게임성 9차, 3안): on the finale's last scene, the ending each answer closes the season on (by card id).
+      finalePreview: nodeId === FINALE_PREVIEW_NODE
+        ? previewFinaleAnswers({ nodeId, cards: node?.choices ?? [], caseResults, resources, discoveredClues, log })
         : null,
     };
-  }, [caseResults, currentCase, discoveredClues, echo, finaleLook, log, node, nodeId, resources, riskPressure, riskTier, seasonOpening]);
+  }, [caseResults, currentCase, discoveredClues, echo, log, node, nodeId, resources, riskPressure, riskTier, seasonOpening]);
   const logReadout = useMemo(() => {
     const visitedNodeIds = new Set(log.map((entry) => entry.nodeId));
     const unopenedBranchCount = getCaseBranchNodes().filter((branch) => !caseScoped || branch.caseId === currentCase).reduce(

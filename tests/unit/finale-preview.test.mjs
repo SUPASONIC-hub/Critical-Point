@@ -3,7 +3,7 @@ import test from "node:test";
 
 import { nodes } from "../../src/gameData.js";
 import { STAGED } from "../../src/gauntlet/tableUnlocks.js";
-import { endingIfClosed, FINALE_PREVIEW_NODE, landAnswer, previewFinaleAnswers, readFinalePreviewVariant } from "../../src/finalePreview.js";
+import { endingIfClosed, FINALE_PREVIEW_NODE, landAnswer, previewFinaleAnswers } from "../../src/finalePreview.js";
 import { createSeasonBot, POPULATION } from "../../scripts/sim/season-bot.mjs";
 
 /**
@@ -45,33 +45,34 @@ test("a steady preview is the verdict the season reached, whatever the table did
   for (const season of played) {
     const { entry, final, state } = beforeAnswer(season);
     if (final.covered) continue;
-    const { answers } = previewFinaleAnswers(state);
+    const answers = previewFinaleAnswers(state);
     const taken = answers[entry.choiceId];
     assert.ok(taken, entry.choiceId);
     if (taken.steady) assert.equal(taken.endingId, season.ending.id);
   }
 });
 
-test("the preview names each of the three answers, flat cash, and says whether the answer moves the ending", () => {
+test("the preview names each of the three answers' endings, cashed flat", () => {
   const { state } = beforeAnswer(played[0]);
-  const { answers, now } = previewFinaleAnswers(state);
+  const answers = previewFinaleAnswers(state);
   assert.deepEqual(Object.keys(answers).sort(), ["f_after_burn", "f_after_control", "f_after_witness"]);
   for (const card of state.cards) assert.equal(answers[card.id].endingId, endingIfClosed(state, landAnswer(state, card, "flat")).id);
-  assert.equal(typeof now, "string");
+  for (const entry of Object.values(answers)) assert.deepEqual(Object.keys(entry).sort(), ["endingId", "failure", "label", "steady"]);
   // Burn closes the record endings (getEndingVariant): never HUMAN RECORD or EVIDENCE REFORM.
   for (const season of played) {
-    const preview = previewFinaleAnswers(beforeAnswer(season).state).answers.f_after_burn;
+    const preview = previewFinaleAnswers(beforeAnswer(season).state).f_after_burn;
     assert.ok(!["human-record", "evidence-reform"].includes(preview.endingId), preview.endingId);
   }
 });
 
 test("off the answer's scene there is nothing to preview", () => {
   const { state } = beforeAnswer(played[0]);
-  assert.deepEqual(previewFinaleAnswers({ ...state, nodeId: "f_choice" }).answers, {});
+  assert.deepEqual(previewFinaleAnswers({ ...state, nodeId: "f_choice" }), {});
 });
 
-test("the look is asked for by name", () => {
-  assert.equal(readFinalePreviewVariant("?finale=g9b2"), "g9b2");
-  assert.equal(readFinalePreviewVariant("?finale=x"), "");
-  assert.equal(readFinalePreviewVariant(""), "");
+test("cards other than the three answers get no line", () => {
+  const { state } = beforeAnswer(played[0]);
+  const answers = previewFinaleAnswers({ ...state, cards: [...state.cards, { id: "f_other", label: "x", effect: {} }, null] });
+  assert.equal(Object.keys(answers).length, 3);
+  assert.deepEqual(previewFinaleAnswers(), {});
 });
