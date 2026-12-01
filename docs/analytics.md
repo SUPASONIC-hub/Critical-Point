@@ -131,3 +131,16 @@ GitHub Secrets 둘이 있어야 읽습니다. 없으면 「비밀이 없어 GA4�
 4. GitHub 저장소 → Settings → Secrets and variables → Actions → New repository secret: `GA4_SA_KEY`(2의 JSON 파일 내용 전체), `GA4_PROPERTY_ID`(속성 번호)
 5. Actions → Funnel → Run workflow로 한 번 돌려 요약 끝 「첫 시간 (GA4)」 표를 확인. 내려받은 JSON 파일은 지웁니다(키는 Secrets에만)
 6. (N16 배포 뒤) GA4 관리 → 맞춤 정의 → 맞춤 측정기준 만들기: 범위 「이벤트」, 이벤트 매개변수 `case_no`, `scene_no` 둘. 등록 전에는 장면별 표 대신 「아직 등록되지 않았습니다」가 나옵니다
+
+## 재방문 동선은 GA가 아니라 사건 행으로 ([#725] 병합 뒤 채움)
+
+다시 온 사람의 동선(2026-11-30 결정, [#725])은 GA4 이벤트를 새로 만들지 않습니다. 기기 안 집계
+`critical-point-return-tally-v1`에 세 가지를 모읍니다: 돌아와서 본 첫 화면(home), 그 화면에서 이어하기를 누름(resume,
+첫 화면 → 누름까지 밀리초, 최근 5개), 그 화면에서 받은 톡 목록을 엶(inbox). 다음 사건 행의 `summary.returnFlow`에 실어
+보내고 비웁니다. 서버는 summary를 4,096바이트 이하 객체로만 검사하므로 마이그레이션은 없습니다(`summary.locale`과 같은 방식).
+시즌 마감 행에는 싣지 않습니다.
+
+- Funnel 요약의 `scripts/report-funnel.mjs`가 「재방문 (돌아옴 → 메인 → 이어하기·톡 목록)」 표를 냅니다: 첫 화면 수,
+  이어하기 수와 비율, 첫 화면 → 이어하기의 중앙값·P90, 톡 목록 열기.
+- 「돌아옴」에는 스스로 「저장하고 나가기」한 뒤 30분 넘게(또는 다음 날) 다시 연 경우도 들어갑니다.
+- 사건 행이 서버에 올라가는 기기의 집계만 닿습니다. 합계·비율만 씁니다.
