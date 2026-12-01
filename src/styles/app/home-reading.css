@@ -128,7 +128,10 @@
    nothing tilted. It flows under the start row on a phone and a tablet, and
    stands in the stage's right column, over the photograph, on a laptop. */
 .today-front {
-  flex: 1 0 100%;
+  /* The line minus both side margins: a 100% basis with flex-shrink 0 pushed
+     the box a gutter past the right edge (412x839, 1px over and off-centre). */
+  flex: 1 0 calc(100% - 2 * var(--ui-gutter));
+  min-width: 0;
   display: grid;
   gap: 10px;
   margin: 0 var(--ui-gutter) 28px;

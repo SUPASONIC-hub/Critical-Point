@@ -7,17 +7,18 @@ import { NEWS_INDEX_PATH, NEWS_PAPER, NEWS_PAPER_LINE } from "../news/newsPaper.
  * until its chunk arrives: the articles (sixty) stay out of the first paint, and
  * the section is under the first screen. A chunk that fails leaves the paper's link.
  */
-function useTodayFront() {
+function useTodayFront(caseId) {
   const [front, setFront] = useState(null);
   useEffect(() => {
     let live = true;
+    // With a run under way, the article of the case in play (재방문 Q3, `frontPageForCase`).
     import("../news/newsIndex.js")
-      .then((news) => live && setFront(news.todayFrontPage()))
+      .then((news) => live && setFront(caseId ? news.frontPageForCase(caseId) : news.todayFrontPage()))
       .catch(() => {});
     return () => {
       live = false;
     };
-  }, []);
+  }, [caseId]);
   return front;
 }
 
@@ -36,8 +37,8 @@ const KICKER = /^\[([^\]]+)\]\s*/;
  * before the article arrives, at the height the article will take, so its
  * arrival moves nothing. The article is Korean on every page (`lang="ko"`).
  */
-export function TodayFront({ copy, language }) {
-  const front = useTodayFront();
+export function TodayFront({ copy, language, caseId = null }) {
+  const front = useTodayFront(caseId);
   const kicker = front?.title.match(KICKER)?.[1];
   return (
     <section className="today-front" aria-labelledby="today-front-title" data-testid="today-front">
@@ -47,7 +48,7 @@ export function TodayFront({ copy, language }) {
         <p lang="ko">{NEWS_PAPER_LINE}</p>
       </header>
       {front ? (
-        <article className="today-front-story" lang="ko" data-testid="today-front-story">
+        <article className="today-front-story" lang="ko" data-testid="today-front-story" data-case={front.caseId ?? undefined}>
           <p className="today-front-dateline">
             <span>{front.section}</span>
             <span>

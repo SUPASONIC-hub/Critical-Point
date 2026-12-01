@@ -83,7 +83,7 @@ export function MessageFace({ message, size = 36 }) {
   return <SpeakerPortrait className="message-face" name={message.speaker ?? message.from} src={getSpeakerPortrait(message.speaker)} size={size} />;
 }
 
-function InboxDialog({ messages }) {
+export function InboxDialog({ messages }) {
   const dialogRef = useRef(null);
   const closeRef = useRef(null);
   // The page behind is inert while the list is open (modalBackground.js, #720), as the other modal pages.

@@ -46,6 +46,7 @@ import { appendTraceEvent } from "./trace.js";
 import { createTelemetryEventId } from "./telemetryEventId.js";
 import { fitCaseDynamics, validateTelemetryItem } from "./payloadSchemas.js";
 import { takeBriefingRead, takeReadingTally } from "./readingTally.js";
+import { takeReturnTally } from "../returnVisit.js";
 import { markPulseAsked, pulseSceneNo, sendPulseAnswer, shouldAskPulse } from "./betweenHandsPulse.js";
 
 // Uploads stop on a conflict, and the panel that explains it is on the intro.
@@ -125,7 +126,10 @@ export function useChoiceCommit(context) {
     if (currentCase === "final") onSeasonFinal({ ...caseResults, [currentCase]: caseSummary }, { finalChoiceId: findFinalChoiceEntry(nextLog)?.choiceId ?? null, log: nextLog });
     // Taken whether or not the row is sent, so the next case starts its own count.
     const reading = takeReadingTally();
-    const rowSummary = toRowSummary(caseSummary);
+    // 재방문 funnel (returnVisit.js): the returns since the last row, on the row only.
+    const returnFlow = takeReturnTally();
+    const caseRowSummary = toRowSummary(caseSummary);
+    const rowSummary = { ...caseRowSummary, ...(returnFlow ? { returnFlow } : {}) };
     // Whether the case row is in the queue, and so whether a ranking row may follow it.
     let caseRowQueued = false;
     const { saved: localRankingSaved } = appendLocalRankingRow({
@@ -199,7 +203,8 @@ export function useChoiceCommit(context) {
     // and the local ranking row carry nothing new, and nothing ranks on it.
     const seasonStanding = readSeasonStandingMark({ caseResults: seasonResults, resources: finalResources, closing: getSeasonStrain(seasonResults).seasonResources });
     const seasonTelemetryPayload = createSeasonTelemetryPayload({
-      caseSummary: { ...rowSummary, ...seasonScore, seasonStanding },
+      // The case row alone carries the returns (`returnFlow`): the season row would count them twice.
+      caseSummary: { ...caseRowSummary, ...seasonScore, seasonStanding },
       title: seasonTitle,
       completedCaseCount: nextCompletedCases.length,
       cognition: nextCognition,

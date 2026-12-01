@@ -64,8 +64,9 @@ export function parseInbox(raw) {
 }
 
 /** The list with one message put on top, unread. */
-export function addMessage(list, { caseId = null, kind, speaker = null, lineIndex = 0, from, line, receivedAt = Date.now() }) {
-  const entry = { id: `${receivedAt}-${caseId}-${kind}-${lineIndex}`, caseId, kind, speaker, lineIndex, from, line, receivedAt, read: false };
+export function addMessage(list, { id = null, caseId = null, kind, speaker = null, lineIndex = 0, from, line, receivedAt = Date.now() }) {
+  // A message every device would add alike (a return's, returnMessages.js) brings its own id, so two devices' lists merge it once.
+  const entry = { id: typeof id === "string" && id ? id : `${receivedAt}-${caseId}-${kind}-${lineIndex}`, caseId, kind, speaker, lineIndex, from, line, receivedAt, read: false };
   return isEntry(entry) ? [entry, ...list].slice(0, MESSAGE_INBOX_LIMIT) : list;
 }
 

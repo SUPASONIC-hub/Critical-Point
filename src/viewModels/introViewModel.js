@@ -94,6 +94,8 @@ export function createIntroViewModel({
   isOnline,
   // What the save says.
   hasResumableSave,
+  // This start screen is a return to a run (재방문, src/returnVisit.js): the shell's alone.
+  returnVisit = false,
   lastSavedAt,
   log,
   caseResults,
@@ -153,7 +155,8 @@ export function createIntroViewModel({
     formatSaveTime,
     lastSavedAt,
     // The save's decision count and its 지난 이야기, one field: the bag is at its budget (check:runtime-budget).
-    savedStory: { decisions: log.length, recap: getStoryRecap({ openingLegacy, log }) },
+    // With whether this screen is a return (재방문 Q4): the resume card then says how long ago.
+    savedStory: { decisions: log.length, recap: getStoryRecap({ openingLegacy, log }), returnVisit: Boolean(returnVisit) },
     playerName,
     PLAYER_NAME_MAX_LENGTH,
     setPlayerName,
