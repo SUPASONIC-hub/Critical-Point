@@ -15,6 +15,7 @@ import {
   NEWS_DISCLAIMER,
   NEWS_INDEX_PATH,
   NEWS_PAPER,
+  NEWS_PAPER_NAMES,
   newsPath,
   seoulToday,
   todayFrontPage,
@@ -30,7 +31,7 @@ import { readStructuredData } from "../../scripts/structured-data.mjs";
 import { findBannedWords } from "../../scripts/plain-language-rules.mjs";
 
 /**
- * 석간 원장, the world's newspaper (scripts/content-pages/news.mjs,
+ * 타이드마크 가제트, the world's newspaper (scripts/content-pages/news.mjs,
  * src/news/newsIndex.js), owner's decision 2026-11-20 「1」: thirty made-up
  * articles in Korean, each saying above and below its words that it is
  * fiction, dated inside the world, linked to the case files it touches, and
@@ -152,7 +153,15 @@ test("the start screen says, in its language, that the day's article is made up,
   for (const copy of [introCopy, enIntro, jaIntro]) {
     for (const key of ["frontTitle", "frontNote", "frontAll"]) assert.ok(copy.reading[key]?.length > 3, key);
   }
-  assert.equal(NEWS_PAPER, "석간 원장");
+  assert.equal(NEWS_PAPER, "타이드마크 가제트");
+  assert.deepEqual(NEWS_PAPER_NAMES, { ko: NEWS_PAPER, en: "The Tidemark Gazette", ja: "タイドマーク・ガゼット" });
+});
+
+test("the paper's list leads back to the start screen and an article back to the list, with no script (12-01)", () => {
+  const pages = renderNewsPages();
+  const backOf = (html) => /<main id="main" tabindex="-1">\n<p class="page-back"><a href="([^"]+)">← ([^<]+)<\/a><\/p>/.exec(html)?.slice(1);
+  assert.deepEqual(backOf(pages["news/index.html"]), ["/", "첫 화면으로 돌아가기"]);
+  assert.deepEqual(backOf(pages[`news/${ARTICLES[0].slug}.html`]), [NEWS_INDEX_PATH, `${NEWS_PAPER} 목록으로`]);
 });
 
 test("the site menu, the sitemap and the build carry the paper, in Korean only", () => {

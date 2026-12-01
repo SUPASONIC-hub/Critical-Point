@@ -27,6 +27,7 @@ export default {
   },
   aftermathLabel: "What changed after the Ending",
   delayedLabel: "Delayed chapter consequences",
+  delayedEarlier: "The last choices of {count} earlier cases still stand as the standard too.",
   comparisonLabel: "Run comparison",
   seasonGoalsLabel: "Season goals",
   balance: {

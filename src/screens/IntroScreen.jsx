@@ -12,7 +12,6 @@ import { StudioCredit } from "../components/StudioCredit.jsx";
 import { WeeklyRuleNotice } from "../components/WeeklyRuleNotice.jsx";
 import { SinceLastSlot } from "../components/SinceLastSlot.jsx";
 import { rankingResetNoticeAt } from "../gauntlet/weeklyCalendar.js";
-import { castAliasLine, castNoticeAt } from "../castAliases.js";
 import { weeklyRuleNow } from "../state/weeklyClock.js";
 import { getArtSources, PHONE_ART_MEDIA } from "../responsiveArt.js";
 import { getAnalystTitle } from "../analystTitle.js";
@@ -524,9 +523,6 @@ export function IntroScreen({ view, renderers = {} }) {
           )}
           {rankingResetNoticeAt(weeklyRuleNow()) && (
             <p className="previous-participant-message" data-testid="ranking-reset-notice">{introCopy.rankingReset}</p>
-          )}
-          {castNoticeAt(weeklyRuleNow()) && (
-            <p className="previous-participant-message" data-testid="cast-rename-notice">{fill(introCopy.castRenamed, { names: castAliasLine(LANG) })}</p>
           )}
           <WeeklyRuleNotice />
           <section id="case-access-setup" className="start-priority" aria-label={introCopy.setup.label} tabIndex={-1}>

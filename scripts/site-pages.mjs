@@ -906,7 +906,7 @@ export function robotsTxt(origin = "") {
  * Until 11-03 the start page was one entry, its English and Japanese
  * `/?lang=` addresses named only as its alternates. Last, the notes out by
  * `day`, in Korean only: each names itself as its one language and x-default.
- * Then the world's newspaper, 석간 원장, Korean only the same way.
+ * Then the world's newspaper, 타이드마크 가제트, Korean only the same way.
  */
 export function sitemapEntries(day = notesDay()) {
   const entries = (pathOf) =>

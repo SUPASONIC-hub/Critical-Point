@@ -974,7 +974,7 @@ Pretendard에 없는 글자(한자 같은 것)는 검사 안의 예외 목록에
 글)은 옛 이름을 들고 있습니다. 그래서 이름은 한 곳에서만 바꿉니다.
 
 1. `src/castAliases.js`의 `CAST_ALIASES`에 세 언어 모두 `[옛 이름, 새 이름]` 한 줄씩. 저장을 읽을 때
-   `renameCast`가 옛 이름을 새 이름으로 바꾸고, 시작 화면이 한 달 동안 바뀐 이름을 알립니다(`castNoticeAt`).
+   `renameCast`가 옛 이름을 새 이름으로 바꿉니다(시작 화면 안내는 12-01에 뺐습니다: 게임 화면이 아니라 릴리스 노트의 일).
 2. 사건 파일·사건 사이 문구·초상 표·`docs/canon.md`에서 옛 이름을 모두 새 이름으로. 초상 파일 이름(slug)도
    새 이름으로 바꾸고 `docs/portrait-credits.md` 줄을 고칩니다.
 3. `scripts/check-canon.mjs`의 `cast-old-names` 규칙의 `find`에 옛 한국어 이름을 더합니다. 이 규칙이

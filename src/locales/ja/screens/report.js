@@ -27,6 +27,7 @@ export default {
   },
   aftermathLabel: "エンディング後の変化",
   delayedLabel: "チャプターの遅れて来る結果",
+  delayedEarlier: "それより前の{count}件の事件の最後の選択も、次の事件の基準として残っています。",
   comparisonLabel: "記録の比較",
   seasonGoalsLabel: "シーズン目標",
   balance: {

@@ -27,7 +27,7 @@ const KICKER = /^\[([^\]]+)\]\s*/;
 /**
  * 오늘의 1면 at the top of the start screen (PC 브라우저 테스트 2, 2026-11-30:
  * at the foot of 읽을거리 nobody saw it). Drawn as a paper's front: the
- * masthead (석간 원장 and its line), a dateline that says the article's date
+ * masthead (타이드마크 가제트 and its line), a dateline that says the article's date
  * is the story's, not today's, the desk's kicker over a headline in heavy
  * type between rules, the summary, and the line that says it is made up
  * kept in view. On a laptop it stands in the stage's right column, over the

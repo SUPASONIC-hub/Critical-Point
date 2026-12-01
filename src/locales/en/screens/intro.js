@@ -36,7 +36,6 @@ export default {
   stats: { cases: "Cases", oneCase: "Per case", minutes: " min or so", answers: "Right answers" },
   previousMessage: "Left by the last player: “{message}”",
   rankingReset: "Ranking notice: on Wednesday, November 25, the public ranking is cleared once as the rules change. The Hall of Fame stays as it is.",
-  castRenamed: "Cast notice: a few people now have new names and faces. Old names in earlier records show as the new ones ({names}).",
   setup: {
     label: "Get ready to start",
     title: "Record access setup",
