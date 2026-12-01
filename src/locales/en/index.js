@@ -417,7 +417,7 @@ export const copy = {
         "eyebrow": "Next case unlocked",
         "title": "Case 08 - The Money Trail",
         "button": "Start Case 08",
-        "premise": "Day 9 at Yeongdong Branch, Gangwon. A long-dormant company account receives an advisory fee every quarter and sends it the same day to a gallery in Seoul. The company is liquidated in 72 hours.",
+        "premise": "First month at Yeongdong Branch, Gangwon. A long-dormant company account receives an advisory fee every quarter and sends it the same day to a gallery in Seoul. The company is liquidated in 72 hours.",
         "hook": "People have desires, desires spend money, and money leaves a trail. The person who sent you 240km away sent you to the very counter that trail passes through.",
         "movement": "Trigger Lab, 4th floor > Yeongdong Branch, Gangwon > Gallery On, Cheongdam-dong > Haeon Guesthouse, Gyeongpo",
         "reason": "To follow one account found at a demoted counter to whose desire it leads, before the liquidation is registered",
