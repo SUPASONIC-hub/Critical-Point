@@ -89,6 +89,7 @@ what the copy actually says today.
 | {gap} 남음 / 밀면 넘을 수 있음 / 밀면 넘음 | {gap} to go / A push may cross it / A push crosses it | あと {gap} / 押せば越えうる / 押せば越える | 2026-12-01 #724 (9-f). 열기 막대 아래 다음 문턱 깃발, 표시만 |
 | 받은 톡 (돌아온 첫 화면의 요약) | Messages | 届いたトーク | #725. 판 도중의 목록은 「받은 메시지」이고, 돌아온 첫 화면의 요약 칸·버튼만 화면 말이 「받은 톡」이다 (`src/copy/returnHome.js`) |
 | 타이드마크 가제트 | The Tidemark Gazette | タイドマーク・ガゼット | 세계관 신문(옛 석간 원장 / The Evening Ledger / 夕刊元帳) #733 |
+| 사건 17-1 (앞 사건 번호 + -1) | Case 17-1 | 事件17-1 | 2026-12-01 #729. 본편에 끼운 옛 번외 11편. 저장 id `side01`…은 그대로 |
 
 ## People (prologue 01 to case 07)
 
