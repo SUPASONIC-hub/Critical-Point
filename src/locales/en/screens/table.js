@@ -149,8 +149,8 @@ export default {
   },
   finalePreview: {
     weight: { burn: "Records sealed" },
-    toward: "This answer → toward {ending}",
-    towardShaky: "This answer → toward {ending} · the table can change it",
+    toward: "Ends → {ending}",
+    towardShaky: "Likely → {ending} · the table decides",
     srLabel: "Ending preview for this answer: ",
   },
   stance: {

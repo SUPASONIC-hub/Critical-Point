@@ -47,8 +47,10 @@ for (const [lang, copy] of [["en", enTable], ["ja", jaTable]]) {
     await openAnswers(page, lang);
     const lines = page.getByTestId("finale-preview-line");
     await expect(lines).toHaveCount(3);
-    const lead = copy.finalePreview.toward.split("{ending}")[0].trim();
-    for (let index = 0; index < 3; index += 1) await expect(lines.nth(index)).toContainText(lead);
+    const leads = [copy.finalePreview.toward, copy.finalePreview.towardShaky].map((line) => line.split("{ending}")[0].trim());
+    const either = new RegExp(leads.map((lead) => lead.replace(/[.*+?^${}()|[\]\\]/g, "\\$&")).join("|"));
+    for (let index = 0; index < 3; index += 1) await expect(lines.nth(index)).toContainText(either);
+    await expect(lines.first()).toContainText(copy.finalePreview.srLabel.trim());
   });
 }
 
