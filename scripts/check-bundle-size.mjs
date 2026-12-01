@@ -2633,7 +2633,8 @@ const budgets = [
   // -> 183,956 / 65,534 merging main 446a5f95 (#726) into g9cd: #726's budget plus g9cd's own delta (+821 / +261); CI re-measures (+4).
   // gameplay-g9 (RULES_MARK 17·18·19: 9-a·9-e 3안 + #735 9-g + #740 10-b) over main 446a5f95: Windows build measured 184,280 / 65,648, the plus 4; CI re-measures.
   // -> 185,105 / 65,913 merging main 42b38010 (#731 g9cd) into gameplay-g9: both sides' deltas over 2eb5a572 (#731 +821 / +261, this branch +1,149 / +379); CI re-measures (+4).
-  { pattern: /^locale-en-index-.*\.js$/, maxBytes: 185_105, maxGzip: 65_913 },
+  // -> 185,105 / 65,941: CI verify-quick (76ebf908) measured 65,937 gzip, the plus 4 (raw within).
+  { pattern: /^locale-en-index-.*\.js$/, maxBytes: 185_105, maxGzip: 65_941 },
   // The board's blocked words and how far each is matched (src/boardBlockedTerms.js, 2026-11-03; the scopes and guards
   // 2026-11-04, board-auto-hide over main 2bd9a8ba; 시발점 passed 11-04): fetched only when 글 남기기 is pressed, so nothing at first paint carries them. Measured 3,093 / 1,717, the plus 4.
   // 128,593 / 46,483 -> 128,682 / 46,495 on 2026-10-30, E-11 번외 사건 틀 (draft) over main 430dda1e (#373 #374 #375 #376 #378): the side slot's, the finale line's and the side screen's words in English. Measured 128,678 / 46,491, the plus 4.
