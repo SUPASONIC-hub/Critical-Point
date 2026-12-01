@@ -2242,8 +2242,11 @@ const budgets = [
   // 81 articles), fetched only on that language's page. Measured 1,384 / 762, 20,934 / 9,133 and 22,491 / 10,641 in
   // the e2e build, the plus 4.
   { pattern: /^newsLocale-.*\.js$/, maxBytes: 1_388, maxGzip: 766 },
-  { pattern: /^locale-en-news-.*\.js$/, maxBytes: 20_938, maxGzip: 9_137 },
-  { pattern: /^locale-ja-news-.*\.js$/, maxBytes: 22_495, maxGzip: 10_645 },
+  // news-i18n-fix-1201 (번역 검토, 나머지 60편 중 13편): the words grew en +23 / ja +87 source bytes; raw and gzip
+  // both raised by that much (gzip grows less), CI re-measures. None of the 13 is the 1면 on 12-01~12-04.
+  // + the first review's 8 (11-30's 21 articles, 12-01): en +82 / ja +51 source bytes more, raised by that much; CI re-measures (+4).
+  { pattern: /^locale-en-news-.*\.js$/, maxBytes: 21_043, maxGzip: 9_242 },
+  { pattern: /^locale-ja-news-.*\.js$/, maxBytes: 22_633, maxGzip: 10_783 },
   // 27,401 / 11,544 -> 27,606 / 11,661 return-flow-1130 over #723: frontPageForCase (재방문 Q3), this branch's measured +205 / +117 on #723's; CI re-measures.
   // 11,661 -> 11,668 gzip: CI verify-quick measured 11,664, the plus 4.
   { pattern: /^newsIndex-.*\.js$/, maxBytes: 27_606, maxGzip: 11_668 },

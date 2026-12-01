@@ -98,7 +98,7 @@ export default {
     "reader-contract-worker": {
       kicker: "Letter to the Editor",
       title: "A 3rd-year contract worker writes on the eve of a full-time interview",
-      summary: "Her younger brother’s college entrance exam falls on the morning of the interview. A contract worker in finance wrote this after getting ready to see him to the exam hall.",
+      summary: "The interview falls on the morning of a younger sibling’s college entrance exam. A contract worker in finance wrote this after getting ready to see the sibling to the exam hall.",
     },
     "robots-night-shift": {
       title: "120 robots for the warehouse; 80 on the night shift get a 4 a.m. text",
@@ -118,7 +118,7 @@ export default {
       summary: "A small factory in Incheon’s Namdong Industrial Complex, just reopened, stalled trying to buy one machine. The reason code: R-17.",
     },
     "one-share-shareholders": {
-      title: "KD AGM in 11 days: 3,118 one-share holders 'collect reasons'",
+      title: "KD AGM in 11 days: 3,118 one-share holders 'reasons, not votes'",
       summary: "Together they hold 0.0008%. Still, some travel the country with proxy forms. Item 3 is the election of an inside director.",
     },
     "reporters-note-no-results": {
@@ -127,7 +127,7 @@ export default {
       summary: "A reporter handed the notice dissolving the group’s research unit, on the one line that could not be found inside it.",
     },
     "pyeongtaek-crane": {
-      title: "Pyeongtaek tower idle 3 months, a foreman up on the crane",
+      title: "Pyeongtaek 22-story site idle 3 months; a foreman is up on the crane",
       summary: "The 62-billion-won project finance loan on the half-built 22-story officetel in Godeok falls due on the 27th. Beneath the crane, people wait with their pay slips.",
     },
     "gunsan-credit-union-line": {
@@ -202,7 +202,7 @@ export default {
       summary: "It is fast and consistent, but a rejection’s reason comes as one code, and exceptions may disappear. We ask about the signature line behind the machine.",
     },
     "onsae-care-selected-2024": {
-      title: "Onsae Care wins integrated care grant: home visits for 4,200 people",
+      title: "Onsae Care wins integrated care grant: visits for 4,200 in need",
       summary: "Its strength is dispatch that sends the same caregiver to the same elder, again and again. Carrying grant money and bank debt at once remains a problem to solve.",
     },
     "novaworks-tender-2025": {
@@ -215,7 +215,7 @@ export default {
     },
     "flowon-creditors-liquidation-vote": {
       title: "FlowOn creditors vote on liquidation in 60 hours; 1,140 staff wait",
-      summary: "The bank holding senior collateral counts on liquidation; the banks further back count on rehabilitation. The founder’s eldest son sided with the bank. 280 suppliers are watching too.",
+      summary: "The bank holding senior collateral does its sums for liquidation; the bank further back, for rehabilitation. The founder’s eldest son sided with the bank. 280 suppliers are watching too.",
     },
     "innovation-committee-launch": {
       title: "KD Innovation Committee to launch live; members named 'on the day'",
@@ -270,7 +270,7 @@ export default {
       summary: "An empty chair cannot argue back. Committee members are weighing what to ask the witness who shows up, in their seven minutes each.",
     },
     "gyeongpo-fireworks": {
-      title: "Gyeongpo fireworks at 9 p.m. tomorrow: guesthouses full, spots gone",
+      title: "Gyeongpo fireworks 9 p.m. tomorrow: guesthouses full, a rush for spots",
       summary: "A late-summer festival on the east coast. Some office workers arrive holding 'vacation orders' written with a brush pen.",
     },
     "board-dismissal-agenda": {
@@ -278,7 +278,7 @@ export default {
       summary: "We laid out how the vote works and what is at stake before the meeting. A line missing from the briefing papers is the bigger issue.",
     },
     "verdict-eve-haeon-fees": {
-      title: "Fee case verdict tomorrow; bank tells court it wants no punishment",
+      title: "Advisory-fee breach verdict tomorrow; bank files no-punishment plea",
       summary: "If the victim does not want punishment, the judge has to weigh that. 'We chased that money for three years, and the company does the forgiving.'",
     },
     "loopnow-investment": {
