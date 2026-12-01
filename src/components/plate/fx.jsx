@@ -264,3 +264,58 @@ export function paintFx(random, plate, id) {
   }
   return layers;
 }
+
+/**
+ * 10-d: where the last table's prop lies -- on the floor, at the first of
+ * three spots no one in the room stands over (`figures`, collectCast), so a
+ * prop never covers a face. The box is what the prop covers, in viewBox units.
+ */
+const AFTERMATH_SPOTS = [238, 82, 160];
+
+export function placeAftermath(figures = []) {
+  const clear = (x) => !figures.some(({ box }) => x + 30 > box[0] && x - 30 < box[2] && box[3] > 92);
+  const x = AFTERMATH_SPOTS.find(clear) ?? AFTERMATH_SPOTS[0];
+  return { x, box: [x - 30, 96, x + 30, 126] };
+}
+
+/**
+ * 10-d: the one thing the last table left in this room. After a BUST, the
+ * sheets that were on the desk are on the floor; after a cash at ×32 or more,
+ * a desk lamp is still on. Paper and lamp are drawn in shape, not only in
+ * colour, so they read without it.
+ */
+export function paintAftermath(mark, { x }) {
+  if (mark === "bust") {
+    const sheets = [
+      [-26, 118, -14],
+      [-9, 122, 9],
+      [8, 114, -6],
+      [20, 121, 17],
+      [-2, 108, 24],
+    ];
+    return (
+      <g key="aftermath" className="gx-plate-aftermath gx-plate-papers" fill="var(--c-paper)" stroke="var(--plate-near)" strokeWidth="0.9">
+        {sheets.map(([dx, y, turn], index) => (
+          <g key={`sheet-${index}`} transform={`translate(${x + dx} ${y}) rotate(${turn})`}>
+            <rect x="-8" y="-5.5" width="16" height="11" />
+            <path d="M-5 -2.5 H5 M-5 0 H5 M-5 2.5 H2" fill="none" strokeWidth="0.6" />
+          </g>
+        ))}
+      </g>
+    );
+  }
+  if (mark === "big") {
+    return (
+      <g key="aftermath" className="gx-plate-aftermath gx-plate-lamp">
+        <path d={`M${x + 4} 94 L${x - 16} 124 L${x + 30} 124 Z`} fill="var(--c-amber)" opacity="0.2" />
+        <g fill="var(--plate-solid)" stroke="var(--plate-near)" strokeWidth="1.6" strokeLinejoin="round">
+          <rect x={x - 14} y="121" width="22" height="5" rx="1" />
+          <path d={`M${x - 3} 121 L${x - 10} 103 L${x + 2} 91`} fill="none" strokeWidth="2.2" />
+          <path d={`M${x - 8} 80 L${x + 12} 80 L${x + 18} 94 L${x - 10} 94 Z`} />
+        </g>
+        <circle cx={x + 4} cy="95" r="3.6" fill="var(--c-cream)" stroke="var(--c-amber)" strokeWidth="1" />
+      </g>
+    );
+  }
+  return null;
+}
