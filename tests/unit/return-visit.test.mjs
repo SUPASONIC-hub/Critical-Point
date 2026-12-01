@@ -6,7 +6,9 @@ import { createStorage } from "./helpers/browser.mjs";
 globalThis.localStorage = createStorage();
 
 const visit = await import("../../src/returnVisit.js");
-const { awayCaseId, edgeNoticeLines, pickAwayMessages } = await import("../../src/returnMessages.js");
+const { AWAY_LINE_INDEX, awayCaseId, awayMessageLines, edgeNoticeLines, pickAwayMessages } = await import("../../src/returnMessages.js");
+const { default: awayMessages, AWAY_SPEAKERS, awayMessagesReady } = await import("../../src/awayMessages.js");
+const { default: enAway } = await import("../../src/locales/en/late/awayMessages.js");
 const news = await import("../../src/news/newsIndex.js");
 const { CASE_SEQUENCE } = await import("../../src/gameCases.js");
 const { default: edgeNotices } = await import("../../src/copy/edgeNotices.js");
@@ -126,6 +128,29 @@ test("a return adds the case's own messenger lines, unread-shaped, and never twi
   assert.equal(pickAwayMessages({ caseId: "case05", linesFor: () => null }).length, 0);
   assert.equal(pickAwayMessages({ caseId: "case05", linesFor: () => [{ line: "x" }] }).length, 0);
   assert.equal(pickAwayMessages({ caseId: "case05", linesFor: () => [{ from: "a", line: "x" }] })[0].speaker, "a");
+});
+
+test("a return brings the two lines written for it (#718) before the edge notices, by their own index", async () => {
+  await awayMessagesReady;
+  const linesFor = awayMessageLines(awayMessages.messages, AWAY_SPEAKERS, edgeNoticeLines(edgeNotices.notices));
+  const added = pickAwayMessages({ caseId: "case05", linesFor, now: NOW });
+  assert.deepEqual(
+    added.map(({ speaker, from, line, lineIndex }) => ({ speaker, from, line, lineIndex })),
+    awayMessages.messages.case05.map(([name, line], at) => ({ speaker: name, from: name, line, lineIndex: AWAY_LINE_INDEX + at })),
+  );
+  // An edge notice the list holds from play (index 0) does not stop them, and they are not added twice.
+  const shown = pickAwayMessages({ caseId: "case05", linesFor: edgeNoticeLines(edgeNotices.notices), now: NOW });
+  assert.equal(pickAwayMessages({ caseId: "case05", linesFor, inbox: shown, now: NOW }).length, 2);
+  assert.deepEqual(pickAwayMessages({ caseId: "case05", linesFor, inbox: added, now: NOW }), []);
+  // Another language's words, the Korean names kept as the portraits' keys.
+  const english = pickAwayMessages({ caseId: "case05", linesFor: awayMessageLines(enAway.messages, AWAY_SPEAKERS), now: NOW });
+  assert.deepEqual(english.map((entry) => entry.speaker), AWAY_SPEAKERS.case05);
+  assert.deepEqual(english.map((entry) => entry.from), enAway.messages.case05.map(([name]) => name));
+  // A case the table has no row for falls back; with no fallback, or no names, it still reads.
+  assert.equal(pickAwayMessages({ caseId: "nowhere", linesFor, now: NOW }).length, 0);
+  assert.deepEqual(awayMessageLines(awayMessages.messages)("nowhere"), []);
+  assert.deepEqual(awayMessageLines({ x: [["a", "b"], ["c"]] })("x"), [{ speaker: "a", from: "a", line: "b", lineIndex: AWAY_LINE_INDEX }]);
+  assert.deepEqual(awayMessageLines(null, undefined, () => ["f"])(null), ["f"]);
 });
 
 test("every case in the season has two messenger lines in each language to send", () => {

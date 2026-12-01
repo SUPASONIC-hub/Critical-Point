@@ -10,7 +10,8 @@ import { localizeTables } from "./locale.js";
  * ends. Read by key so another language can be laid over them (src/locale.js,
  * 다국어 틀): src/locales/<lang>/late/awayMessages.js, fetched only when this
  * module loads, so the words stay off the dictionary a page takes before its
- * first paint. Drafted 2026-11-30; no screen reads it yet.
+ * first paint. Drafted 2026-11-30; read by the return block (ReturnHome.jsx,
+ * returnMessages.js `awayMessageLines`) since 2026-12-01.
  */
 const awayMessagesCopy = {
   messages: {
@@ -84,4 +85,10 @@ const awayMessagesCopy = {
 };
 export default awayMessagesCopy;
 
-localizeTables("awayMessages", awayMessagesCopy);
+/** Each case's two senders by their Korean names (the portrait's key), taken before another language is laid over. */
+export const AWAY_SPEAKERS = Object.fromEntries(
+  Object.entries(awayMessagesCopy.messages).map(([caseId, pairs]) => [caseId, pairs.map(([name]) => name)]),
+);
+
+/** Settles once the page's language is laid over the table (at once on a Korean page), so no Korean line is kept by mistake. */
+export const awayMessagesReady = Promise.resolve(localizeTables("awayMessages", awayMessagesCopy));

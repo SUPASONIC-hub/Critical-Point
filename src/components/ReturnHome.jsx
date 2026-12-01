@@ -4,7 +4,8 @@ import { CASE_SEQUENCE } from "../gameCases.js";
 import { fill } from "../locale.js";
 import words from "../copy/returnHome.js";
 import edgeNoticesCopy, { EDGE_SENDERS } from "../copy/edgeNotices.js";
-import { awayCaseId, edgeNoticeLines, pickAwayMessages } from "../returnMessages.js";
+import awayMessagesCopy, { AWAY_SPEAKERS, awayMessagesReady } from "../awayMessages.js";
+import { awayCaseId, awayMessageLines, edgeNoticeLines, pickAwayMessages } from "../returnMessages.js";
 import { noteInboxOpened } from "../returnVisit.js";
 import { unreadCount } from "../messageInbox.js";
 import { InboxDialog, MessageFace, receiveMessage, setMessageInboxOpen, useMessageInbox } from "./MessageInbox.jsx";
@@ -19,8 +20,8 @@ import { SinceLastSlot } from "./SinceLastSlot.jsx";
  * return only.
  *
  * On its first draw it puts the person of the case in play (or of the next
- * one) into the list, unread (returnMessages.js): their own edge-notice lines,
- * never twice, so a reload adds nothing. Opening the list from here is what
+ * one) into the list, unread (returnMessages.js): the two lines written for
+ * returns (awayMessages.js), else their own edge-notice lines, never twice, so a reload adds nothing. Opening the list from here is what
  * the funnel counts (`noteInboxOpened`).
  */
 let added = false;
@@ -34,8 +35,11 @@ export function ReturnHome({ view }) {
     if (added) return;
     added = true;
     const caseId = awayCaseId({ currentCase, completedCases: Object.keys(caseResults ?? {}), sequence: CASE_SEQUENCE });
-    const linesFor = edgeNoticeLines(edgeNoticesCopy.notices, EDGE_SENDERS);
-    for (const message of pickAwayMessages({ caseId, linesFor, inbox: list })) receiveMessage(message);
+    const linesFor = awayMessageLines(awayMessagesCopy.messages, AWAY_SPEAKERS, edgeNoticeLines(edgeNoticesCopy.notices, EDGE_SENDERS));
+    // After the page's language is laid over the lines written for returns (#718), so an en/ja page keeps no Korean line.
+    awayMessagesReady.then(() => {
+      for (const message of pickAwayMessages({ caseId, linesFor, inbox: list })) receiveMessage(message);
+    });
     // Once a page, from the list as it stood when the block first drew.
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
