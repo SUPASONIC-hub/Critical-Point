@@ -6,7 +6,10 @@ import { style as jaStyle } from "../src/locales/ja/index.js";
 import { getArtSources, PHONE_ART_MEDIA } from "../src/responsiveArt.js";
 import { NOTES_INDEX_PATH, READING_EYEBROW, readingMenu } from "../src/homeReading.js";
 import { recentNotes } from "../src/notes/noteIndex.js";
-import { frontPageFor, NEWS_INDEX_PATH, NEWS_PAPER } from "../src/news/newsIndex.js";
+import { frontPageFor, NEWS_INDEX_PATH } from "../src/news/newsIndex.js";
+import { localizedFrontPage } from "../src/news/newsLocale.js";
+import enNews from "../src/locales/en/news.js";
+import jaNews from "../src/locales/ja/news.js";
 import { notesDay } from "./content-pages/notes.mjs";
 import { showHanja, wordmarkLogoMarkup } from "../src/components/wordmarkLogo.js";
 
@@ -106,6 +109,9 @@ function wordmark(label, reading) {
  * reader's own day once it runs): the same classes, so the app's sheet styles it the moment it
  * loads. No `<section>` inside it, which is how `localizeStaticShell` finds its end.
  */
+/** The front page's words of the languages that have them (src/locales/<lang>/news.js); Korean is the articles' own. */
+const NEWS_WORDS = { en: enNews, ja: jaNews };
+
 export function staticReadingMarkup({ language = "ko", day = notesDay() } = {}) {
   const copy = INTRO_COPY[language];
   if (!copy) throw new Error(`static-shell: no intro copy in ${language}.`);
@@ -121,11 +127,14 @@ export function staticReadingMarkup({ language = "ko", day = notesDay() } = {}) 
   const list = notes.length
     ? `<ul lang="ko">${notes.map((note) => `<li><a href="${note.href}">${escape(note.title)}</a><time datetime="${note.day}">${note.date}</time><p>${escape(note.summary)}</p></li>`).join("")}</ul>`
     : `<p>${escape(words.notesEmpty)}</p>`;
-  const front = frontPageFor(day);
+  // The day's article in the page's language where it has the words (src/news/newsLocale.js), the Korean page linked as the original.
+  const front = localizedFrontPage(frontPageFor(day), language, NEWS_WORDS[language]);
+  const headline = front.kicker ? `[${front.kicker}] ${front.title}` : front.title;
+  const original = front.original ? ` <a class="home-reading-original" href="${front.original.href}" hreflang="ko">${escape(words.frontOriginal)}</a>` : "";
   const press =
     `<div class="home-reading-front"><h3>${escape(words.frontTitle)}</h3>` +
-    `<div class="home-reading-story" lang="ko"><p class="home-reading-paper">${escape(NEWS_PAPER)} · ${escape(front.section)} · <time datetime="${front.day}">${front.date}</time></p>` +
-    `<a href="${front.href}">${escape(front.title)}</a><p>${escape(front.summary)}</p></div>` +
+    `<div class="home-reading-story" lang="${front.lang}"><p class="home-reading-paper">${escape(front.paper)} · ${escape(front.section)} · <time datetime="${front.day}">${escape(front.date)}</time></p>` +
+    `<a href="${front.href}">${escape(headline)}</a><p>${escape(front.summary)}${original}</p></div>` +
     `<p class="home-reading-fiction">${escape(words.frontNote)}</p>` +
     `<a class="home-reading-all" href="${NEWS_INDEX_PATH}"${korean}>${escape(words.frontAll)}</a></div>`;
   return (
