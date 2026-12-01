@@ -10,10 +10,10 @@ export default {
     restoreBackup: "Read the save that couldn’t be read before, and load it in place of your current progress?",
   },
   telemetry: {
-    offline: "Offline. This run is saved only in this browser and the JSON log.",
-    remoteReady: "Remote saving ready. With your consent, completed case logs are saved.",
+    offline: "Offline. This run is saved on this device only.",
+    remoteReady: "Record sending ready. With your consent, finished case records are sent.",
     backOnline: "Back online. With your consent, completed case logs are saved.",
-    local: "Saved locally. This run is saved only in this browser and the JSON log.",
+    local: "This run is saved on this device only.",
   },
   save: {
     saved: "Saved {time}",

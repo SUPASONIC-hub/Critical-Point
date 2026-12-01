@@ -8184,7 +8184,7 @@
       "status": "",
       "telemetryStatus": {
         "tone": "local",
-        "text": "로컬 저장. 이 플레이는 브라우저와 JSON 로그로만 저장됩니다."
+        "text": "이 플레이는 이 기기에만 저장됩니다."
       },
       "localErrorEntries": [],
       "saveSlots": []
