@@ -153,6 +153,9 @@ const tableCopy = {
     relicsLabel: "장착한 도구",
     scout: "조회",
     scouted: "조회함",
+    // 10-b (RULES_MARK 19): the case's first look after it opened a record costs no 믿음.
+    scoutFree: "조회 무료",
+    scoutFreeLabel: "벽 {min}–{max} · 조회, 이 사건 기록 덕분에 첫 보기 무료 · 시간 {seconds}초",
     // G13: {trust} climbs within a case (2, 3, ...), so no particle rides on the number.
     scoutLabel: "벽 {min}–{max} · 조회, 믿음 {trust} · 시간 {seconds}초",
     narrow: "좁히기",
@@ -294,6 +297,8 @@ const tableCopy = {
     wall: "지금 열기 {gauge} · {danger}",
     stance: "충전 {focus} · 확정하면 다음 판 {label} · {title}",
     scout: "조회했다(믿음 −{trust}). 벽은 {min}에서 {max} 사이 어딘가",
+    // 10-b (RULES_MARK 19): the look the case's record made free.
+    scoutFree: "기록 덕분에 무료로 조회했다. 벽은 {min}에서 {max} 사이 어딘가",
     scoutNarrow: "더 좁혔다(믿음 −{trust}). 벽은 {min}에서 {max} 사이 어딘가",
     // {hand} is the last hand's ±N, signed by the code (formatChange).
     bank: "이번 판 {hand} · 판돈 {pot} · 금고 {vault}",

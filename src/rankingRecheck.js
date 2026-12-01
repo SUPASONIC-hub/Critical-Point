@@ -49,7 +49,7 @@ import { drawRelicOffer, drawStep, getMultiplier, getOpeningGauge, getRelicDraft
 import { RELIC_IDS } from "./gauntlet/relics.js";
 import { getTableRules } from "./gauntlet/tableUnlocks.js";
 import { isMarkNineOn, isNextOn, RULES_EIGHT_MARK, RULES_NEXT_MARK, RULES_NINE_MARK, RULES_SEVEN_MARK, RULES_TEN_MARK, withMarkEight, withMarkNine, withMarkSeven, withMarkTen, withNextRules } from "./gauntlet/nextTableRules.js";
-import { isMarkSeventeenOn, RULES_EIGHTEEN_MARK, RULES_SEVENTEEN_MARK, START_HEAT_DRAW, withMarkEighteen, withMarkSeventeen } from "./gauntlet/nextTableRules.js";
+import { isMarkSeventeenOn, RULES_EIGHTEEN_MARK, RULES_NINETEEN_MARK, RULES_SEVENTEEN_MARK, START_HEAT_DRAW, withMarkEighteen, withMarkNineteen, withMarkSeventeen } from "./gauntlet/nextTableRules.js";
 import { isMarkFifteenOn, RULES_ELEVEN_MARK, RULES_FIFTEEN_MARK, RULES_FOURTEEN_MARK, RULES_SIXTEEN_MARK, RULES_THIRTEEN_MARK, RULES_TWELVE_MARK, withMarkEleven, withMarkFifteen, withMarkFourteen, withMarkSixteen, withMarkThirteen, withMarkTwelve } from "./gauntlet/nextTableRules.js";
 import { recheckWindow } from "./gauntlet/windowReplay.js";
 import { riskHarmWeightFor, withRiskHarmWeight } from "./riskLogic.js";
@@ -118,8 +118,9 @@ export function getRowRules(caseId, summary, mark = undefined) {
   // RULES_MARK 16 (G52·G53·G54·G55): a row of 15 or before is played again without them (`before16`).
   const sixteen = withMarkSixteen(withMarkFifteen(fourteen, Number(mark) >= RULES_FIFTEEN_MARK), Number(mark) >= RULES_SIXTEEN_MARK);
   // RULES_MARK 17 (9-a·9-e): a row of 16 or before is played again without them (`before17`),
-  // and RULES_MARK 18 (9-g) for a row of 17 or before (`before18`).
-  return withMarkEighteen(withMarkSeventeen(sixteen, Number(mark) >= RULES_SEVENTEEN_MARK), Number(mark) >= RULES_EIGHTEEN_MARK);
+  // RULES_MARK 18 (9-g) for a row of 17 or before (`before18`), and 19 (10-b) for a row of 18 or before (`before19`).
+  const eighteen = withMarkEighteen(withMarkSeventeen(sixteen, Number(mark) >= RULES_SEVENTEEN_MARK), Number(mark) >= RULES_EIGHTEEN_MARK);
+  return withMarkNineteen(eighteen, Number(mark) >= RULES_NINETEEN_MARK);
 }
 
 /**

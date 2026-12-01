@@ -1030,3 +1030,88 @@ export function runPlaysEighteen(run) {
 export const FRONT_PAGE_STEP_EIGHTEEN = Object.freeze([1, 2]);
 /** How much of OVERCLOCK's wider push FRONT PAGE takes back under `rules` ([from stepMin, from stepMax]). */
 export const getFrontPageStep = (rules) => (isMarkEighteenOn(rules) ? FRONT_PAGE_STEP_EIGHTEEN : FRONT_PAGE_STEP);
+
+/* ------------------------------------------ RULES_MARK 19 (게임성 10차 10-b) */
+
+/**
+ * 10-b 1안 (게임성 10차, the user's 「1」 of 2026-12-01): rules that ship as
+ * RULES_MARK 19, after 18. A row is rechecked under them only when its mark is
+ * `RULES_NINETEEN_MARK` or later (rankingRecheck.js `getRowRules`), so a row
+ * of 18 or before is played again as it was. They ride on the marks before.
+ * `NINETEEN_RULE` in a set plays them, `BEFORE_NINETEEN_RULE` the rules
+ * before, and a set with neither what this page plays. `RULES_MARK19=0` turns
+ * them off in a script.
+ */
+export const RULES_NINETEEN_MARK = 19;
+export const NINETEEN_RULE = "mark19";
+export const BEFORE_NINETEEN_RULE = "before19";
+
+/** Whether this page (or this script) plays RULES_MARK 19's rules: `RULES_MARK19=0` turns them off in a script. */
+export function wantsMarkNineteen(scope = globalThis) {
+  return scope.process?.env?.RULES_MARK19 !== "0";
+}
+
+/** What a rule set that names neither plays: this page's (or script's) choice, read once. It rides on 18. */
+let nineteenChoice;
+export const nineteenByDefault = () => (nineteenChoice ??= wantsMarkNineteen() && isMarkEighteenOn(undefined));
+
+/** Whether `rules` plays RULES_MARK 19's rules (and so those before it too). */
+export function isMarkNineteenOn(rules) {
+  if (!isMarkEighteenOn(rules)) return false;
+  if (rules?.has?.(BEFORE_NINETEEN_RULE)) return false;
+  if (rules?.has?.(NINETEEN_RULE)) return true;
+  return nineteenByDefault();
+}
+
+const nineteenSets = new WeakMap();
+const beforeNineteenSets = new WeakMap();
+/** `rules` playing RULES_MARK 19's rules (`on`) or those before; the same set back when it already does. */
+export function withMarkNineteen(rules, on = nineteenByDefault()) {
+  if (!rules || typeof rules.has !== "function") return rules;
+  if (isMarkNineteenOn(rules) === Boolean(on) || (on && !isMarkEighteenOn(rules))) return rules;
+  const mark = on ? NINETEEN_RULE : BEFORE_NINETEEN_RULE;
+  const drop = on ? BEFORE_NINETEEN_RULE : NINETEEN_RULE;
+  if (!(rules instanceof Set)) return { has: (id) => id === mark || (id !== drop && rules.has(id)) };
+  const cache = on ? nineteenSets : beforeNineteenSets;
+  if (!cache.has(rules)) cache.set(rules, Object.freeze(new Set([...[...rules].filter((id) => id !== drop), mark])));
+  return cache.get(rules);
+}
+
+/**
+ * Whether a run plays RULES_MARK 19: a season stamped with `rulesMark` 19 or
+ * later (gauntletEngine.js `RUN_INITIAL_STATE`), or a run that says nothing of
+ * it, as this page plays. A season begun under 18 (or before) keeps the rules
+ * it began under to its end.
+ */
+export function runPlaysNineteen(run) {
+  const mark = run?.rulesMark;
+  if (mark !== undefined && mark !== null && !(Number(mark) >= RULES_NINETEEN_MARK)) return false;
+  return nineteenByDefault();
+}
+
+/** How many of a case's log entries opened a record (the scene's hidden clue, gameLogic.js `getDiscoveryClue`). */
+export function countCaseClues(log = []) {
+  return (Array.isArray(log) ? log : []).filter((entry) => Boolean(entry?.clue)).length;
+}
+
+/**
+ * The first looks a case's log took free (10-b): a look bought and logged at
+ * 믿음 0, which no price of `scoutTrustAt` is.
+ */
+export function countFreeScouts(log = []) {
+  return (Array.isArray(log) ? log : []).filter((entry) => entry?.threshold?.scouted === true && entry.threshold.scoutTrust === 0).length;
+}
+
+/**
+ * 10-b 1안 (RULES_MARK 19): a case in which the run has opened a record (a
+ * clue, read off the scene) gives its next first look (SCOUT) free of 믿음, once
+ * a case. The clock's 3 seconds are still paid, and the second look (narrow)
+ * keeps its price. The free look still counts on G13's ladder (`countScouts`).
+ * This reads the case's log before the window: whether the look on it is free.
+ */
+export function isScoutFree(log = []) {
+  return countCaseClues(log) > 0 && countFreeScouts(log) === 0;
+}
+
+/** The first look's price under `rules` on a case's nth look (`scoutTrustAt`), 0 when the case's record made it free (`free`, `isScoutFree`). */
+export const scoutPriceUnder = (rules, count, free = false) => (free && isMarkNineteenOn(rules) ? 0 : scoutTrustAt(count));

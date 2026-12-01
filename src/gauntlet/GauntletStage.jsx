@@ -83,7 +83,7 @@ const BOARD_MARK_LABELS = { peak: say.markPeak, breather: say.markBreather, sign
 export function GauntletStage({
   seed,
   run,
-  auditCount = 0, narrowCount = 0, scoutCount = 0,
+  auditCount = 0, narrowCount = 0, scoutCount = 0, scoutFree = false,
   links = null,
   cards,
   reframeChoice,
@@ -191,7 +191,7 @@ export function GauntletStage({
   const selectedCard = reframeSelected ? reframeChoice : heldCard && isCardOpen(heldCard) ? heldCard : null;
   const { selectedChips, multiplier, focusBonus, remaining, bpm, nextLow, nextHigh, nextMultiplierLow, nextMultiplierHigh, dangerLine, belowRelief, band, audit, safe, auditBand,
     canPayScout, canPayNarrow, nextClock, next, narrowPrice, scoutPrice, lockSeconds, lockShut, breathable,
-  } = readTableMeters({ win, schema, selectedCard, run, audit: auditCount, resources, caseId: scene.node.caseId, narrowCount, scoutCount }); // G1~G7, MARK 7 (tableMeters.js).
+  } = readTableMeters({ win, schema, selectedCard, run, audit: auditCount, resources, caseId: scene.node.caseId, narrowCount, scoutCount, scoutFree }); // G1~G7, MARK 7, 19 (tableMeters.js).
   const stanceMastery = useMemo(() => getStanceMasteryProfile(run?.stanceMastery), [run?.stanceMastery]);
   const live = win.status === "live";
   // G17: one cash under the audit's line from its limit, the token's label says so in words (in place of 감사: E1g, a phrase beside it overflowed).

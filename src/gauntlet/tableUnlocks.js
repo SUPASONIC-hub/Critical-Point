@@ -21,7 +21,7 @@
 import { LOCK_CAP, PEAK_CASES, PEAK_CHIPS, PEAK_MARK, PEAK_WALL, STANCE_CHARGE } from "./gauntletEngine.js";
 import { fill } from "../locale.js";
 import unlocksCopy from "../copy/unlocks.js";
-import { eighteenByDefault, isMarkNineOn, isMarkTenOn, isMarkTwelveOn, runPlaysEighteen, runPlaysSeventeen, seventeenByDefault, withMarkEighteen, withMarkSeventeen } from "./nextTableRules.js";
+import { eighteenByDefault, isMarkNineOn, isMarkTenOn, isMarkTwelveOn, nineteenByDefault, runPlaysEighteen, runPlaysNineteen, runPlaysSeventeen, seventeenByDefault, withMarkEighteen, withMarkNineteen, withMarkSeventeen } from "./nextTableRules.js";
 
 /**
  * The switch, on since 2026-10-09. Off, every case plays under every rule and
@@ -377,7 +377,8 @@ function findStep(caseId, { veteran = false, staged = STAGED, seventeen = sevent
  * `seventeen` (RULES_MARK 17, 9-e) picks the ladder; a season that plays the
  * other one than this page's default has its set marked so (`withMarkSeventeen`),
  * so the engine plays that season's mark (9-a's start heat) too. `eighteen`
- * (RULES_MARK 18, 9-g) marks a season begun before 18 the same way.
+ * (RULES_MARK 18, 9-g) marks a season begun before 18 the same way, and
+ * `nineteen` (RULES_MARK 19, 10-b) one begun before 19.
  */
 export function rulesFor(caseId, options) {
   const step = findStep(caseId, options);
@@ -386,7 +387,10 @@ export function rulesFor(caseId, options) {
   const marked = seventeen === seventeenByDefault() ? played : withMarkSeventeen(played, seventeen);
   // RULES_MARK 18 (9-g): a season begun before it plays 17's FRONT PAGE to its end.
   const eighteen = options?.eighteen ?? eighteenByDefault();
-  const rules = eighteen === eighteenByDefault() ? marked : withMarkEighteen(marked, eighteen);
+  const markedEighteen = eighteen === eighteenByDefault() ? marked : withMarkEighteen(marked, eighteen);
+  // RULES_MARK 19 (10-b): a season begun before it pays for every first look to its end.
+  const nineteen = options?.nineteen ?? nineteenByDefault();
+  const rules = nineteen === nineteenByDefault() ? markedEighteen : withMarkNineteen(markedEighteen, nineteen);
   return PEAK_CASES.includes(caseId) ? withPeak(rules) : rules;
 }
 
@@ -431,7 +435,7 @@ export function introFor(caseId, options) {
  * mark its case was opened with and the RULES_MARK its season began under
  * (`rulesMark`, read by `runPlaysSeventeen`).
  */
-const runOptions = (run, staged) => ({ veteran: run?.veteran === true, story: run?.story === true, staged, seventeen: runPlaysSeventeen(run), eighteen: runPlaysEighteen(run) });
+const runOptions = (run, staged) => ({ veteran: run?.veteran === true, story: run?.story === true, staged, seventeen: runPlaysSeventeen(run), eighteen: runPlaysEighteen(run), nineteen: runPlaysNineteen(run) });
 
 export function getTableRules(caseId, run, staged = STAGED) {
   return rulesFor(caseId, runOptions(run, staged));
