@@ -429,7 +429,8 @@ const budgets = [
   // -> 44,115 / 18,144: bundle-1201 (#711 vite 8.4.0 pglite 0.6.0 axe 4.14.1, #712 lucide-react 1.81.0) over main c42f9c9a: CI verify-quick measured - / 18,140, the plus 4.
   // gameplay-g9 (RULES_MARK 17·18·19: 9-a·9-e 3안 + #735 9-g + #740 10-b) over main c42f9c9a: Windows build measured 46,786 / 19,086, the plus 4; CI re-measures.
   // -> 46,790 / 19,095 merging main 2eb5a572 (#738 bundle-1201) into gameplay-g9: both sides' deltas over 446a5f95 (#738 +0 / +5, this branch +2,675 / +951); CI re-measures (+4).
-  { pattern: /^RelicDraft-.*\.js$/, maxBytes: 46_790, maxGzip: 19_095 },
+  // -> 46,802 / 19,108: CI verify-quick (4b93c9e3, over main 2eb5a572) measured 46,798 / 19,104, the plus 4.
+  { pattern: /^RelicDraft-.*\.js$/, maxBytes: 46_802, maxGzip: 19_108 },
   // The season's store as the app build reads it (src/runtime/gameData.app.js
   // and virtual:season, scripts/vite-season-data.mjs), split out of the
   // runtime's chunk by Rolldown on 2026-10-24 (see GameRuntime above). It is
