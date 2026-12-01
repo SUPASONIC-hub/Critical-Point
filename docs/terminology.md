@@ -82,6 +82,10 @@ what the copy actually says today.
 | 심박 110 넘게 두 번 끊으면 오버클럭 | Commit twice at Heartbeat 110+ for Overclock | 心拍110以上で2回確定するとオーバークロック | 판 규칙 12 (G46). 판의 OVERCLOCK 줄(꺼짐). 이어짐 「한 번 더 심박 110+에서 확정하면 오버클럭」, 해금 안내 `introTwelve` |
 | 운영비 | running costs | 運営費 | 판 규칙 13 (G44). 사건 파일의 「현금 100 → 70(운영비)」, 11의 유지비를 대신함 |
 | ×32 이상 확정하면 사람 피해 절반 | Commit at ×32+ and human cost is halved | ×32以上で確定すると人的被害は半分 | 판 규칙 13 (G47). 사람 피해가 붙는 카드의 판 위 한 줄 |
+| STEADY LINE / EXPOSED HAND / ENCORE | as is | as is | 판 규칙 16 (G52 G55 G54). 충전한 STEADY·EXPOSE 확정이 다음 판에 남기는 카드(벽 +2·열기 −12·4초 / 칩 ×1.35)와 도구(판돈 +12%). 번역하지 않음 |
+| 받은 메시지 / 메신저 / 메일 | Messages / Message / Mail | 受信メッセージ / メッセンジャー / メール | 2026-11-30. 머리의 아이콘이 여는 목록, 안 읽은 수 표시. 「톡」이라 부르지 않음 |
+| 오늘의 1면 | Today's front page | 今日の一面 | 첫 화면 위쪽의 신문 지면 블록. 기사의 날짜는 작중 날짜(작중 날짜 / In-story date / 作中の日付) |
+| 이어하기 카드 | Where you left off | 戻ってきた場所 | 2026-11-30. 다시 온 사람의 첫 화면 맨 위, 어디서·몇 분/며칠 전·`Enter` |
 
 ## People (prologue 01 to case 07)
 
