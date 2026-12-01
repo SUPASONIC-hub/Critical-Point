@@ -9,7 +9,7 @@ import { SIDE_CASES } from "../../src/nodes/sidePacks.js";
 import { caseAfterStoryLink, SIDE_GIVERS, storyJustClosedBefore } from "../../src/sideCases.js";
 import { SIDE_START_RULE, sideStartResources } from "../../src/sideStart.js";
 import { createSideRun, prepareSidePack } from "../../src/state/sideRun.js";
-import { withSideEcho } from "../../src/viewModels/sceneViewModels.js";
+import { withOpeningCosts, withSideEcho } from "../../src/viewModels/sceneViewModels.js";
 
 /**
  * 게임성 10차 10-a (2026-12-01, 3안): a story between cases starts from the
@@ -84,10 +84,23 @@ test("storyJustClosedBefore: the story closed after the case before it, on the c
   assert.equal(storyJustClosedBefore(null, { caseResults, record }), null);
 });
 
-test("withSideEcho hands the spine back as it was when there is no story, and adds it when there is", () => {
+test("withSideEcho hands the spine back as it was when there is no story, adds it when there is, and reads once per case and rows", () => {
   const spine = { question: "q" };
-  assert.equal(withSideEcho(spine, null), spine);
-  assert.deepEqual(withSideEcho(spine, { id: "side01" }), { question: "q", sideEcho: { id: "side01" } });
+  const rows = {};
+  let reads = 0;
+  const read = (caseId) => {
+    reads += 1;
+    return caseId === "case18" ? { id: "side01" } : null;
+  };
+  assert.equal(withSideEcho(spine, "case17", rows, read), spine);
+  assert.deepEqual(withSideEcho(spine, "case18", rows, read), { question: "q", sideEcho: { id: "side01" } });
+  withSideEcho(spine, "case18", rows, read);
+  assert.equal(reads, 2, "the same case and rows are not read again");
+  withSideEcho(spine, "case18", {}, read);
+  assert.equal(reads, 3, "new rows are");
+  // withOpeningCosts carries it when it is handed the case.
+  const echoed = withOpeningCosts(spine, null, "case99", rows);
+  assert.equal(echoed, spine, "a case with no story before it keeps the spine");
 });
 
 test("the giver is a name only: the draft is dealt from the seed, the pool, the hand and the side, as before", () => {

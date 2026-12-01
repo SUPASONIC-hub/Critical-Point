@@ -4,6 +4,7 @@ import { AUTHORITY_THRESHOLDS, getAuthorityClueThresholds, getAuthorityLevel } f
 import { easyResourceLabels, subjectParticle } from "../playerLanguage.js";
 import { fill, roleName } from "../locale.js";
 import briefingCopy from "../copy/briefing.js";
+import { storyJustClosedBefore } from "../sideCases.js";
 import runLines, { SOURCE_CARD_LABELS } from "../copy/runLines.js";
 
 const { authority: authorityCopy, bonus: bonusCopy, inherited: inheritedCopy, challenge: challengeCopy } = briefingCopy.scene;
@@ -72,14 +73,24 @@ export function createActiveBonus({ currentAverageResponseTime, currentChallenge
 }
 
 // G38 (RULES_MARK 11): what 유지비 took as this case opened, for the case file's line; G44 (13): and the 운영비, tagged "operating".
-export function withOpeningCosts(narrativeSpine, openingLegacy) {
+// 10-a: with `caseId` and `caseResults`, the story between cases played just before the case too (withSideEcho).
+export function withOpeningCosts(narrativeSpine, openingLegacy, caseId = null, caseResults = null) {
+  if (caseId) return withSideEcho(withOpeningCosts(narrativeSpine, openingLegacy), caseId, caseResults);
   if (!openingLegacy?.upkeep && !openingLegacy?.operating) return narrativeSpine;
   const operating = openingLegacy.operating ? [[...openingLegacy.operating, "operating"]] : [];
   return { ...narrativeSpine, upkeep: [...(openingLegacy.upkeep ?? []), ...operating] };
 }
 
-// 10-a (12-01): the story between cases played just before this case (sideCases.storyJustClosedBefore), for its first briefing and draft; the spine as it was when there is none.
-export function withSideEcho(narrativeSpine, sideEcho) {
+// 10-a (12-01): the story between cases played just before this case
+// (sideCases.storyJustClosedBefore), for its first briefing and draft; the
+// spine as it was when there is none. The record is read once per case and
+// case rows (the last answer is kept), not at every render of the table.
+let lastEcho = { caseId: undefined, caseResults: undefined, sideEcho: null };
+export function withSideEcho(narrativeSpine, caseId, caseResults, read = storyJustClosedBefore) {
+  if (lastEcho.caseId !== caseId || lastEcho.caseResults !== caseResults || lastEcho.read !== read) {
+    lastEcho = { caseId, caseResults, read, sideEcho: read(caseId, { caseResults }) };
+  }
+  const { sideEcho } = lastEcho;
   return sideEcho ? { ...narrativeSpine, sideEcho } : narrativeSpine;
 }
 

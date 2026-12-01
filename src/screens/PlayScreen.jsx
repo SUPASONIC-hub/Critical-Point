@@ -1,19 +1,7 @@
 import { GameHeader } from "../components/GameHeader.jsx";
 import { CASE_SEQUENCE, seasonCasesBase } from "../gameData.js";
 import { GauntletStage } from "../gauntlet/GauntletStage.jsx";
-import { ScenePlate } from "../components/ScenePlate.jsx";
-import { getOutcomeTone } from "../plateStory.js";
-export { GauntletStage }; // E-11: the side screen's table, from this chunk (SideCaseScreen.jsx)
-
-/**
- * 10-a (12-01, A11): a story between cases' ending, drawn as a case's result
- * is -- its last scene's room in the light of the card that closed it
- * (`getOutcomeTone` of that card's effect). From this chunk, as the table is:
- * the drawing's modules are here already.
- */
-export function SideEndingPlate({ node, nodeId, effect }) {
-  return <ScenePlate node={node} nodeId={nodeId} variant="result" outcome={getOutcomeTone(effect)} />;
-}
+export { GauntletStage }; export { SideEndingPlate } from "../gauntlet/SideEndingPlate.jsx"; // E-11 / 10-a: the side screen's table and ending
 
 /**
  * The gauntlet table and nothing in front of it.
@@ -86,9 +74,9 @@ export function PlayScreen({ view, renderers, sceneTitleRef: titleRef, actions }
           node, nodeId: resolvedNodeId,
           speakerPortrait,
           speakerRole: speakerProfile.role,
-          question: narrativeSpine.question, challenge: sceneChallenge.title,
+          question: narrativeSpine.question, challenge: sceneChallenge.title, sideEcho: narrativeSpine.sideEcho ?? null,
           bridge: narrativeSpine.bridge, caseCast: narrativeSpine.caseCast, reaction: narrativeSpine.reaction,
-          opening: narrativeSpine.opening, echo: narrativeSpine.seasonOpening, upkeep: narrativeSpine.upkeep ?? null, recordAt: narrativeSpine.recordAt ?? null, sideEcho: narrativeSpine.sideEcho ?? null,
+          opening: narrativeSpine.opening, echo: narrativeSpine.seasonOpening, upkeep: narrativeSpine.upkeep ?? null, recordAt: narrativeSpine.recordAt ?? null,
         }}
       />
       {__CP_DEBUG_BUILD__ && debugToolsEnabled && (

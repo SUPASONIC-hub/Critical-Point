@@ -93,7 +93,7 @@ import { whenCaseReady } from "./state/caseArrival.js";
 import { retryableLazy } from "./state/retryableLazy.js";
 export { prepareGameRuntime } from "./state/caseArrival.js";
 export { sideCaseKit } from "./state/sideCaseKit.js";
-import { requestSideCase, storyJustClosedBefore } from "./sideCases.js";
+import { requestSideCase } from "./sideCases.js";
 // The shell has the 결말 도감 written again in the page's language through it (AppContent, advancedSystems.isStaleBook).
 export { refreshSeasonRecord } from "./state/useNewGamePlus.js";
 
@@ -473,8 +473,6 @@ export function GameRuntime({ onSuppressSaves, saveControls, initialStartState =
     requestSideCase(sideId);
     setStarted(false);
   });
-  // 10-a (12-01): the story between cases played just before this case, for its first briefing's line and its first draft's giver.
-  const sideEcho = useMemo(() => storyJustClosedBefore(currentCase, { caseResults }), [currentCase, caseResults]);
   const resolveGauntletEvent = useStableEvent(resolveGauntlet);
   const resetEvent = useStableEvent(lifecycle.resetRun), retryStorageCleanupEvent = useStableEvent(retryStorageCleanup);
   const startAtNodeEvent = useStableEvent(lifecycle.startAtNode), exportPlaytestLogEvent = useStableEvent(exportPlaytestLog);
@@ -965,7 +963,7 @@ export function GameRuntime({ onSuppressSaves, saveControls, initialStartState =
   const playView = createPlayView({
     AdaptiveMusic, musicModeKey, screenReaderStatus, currentCase,
     // G38 (RULES_MARK 11): what 유지비 took as this case opened, for the case file's line; G44 (13): and the 운영비, tagged.
-    node, speakerProfile, speakerPortrait, narrativeSpine: sceneViewModels.withSideEcho(sceneViewModels.withOpeningCosts(narrativeSpine, openingLegacy), sideEcho), resolvedNodeId, sceneChallenge,
+    node, speakerProfile, speakerPortrait, narrativeSpine: sceneViewModels.withOpeningCosts(narrativeSpine, openingLegacy, currentCase, caseResults), resolvedNodeId, sceneChallenge,
     gauntletRun, gauntletSeed, isAdvancing, decisionRevealOpen: Boolean(decisionReveal), staleSave,
     fixedChoices, clueCount, casesOpened, reframeChoice, tableRisk,
     resources, resourceMeta, progress, routePath: `${Math.max(0, routeIndex) + 1}/${routeLength}`,
