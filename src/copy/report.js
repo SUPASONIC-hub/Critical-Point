@@ -37,6 +37,8 @@ const reportCopy = {
   },
   aftermathLabel: "엔딩 이후 변화",
   delayedLabel: "챕터 지연 결과",
+  // CONSEQUENCE CHAIN lists the last three cases; the ones before them are counted here.
+  delayedEarlier: "그 앞의 {count}개 사건도 마지막 선택이 다음 사건의 기준으로 남아 있습니다.",
   comparisonLabel: "기록 비교",
   seasonGoalsLabel: "시즌 목표",
   balance: {

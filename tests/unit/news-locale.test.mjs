@@ -1,7 +1,7 @@
 import assert from "node:assert/strict";
 import test from "node:test";
 
-import { ARTICLES, frontPageFor, NEWS_PAPER, worldDate } from "../../src/news/newsIndex.js";
+import { ARTICLES, frontPageFor, NEWS_PAPER, NEWS_PAPER_NAMES, worldDate } from "../../src/news/newsIndex.js";
 import { frontPageIn, loadNewsWords, localizedFrontPage, newsDate, splitKicker } from "../../src/news/newsLocale.js";
 import en from "../../src/locales/en/news.js";
 import ja from "../../src/locales/ja/news.js";
@@ -9,7 +9,7 @@ import { stillKorean } from "../../scripts/locale-words.mjs";
 
 /**
  * 오늘의 1면 in English and Japanese (src/news/newsLocale.js,
- * src/locales/<lang>/news.js): every article of 석간 원장 has a headline and
+ * src/locales/<lang>/news.js): every article of 타이드마크 가제트 has a headline and
  * a summary in both, the bracketed kicker apart, no Korean left, headlines
  * short enough for the front page; and the helper falls back to the whole
  * Korean article wherever a language has nothing.
@@ -74,7 +74,7 @@ test("localizedFrontPage: an English front page with its kicker, section, date a
   const page = localizedFrontPage(article, "en", en);
   assert.deepEqual(page, {
     lang: "en",
-    paper: "The Evening Ledger",
+    paper: "The Tidemark Gazette",
     section: "Interview",
     kicker: "Monday Interview",
     title: en.articles["flowon-founder-interview"].title,
@@ -92,7 +92,7 @@ test("localizedFrontPage takes what frontPageFor hands back, finding the slug in
   const slug = /\/news\/(.+)\.html$/.exec(front.href)[1];
   assert.equal(page.lang, "ja");
   assert.equal(page.title, ja.articles[slug].title);
-  assert.equal(page.paper, "夕刊元帳");
+  assert.equal(page.paper, "タイドマーク・ガゼット");
   assert.equal(page.section, ja.sections[front.section]);
   assert.equal(page.original.href, front.href);
   assert.equal(page.kicker, ja.articles[slug].kicker ?? null);
@@ -201,4 +201,9 @@ test("frontPageIn draws the start screen's front page: the words fetched for Eng
   assert.equal(failed.lang, "ko");
   assert.equal(failed.original, null);
   assert.deepEqual(asked, ["en", "ja"]);
+});
+
+test("the English and Japanese words name the paper as newsPaper.js does (12-01: 타이드마크 가제트)", () => {
+  assert.equal(en.paper, NEWS_PAPER_NAMES.en);
+  assert.equal(ja.paper, NEWS_PAPER_NAMES.ja);
 });

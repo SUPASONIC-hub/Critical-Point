@@ -1,5 +1,5 @@
 /**
- * 석간 원장 in Japanese: the paper's name, its sections and each article's
+ * 타이드마크 가제트 in Japanese: the paper's name, its sections and each article's
  * headline and summary (src/news/newsIndex.js `ARTICLES`, by slug), for the
  * start screen's 오늘의 1면. The article pages stay Korean; the front page
  * links to them as the Korean original. A bracketed kicker in the Korean
@@ -9,7 +9,7 @@
  * `loadNewsWords`), never in the first paint.
  */
 export default {
-  paper: "夕刊元帳",
+  paper: "タイドマーク・ガゼット",
   date: "{year}年{month}月{day}日",
   sections: {
     경제: "経済",

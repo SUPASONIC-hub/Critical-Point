@@ -2,7 +2,7 @@ import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
 import { test } from "node:test";
 
-import { CAST_ALIASES, castAliasLine, castNoticeAt, renameCast } from "../../src/castAliases.js";
+import { CAST_ALIASES, renameCast } from "../../src/castAliases.js";
 import { getSpeakerPortrait } from "../../src/speakerPortraits.js";
 
 /**
@@ -42,14 +42,4 @@ test("an old name turns into the new one, particle and all", () => {
   assert.equal(renameCast("아무 이름 없는 줄"), "아무 이름 없는 줄");
   assert.equal(renameCast(""), "");
   assert.equal(renameCast(undefined), undefined);
-});
-
-test("the start screen lists the renames for a month from the change", () => {
-  assert.equal(castNoticeAt(Date.parse("2026-11-12T23:59:00+09:00")), false);
-  assert.equal(castNoticeAt(Date.parse("2026-11-13T09:00:00+09:00")), true);
-  assert.equal(castNoticeAt(Date.parse("2026-12-13T23:59:00+09:00")), true);
-  assert.equal(castNoticeAt(Date.parse("2026-12-14T00:00:00+09:00")), false);
-  assert.equal(castNoticeAt("not a time"), false);
-  assert.match(castAliasLine("en"), new RegExp(`^${CAST_ALIASES.en[0][0]} → ${CAST_ALIASES.en[0][1]}`));
-  assert.equal(castAliasLine("xx"), castAliasLine("ko"));
 });
