@@ -493,7 +493,9 @@ const fileBudgets = {
   // side gives the purse line a 30px clock and 2px off the HUD's air.
   // -> 418 / 8196 on 2026-11-18, measured (bundle 11-18): 2안's ledger on a
   // phone on its side keeps v1's scene padding and a 3px double rule.
-  "responsive.css": { lines: 418, bytes: 8196 },
+  // -> 422 / 8254 on 2026-12-01, measured (gameplay-g9, #722): a phone on its
+  // side hides 9-a's 시작 열기 +N, which wrapped the gauge row.
+  "responsive.css": { lines: 422, bytes: 8254 },
   // 1225 / 25700 -> 1750 / 43100 on 2026-09-15: the result screen stopped
   // mixing white report cards into a dark page. The hero card and rank ring, the
   // tool dock, the lead row, the metric tile grid, and dark surfaces for about
