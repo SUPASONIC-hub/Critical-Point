@@ -56,4 +56,12 @@ export default {
     untakenRoad: "Road not taken: {label}",
     doorsLeft: "{clues} clues and {branches} branches aren’t in the record yet.",
   },
+  stamps: {
+    label: "Case stamps",
+    note: "Kept on this device. Not part of your score or the ranking.",
+    names: { people: "No harm to people", clean: "No BUST", bold: "×32 or more" },
+    hints: { people: "Close the case with no harm to people", clean: "Every hand without a BUST", bold: "Commit one hand at ×32 or more" },
+    earned: "Earned",
+    missing: "Not yet",
+  },
 };

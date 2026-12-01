@@ -2269,6 +2269,15 @@ summary:focus-visible {
   font-variant-numeric: tabular-nums;
   line-height: 1.45;
 }
+/* 10-e: the case's stamps on this device (src/caseStamps.js), under its result line. */
+.case-stamps {
+  display: block;
+  padding-top: 4px;
+  color: var(--c-amber);
+  font-size: 0.75rem;
+  font-weight: 700;
+  line-height: 1.45;
+}
 /* Sealed cards recede: flatter ground, a dashed edge, the copy one step down.
    Locked is the majority state on a first run, so it is the one that has to
    get out of the way. */

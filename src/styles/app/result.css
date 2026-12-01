@@ -399,6 +399,48 @@
   display: grid;
   gap: 6px;
 }
+/* 10-e 사건 도장 (ResultScreen CaseStamps): three stamps, an earned one inked
+   amber with a solid edge, one not yet earned a dashed outline. */
+.case-stamps-row {
+  display: grid;
+  gap: 6px;
+  margin-top: 12px;
+}
+.case-stamps-label {
+  color: var(--ui-text-3);
+  font-size: 0.75rem;
+  font-weight: 700;
+}
+.case-stamps-row ul {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.case-stamps-row li {
+  padding: 3px 9px;
+  color: var(--ui-text-3);
+  border: 1px dashed var(--ui-line-strong);
+  border-radius: var(--radius-pill);
+  font-size: 0.8125rem;
+}
+.case-stamps-row li b {
+  font-weight: 700;
+}
+.case-stamps-row li small {
+  font-size: 0.6875rem;
+}
+.case-stamps-row li.is-earned {
+  color: var(--c-amber);
+  background: rgb(132 88 0 / 0.08);
+  border: 1px solid var(--c-amber);
+}
+.case-stamps-note {
+  color: var(--ui-text-3);
+  font-size: 0.75rem;
+}
 .outcome-panel:not(.judgment-profile-panel) {
   background: radial-gradient(90% 70% at 0% 100%, rgb(132 88 0 / 0.06), transparent 65%), var(--ui-surface-1);
 }

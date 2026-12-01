@@ -310,5 +310,6 @@ export default {
     reach: "押せば越える",
     reachMaybe: "押せば越えうる",
     spoken: "次の境目は熱 {heat}: {what}、あと {gap}",
+    past: { last: "前回 {what}", before: "前々回 {what}", cash: "{heat}で確定", bust: "{heat}でBUST", spoken: "前の周回のあなたの手: {list}。壁は周回ごとに配り直されます。" },
   },
 };

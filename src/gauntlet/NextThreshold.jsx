@@ -47,6 +47,40 @@ export function ThresholdFlag({ threshold }) {
   );
 }
 
+/**
+ * 10-c 「지난번 당신의 손」 (selfTrace.js): a short mark rising from the heat
+ * bar's lower edge where each run before closed this table -- solid for a
+ * cash, an open box for a BUST, the older run fainter -- so it reads apart
+ * from 9-f's dashed line across the whole bar and the 30/60 notches hanging
+ * from its top. Its words sit in a row above the bar, where 9-f's flag is not.
+ */
+export function SelfTraceTicks({ marks }) {
+  if (!marks?.length) return null;
+  return marks.map((mark) => (
+    <span key={mark.ago} className={`gx-self-tick is-${mark.kind}${mark.ago > 1 ? " is-older" : ""}`} data-testid="self-trace-tick" data-kind={mark.kind} aria-hidden="true" style={{ left: `${mark.heat}%` }} />
+  ));
+}
+
+const pastWhat = (mark) => fill(say().past[mark.kind], { heat: mark.heat });
+
+/** The row above the bar: 「지난번 71 확정 · 그전 64 BUST」, hung from the newest mark. */
+export function SelfTraceRow({ marks }) {
+  if (!marks?.length) return null;
+  const words = say().past;
+  const [newest] = marks;
+  const anchor = flagAnchor(newest.heat);
+  const parts = marks.map((mark) => fill(mark.ago === 1 ? words.last : words.before, { what: pastWhat(mark) }));
+  return (
+    <div className="gx-self-row">
+      <span className={`gx-self-flag is-${newest.kind}`} data-testid="self-trace-flag" data-side={anchor.side} aria-hidden="true"
+        style={{ left: `${newest.heat}%`, transform: `translateX(-${anchor.shift}%)` }}>
+        {parts.join(" · ")}
+      </span>
+      <span className="sr-only">{fill(words.spoken, { list: marks.map(pastWhat).join(", ") })}</span>
+    </div>
+  );
+}
+
 /** LOCK's bar tick at the stance's charge. */
 export function ChargeTick({ charge }) {
   if (!charge) return null;

@@ -24,13 +24,14 @@ const ids = (cases) => [...decodeSeen(cases, ORDERS)].sort();
 const last = (runId, endingId, verdict = null) => ({ runId, endingId, endingLabel: endingId, verdict, tableRules: 2, line: `${endingId} line` });
 const record = (seasons, countedRuns, lastSeason, extra = {}) => ({ seasons, countedRuns, last: lastSeason, previous: null, endingsSeen: [], verdictsSeen: [], ...extra });
 
-test("the keys the online save carries are the three device keys, the side cases' marks and the received messages", () => {
+test("the keys the online save carries are the three device keys, the side cases' marks, the received messages and the case stamps", () => {
   assert.deepEqual(DEVICE_RECORD_KEYS, {
     seasonRecord: "critical-point-season-record-v1",
     pastPicks: "critical-point-past-picks-v1",
     seenScenes: "critical-point-seen-scenes-v1",
     sideCases: "critical-point-side-cases-v1",
     messageInbox: "critical-point-inbox-v1",
+    caseStamps: "critical-point-case-stamps-v1",
   });
   assert.equal(seenScenesModule.SEEN_SCENES_KEY, config.SEEN_SCENES_KEY, "the module hands on appConfig's key");
   assert.equal(pastPicksModule.PAST_PICKS_KEY, config.PAST_PICKS_KEY);

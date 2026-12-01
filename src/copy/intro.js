@@ -145,6 +145,9 @@ const introCopy = {
     locked: "앞선 사건의 판단 로그가 필요합니다.",
     // After the card's English RANK.
     result: " · {thinking} · {seconds}초 · 판 다시 짜기 {count}",
+    // 10-e: the case's stamps on this device (src/caseStamps.js), its names from result.stamps.
+    stamps: "도장 {count}/3 · {list}",
+    stampNames: { people: "사람 피해 0", clean: "BUST 없이", bold: "×32 이상" },
   },
   // A case card's status chip (introViewModel.js, getCaseStatusText).
   status: { playing: "진행 중", open: "시작 가능", complete: "완료됨", locked: "이전 사건 필요" },

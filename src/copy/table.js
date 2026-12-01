@@ -327,6 +327,8 @@ const tableCopy = {
     reach: "밀면 넘음",
     reachMaybe: "밀면 넘을 수 있음",
     spoken: "다음 문턱 열기 {heat}: {what}, {gap} 남음",
+    // 10-c 지난 회차 흔적 (selfTrace.js): the run before's hand on this table, never this run's wall.
+    past: { last: "지난번 {what}", before: "그전 {what}", cash: "{heat}에서 확정", bust: "{heat}에서 BUST", spoken: "지난 회차 당신의 손: {list}. 벽은 회차마다 새로 정해집니다." },
   },
 };
 export default tableCopy;

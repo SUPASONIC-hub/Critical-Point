@@ -37,6 +37,7 @@ import { coldOpeningForced, playsColdOpening } from "../state/coldOpening.js";
 import { GAME_EVENTS, sendGameEventOnce } from "../gameEvents.js";
 import { readSharedHabitId, readSharedScore, sharedHabitTitle } from "../shareLink.js";
 import { FRIEND_TARGET_KEY, readStoredValue } from "../appConfig.js";
+import { readCaseStamps } from "../caseStamps.js";
 
 // E-11: the side screen, fetched the first time a side case is opened (sideCases.js).
 const SideCaseScreen = retryableLazy(() => import("./SideCaseScreen.jsx").then(loadedChunk).then(({ SideCaseScreen }) => ({ default: SideCaseScreen })));
@@ -190,6 +191,8 @@ export function IntroScreen({ view, renderers = {} }) {
   // E-11: the side case open in this screen's place, or null.
   // A side case asked for from a case report opens as the start screen mounts (sideCases.requestSideCase).
   const [sideCaseId, setSideCaseId] = useState(peekRequestedSideCase);
+  // 10-e: each case's stamps on this device (src/caseStamps.js), read when the screen opens.
+  const [caseStamps] = useState(readCaseStamps);
   useEffect(() => requestSideCase(null), []);
   const openingBurstRef = useRef(false);
   const openingTimerRef = useRef(null);
@@ -1012,6 +1015,11 @@ export function IntroScreen({ view, renderers = {} }) {
                         seconds: savedResult.averageResponseTime,
                         count: savedResult.reframeCount,
                       })}
+                    </small>
+                  )}
+                  {caseStamps[caseItem.id] && (
+                    <small className="case-stamps" data-testid="case-stamps">
+                      {fill(introCopy.roadmap.stamps, { count: caseStamps[caseItem.id].length, list: caseStamps[caseItem.id].map((id) => introCopy.roadmap.stampNames[id]).join(", ") })}
                     </small>
                   )}
                 </article>

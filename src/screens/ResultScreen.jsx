@@ -1,3 +1,4 @@
+import { useMemo } from "react";
 import { ChevronRight, Download, FileText, Link2, RefreshCcw, TriangleExclamationPoint, Trophy } from "lucide-react";
 import { EndingSequence } from "../components/EndingSequence.jsx";
 import { ReportArchive } from "./ReportArchive.jsx";
@@ -6,6 +7,29 @@ import * as endingCopy from "../endingCopy.js";
 import resultCopy from "../copy/result.js";
 import { fill } from "../locale.js";
 import { SideOpenedPanel } from "../components/SideOpenedPanel.jsx";
+import { readCaseStamps, STAMP_IDS } from "../caseStamps.js";
+
+/** 10-e 사건 도장 (src/caseStamps.js): the case's three stamps on this device, earned or not yet. Never scored. */
+function CaseStamps({ caseId, closedAt }) {
+  const earned = useMemo(() => readCaseStamps()[caseId] ?? [], [caseId, closedAt]); // eslint-disable-line react-hooks/exhaustive-deps
+  const words = resultCopy.stamps;
+  return (
+    <div className="case-stamps-row" data-testid="result-case-stamps" role="group" aria-label={words.label}>
+      <span className="case-stamps-label">{words.label}</span>
+      <ul>
+        {STAMP_IDS.map((id) => {
+          const got = earned.includes(id);
+          return (
+            <li key={id} className={got ? "is-earned" : undefined} data-stamp={id} data-earned={got ? "true" : "false"} title={words.hints[id]}>
+              <b>{words.names[id]}</b> <small>{got ? words.earned : words.missing}</small>
+            </li>
+          );
+        })}
+      </ul>
+      <small className="case-stamps-note">{words.note}</small>
+    </div>
+  );
+}
 
 export function ResultScreen({ view, renderers, sceneTitleRef: titleRef, shortcuts }) {
   const {
@@ -191,6 +215,7 @@ export function ResultScreen({ view, renderers, sceneTitleRef: titleRef, shortcu
               {caseOutcome.past && <p data-testid="case-past">{caseOutcome.past}</p>}{caseOutcome.shock && <p data-testid="case-shock">{caseOutcome.shock}</p>}
               {seasonStanding.titleRise && <p data-testid="title-rise">{fill(resultCopy.titleRise, { title: seasonStanding.titleRise })}</p>}
               <p className={`season-standing ${seasonStanding.level}`} data-testid="season-standing"><b>{seasonStanding.mark} {seasonStanding.label}</b> {seasonStanding.text}{seasonStanding.held && <> <span data-testid="standing-held">{seasonStanding.held}</span></>}</p>
+            {view.score.caseResults[currentCase] && !view.score.caseResults[currentCase].assistStory && <CaseStamps caseId={currentCase} closedAt={view.score.caseResults[currentCase].completedAt} />}
             {renderers.renderCaseCover?.(currentCase)}{renderers.renderActProgress?.(currentCase)}</div>
           </section>
           {/* The pause. No bet, no clock, no choice -- six cases of crisis in one

@@ -2,7 +2,7 @@
 export default {
   confirm: {
     replayCase: "Restart this case from the beginning? The choices from the run you just finished are erased. The new run counts as practice, so the Vault stays as it is. This case’s result summary changes to the new run’s once you finish it.",
-    reset: "Erase your saved progress, rankings, recovery points and error log? Your display and sound settings, Tool Index, NEW GAME+ record and season count, board name, continue code and online save are kept. Before a new run is uploaded, the start screen asks which online save to keep.",
+    reset: "Erase your saved progress, rankings, case stamps, recovery points and error log? Your display and sound settings, Tool Index, NEW GAME+ record and season count, board name, continue code and online save are kept. Before a new run is uploaded, the start screen asks which online save to keep.",
     startFresh: "Clear your saved progress and start a new game? Recovery slots and the error log are kept.",
     restoreSlot: "Go back to this recovery point? The story after it will be lost.",
     deleteSlot: "Delete this recovery point? This can’t be undone.",

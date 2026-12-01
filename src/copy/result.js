@@ -77,6 +77,15 @@ const resultCopy = {
     untakenRoad: "가지 않은 길: {label}",
     doorsLeft: "단서 {clues}개와 분기 {branches}개가 아직 기록에 없습니다.",
   },
+  // 10-e 사건 도장 (src/caseStamps.js): kept on this device, never scored or ranked.
+  stamps: {
+    label: "사건 도장",
+    note: "이 기기에 남는 기록입니다. 점수와 랭킹에는 들어가지 않습니다.",
+    names: { people: "사람 피해 0", clean: "BUST 없이", bold: "×32 이상" },
+    hints: { people: "사람 피해 없이 사건을 닫기", clean: "모든 판을 BUST 없이", bold: "한 판을 ×32 이상에서 확정" },
+    earned: "받음",
+    missing: "아직",
+  },
 };
 export default resultCopy;
 

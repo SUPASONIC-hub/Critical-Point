@@ -131,6 +131,8 @@ export default {
     title: "事件は、完了した判断ログを次の圧力へ渡しながら順番に開きます。",
     locked: "前の事件の判断ログが必要です。",
     result: " · {thinking} · {seconds}秒 · 卓の組み替え {count}",
+    stamps: "スタンプ {count}/3 · {list}",
+    stampNames: { people: "人の被害 0", clean: "BUSTなし", bold: "×32 以上" },
   },
   status: {
     playing: "進行中",
