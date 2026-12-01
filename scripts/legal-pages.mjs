@@ -965,7 +965,12 @@ export { escapeHtml };
  * the foot sat inside <main>, so the page had no banner or contentinfo, and
  * nothing let a keyboard pass the menu's thirteen links.
  */
-export function renderDocumentPage({ kind, language, body, description, effective = null, analytics = null, heading = null, style = "", structuredData = "", hero = null, languages = PAGE_LANGUAGES }) {
+/**
+ * `back`: `{ href, label }` for a page a player opens out of the game and has
+ * no browser bar to leave by (the installed app): a link back above the
+ * heading. A link and not a script: a plain page runs none.
+ */
+export function renderDocumentPage({ kind, language, body, description, effective = null, analytics = null, heading = null, style = "", structuredData = "", hero = null, languages = PAGE_LANGUAGES, back = null }) {
   const copy = COPY[language];
   const name = heading ?? copy[kind];
   const title = `${name}${TITLE_TAIL[language]}`;
@@ -998,7 +1003,8 @@ ${tags}</head>
 ${siteHeaderNav({ kind, language })}
 </header>
 <main id="main" tabindex="-1">
-${hero ? hero({ name }) : heroBlock({ kind, language, name })}${dated}${body.trim()}
+${back ? `<p class="page-back"><a href="${back.href}">← ${escapeHtml(back.label)}</a></p>
+` : ""}${hero ? hero({ name }) : heroBlock({ kind, language, name })}${dated}${body.trim()}
 </main>
 <footer>
 ${siteFooterNav({ kind, language })}

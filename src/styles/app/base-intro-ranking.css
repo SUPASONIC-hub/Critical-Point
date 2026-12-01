@@ -421,10 +421,12 @@ summary:focus-visible {
 .intro-visual img {
   object-fit: cover;
   object-position: 72% 36%;
-  /* Printed faint in the paper, so the title reads over it. */
-  filter: grayscale(1) sepia(0.25) contrast(1.05);
+  /* Printed in its own colour on the paper (12-01: the grey print at 0.35
+     all but vanished on the light paper); the paper wash over it
+     (.intro-hero-art::after) keeps the title and the copy readable. */
+  filter: saturate(0.92) contrast(1.02);
   mix-blend-mode: multiply;
-  opacity: 0.35;
+  opacity: 0.72;
   transform-origin: 70% 40%;
   animation: intro-art-drift 28s ease-in-out infinite alternate;
 }
@@ -3096,8 +3098,9 @@ body {
   .intro-hero-art {
     height: 82svh;
   }
+  /* The sunset and the two on the roof, not the empty sky above them (12-01). */
   .intro-visual img {
-    object-position: 64% 30%;
+    object-position: 70% 62%;
   }
   .intro-hero-art::after {
     background:

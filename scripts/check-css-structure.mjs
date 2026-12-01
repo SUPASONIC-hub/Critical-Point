@@ -457,7 +457,8 @@ const fileBudgets = {
   // 854 / 16681 -> 922 / 17736 on 2026-11-13, n1-act-card, measured: N1's 중간 결산 on the act card (ActTally.jsx) -- its rows, the share buttons and the tallied card's layout.
   // 922 / 17736 -> 925 / 17772 on 2026-11-16, ui-quickwins, measured: hairline panels and the callouts' amber bar for the white ring, the drop shadows and the amber fill.
   // 925 / 17772 -> 938 / 17852 on 2026-11-30, pc-ux-1130, measured 934 / 17848 +4: a page with an ask (case08, case44) undocks its footer on a desk.
-  "briefing.css": { lines: 938, bytes: 17852 },
+  // 938 / 17852 -> 954 / 18146 on 2026-12-01, g9cd, measured 950 / 18142 +4: 9-c·9-d's collapse line in the heat colour (the user's 1안), and on a desk the tallied act card wider with its rows two by two (계속 back above a 1280x800 fold).
+  "briefing.css": { lines: 954, bytes: 18146 },
   // 270 / 5754 -> 330 / 7100 on 2026-10-06, measured 328 / 7068: the
   // developer's overlay came here from the foot of play.css.
   // 330 / 7100 -> 324 / 6702 on 2026-10-13: comments no longer counted
@@ -528,7 +529,8 @@ const fileBudgets = {
   // button joins the leave line's 44px rule (a `.ghost` is 38px). The bytes still fit.
   // 2546 / 57089 -> 2558 / 57343 on 2026-11-30 (pc-ui-1130), measured: with 막간 the lead row stacks the interlude over the next case in the right seven columns.
   // -> 2567 / 57424 on 2026-11-30 (pc-ux-1130 over #719): the ending's header under the music pills' corner. Measured 2563 / 57420 +4.
-  "result.css": { lines: 2567, bytes: 57424 },
+  // -> 2579 / 57738 on 2026-12-01 (mobile-fix-1201): the archive's one column no wider than a phone, its panels' min-width 0 and the consequence chain's list. Measured 2575 / 57734 +4.
+  "result.css": { lines: 2579, bytes: 57738 },
   // New on 2026-09-29 for the comfort settings. Measured 131 / 3,633.
   // 140 / 3800 -> 124 / 2691 on 2026-10-13: comments no longer counted
   // (16 lines and 1109 bytes of them that day), the room unchanged.
