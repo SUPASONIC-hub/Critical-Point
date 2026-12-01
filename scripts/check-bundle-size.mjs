@@ -2204,8 +2204,10 @@ const budgets = [
   // 81 articles), fetched only on that language's page. Measured 1,384 / 762, 20,934 / 9,133 and 22,491 / 10,641 in
   // the e2e build, the plus 4.
   { pattern: /^newsLocale-.*\.js$/, maxBytes: 1_388, maxGzip: 766 },
-  { pattern: /^locale-en-news-.*\.js$/, maxBytes: 20_938, maxGzip: 9_137 },
-  { pattern: /^locale-ja-news-.*\.js$/, maxBytes: 22_495, maxGzip: 10_645 },
+  // news-i18n-fix-1201 (번역 검토, 나머지 60편 중 13편): the words grew en +23 / ja +87 source bytes; raw and gzip
+  // both raised by that much (gzip grows less), CI re-measures. None of the 13 is the 1면 on 12-01~12-04.
+  { pattern: /^locale-en-news-.*\.js$/, maxBytes: 20_961, maxGzip: 9_160 },
+  { pattern: /^locale-ja-news-.*\.js$/, maxBytes: 22_582, maxGzip: 10_732 },
   { pattern: /^newsIndex-.*\.js$/, maxBytes: 27_401, maxGzip: 11_544 },
   // The deferred-stylesheet loader (vite.config.js), a fixed string. 153 bytes.
   { pattern: /^deferred-styles-.*\.js$/, maxBytes: 200, maxGzip: 200 },
