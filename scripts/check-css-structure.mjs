@@ -579,7 +579,9 @@ const fileBudgets = {
   "home-reading.css": { lines: 250, bytes: 5230 },
   // New on 2026-11-30 (pc-ui-1130b, PC 브라우저 테스트 4): the table's messenger bubble (EdgeNotice.jsx, its
   // inline style moved here) and the header's 받은 메시지 list (MessageInbox.jsx). Measured 131 / 2682.
-  "messages.css": { lines: 131, bytes: 2682 },
+  // 131 / 2682 -> 211 / 4248 on 2026-11-30 (return-flow-1130, 재방문 Q4): the return block's message summary,
+  // its two bubbles and the merged 「지난번 이후」 lines (ReturnHome.jsx), and the Enter hint hidden on touch. Measured.
+  "messages.css": { lines: 211, bytes: 4248 },
   // New on 2026-11-30 (g9f-hud, 9-f 3안): the next threshold's tick on the heat bar, the flag under it,
   // the tick at the charge on LOCK's bar and the pulse's line, in a file of its own so play.css's budget is not touched. Measured 75 / 1264; 92 / 1533 with the pulse's /110 drawn after its reading (::after, not on a phone, where the row is one line), and the short-screen rule that drops the flag's row and the pulse's /110 on a phone on its side.
   "threshold.css": { lines: 92, bytes: 1533 },

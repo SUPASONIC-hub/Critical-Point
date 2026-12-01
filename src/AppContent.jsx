@@ -46,6 +46,8 @@ import { loadedChunk } from "./state/chunkReload.js";
 import { storageNeedsEveryCase } from "./state/savedRunScope.js";
 import { retryableLazy } from "./state/retryableLazy.js";
 import { adminSheetWanted } from "./boardAdminEntry.js";
+import { useStableEvent } from "./state/useStableEvent.js";
+import { isAwayReturn, noteReturnHome, noteReturnResume, opensHomeOnReturn, pausedForHome } from "./returnVisit.js";
 
 // The intro is the first thing painted, so it ships in the entry chunk: lazy()
 // put a second round trip between the page and its first screen. The runtime
@@ -155,8 +157,26 @@ function useOnlineStatus() {
 
 export function AppContent({ onSuppressSaves = suppressSaves }) {
   const replaySeed = useMemo(() => getReplaySeedFromLocation(), []);
-  const saved = useMemo(() => readShellSave(), []);
   const recoveryCenterRequested = readStoredValue(RECOVERY_CENTER_STORAGE_KEY, "") === "1";
+  // Decided once, from the save as the page found it and before the runtime
+  // mounts: the runtime's own page events write `savedAt` again. A run come
+  // back to after 30 minutes, or on another day in Seoul, opens on this screen
+  // as the paused save 「저장하고 나가기」 leaves (returnVisit.js, 재방문 Q1);
+  // the ways in that open the runtime at once keep doing so.
+  const { saved, returnHome } = useMemo(() => {
+    const loaded = readShellSave();
+    const direct =
+      debugToolsEnabled ||
+      recoveryCenterRequested ||
+      Boolean(replaySeed) ||
+      Boolean(loaded?.lastError) ||
+      Boolean(loaded?.dataConsent === true && loaded?.pendingTelemetry?.length > 0) ||
+      needsRecovery(loaded);
+    const home = opensHomeOnReturn(loaded, { direct });
+    return { saved: home ? pausedForHome(loaded) : loaded, returnHome: home };
+    // Once a page: the save as it was loaded.
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, []);
   const [runtimeActive, setRuntimeActive] = useState(
     () =>
       debugToolsEnabled ||
@@ -167,6 +187,26 @@ export function AppContent({ onSuppressSaves = suppressSaves }) {
       Boolean(saved?.dataConsent === true && saved?.pendingTelemetry?.length > 0) ||
       needsRecovery(saved),
   );
+  // A preference write goes through persist(), which materialises a full save
+  // when none exists -- so currentCase and nodeId alone are also true for a
+  // player who only ticked a box. The hero shows 이어하기 for a resumable run,
+  // so the branch has to ask for evidence of an actual run, the way the
+  // runtime's own hasResumableSave does (GameRuntime.jsx).
+  const hasResumableSave = Boolean(
+    saved?.currentCase &&
+      saved?.nodeId &&
+      (saved.paused ||
+        (Array.isArray(saved.log) && saved.log.length > 0) ||
+        (Array.isArray(saved.completedCases) && saved.completedCases.length > 0)),
+  );
+  // This start screen is a return to a run (재방문): the one Q1 sent here, or a
+  // run left paused 30 minutes ago or more. Its screen, its 이어하기 and its
+  // message list are what the funnel counts (returnVisit.js).
+  const [returnVisit] = useState(() => !runtimeActive && hasResumableSave && (returnHome || isAwayReturn(saved?.savedAt)));
+  useEffect(() => {
+    if (returnVisit) noteReturnHome(Date.now(), saved?.savedAt ?? null);
+    // Once a page whatever the save says later (noteReturnHome keeps the first).
+  }, [returnVisit, saved?.savedAt]);
   const [initialStartState, setInitialStartState] = useState(null);
   const { showRanking, showBoard, setShowRanking, setShowBoard } = useOverlayScreens();
   const newGamePlusMemory = useMemo(() => readNewGamePlusMemory(), []);
@@ -220,6 +260,32 @@ export function AppContent({ onSuppressSaves = suppressSaves }) {
   );
 
   // Reported once, after the first paint, rather than from inside a render.
+  // The run sent here is written back paused once the start screen has
+  // mounted (its children's effects run first, and none of them writes the
+  // run), so 이어하기 -- and a reload from this screen -- finds it so.
+  useEffect(() => {
+    // Storage that will not take it leaves the run as it was; 이어하기 writes the same way and says so.
+    if (returnHome) writeSaveState(saved, { force: true });
+  }, [returnHome, saved]);
+
+  // On a return's start screen, Enter is 이어하기 (재방문 Q4): a press with
+  // nothing focused, so a field, a link or a button keeps its own Enter.
+  const enterResumes = !runtimeActive && returnVisit && !showRanking && !showBoard;
+  const resumeOnEnter = useStableEvent(() => resumeSavedGame());
+  useEffect(() => {
+    if (!enterResumes) return undefined;
+    const onKey = (event) => {
+      if (event.key !== "Enter" || event.defaultPrevented || event.isComposing) return;
+      if (event.altKey || event.ctrlKey || event.metaKey || event.shiftKey) return;
+      const target = event.target;
+      if (target && target !== globalThis.document?.body && target !== globalThis.document?.documentElement) return;
+      event.preventDefault();
+      resumeOnEnter();
+    };
+    globalThis.addEventListener("keydown", onKey);
+    return () => globalThis.removeEventListener("keydown", onKey);
+  }, [enterResumes, resumeOnEnter]);
+
   useEffect(() => {
     reportInvalidShellSave(saved);
     // A save that would not read is kept before a preference typed on this
@@ -362,6 +428,7 @@ export function AppContent({ onSuppressSaves = suppressSaves }) {
   }
 
   function resumeSavedGame() {
+    noteReturnResume();
     persistResumedRun();
     resumeSaves();
     setRuntimeActive(true);
@@ -385,18 +452,8 @@ export function AppContent({ onSuppressSaves = suppressSaves }) {
     setOperatorOrigin,
     sessionCode,
     isOnline,
-    // A preference write goes through persist(), which materialises a full save
-    // when none exists -- so currentCase and nodeId alone are also true for a
-    // player who only ticked a box. The hero shows 이어하기 for a resumable run,
-    // so the branch has to ask for evidence of an actual run, the way the
-    // runtime's own hasResumableSave does (GameRuntime.jsx).
-    hasResumableSave: Boolean(
-      saved?.currentCase &&
-        saved?.nodeId &&
-        (saved.paused ||
-          (Array.isArray(saved.log) && saved.log.length > 0) ||
-          (Array.isArray(saved.completedCases) && saved.completedCases.length > 0)),
-    ),
+    hasResumableSave,
+    returnVisit,
     lastSavedAt: saved?.savedAt ?? "",
     log: Array.isArray(saved?.log) ? saved.log : [],
     caseResults: saved?.caseResults ?? {},

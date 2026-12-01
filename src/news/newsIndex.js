@@ -709,3 +709,19 @@ export function frontPageFor(day, articles = FRONT_ORDER) {
 
 /** 오늘의 1면 as a reader sees it now: the article for today in Seoul (`frontPageFor`). */
 export const todayFrontPage = (now = new Date()) => frontPageFor(seoulToday(now));
+
+/**
+ * 오늘의 1면 on a return (재방문 Q3, 2026-11-30 「전부 1」): an article linked to
+ * the case in play (`cases`), walked by the day like the front page when the
+ * case has several, so it holds all day. A case no article touches, a side
+ * case and no case at all fall back to today's rotation (`todayFrontPage`).
+ * The page it returns says which case picked it (`caseId`, null for the rotation).
+ */
+export function frontPageForCase(caseId, now = new Date(), articles = FRONT_ORDER) {
+  const linked = caseId ? articles.filter((article) => Array.isArray(article.cases) && article.cases.includes(caseId)) : [];
+  if (!linked.length) {
+    const front = frontPageFor(seoulToday(now), articles);
+    return front && { ...front, caseId: null };
+  }
+  return { ...frontPageFor(seoulToday(now), linked), caseId };
+}
