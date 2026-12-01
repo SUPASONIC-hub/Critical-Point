@@ -52,7 +52,6 @@ import { playTargetLockCue } from "../components/AdaptiveMusic.jsx";
 import { useConfirmOpen } from "../state/confirmAction.js";
 import { ComfortDialog, useComfortDialogOpen } from "../components/ComfortDialog.jsx";
 import { ScenePlate } from "../components/ScenePlate.jsx";
-import { getCarriedMark, getSlamCut, readPlateOption } from "../scenePlate.js";
 import { SpeakerPortrait } from "../components/SpeakerPortrait.jsx";
 import { prefetchScreenWhenIdle } from "../state/retryableLazy.js";
 import { noteBriefing } from "../state/readingTally.js";
@@ -229,8 +228,6 @@ export function GauntletStage({
   // charge still pays is the resources and, with a stance, the next board.
   const lockCapped = handBonus >= LOCK_CAP;
   const livePot = Math.round(selectedChips * multiplier * handBonus);
-  // 10-d design comparison (temporary): ?plate=g10d0|1|2|3, 1 by default.
-  const [plateOption] = useState(readPlateOption);
   const nextPotLow = Math.round(selectedChips * nextMultiplierLow * handBonus);
   const nextPotHigh = Math.round(selectedChips * nextMultiplierHigh * handBonus);
   // What this case has turned on (`tableUnlocks`). A control whose rule is not
@@ -864,7 +861,7 @@ export function GauntletStage({
           nodeId={scene.nodeId}
           portrait={scene.speakerPortrait}
           speakerRole={scene.speakerRole}
-          question={scene.question} bridge={scene.bridge} reaction={scene.reaction} aftermath={getCarriedMark(plateOption, scene.reaction?.mark)} opening={scene.opening} echo={scene.echo} upkeep={scene.upkeep} recordAt={scene.recordAt}
+          question={scene.question} bridge={scene.bridge} reaction={scene.reaction} opening={scene.opening} echo={scene.echo} upkeep={scene.upkeep} recordAt={scene.recordAt}
           run={run}
           tableSeconds={schema.seconds}
           cards={cards}
@@ -892,9 +889,7 @@ export function GauntletStage({
         // What the table says aloud, in one polite region (tableVoice.js), the held 확정's hint included.
         voice={{ win, live, speaking: live && !paused, asked, pulse: schema.sedated ? say.sedated : bpm, dangerLine, cashMutations, run, band, scoutTrust: scoutPrice, audit, links, logic, lockRefused,
           hold: holdsCash ? cashHold.phase : "idle", clock: { remaining, elapsed: win.elapsed, openedByClock: clockOpenedSeed === seed } }}
-        slam={win.status !== "live" && claimed ? { window: win, multiplier, livePot, streak: earnedBonus > 1 ? logic.after : 0, runPot: run.runPot, bustKeeps, target: purseRef,
-          // 10-d 2안·3안: one cut of this room over the verdict.
-          cut: { node: scene.node, nodeId: scene.nodeId, mark: getSlamCut(plateOption, { busted: win.status === "bust", multiplier, lastMark: scene.reaction?.mark }) } } : null}
+        slam={win.status !== "live" && claimed ? { window: win, multiplier, livePot, streak: earnedBonus > 1 ? logic.after : 0, runPot: run.runPot, bustKeeps, target: purseRef, cut: scene } : null}
         onReload={onReload}
         onClaim={claimHeldWindow}
         onLeave={() => setLostToTab(true)}

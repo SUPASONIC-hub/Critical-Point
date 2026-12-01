@@ -376,7 +376,8 @@ const fileBudgets = {
   // -> 3285 lines / 62977 bytes on 2026-11-27: the held 확정 takes no pan (touch-action: none), so a drifting finger no longer cancels the hold (Galaxy A32). Measured.
   // -> 3286 lines / 62997 bytes on 2026-11-30 (pc-ui-1130): one 20px gap above the reveal's 다음 판, whatever box ends the sheet. Measured.
   // -> 3291 / 63067 on 2026-11-30 (pc-ux-1130 over #719): the laptop height rule's second query (861px with a mouse). Measured 3287 / 63063 +4.
-  "play.css": { lines: 3291, bytes: 63067 },
+  // -> 3327 / 63822 on 2026-12-01 (g10d, design draft): 10-d 2안·3안의 판정 위 한 컷. Measured 3323 / 63818 +4.
+  "play.css": { lines: 3327, bytes: 63822 },
   // plate.css arrived on 2026-09-22: the drawn room's palette, its two layers
   // of effects (flash, rays, steam, lightning; snow, stage light, LEDs, bokeh,
   // the price board, the near-plane sway, the mood grade, the light leak).
@@ -457,7 +458,8 @@ const fileBudgets = {
   // 854 / 16681 -> 922 / 17736 on 2026-11-13, n1-act-card, measured: N1's 중간 결산 on the act card (ActTally.jsx) -- its rows, the share buttons and the tallied card's layout.
   // 922 / 17736 -> 925 / 17772 on 2026-11-16, ui-quickwins, measured: hairline panels and the callouts' amber bar for the white ring, the drop shadows and the amber fill.
   // 925 / 17772 -> 938 / 17852 on 2026-11-30, pc-ux-1130, measured 934 / 17848 +4: a page with an ask (case08, case44) undocks its footer on a desk.
-  "briefing.css": { lines: 938, bytes: 17852 },
+  // 938 / 17852 -> 978 / 18640 on 2026-12-01 (g10d, design draft), measured 974 / 18636 +4: 10-d 1안의 폰 장소 상자 도장.
+  "briefing.css": { lines: 978, bytes: 18640 },
   // 270 / 5754 -> 330 / 7100 on 2026-10-06, measured 328 / 7068: the
   // developer's overlay came here from the foot of play.css.
   // 330 / 7100 -> 324 / 6702 on 2026-10-13: comments no longer counted

@@ -15,6 +15,7 @@ import { readBurst } from "./moneyFeedback.js";
 import tableCopy from "../copy/table.js";
 import briefingCopy from "../copy/briefing.js";
 import { ScenePlate } from "../components/ScenePlate.jsx";
+import { getSlamCut, readPlateOption } from "../scenePlate.js";
 import { fill } from "../locale.js";
 
 // What lands over the table, in words (src/copy/table.js).
@@ -85,12 +86,14 @@ function VerdictSlam({ window: win, multiplier, livePot, streak, runPot, bustKee
   const burst = target ? readBurst({ win, livePot, runPot, bustKeeps }) : null;
   // G30 (RULES_MARK 9): a cash close under the wall, paid ×EDGE_CASH_BONUS.
   const edge = isMarkNineOn() ? readEdgeCash(win) : null;
+  // 10-d 2안·3안 (design comparison, ?plate=g10d2|3): one cut of this room over the verdict.
+  const cutMark = cut ? getSlamCut(readPlateOption(), { busted: win.status === "bust", multiplier, lastMark: cut.reaction?.mark }) : null;
   return (
     <div className={`gx-slam gx-slam-${win.status}`} role="alert">
       {/* 10-d 2안·3안: the room, in one cut over the verdict -- the papers falling, or the lamp left on. */}
-      {cut?.mark && (
-        <figure className={`gx-slam-cut is-${cut.mark}`} data-testid="slam-cut" aria-hidden="true">
-          <ScenePlate node={cut.node} nodeId={cut.nodeId} variant="cut" aftermath={cut.mark} sound={cut.mark === "bust" ? briefingCopy.afterBust : ""} soundKind="tap" />
+      {cutMark && (
+        <figure className={`gx-slam-cut is-${cutMark}`} data-testid="slam-cut" aria-hidden="true">
+          <ScenePlate node={cut.node} nodeId={cut.nodeId} variant="cut" aftermath={cutMark} sound={cutMark === "bust" ? briefingCopy.afterBust : ""} soundKind="tap" />
         </figure>
       )}
       {win.status === "bust" ? (

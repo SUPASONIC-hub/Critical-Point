@@ -21,6 +21,7 @@ import { Prose, ProseCaptions, ProseItems } from "../components/Prose.jsx";
 import { ScenePlate } from "../components/ScenePlate.jsx";
 import { paintAftermath } from "../components/plate/fx.jsx";
 import { getSoundKind } from "../plateStory.js";
+import { getCarriedMark, readPlateOption } from "../scenePlate.js";
 import { SpeakerPortrait } from "../components/SpeakerPortrait.jsx";
 import { useShortcutHints } from "../state/accessibilitySettings.js";
 import { ReadingClockAsk, readingClockStart } from "./ReadingClockAsk.jsx";
@@ -150,8 +151,6 @@ export function SceneBriefing({
   question,
   bridge = null,
   reaction = null,
-  // 10-d: what the last table left in this room's picture ("bust", "big" or null; scenePlate.js getCarriedMark).
-  aftermath = null,
   opening,
   echo,
   upkeep = null,
@@ -283,6 +282,8 @@ export function SceneBriefing({
   const penalties = mutations.filter(isPenaltyMutation);
   const carried = mutations.filter((mutation) => !isPenaltyMutation(mutation));
   const broken = penalties.length > 0;
+  // 10-d: what the last table left in this room's picture ("bust", "big" or null), under ?plate=g10dN.
+  const aftermath = getCarriedMark(readPlateOption(), reaction?.mark);
   const picked = pickSfx(nodeId, broken);
   // 10-d: after a BUST the panel's one sound is the papers', lettered beside them.
   const sfx = aftermath === "bust" ? { ...picked, label: briefingCopy.afterBust } : picked;
@@ -301,7 +302,7 @@ export function SceneBriefing({
       >
         <header className={`gx-comic-top${openingLine ? " has-opening" : ""}`}>
           {/* A phone's picture of the room, behind the title (D-13); briefing.css shows it there only. */}
-          <ScenePlate node={node} nodeId={nodeId} variant="backdrop" aftermath={aftermath} />
+          <ScenePlate node={node} nodeId={nodeId} variant="backdrop" />
           <p className="gx-comic-kicker" lang="en">
             {node.phase}
             {newMark}
