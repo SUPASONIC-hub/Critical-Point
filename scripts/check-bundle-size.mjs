@@ -316,7 +316,8 @@ const budgets = [
   // -> gzip 15,661 gameplay-g7b (RULES_MARK 15: G48 G49, riskLogic.js reading MARK 15 from rulesSwitch.js, the quarter line in three languages) over gameplay-g7a: measured gzip 15,657 in the e2e build on Windows, the plus 4; CI re-measures.
   // -> gzip 15,670 gameplay-g8 (RULES_MARK 16: G52~G55) over main 9895395c: CI verify-quick measured 15,666, the plus 4.
   // 40,191 / 15,670 -> 40,191 / 15,676 9-b 3안 마지막 답 카드 줄 (로컬 실측 +4). Measured - / 15672 (over budget only) in the e2e build, the plus 4.
-  { pattern: /^gameLogic-.*\.js$/, maxBytes: 40_191, maxGzip: 15_676 },
+  // 40,191 / 15,676 -> 40,198 / 15,676 g9b-final over main 93a047da (Windows e2e build 실측 +4, CI가 다시 잼). Measured 40194 / - (over budget only) in the e2e build, the plus 4.
+  { pattern: /^gameLogic-.*\.js$/, maxBytes: 40_198, maxGzip: 15_676 },
   // Rolldown names this shared file after src/gauntlet/RelicDraft.jsx: the
   // modules the table and the runtime both import since #233, split out on
   // 2026-10-24 like gameLogic above.
@@ -2435,7 +2436,8 @@ const budgets = [
   // -> 218,901 / 72,922 merging main e4077465 (#728 date-fix-1201) into return-flow-1130: #725's budget plus #728's delta (+9 / +4); CI re-measures (+4).
   // -> 218,926 / 72,927: CI verify-quick (ab5de905, review fixes: the return counted once a tab, the reset clears its tally, stable return ids, the SR label) measured 218,922 / 72,923, the plus 4.
   // -> 219,147 / 73,009 g9b-final (9-b 3안 마지막 답 카드 줄) over main 93a047da: main's budget plus g9b's own Windows delta (+221 / +82); CI re-measures (+4).
-  { pattern: /^locale-ja-index-.*\.js$/, maxBytes: 219_147, maxGzip: 73_009 },
+  // 219,147 / 73,009 -> 219,147 / 73,015 g9b-final over main 93a047da (Windows e2e build 실측 +4, CI가 다시 잼). Measured - / 73011 (over budget only) in the e2e build, the plus 4.
+  { pattern: /^locale-ja-index-.*\.js$/, maxBytes: 219_147, maxGzip: 73_015 },
   // index 91,605 / 33,973 -> 93,179 / 34,900 and overlay 2,894 / 1,183 -> 6,589 / 2,026 on 2026-10-26, en-speakers
   // (사건 11~최종 화자 63명의 영어 이름과 시범 범위 previewThrough: 범위 밖 사건은 영어 파일이 있어도 한국어로).
   // Both load on the English page only. Measured in the e2e build, the gzip plus 4.
@@ -3149,7 +3151,8 @@ const FIRST_PAINT_IMAGE = "triggerlab-key-visual-960.webp";
 // -> 392,770 / 461,546 / 470,232: front-1px over main 3f5c9a2f: CI verify-quick (0be30d0b) measured 392,766 / 461,542 / 470,228 (오늘의 1면's phone rule in the critical CSS), the plus 4.
 // -> 392,781 / 461,606 / 470,289: away-msgs-1130 (#718, the return block reads the lines written for returns): CI verify-quick (73dcd5ed) measured +11 / +60 / +57 over #725's CI measure, on #727's measure, the plus 4; CI re-measures.
 // -> 392,821 / 461,722 / 470,411 g9b-final (9-b 3안 마지막 답 카드 줄) over main 93a047da: main's budget plus g9b's own Windows delta (ko +40, en +116, ja +122); CI re-measures (+4).
-const FIRST_PAINT_BUDGETS = { ko: 392_821, en: 461_722, ja: 470_411 };
+// -> 392,852 / 461,745 / 470,446 g9b-final over main 93a047da (Windows e2e build 실측 +4, CI가 다시 잼). Measured first paint, the plus 4.
+const FIRST_PAINT_BUDGETS = { ko: 392_852, en: 461_745, ja: 470_446 };
 const LOCALE_FIRST_PAINT = {
   en: [/^locale-overlay-.*\.js$/, /^locale-en-index-.*\.js$/],
   ja: [/^locale-overlay-.*\.js$/, /^locale-ja-index-.*\.js$/],
