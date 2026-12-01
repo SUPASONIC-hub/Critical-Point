@@ -201,6 +201,12 @@ export const NOTES = [
     title: "끝에 붙은 숫자: 후반 선택과 마지막 답이 결말에 닿게 한 여섯 규칙",
     summary: "마지막 답의 무게, 덮음으로 닫히는 시즌, 다시 보상이 된 OVERCLOCK, 결재 판만 치는 스토리 모드, 유지비와 ×32의 기록. 닿지 못한 목표까지 적었습니다.",
   },
+  {
+    slug: "pc-weekend-test",
+    published: "2026-11-30",
+    title: "넘침 0의 뜻: PC로 처음부터 해 보고 찾은 여섯 가지",
+    summary: "휴대폰 크기에서만 잰 「넘침 0」을 믿다가, 주말에 PC로 처음부터 해 보고 누를 수 없는 버튼과 어긋난 상자들을 찾았습니다. 그래서 재는 폭을 늘립니다.",
+  },
   // A draft: 2099-12-31 keeps it out of every build until its day is set (12-01 once 11-21~30 is filled in on 11-30).
   {
     slug: "november-2026-log",
