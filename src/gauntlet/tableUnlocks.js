@@ -21,7 +21,7 @@
 import { LOCK_CAP, PEAK_CASES, PEAK_CHIPS, PEAK_MARK, PEAK_WALL, STANCE_CHARGE } from "./gauntletEngine.js";
 import { fill } from "../locale.js";
 import unlocksCopy from "../copy/unlocks.js";
-import { isMarkNineOn, isMarkTenOn, isMarkTwelveOn, runPlaysSeventeen, seventeenByDefault, withMarkSeventeen } from "./nextTableRules.js";
+import { eighteenByDefault, isMarkNineOn, isMarkTenOn, isMarkTwelveOn, runPlaysEighteen, runPlaysSeventeen, seventeenByDefault, withMarkEighteen, withMarkSeventeen } from "./nextTableRules.js";
 
 /**
  * The switch, on since 2026-10-09. Off, every case plays under every rule and
@@ -376,13 +376,17 @@ function findStep(caseId, { veteran = false, staged = STAGED, seventeen = sevent
  *
  * `seventeen` (RULES_MARK 17, 9-e) picks the ladder; a season that plays the
  * other one than this page's default has its set marked so (`withMarkSeventeen`),
- * so the engine plays that season's mark (9-a's start heat) too.
+ * so the engine plays that season's mark (9-a's start heat) too. `eighteen`
+ * (RULES_MARK 18, 9-g) marks a season begun before 18 the same way.
  */
 export function rulesFor(caseId, options) {
   const step = findStep(caseId, options);
   const played = options?.story === true ? step?.storyRules ?? STORY_RULES : step?.rules ?? ALL_RULES;
   const seventeen = options?.seventeen ?? seventeenByDefault();
-  const rules = seventeen === seventeenByDefault() ? played : withMarkSeventeen(played, seventeen);
+  const marked = seventeen === seventeenByDefault() ? played : withMarkSeventeen(played, seventeen);
+  // RULES_MARK 18 (9-g): a season begun before it plays 17's FRONT PAGE to its end.
+  const eighteen = options?.eighteen ?? eighteenByDefault();
+  const rules = eighteen === eighteenByDefault() ? marked : withMarkEighteen(marked, eighteen);
   return PEAK_CASES.includes(caseId) ? withPeak(rules) : rules;
 }
 
@@ -427,7 +431,7 @@ export function introFor(caseId, options) {
  * mark its case was opened with and the RULES_MARK its season began under
  * (`rulesMark`, read by `runPlaysSeventeen`).
  */
-const runOptions = (run, staged) => ({ veteran: run?.veteran === true, story: run?.story === true, staged, seventeen: runPlaysSeventeen(run) });
+const runOptions = (run, staged) => ({ veteran: run?.veteran === true, story: run?.story === true, staged, seventeen: runPlaysSeventeen(run), eighteen: runPlaysEighteen(run) });
 
 export function getTableRules(caseId, run, staged = STAGED) {
   return rulesFor(caseId, runOptions(run, staged));

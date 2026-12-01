@@ -1008,6 +1008,18 @@ export function withMarkEighteen(rules, on = eighteenByDefault()) {
 }
 
 /**
+ * Whether a run plays RULES_MARK 18: a season stamped with `rulesMark` 18 or
+ * later (gauntletEngine.js `RUN_INITIAL_STATE`), or a run that says nothing of
+ * it, as this page plays. A season begun under 17 (or before) keeps the rules
+ * it began under to its end, so its rows (marked 17) recheck as it played.
+ */
+export function runPlaysEighteen(run) {
+  const mark = run?.rulesMark;
+  if (mark !== undefined && mark !== null && !(Number(mark) >= RULES_EIGHTEEN_MARK)) return false;
+  return eighteenByDefault();
+}
+
+/**
  * 9-g 1안 (RULES_MARK 18): FRONT PAGE takes back 1 to 2 of OVERCLOCK's wider
  * push (OVERCLOCK_STEP +4 to +6), not FRONT_PAGE_STEP's 2 to 3 (about half).
  * Its ×1.12 on an OVERCLOCK cash (FRONT_PAGE_BOOST_FOURTEEN) stays, so it is
