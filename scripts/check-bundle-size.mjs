@@ -429,7 +429,8 @@ const budgets = [
   // -> 49,372 / 20,728: g10d (10-d 1안: the briefing's plate story) over main 446a5f95: CI verify-quick (08059d2b over 93a047da) measured 49,368 / 20,724 (the plate story rides in this chunk), the plus 4.
   // -> 44,115 / 18,144: bundle-1201 (#711 vite 8.4.0 pglite 0.6.0 axe 4.14.1, #712 lucide-react 1.81.0) over main c42f9c9a: CI verify-quick measured - / 18,140, the plus 4.
   // -> 49,372 / 20,733 merging main 2eb5a572 (#738 vite 8.4.0, lucide 1.81.0) into g10d: this branch's budget plus #738's CI-measured delta (gzip +5); CI re-measures (+4).
-  { pattern: /^RelicDraft-.*\.js$/, maxBytes: 49_372, maxGzip: 20_733 },
+  // raw -> 49,379: g10d over main 2eb5a572: CI verify-quick (040dfce5) measured 49,375, the plus 4.
+  { pattern: /^RelicDraft-.*\.js$/, maxBytes: 49_379, maxGzip: 20_733 },
   // The season's store as the app build reads it (src/runtime/gameData.app.js
   // and virtual:season, scripts/vite-season-data.mjs), split out of the
   // runtime's chunk by Rolldown on 2026-10-24 (see GameRuntime above). It is
@@ -2615,7 +2616,8 @@ const budgets = [
   // -> 183,115 / 65,263: CI verify-quick (ab5de905, review fixes: the return counted once a tab, the reset clears its tally, stable return ids, the SR label) measured 183,111 / 65,259, the plus 4.
   // -> 183,135 / 65,273 merging main c42f9c9a (#725 #727 #728) into news-i18n-wire: main's budget plus news-i18n-wire's own delta (+20 / +10); CI re-measures (+4).
   // -> 183,148 / 65,278: g10d (10-d 1안: the briefing's plate story) over main 446a5f95: CI verify-quick (08059d2b over 93a047da) measured 183,128 / 65,268 (+13 / +5 over that main's budget), on #726's; CI re-measures (+4).
-  { pattern: /^locale-en-index-.*\.js$/, maxBytes: 183_148, maxGzip: 65_278 },
+  // gzip -> 65,283: g10d over main 2eb5a572: CI verify-quick (040dfce5) measured 65,279, the plus 4.
+  { pattern: /^locale-en-index-.*\.js$/, maxBytes: 183_148, maxGzip: 65_283 },
   // The board's blocked words and how far each is matched (src/boardBlockedTerms.js, 2026-11-03; the scopes and guards
   // 2026-11-04, board-auto-hide over main 2bd9a8ba; 시발점 passed 11-04): fetched only when 글 남기기 is pressed, so nothing at first paint carries them. Measured 3,093 / 1,717, the plus 4.
   // 128,593 / 46,483 -> 128,682 / 46,495 on 2026-10-30, E-11 번외 사건 틀 (draft) over main 430dda1e (#373 #374 #375 #376 #378): the side slot's, the finale line's and the side screen's words in English. Measured 128,678 / 46,491, the plus 4.
