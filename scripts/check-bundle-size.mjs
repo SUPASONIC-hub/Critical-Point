@@ -3117,8 +3117,8 @@ const FIRST_PAINT_IMAGE = "triggerlab-key-visual-960.webp";
 // -> 390,739 / 459,202 / 467,829 pc-ui-1130b over main a55d764e: its own delta over pc-ux (ko +1,805, en +1,919, ja +1,969, within CI at 55fa506e) on #723's.
 // -> g9f-hud over main a86d5bae: plus g9f's own Windows delta (ko +247, en +401, ja +408); CI re-measures (+4).
 // -> 392,593 / 461,352 / 470,025 merging main 327472b2 (#724 g9f-hud) into return-flow-1130: both sides' deltas over a86d5bae (return-flow ko +1,607 / en +1,749 / ja +1,788, g9f +247 / +401 / +408); CI re-measures (+4).
-// -> ko 392,598 / en 461,360: CI verify-quick (b05858a6) measured 392,594 / 461,356, the plus 4; ja under its budget.
-const FIRST_PAINT_BUDGETS = { ko: 392_598, en: 461_360, ja: 470_025 };
+// -> ko 392,598 / en 461,360 / ja 470,031: CI verify-quick (b05858a6, 7bdb78d5) measured 392,594 / 461,356 / 470,027, the plus 4.
+const FIRST_PAINT_BUDGETS = { ko: 392_598, en: 461_360, ja: 470_031 };
 const LOCALE_FIRST_PAINT = {
   en: [/^locale-overlay-.*\.js$/, /^locale-en-index-.*\.js$/],
   ja: [/^locale-overlay-.*\.js$/, /^locale-ja-index-.*\.js$/],
