@@ -40,12 +40,6 @@ export default {
     label: "ひと休み",
     text: "ここで休んでも保存されます · 次: {next}(約{minutes}分)",
   },
-  sideOpened: {
-    label: "番外事件",
-    text: "番外事件が開きました：{names}。最初の画面の番外事件の枠から開けます。ランキング対象外です。",
-    name: "{label}「{title}」",
-    open: "{name}を開く",
-  },
   why: {
     title: "なぜこうなったか",
     subtitle: "この勝負を決めた三つのこと",

@@ -38,7 +38,7 @@
  */
 export const side07 = {
   id: "side07",
-  label: "번외 7",
+  label: "사건 31-1",
   title: "금요일 17시 58분",
   startNode: "s7_start",
   // A table from the week of 사건 31, not this device's season.
@@ -47,7 +47,7 @@ export const side07 = {
   },
   nodes: {
     s7_start: {
-      phase: "SIDE 07 BRIEFING",
+      phase: "CASE 31-1 BRIEFING",
       title: "17시 58분",
       speaker: "이민서",
       place: "KD캐피탈 본사 · 자금부",
@@ -64,7 +64,7 @@ export const side07 = {
       ],
     },
     s7_lines: {
-      phase: "SIDE 07 BOARD",
+      phase: "CASE 31-1 BOARD",
       title: "네 줄",
       speaker: "이민서",
       place: "자금부 · 화이트보드 앞",
@@ -80,7 +80,7 @@ export const side07 = {
       ],
     },
     s7_hongkong: {
-      phase: "SIDE 07 CALL",
+      phase: "CASE 31-1 CALL",
       title: "닫히는 창구",
       speaker: "그레이스 웡",
       place: "자금부 · 국제 전화",
@@ -96,7 +96,7 @@ export const side07 = {
       ],
     },
     s7_inspector: {
-      phase: "SIDE 07 LOBBY",
+      phase: "CASE 31-1 LOBBY",
       title: "검사 마지막 날",
       speaker: "한지우",
       place: "KD캐피탈 본사 · 로비",
@@ -112,7 +112,7 @@ export const side07 = {
       ],
     },
     s7_account: {
-      phase: "SIDE 07 RECORD",
+      phase: "CASE 31-1 RECORD",
       title: "석 달 된 계정",
       speaker: "이민서",
       place: "자금부 · 이민서의 노트북 앞",
@@ -128,7 +128,7 @@ export const side07 = {
       ],
     },
     s7_night: {
-      phase: "SIDE 07 NIGHT",
+      phase: "CASE 31-1 NIGHT",
       title: "남은 잔액",
       speaker: "그레이스 웡",
       place: "자금부 · 국제 전화",
@@ -144,7 +144,7 @@ export const side07 = {
       ],
     },
     s7_former: {
-      phase: "SIDE 07 SATURDAY",
+      phase: "CASE 31-1 SATURDAY",
       title: "퇴사자",
       speaker: "모지현",
       place: "상암동 · 아파트 단지 앞 카페",
@@ -160,7 +160,7 @@ export const side07 = {
       ],
     },
     s7_statement: {
-      phase: "SIDE 07 STATEMENT",
+      phase: "CASE 31-1 STATEMENT",
       title: "한 줄",
       speaker: "석재우",
       place: "KD캐피탈 본사 · 대표이사실 앞",
@@ -176,7 +176,7 @@ export const side07 = {
       ],
     },
     s7_monday: {
-      phase: "SIDE 07 MONDAY",
+      phase: "CASE 31-1 MONDAY",
       title: "월요일 아침",
       speaker: "이민서",
       place: "자금부",
@@ -192,7 +192,7 @@ export const side07 = {
       ],
     },
     s7_aftershock: {
-      phase: "SIDE 07 AFTERMATH",
+      phase: "CASE 31-1 AFTERMATH",
       title: "아홉 시 보고",
       speaker: "한지우",
       place: "자금부 · 회의실",

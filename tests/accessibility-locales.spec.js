@@ -3,7 +3,7 @@ import { BACKEND_ORIGIN, expect, test } from "./helpers/network.js";
 import { NEW_GAME_PLUS_KEY, NEW_GAME_PLUS_MEMORY_KEY, SEASON_RECORD_KEY } from "../src/appConfig.js";
 import { CASE_START_NODES } from "../src/gameCases.js";
 import { weekStartMs, WEEKLY_RULES } from "../src/gauntlet/weeklyRules.js";
-import { cashStakedCard, clickElement, completeCurrentCase, dismissProtocolBreach, startDebugNode, TRANSITION_TIMEOUT_MS, waitForEntrance } from "./helpers/gameFlow.js";
+import { cashStakedCard, completeCurrentCase, dismissProtocolBreach, startDebugNode, TRANSITION_TIMEOUT_MS, waitForEntrance } from "./helpers/gameFlow.js";
 import { savedRunAt, seedSave } from "./helpers/seededSave.js";
 import { TEST_STORAGE_KEYS } from "./helpers/storage.js";
 
@@ -205,10 +205,9 @@ for (const lang of LANGS) {
         await expect(page.locator("html")).toHaveAttribute("lang", lang);
         await expectNoA11yViolations(page, "the finale's ending report");
 
-        // E-11: the release's 번외 1 on its first table, the season left where it was.
+        // E-11: the release's 사건 17-1 on its first table, opened from the address (a debug build's switch).
         await seedSideCaseDevice(page);
-        await page.goto(withLang("/", lang));
-        await clickElement(page.getByTestId("side-case-open-side01"), "open side01");
+        await page.goto(withLang("/?side=side01", lang));
         const screen = page.getByTestId("side-case-screen");
         await expect(screen).toHaveAttribute("data-side-node", "s1_start", { timeout: TRANSITION_TIMEOUT_MS });
         await dismissProtocolBreach(page);
