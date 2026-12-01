@@ -25,6 +25,9 @@ import { pendingRowLabel } from "../state/pendingRowLabel.js";
  * opens it. Nothing in it keeps state of its own: the feedback form is
  * controlled from `view`, so closing and reopening loses nothing.
  */
+/** CONSEQUENCE CHAIN: how many of the latest cases it names, one to a line. */
+const DELAYED_SHOWN = 3;
+
 export function ReportArchive({ view, observerEndingRecord, endingAxes, observationLabels }) {
   const [open, setOpen] = useState(false);
   const {
@@ -158,7 +161,11 @@ export function ReportArchive({ view, observerEndingRecord, endingAxes, observat
     {view.delayedConsequences?.length > 0 && (
       <section className="delayed-consequence-strip" aria-label={reportCopy.delayedLabel}>
         <span lang="en">CONSEQUENCE CHAIN</span>
-        <p>{view.delayedConsequences.map((item) => item.text).join(" ")}</p>
+        {/* The last three, one to a line; the rest counted (a season's thirty were one wall of the same sentence). */}
+        <ul>{view.delayedConsequences.slice(-DELAYED_SHOWN).map((item) => <li key={item.caseId}>{item.text}</li>)}</ul>
+        {view.delayedConsequences.length > DELAYED_SHOWN && (
+          <p>{fill(reportCopy.delayedEarlier, { count: view.delayedConsequences.length - DELAYED_SHOWN })}</p>
+        )}
       </section>
     )}
     <section className="ranking-comparison" aria-label={reportCopy.comparisonLabel}>

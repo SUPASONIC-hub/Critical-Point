@@ -1,5 +1,5 @@
 /**
- * 석간 원장 in English: the paper's name, its sections and each article's
+ * 타이드마크 가제트 in English: the paper's name, its sections and each article's
  * headline and summary (src/news/newsIndex.js `ARTICLES`, by slug), for the
  * start screen's 오늘의 1면. The article pages stay Korean; the front page
  * links to them as the Korean original. A bracketed kicker in the Korean
@@ -9,7 +9,7 @@
  * `loadNewsWords`), never in the first paint.
  */
 export default {
-  paper: "The Evening Ledger",
+  paper: "The Tidemark Gazette",
   date: "{monthName} {day}, {year}",
   months: ["January", "February", "March", "April", "May", "June", "July", "August", "September", "October", "November", "December"],
   sections: {
