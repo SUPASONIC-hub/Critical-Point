@@ -424,8 +424,9 @@ const budgets = [
   // -> 43,601 / 17,937 gameplay-g7b (RULES_MARK 15: G48 G49, riskLogic.js reading MARK 15 from rulesSwitch.js, the quarter line in three languages) over gameplay-g7a: measured 43,597 / 17,933 in the e2e build on Windows, the plus 4; CI re-measures.
   // 43,601 / 17,937 -> 43,607 / 17,943 on 2026-11-30 (return-flow-1130 over PR B pc-ui-1130b: 재방문 동선; Windows e2e build). Measured 43603 / 17939 (over budget only) in the e2e build, the plus 4.
   // pc-ux-1130 (2026-11-30, Windows build:e2e, measured +4): the hand's key line (I·S·Shift+P·held Enter), the draft's settle, modalBackground.js under the reveal, the draft and the confirm, en/ja words for both.
-  // -> 43,695 / 17,977 return-flow-1130 over main e447ec5c (#720): this branch's measured plus #720's delta; CI re-measures.
-  { pattern: /^RelicDraft-.*\.js$/, maxBytes: 43_695, maxGzip: 17_977 },
+  // g9f-hud (9-f 3안 다음 문턱) over main e447ec5c: main's budget plus g9f's own measured delta (RelicDraft +420 / +162, index.css +1,045 / +211, locale ja +419 / +161, en +398 / +152), provisional until CI verify-quick re-measures (+4).
+  // 43,695 / 17,977 -> 44,115 / 18,139 merging main 327472b2 (#724 g9f-hud) into return-flow-1130: both sides' deltas over a86d5bae (return-flow +6 / +6, g9f +420 / +162); CI re-measures (+4).
+  { pattern: /^RelicDraft-.*\.js$/, maxBytes: 44_115, maxGzip: 18_139 },
   // The season's store as the app build reads it (src/runtime/gameData.app.js
   // and virtual:season, scripts/vite-season-data.mjs), split out of the
   // runtime's chunk by Rolldown on 2026-10-24 (see GameRuntime above). It is
@@ -1421,8 +1422,9 @@ const budgets = [
   // 228,194 / 44,158 -> 228,247 / 44,179 on 2026-11-30 (return-flow-1130 over main d1d8a832 + PR B: review fixes, Windows e2e build; CI re-measures). Measured 228243 / 44175 (over budget only) in the e2e build, the plus 4.
   // pc-ux-1130 over #719 (2026-11-30, Windows build:e2e, measured +4): the hand's key line, the draft's settle, modalBackground.js, en/ja words; CI re-measures.
   // pc-ui-1130b over main e447ec5c (#720): its own Windows delta over the budgets it was cut on, added to #720's; CI to adjust.
-  // 228,098 / 44,237 -> 229,384 / 44,447 on 2026-11-30 (return-flow-1130 over PR B 8f1b504a: Windows e2e build; CI re-measures). Measured 229380 / 44443 (over budget only) in the e2e build, the plus 4.
-  { pattern: /^index-.*\.css$/, maxBytes: 229_384, maxGzip: 44_447 },
+  // g9f-hud (9-f 3안 다음 문턱) over main a86d5bae: main's budget plus g9f's own Windows delta (index.css +1,246 / +250, locale ja +419 / +161, en +398 / +152); CI re-measures (+4).
+  // 229,384 / 44,447 -> 230,630 / 44,697 merging main 327472b2 (#724 g9f-hud) into return-flow-1130: both sides' deltas over a86d5bae (return-flow +1,286 / +210, g9f +1,246 / +250); CI re-measures (+4).
+  { pattern: /^index-.*\.css$/, maxBytes: 230_630, maxGzip: 44_697 },
   // The one font file (scripts/build-fonts.mjs), already compressed, so the raw
   // size is the transfer size. 270,000 bytes on 2026-09-27; it replaced 92
   // dynamic subsets, of which the intro alone pulled ~537KB.
@@ -1728,7 +1730,8 @@ const budgets = [
   // bundle-1127b: both (first-hour gzip +7 on g7a's 71,108 / 26,401), provisional; CI re-measures.
   // -> 71,348 / 26,491 gameplay-g7b (RULES_MARK 15) over main 130acf1e: measured on Windows 71,344 / 26,487, the plus 4; CI re-measures.
   // -> 71,872 / 26,683 (STEADY LINE·EXPOSED HAND·hot cap read the rules, the mark notes) gameplay-g8 (RULES_MARK 16: G52~G55) over main 9895395c: CI verify-quick measured 71,868 / 26,679, the plus 4.
-  { pattern: /^gauntletEngine-.*\.js$/, maxBytes: 71_872, maxGzip: 26_683 },
+  // 71,872 -> 71,881 raw g9f-hud (9-f 3안 다음 문턱 눈금·깃발) over main 28a809d3, Windows e2e build measured 71,877 (main 71,868): the chunk's export names shift with the new importer, the plus 4.
+  { pattern: /^gauntletEngine-.*\.js$/, maxBytes: 71_881, maxGzip: 26_683 },
   // The season's result card: the two buttons at the ending, the card's
   // model and the canvas code that draws it, in one chunk the ending asks for
   // when it opens. 8,271 / 3,996 on 2026-10-09, plus 5%. The buttons are in
@@ -2411,8 +2414,9 @@ const budgets = [
   // 218,085 / 72,633 -> 218,140 / 72,649 on 2026-11-30 (return-flow-1130 over main d1d8a832 + PR B: review fixes, Windows e2e build; CI re-measures). Measured 218136 / 72645 (over budget only) in the e2e build, the plus 4.
   // pc-ux-1130 over #719 (2026-11-30, Windows build:e2e, measured +4): the hand's key line, the draft's settle, modalBackground.js, en/ja words; CI re-measures.
   // pc-ui-1130b over main e447ec5c (#720): its own Windows delta over the budgets it was cut on, added to #720's; CI to adjust.
-  // 217,990 / 72,571 -> 218,473 / 72,757 on 2026-11-30 (return-flow-1130 over PR B 8f1b504a: Windows e2e build; CI re-measures). Measured 218469 / 72753 (over budget only) in the e2e build, the plus 4.
-  { pattern: /^locale-ja-index-.*\.js$/, maxBytes: 218_473, maxGzip: 72_757 },
+  // g9f-hud (9-f 3안 다음 문턱) over main a86d5bae: main's budget plus g9f's own Windows delta (index.css +1,246 / +250, locale ja +419 / +161, en +398 / +152); CI re-measures (+4).
+  // 218,473 / 72,757 -> 218,892 / 72,918 merging main 327472b2 (#724 g9f-hud) into return-flow-1130: both sides' deltas over a86d5bae (return-flow +483 / +186, g9f +419 / +161); CI re-measures (+4).
+  { pattern: /^locale-ja-index-.*\.js$/, maxBytes: 218_892, maxGzip: 72_918 },
   // index 91,605 / 33,973 -> 93,179 / 34,900 and overlay 2,894 / 1,183 -> 6,589 / 2,026 on 2026-10-26, en-speakers
   // (사건 11~최종 화자 63명의 영어 이름과 시범 범위 previewThrough: 범위 밖 사건은 영어 파일이 있어도 한국어로).
   // Both load on the English page only. Measured in the e2e build, the gzip plus 4.
@@ -2559,8 +2563,9 @@ const budgets = [
   // 182,389 / 65,007 -> 182,430 / 65,019 on 2026-11-30 (return-flow-1130 over main d1d8a832 + PR B: review fixes, Windows e2e build; CI re-measures). Measured 182426 / 65015 (over budget only) in the e2e build, the plus 4.
   // pc-ux-1130 over #719 (2026-11-30, Windows build:e2e, measured +4): the hand's key line, the draft's settle, modalBackground.js, en/ja words; CI re-measures.
   // pc-ui-1130b over main e447ec5c (#720): its own Windows delta over the budgets it was cut on, added to #720's; CI to adjust.
-  // 182,291 / 64,951 -> 182,681 / 65,096 on 2026-11-30 (return-flow-1130 over PR B 8f1b504a: Windows e2e build; CI re-measures). Measured 182677 / 65092 (over budget only) in the e2e build, the plus 4.
-  { pattern: /^locale-en-index-.*\.js$/, maxBytes: 182_681, maxGzip: 65_096 },
+  // g9f-hud (9-f 3안 다음 문턱) over main a86d5bae: main's budget plus g9f's own Windows delta (index.css +1,246 / +250, locale ja +419 / +161, en +398 / +152); CI re-measures (+4).
+  // 182,681 / 65,096 -> 183,079 / 65,248 merging main 327472b2 (#724 g9f-hud) into return-flow-1130: both sides' deltas over a86d5bae (return-flow +390 / +145, g9f +398 / +152); CI re-measures (+4).
+  { pattern: /^locale-en-index-.*\.js$/, maxBytes: 183_079, maxGzip: 65_248 },
   // The board's blocked words and how far each is matched (src/boardBlockedTerms.js, 2026-11-03; the scopes and guards
   // 2026-11-04, board-auto-hide over main 2bd9a8ba; 시발점 passed 11-04): fetched only when 글 남기기 is pressed, so nothing at first paint carries them. Measured 3,093 / 1,717, the plus 4.
   // 128,593 / 46,483 -> 128,682 / 46,495 on 2026-10-30, E-11 번외 사건 틀 (draft) over main 430dda1e (#373 #374 #375 #376 #378): the side slot's, the finale line's and the side screen's words in English. Measured 128,678 / 46,491, the plus 4.
@@ -3109,8 +3114,9 @@ const FIRST_PAINT_IMAGE = "triggerlab-key-visual-960.webp";
 // -> 388,004 / 456,265 / 464,809 news-new-1130 (#723) over main d1d8a832: CI verify-quick measured 388,000 / 456,261 / 464,805, the plus 4. Date-dependent: index.html carries the day's 오늘의 1면 (static-shell.mjs), and with 81 articles 11-30 lands on a 250-byte title+summary instead of 231; the longest of all 81 is still an old one (293 bytes), so no day grows past what the 60 could reach.
 // -> 388,934 / 457,283 / 465,860 merging main e447ec5c+ into news-new-1130: pc-ux-1130's budget plus #723's own CI delta (ko +25, en +16, ja +18).
 // -> 390,739 / 459,202 / 467,829 pc-ui-1130b over main a55d764e: its own delta over pc-ux (ko +1,805, en +1,919, ja +1,969, within CI at 55fa506e) on #723's.
-// -> 392,346 / 460,951 / 469,617 on 2026-11-30 (return-flow-1130 over PR B 8f1b504a: Windows e2e build; CI re-measures). Measured first paint, the plus 4.
-const FIRST_PAINT_BUDGETS = { ko: 392_346, en: 460_951, ja: 469_617 };
+// -> g9f-hud over main a86d5bae: plus g9f's own Windows delta (ko +247, en +401, ja +408); CI re-measures (+4).
+// -> 392,593 / 461,352 / 470,025 merging main 327472b2 (#724 g9f-hud) into return-flow-1130: both sides' deltas over a86d5bae (return-flow ko +1,607 / en +1,749 / ja +1,788, g9f +247 / +401 / +408); CI re-measures (+4).
+const FIRST_PAINT_BUDGETS = { ko: 392_593, en: 461_352, ja: 470_025 };
 const LOCALE_FIRST_PAINT = {
   en: [/^locale-overlay-.*\.js$/, /^locale-en-index-.*\.js$/],
   ja: [/^locale-overlay-.*\.js$/, /^locale-ja-index-.*\.js$/],

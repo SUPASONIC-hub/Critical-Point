@@ -581,6 +581,9 @@ const fileBudgets = {
   // 131 / 2682 -> 211 / 4248 on 2026-11-30 (return-flow-1130, 재방문 Q4): the return block's message summary,
   // its two bubbles and the merged 「지난번 이후」 lines (ReturnHome.jsx), and the Enter hint hidden on touch. Measured.
   "messages.css": { lines: 211, bytes: 4248 },
+  // New on 2026-11-30 (g9f-hud, 9-f 3안): the next threshold's tick on the heat bar, the flag under it,
+  // the tick at the charge on LOCK's bar and the pulse's line, in a file of its own so play.css's budget is not touched. Measured 75 / 1264; 92 / 1533 with the pulse's /110 drawn after its reading (::after, not on a phone, where the row is one line), and the short-screen rule that drops the flag's row and the pulse's /110 on a phone on its side.
+  "threshold.css": { lines: 92, bytes: 1533 },
 };
 
 /** Every rule, in cascade order, tagged with the at-rules it sits inside. */
