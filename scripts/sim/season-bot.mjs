@@ -717,6 +717,8 @@ export function createSeasonBot({ seed: start, staged, archetypes = { ...ARCHETY
             ...(verdict.narrowed ? { narrowed: true } : {}),
             // G13: the first looks the case has bought (`countScouts`), as useChoiceCommit logs them.
             ...(verdict.scouted ? { scouted: true } : {}),
+            // 10-b (RULES_MARK 19): its price, as useChoiceCommit logs it, so a free look (0) is read back as spent (`countFreeScouts`).
+            ...(verdict.scoutTrust !== undefined ? { scoutTrust: verdict.scoutTrust } : {}),
             // G5 1막 떠넘겨진 손실, as useChoiceCommit logs it: the replay prices the BUST off it (getBustEffect).
             ...(verdict.passedDown ? { passedDown: true } : {}),
             focus: verdict.focus,
