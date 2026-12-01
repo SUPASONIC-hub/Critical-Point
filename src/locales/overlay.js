@@ -131,12 +131,11 @@ export function markPreviewEnd(signals, preview, through) {
  * fetch's promise (settled once the words are laid over), or undefined.
  */
 export function localizeTables(module, tables) {
-  if (!dictionary) return undefined;
+  if (!dictionary) return;
   for (const source of [dictionary, ...between]) overlayModule(source.copy, module, tables);
   if (module === "caseCopy") markPreviewEnd(tables.nextCaseSignals, dictionary.preview, dictionary.previewThrough);
   const late = language && import.meta.glob("./*/late/*.js")[`./${language}/late/${module}.js`];
-  if (!late) return undefined;
-  return late().then((loaded) => overlayModule({ [module]: /** @type {{ default: object }} */ (loaded).default }, module, tables), () => {});
+  return late ? late().then((loaded) => overlayModule({ [module]: /** @type {{ default: object }} */ (loaded).default }, module, tables), () => {}) : undefined;
 }
 
 export function previewText(key) {
