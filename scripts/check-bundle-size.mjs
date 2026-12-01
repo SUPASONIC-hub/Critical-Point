@@ -1447,13 +1447,16 @@ const budgets = [
   // 229,384 / 44,447 -> 230,630 / 44,697 merging main 327472b2 (#724 g9f-hud) into return-flow-1130: both sides' deltas over a86d5bae (return-flow +1,286 / +210, g9f +1,246 / +250); CI re-measures (+4).
   // 44,697 -> 44,704 gzip: CI verify-quick (b05858a6) measured 44,700, the plus 4.
   // -> 230,671 / 44,714 merging main 3f5c9a2f (#725) into front-1px: front-1px's +41 / +10 on main's; CI re-measures (+4).
+  // 230,671 / 44,714 -> 230,951 / 44,771 on 2026-12-01, mobile-fix-1201 over main 3f5c9a2f+#727: the archive's one column and its panels' min-width 0, the consequence chain's list, the hero photo in colour. CI verify-quick measured 230,947 / 44,767, the plus 4.
   // -> 230,991 / 44,782 merging main c42f9c9a (#725 #727 #728) into news-i18n-wire: main's budget plus news-i18n-wire's own delta (+320 / +68); CI re-measures (+4).
   // -> 230,909 / 44,762: g9cd 1안 (the user's pick; 2안·3안 and the flag gone, desk two-column tally) over main c42f9c9a: CI verify-quick (0beda3ae) measured 230,905 / 44,758, the plus 4.
   // -> 231,229 / 44,830 merging main 446a5f95 (#726) into g9cd: #726's budget plus g9cd's own delta (+238 / +48); CI re-measures (+4).
   // gameplay-g9 (RULES_MARK 17·18·19: 9-a·9-e 3안 + #735 9-g + #740 10-b) over main 446a5f95: Windows build measured 234,145 / 45,279, the plus 4; CI re-measures.
   // -> 234,192 / 45,290: plus the landscape rule hiding 시작 열기 +N (Windows build measured 234,188 / 45,286), the plus 4; CI re-measures.
   // -> 234,430 / 45,338 merging main 42b38010 (#731 g9cd) into gameplay-g9: both sides' deltas over 2eb5a572 (#731 +238 / +48, this branch +3,201 / +508); CI re-measures (+4).
-  { pattern: /^index-.*\.css$/, maxBytes: 234_430, maxGzip: 45_338 },
+  // -> 231,509 / 44,887 merging main 42b38010 (#731) into mobile-fix-1201: main's budget plus mobile-fix's CI delta over 230,671 / 44,714 (+280 / +57); CI re-measures (+4).
+  // -> 234,710 / 45,395 merging main ec07e4ec (#733 mobile-fix-1201) into gameplay-g9: this branch's 234,430 / 45,338 plus #733's delta (+280 / +57); CI re-measures.
+  { pattern: /^index-.*\.css$/, maxBytes: 234_710, maxGzip: 45_395 },
   // The one font file (scripts/build-fonts.mjs), already compressed, so the raw
   // size is the transfer size. 270,000 bytes on 2026-09-27; it replaced 92
   // dynamic subsets, of which the intro alone pulled ~537KB.
@@ -1480,7 +1483,8 @@ const budgets = [
   // 87,100 -> 87,176 on 2026-11-17, N22 over main 705a809f: build:fonts for 땠 and the feedback line's syllables. Measured 87,172, the plus 4.
   // 87,100 -> 87,176 on 2026-11-17, 묶음 11-17 over main 705a809f: build:fonts (N22 글자 등). Measured 87,172, the plus 4.
   // 87,100 -> 87,176 on 2026-11-17, 묶음 11-17 over main 705a809f: build:fonts. Measured 87,172, the plus 4.
-  { pattern: /^pretendard-cp-rest-.*\.woff2$/, maxBytes: 87_176, compressed: true },
+  // 87,176 -> 87,268 on 2026-12-01, mobile-fix-1201: build:fonts for the paper's Japanese name (ガ, ゼ, ッ). CI measured 87,264, the plus 4.
+  { pattern: /^pretendard-cp-rest-.*\.woff2$/, maxBytes: 87_268, compressed: true },
   // The chunks below had no budget until 2026-09-28: the list named six files
   // and the build emits eleven, so a new 400KB lazy screen would have passed a
   // check described as a ratchet on every chunk. Measured that day, plus 5%.
@@ -2273,7 +2277,8 @@ const budgets = [
   // + the first review's 8 (11-30's 21 articles, 12-01): en +82 / ja +51 source bytes more, raised by that much; CI re-measures (+4).
   // -> 21,025 / 9,173 and 22,633 / 10,709: measured 21,021 / 9,169 and 22,629 / 10,705 on main 446a5f95 (the same file names, so the same bytes, as #726's CI build: DUsFSOEW, C4Ez6-8I), the plus 4.
   { pattern: /^locale-en-news-.*\.js$/, maxBytes: 21_025, maxGzip: 9_173 },
-  { pattern: /^locale-ja-news-.*\.js$/, maxBytes: 22_633, maxGzip: 10_709 },
+  // 22,633 / 10,709 -> 22,654 / 10,720 on 2026-12-01, mobile-fix-1201: the paper's Japanese name タイドマーク・ガゼット for 夕刊元帳. CI verify-quick measured 22,650 / 10,716, the plus 4.
+  { pattern: /^locale-ja-news-.*\.js$/, maxBytes: 22_654, maxGzip: 10_720 },
   // 27,401 / 11,544 -> 27,606 / 11,661 return-flow-1130 over #723: frontPageForCase (재방문 Q3), this branch's measured +205 / +117 on #723's; CI re-measures.
   // 11,661 -> 11,668 gzip: CI verify-quick measured 11,664, the plus 4.
   { pattern: /^newsIndex-.*\.js$/, maxBytes: 27_606, maxGzip: 11_668 },
@@ -3212,6 +3217,7 @@ const FIRST_PAINT_IMAGE = "triggerlab-key-visual-960.webp";
 // -> 393,553 / 462,719 / 471,504: CI verify-quick (7eb9249c) measured 393,498 / 462,662 / 471,453, plus the landscape start-heat rule and class (Windows +51 / +53 / +47), the plus 4; CI re-measures.
 // -> 393,622 / 462,792 / 471,566 merging main 2eb5a572 (#738 bundle-1201) into gameplay-g9: this branch's budget plus #738's delta over 446a5f95 (+69 / +73 / +62); CI re-measures (+4).
 // -> 393,667 / 463,097 / 471,924 merging main 42b38010 (#731 g9cd) into gameplay-g9: both sides' deltas over 2eb5a572 (#731 +45 / +305 / +358, this branch +526 / +914 / +940); CI re-measures (+4).
+// -> unchanged merging main ec07e4ec (#733 mobile-fix-1201, #744) into gameplay-g9: Windows build measured 392,240 / 461,564 / 470,395 after build:critical, inside the budget; CI re-measures.
 const FIRST_PAINT_BUDGETS = { ko: 393_667, en: 463_097, ja: 471_924 };
 const LOCALE_FIRST_PAINT = {
   en: [/^locale-overlay-.*\.js$/, /^locale-en-index-.*\.js$/],

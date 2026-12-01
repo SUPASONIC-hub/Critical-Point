@@ -58,7 +58,8 @@ const MAX_FONT_BYTES = 132_240;
 // 82,688 -> 86,328 on 2026-11-13, 다국적 인물 (cast-global): the new names' syllables (뤼, 옌, 응, 즈 ...). Measured 86,324 plus 4.
 // 86,328 -> 87,100 on 2026-11-13, 다국적 인물 over main e43f7bf6: the new names' syllables plus 번외 4~7's. Measured 87,096 plus 4.
 // 87,100 -> 87,176 on 2026-11-17, N22 over main 705a809f: 땠 and the feedback line's syllables. Measured 87,172 plus 4.
-const MAX_REST_FONT_BYTES = 87_176;
+// 87,176 -> 87,268 on 2026-12-01, mobile-fix-1201: the paper's Japanese name (ガ, ゼ, ッ of タイドマーク・ガゼット) and the cast notice's syllables gone. Measured 87,264 plus 4.
+const MAX_REST_FONT_BYTES = 87_268;
 
 /**
  * Characters the source writes that Pretendard has no glyph for. `drawn` ones
