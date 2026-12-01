@@ -21,7 +21,6 @@ import { Prose, ProseCaptions, ProseItems } from "../components/Prose.jsx";
 import { ScenePlate } from "../components/ScenePlate.jsx";
 import { paintAftermath } from "../components/plate/fx.jsx";
 import { getSoundKind } from "../plateStory.js";
-import { getCarriedMark, readPlateOption } from "../scenePlate.js";
 import { SpeakerPortrait } from "../components/SpeakerPortrait.jsx";
 import { useShortcutHints } from "../state/accessibilitySettings.js";
 import { ReadingClockAsk, readingClockStart } from "./ReadingClockAsk.jsx";
@@ -282,8 +281,8 @@ export function SceneBriefing({
   const penalties = mutations.filter(isPenaltyMutation);
   const carried = mutations.filter((mutation) => !isPenaltyMutation(mutation));
   const broken = penalties.length > 0;
-  // 10-d: what the last table left in this room's picture ("bust", "big" or null), under ?plate=g10dN.
-  const aftermath = getCarriedMark(readPlateOption(), reaction?.mark);
+  // 10-d: what the last table left in this room's picture: "bust", "big" or null (tableAfterword.js getTableMark).
+  const aftermath = reaction?.mark ?? null;
   const picked = pickSfx(nodeId, broken);
   // 10-d: after a BUST the panel's one sound is the papers', lettered beside them.
   const sfx = aftermath === "bust" ? { ...picked, label: briefingCopy.afterBust } : picked;

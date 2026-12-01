@@ -376,8 +376,7 @@ const fileBudgets = {
   // -> 3285 lines / 62977 bytes on 2026-11-27: the held 확정 takes no pan (touch-action: none), so a drifting finger no longer cancels the hold (Galaxy A32). Measured.
   // -> 3286 lines / 62997 bytes on 2026-11-30 (pc-ui-1130): one 20px gap above the reveal's 다음 판, whatever box ends the sheet. Measured.
   // -> 3291 / 63067 on 2026-11-30 (pc-ux-1130 over #719): the laptop height rule's second query (861px with a mouse). Measured 3287 / 63063 +4.
-  // -> 3327 / 63822 on 2026-12-01 (g10d, design draft): 10-d 2안·3안의 판정 위 한 컷. Measured 3323 / 63818 +4.
-  "play.css": { lines: 3327, bytes: 63822 },
+  "play.css": { lines: 3291, bytes: 63067 },
   // plate.css arrived on 2026-09-22: the drawn room's palette, its two layers
   // of effects (flash, rays, steam, lightning; snow, stage light, LEDs, bokeh,
   // the price board, the near-plane sway, the mood grade, the light leak).

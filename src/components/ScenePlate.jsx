@@ -53,10 +53,8 @@ function ScenePlateDrawing({ node, nodeId, variant = "panel", sound = "", soundK
   const heat = plate.accent === "heat";
   const [room, cast] = collectCast(() => draw(random, accent, `url(#${id}-halo)`));
   // 10-d: the last table's prop, on the floor where no one stands; a BUST's sound comes from it.
-  // The cut over the verdict has no caption to keep clear of.
   const prop = aftermath ? placeAftermath(cast.figures) : null;
-  const caption = variant === "cut" ? {} : { place: node.place, clock: node.clock };
-  const spot = sound ? placePlateSound({ kind: soundKind, label: sound, motif: plate.motif, ...cast, ...caption, from: aftermath === "bust" ? prop.box : null }) : null;
+  const spot = sound ? placePlateSound({ kind: soundKind, label: sound, motif: plate.motif, ...cast, place: node.place, clock: node.clock, from: aftermath === "bust" ? prop.box : null }) : null;
   const className = [
     "gx-plate",
     `gx-plate-${variant}`,
