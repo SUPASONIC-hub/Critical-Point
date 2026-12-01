@@ -61,7 +61,6 @@ const actTallyCopy = {
       reframes: "판 다시 짜기 약 {count}번 더",
     },
   },
-  more: "자세히",
   // The makers' line under the three rows.
   note: "막이 바뀌는 자리에서 우리가 지금까지를 한 장에 묶었습니다. 점수와 결말은 아직 정해지지 않았습니다.",
   shareLine: "「임계점: CRITICAL POINT」 시즌을 {end}까지 왔습니다. 판단 유형은 '{habit}', 가까운 결말은 '{ending}'.",

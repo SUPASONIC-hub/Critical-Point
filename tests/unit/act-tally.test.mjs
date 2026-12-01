@@ -253,6 +253,5 @@ test("9-c·9-d words are there in every language", () => {
   for (const words of [actTallyCopy, enScreens.actTally, jaScreens.actTally]) {
     assert.deepEqual(Object.keys(words.collapse), ["title", "short", "under", "over", "shut", "covers"]);
     assert.deepEqual(Object.keys(words.pace.items), Object.keys(actTallyCopy.pace.items));
-    assert.ok(words.more);
   }
 });

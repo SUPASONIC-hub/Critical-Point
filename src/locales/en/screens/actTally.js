@@ -40,7 +40,6 @@ export default {
       reframes: "about {count} more reframes",
     },
   },
-  more: "Details",
   note: "At the turn of the act, we put your season so far on one card. Your score and ending are not decided yet.",
   shareLine: "Mid-season in Critical Point ({end}). My judging type: '{habit}'. Nearest ending: '{ending}'.",
   buttons: {

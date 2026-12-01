@@ -143,9 +143,9 @@ export function describePaceItems(pace) {
 }
 
 /**
- * The line as the card prints it: `kind` "collapse" or "pace", a title, the
- * short part (the 3안's folded summary) and the sentence; `meter` is the
- * collapse line's share (0..1+) for the 2안 band. Null when neither reads.
+ * The line as the card prints it: `kind` "collapse" or "pace", `level` (the
+ * collapse line's "near" or "over"), a title, the short part in bold and the
+ * sentence under it. Null when neither reads.
  */
 export function buildStandingLine(caseId, season = {}, nearest = null, input = {}) {
   if (!STANDING_LINE_CASES.includes(caseId)) return null;
@@ -161,7 +161,6 @@ export function buildStandingLine(caseId, season = {}, nearest = null, input = {
       title: copy.collapse.title,
       short: fill(copy.collapse.short, { perCase: collapse.perCase.toFixed(1), gate: collapse.gate, harmLabel: easyResourceLabels.humanCost }),
       sentence: fill(words, { left: collapse.left, allow: collapse.allow === null ? "" : Math.max(0, collapse.allow).toFixed(1) }) + covers,
-      meter: collapse.share,
     };
   }
   const closed = readClosedCases(caseResults).length;
@@ -173,7 +172,6 @@ export function buildStandingLine(caseId, season = {}, nearest = null, input = {
     title: copy.pace.title,
     short: pace.label,
     sentence: fill(copy.pace.lead, { left: pace.left, items: describePaceItems(pace) }),
-    meter: closed / SEASON_CASES,
   };
 }
 

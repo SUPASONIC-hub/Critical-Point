@@ -40,7 +40,6 @@ export default {
       reframes: "卓の組み替えをあと約{count}回",
     },
   },
-  more: "詳しく",
   note: "幕が変わるところで、私たちがここまでを一枚にまとめました。スコアと結末はまだ決まっていません。",
   shareLine: "『臨界点: CRITICAL POINT』のシーズンを{end}まで進めました。判断タイプは'{habit}'、近い結末は'{ending}'。",
   buttons: {
