@@ -1037,3 +1037,17 @@
 .gx-tally-line-over dd b {
   color: var(--c-gx-heat);
 }
+
+/* 9-c·9-d (12-01): with the fourth row the tally pushed 계속 under a 1280x800
+   desk's fold (main kept it on screen). On a desk the tallied card is wider and
+   its rows sit two by two, so 계속 is on the first screen again. */
+@media (min-width: 900px) {
+  .gx-act-tallied .gx-act-page {
+    width: min(680px, 100%);
+  }
+
+  .gx-act-tallied .gx-tally dl {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    column-gap: 16px;
+  }
+}
