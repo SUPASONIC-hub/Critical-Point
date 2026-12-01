@@ -457,7 +457,8 @@ const fileBudgets = {
   // 854 / 16681 -> 922 / 17736 on 2026-11-13, n1-act-card, measured: N1's 중간 결산 on the act card (ActTally.jsx) -- its rows, the share buttons and the tallied card's layout.
   // 922 / 17736 -> 925 / 17772 on 2026-11-16, ui-quickwins, measured: hairline panels and the callouts' amber bar for the white ring, the drop shadows and the amber fill.
   // 925 / 17772 -> 938 / 17852 on 2026-11-30, pc-ux-1130, measured 934 / 17848 +4: a page with an ask (case08, case44) undocks its footer on a desk.
-  "briefing.css": { lines: 938, bytes: 17852 },
+  // 938 / 17852 -> 1026 / 19484 on 2026-12-01, g9cd, measured 1022 / 19480 +4: 9-c·9-d's line on the act card's tally in all three designs (row, band with a meter, folded row) while the user picks; cut back to the picked one before the merge.
+  "briefing.css": { lines: 1026, bytes: 19484 },
   // 270 / 5754 -> 330 / 7100 on 2026-10-06, measured 328 / 7068: the
   // developer's overlay came here from the foot of play.css.
   // 330 / 7100 -> 324 / 6702 on 2026-10-13: comments no longer counted
