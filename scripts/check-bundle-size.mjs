@@ -2186,6 +2186,8 @@ const budgets = [
   // 4,594 / 2,081 -> 4,600 / 2,081 묶음 11-17 over main 705a809f. Measured 4596 / - (over budget only) in the e2e build, the plus 4.
   // 4,600 / 2,081 -> 4,600 / 2,088 on 2026-11-23: this chunk's size moves with the day's notes (hashed imports). Largest of 26 note days, plus Linux's 4 and the plus 4.
   { pattern: /^SideCaseScreen-.*\.js$/, maxBytes: 4_600, maxGzip: 2_088 },
+  // #729 (12-01): src/copy/sideCase.js, a chunk of its own now the reporta chunk of its own now the report's door (StoryLinkPanel.jsx) reads it beside the side screen. Measured 5,378 / 2,622 in the local e2e build, the plus 4; provisional until CI verify-quick re-measures.
+  { pattern: /^sideCase-.*\.js$/, maxBytes: 5_382, maxGzip: 2_626 },
   // 2,114 / 1,169 -> 2,114 / 1,177 on 2026-11-23: this chunk's size moves with the day's notes (hashed imports). Largest of 26 note days, plus Linux's 4 and the plus 4.
   // 2,114 / 1,177 -> 2,478 / 1,230 on 2026-11-30 (return-flow-1130 over PR B pc-ui-1130b: 재방문 동선; Windows e2e build). Measured 2474 / 1226 (over budget only) in the e2e build, the plus 4.
   { pattern: /^SinceLastCard-.*\.js$/, maxBytes: 2_478, maxGzip: 1_230 },
@@ -2430,7 +2432,8 @@ const budgets = [
   // date-fix-1201 (사건 08 「부임 첫 달」·사건 12 「추석을 앞두고」, 2026-12-01): Windows e2e build measured 218,414, the plus 4; CI re-measures.
   // -> 218,901 / 72,922 merging main e4077465 (#728 date-fix-1201) into return-flow-1130: #725's budget plus #728's delta (+9 / +4); CI re-measures (+4).
   // -> 218,926 / 72,927: CI verify-quick (ab5de905, review fixes: the return counted once a tab, the reset clears its tally, stable return ids, the SR label) measured 218,922 / 72,923, the plus 4.
-  { pattern: /^locale-ja-index-.*\.js$/, maxBytes: 218_926, maxGzip: 72_927 },
+  // 218,926 / 72,927 -> 223,531 / 74,900 side-into-story #729 (사건 사이 이야기 11편을 본편 흐름으로) over main 93a047da: StoryLinkPanel·sideCase copy·links 문장 ko/en/ja; local e2e build measured + 4, provisional until CI verify-quick re-measures. Measured 223527 / 74896 (over budget only) in the e2e build, the plus 4.
+  { pattern: /^locale-ja-index-.*\.js$/, maxBytes: 223_531, maxGzip: 74_900 },
   // index 91,605 / 33,973 -> 93,179 / 34,900 and overlay 2,894 / 1,183 -> 6,589 / 2,026 on 2026-10-26, en-speakers
   // (사건 11~최종 화자 63명의 영어 이름과 시범 범위 previewThrough: 범위 밖 사건은 영어 파일이 있어도 한국어로).
   // Both load on the English page only. Measured in the e2e build, the gzip plus 4.
@@ -2582,7 +2585,8 @@ const budgets = [
   // date-fix-1201 (사건 08 「부임 첫 달」·사건 12 「추석을 앞두고」, 2026-12-01): Windows e2e build measured 182,695 / 65,104, the plus 4; CI re-measures.
   // -> 183,089 / 65,253 merging main e4077465 (#728 date-fix-1201) into return-flow-1130: #725's budget plus #728's delta (+10 / +5); CI re-measures (+4).
   // -> 183,115 / 65,263: CI verify-quick (ab5de905, review fixes: the return counted once a tab, the reset clears its tally, stable return ids, the SR label) measured 183,111 / 65,259, the plus 4.
-  { pattern: /^locale-en-index-.*\.js$/, maxBytes: 183_115, maxGzip: 65_263 },
+  // 183,115 / 65,263 -> 187,186 / 67,083 side-into-story #729 (사건 사이 이야기 11편을 본편 흐름으로) over main 93a047da: StoryLinkPanel·sideCase copy·links 문장 ko/en/ja; local e2e build measured + 4, provisional until CI verify-quick re-measures. Measured 187182 / 67079 (over budget only) in the e2e build, the plus 4.
+  { pattern: /^locale-en-index-.*\.js$/, maxBytes: 187_186, maxGzip: 67_083 },
   // The board's blocked words and how far each is matched (src/boardBlockedTerms.js, 2026-11-03; the scopes and guards
   // 2026-11-04, board-auto-hide over main 2bd9a8ba; 시발점 passed 11-04): fetched only when 글 남기기 is pressed, so nothing at first paint carries them. Measured 3,093 / 1,717, the plus 4.
   // 128,593 / 46,483 -> 128,682 / 46,495 on 2026-10-30, E-11 번외 사건 틀 (draft) over main 430dda1e (#373 #374 #375 #376 #378): the side slot's, the finale line's and the side screen's words in English. Measured 128,678 / 46,491, the plus 4.
@@ -3142,7 +3146,8 @@ const FIRST_PAINT_IMAGE = "triggerlab-key-visual-960.webp";
 // -> 392,747 / 461,521 / 470,189: CI verify-quick (ab5de905, review fixes: the return counted once a tab, the reset clears its tally, stable return ids, the SR label) measured 392,743 / 461,517 / 470,185, the plus 4.
 // -> 392,770 / 461,546 / 470,232: front-1px over main 3f5c9a2f: CI verify-quick (0be30d0b) measured 392,766 / 461,542 / 470,228 (오늘의 1면's phone rule in the critical CSS), the plus 4.
 // -> 392,781 / 461,606 / 470,289: away-msgs-1130 (#718, the return block reads the lines written for returns): CI verify-quick (73dcd5ed) measured +11 / +60 / +57 over #725's CI measure, on #727's measure, the plus 4; CI re-measures.
-const FIRST_PAINT_BUDGETS = { ko: 392_781, en: 461_606, ja: 470_289 };
+// -> 392,781 / 462,964 / 471,805 side-into-story #729 (사건 사이 이야기 11편을 본편 흐름으로) over main 93a047da: StoryLinkPanel·sideCase copy·links 문장 ko/en/ja; local e2e build measured + 4, provisional until CI verify-quick re-measures. Measured first paint, the plus 4.
+const FIRST_PAINT_BUDGETS = { ko: 392_781, en: 462_964, ja: 471_805 };
 const LOCALE_FIRST_PAINT = {
   en: [/^locale-overlay-.*\.js$/, /^locale-en-index-.*\.js$/],
   ja: [/^locale-overlay-.*\.js$/, /^locale-ja-index-.*\.js$/],
@@ -3370,7 +3375,8 @@ function checkBudget(file, budget) {
 // pc-ui-1130b: measured 12,974 / 4,616 (the precache list names the new sheet's hash), the plus 4.
 // -> 13,120 / 4,674 on 2026-11-30 (return-flow-1130 over PR B 8f1b504a: Windows e2e build; CI re-measures), the plus 4.
 // gzip -> 4,680: front-1px over main 3f5c9a2f: CI verify-quick (0be30d0b) measured 4,676, the plus 4.
-const WORKER_BUDGET = { maxBytes: 13_120, maxGzip: 4_680 };
+// -> 13,151 / 4,680 side-into-story #729 (사건 사이 이야기 11편을 본편 흐름으로) over main 93a047da: StoryLinkPanel·sideCase copy·links 문장 ko/en/ja; local e2e build measured + 4, provisional until CI verify-quick re-measures, the plus 4.
+const WORKER_BUDGET = { maxBytes: 13_151, maxGzip: 4_680 };
 try {
   const worker = readFileSync(path.join(distDir, "sw.js"));
   const gzipBytes = gzipSync(worker).length;
