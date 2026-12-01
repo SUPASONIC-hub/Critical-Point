@@ -14,7 +14,7 @@ import { takeVisit } from "../state/sinceLastVisit.js";
 let card = null;
 let closed = false;
 
-export function SinceLastSlot({ view }) {
+export function SinceLastSlot({ view, merged = false }) {
   const [visit] = useState(() => takeVisit({ sides: SIDE_CASES.map((sideCase) => sideCase.id) }));
   const [loaded, setLoaded] = useState(card);
   const [shut, setShut] = useState(closed);
@@ -39,6 +39,7 @@ export function SinceLastSlot({ view }) {
     <loaded.SinceLastCard
       visit={visit}
       view={view}
+      merged={merged}
       onClose={() => {
         closed = true;
         setShut(true);

@@ -76,3 +76,12 @@ test("two lists merge once by id, read when either read it, newest first within 
   assert.deepEqual(merged.map((entry) => [entry.line, entry.read]), [["줄 3", true], ["줄 2", false], ["줄 1", true]]);
   assert.deepEqual(inbox.mergeInbox(null, { list: "x" }), []);
 });
+
+test("a return's message keeps the id it brings, so two devices' lists merge it once", () => {
+  const phone = inbox.addMessage([], { ...message(1), id: "return-case01-0", receivedAt: 5_000 });
+  const pc = inbox.addMessage([], { ...message(1), id: "return-case01-0", receivedAt: 9_000 });
+  assert.equal(phone[0].id, "return-case01-0");
+  assert.equal(inbox.mergeInbox({ v: 1, list: phone }, { v: 1, list: pc }).length, 1);
+  // Without one, or with an empty one, the id is made from when it came.
+  assert.equal(inbox.addMessage([], { ...message(1), id: "" })[0].id, "1001-case01-messenger-1");
+});
