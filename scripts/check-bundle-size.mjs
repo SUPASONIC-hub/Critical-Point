@@ -2256,8 +2256,9 @@ const budgets = [
   // news-i18n-fix-1201 (번역 검토, 나머지 60편 중 13편): the words grew en +23 / ja +87 source bytes; raw and gzip
   // both raised by that much (gzip grows less), CI re-measures. None of the 13 is the 1면 on 12-01~12-04.
   // + the first review's 8 (11-30's 21 articles, 12-01): en +82 / ja +51 source bytes more, raised by that much; CI re-measures (+4).
-  { pattern: /^locale-en-news-.*\.js$/, maxBytes: 21_043, maxGzip: 9_242 },
-  { pattern: /^locale-ja-news-.*\.js$/, maxBytes: 22_633, maxGzip: 10_783 },
+  // -> 21,025 / 9,173 and 22,633 / 10,709: measured 21,021 / 9,169 and 22,629 / 10,705 on main 446a5f95 (the same file names, so the same bytes, as #726's CI build: DUsFSOEW, C4Ez6-8I), the plus 4.
+  { pattern: /^locale-en-news-.*\.js$/, maxBytes: 21_025, maxGzip: 9_173 },
+  { pattern: /^locale-ja-news-.*\.js$/, maxBytes: 22_633, maxGzip: 10_709 },
   // 27,401 / 11,544 -> 27,606 / 11,661 return-flow-1130 over #723: frontPageForCase (재방문 Q3), this branch's measured +205 / +117 on #723's; CI re-measures.
   // 11,661 -> 11,668 gzip: CI verify-quick measured 11,664, the plus 4.
   { pattern: /^newsIndex-.*\.js$/, maxBytes: 27_606, maxGzip: 11_668 },
