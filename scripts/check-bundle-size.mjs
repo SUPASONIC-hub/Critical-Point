@@ -427,7 +427,8 @@ const budgets = [
   // pc-ux-1130 (2026-11-30, Windows build:e2e, measured +4): the hand's key line (I·S·Shift+P·held Enter), the draft's settle, modalBackground.js under the reveal, the draft and the confirm, en/ja words for both.
   // g9f-hud (9-f 3안 다음 문턱) over main e447ec5c: main's budget plus g9f's own measured delta (RelicDraft +420 / +162, index.css +1,045 / +211, locale ja +419 / +161, en +398 / +152), provisional until CI verify-quick re-measures (+4).
   // 43,695 / 17,977 -> 44,115 / 18,139 merging main 327472b2 (#724 g9f-hud) into return-flow-1130: both sides' deltas over a86d5bae (return-flow +6 / +6, g9f +420 / +162); CI re-measures (+4).
-  { pattern: /^RelicDraft-.*\.js$/, maxBytes: 44_115, maxGzip: 18_139 },
+  // 44,115 / 18,139 -> 44,125 / 18,151 g10a (10-a 사건 사이 이야기 잇기) over side-into-story a8bf81ea: echo 33줄 × ko/en/ja, SIDE_GIVERS·storyJustClosedBefore, 결말 그림 SideEndingPlate; local e2e build measured + 4, provisional until CI verify-quick re-measures. Measured 44121 / 18147 (over budget only) in the e2e build, the plus 4.
+  { pattern: /^RelicDraft-.*\.js$/, maxBytes: 44_125, maxGzip: 18_151 },
   // The season's store as the app build reads it (src/runtime/gameData.app.js
   // and virtual:season, scripts/vite-season-data.mjs), split out of the
   // runtime's chunk by Rolldown on 2026-10-24 (see GameRuntime above). It is
@@ -2186,9 +2187,11 @@ const budgets = [
   // 4,594 / 2,081 -> 4,600 / 2,081 N32 친구 기록 넘기기 over main 705a809f. Measured 4596 / - (over budget only) in the e2e build, the plus 4.
   // 4,594 / 2,081 -> 4,600 / 2,081 묶음 11-17 over main 705a809f. Measured 4596 / - (over budget only) in the e2e build, the plus 4.
   // 4,600 / 2,081 -> 4,600 / 2,088 on 2026-11-23: this chunk's size moves with the day's notes (hashed imports). Largest of 26 note days, plus Linux's 4 and the plus 4.
-  { pattern: /^SideCaseScreen-.*\.js$/, maxBytes: 4_600, maxGzip: 2_088 },
+  // 4,600 / 2,088 -> 4,958 / 2,088 g10a (10-a 사건 사이 이야기 잇기) over side-into-story a8bf81ea: echo 33줄 × ko/en/ja, SIDE_GIVERS·storyJustClosedBefore, 결말 그림 SideEndingPlate; local e2e build measured + 4, provisional until CI verify-quick re-measures. Measured 4954 / - (over budget only) in the e2e build, the plus 4.
+  { pattern: /^SideCaseScreen-.*\.js$/, maxBytes: 4_958, maxGzip: 2_088 },
   // #729 (12-01): src/copy/sideCase.js, a chunk of its own now the report's door (StoryLinkPanel.jsx) reads it beside the side screen. Measured 5,378 / 2,622 in the local e2e build, the plus 4; provisional until CI verify-quick re-measures.
-  { pattern: /^sideCase-.*\.js$/, maxBytes: 5_382, maxGzip: 2_626 },
+  // 5,382 / 2,626 -> 9,189 / 4,109 g10a (10-a 사건 사이 이야기 잇기) over side-into-story a8bf81ea: echo 33줄 × ko/en/ja, SIDE_GIVERS·storyJustClosedBefore, 결말 그림 SideEndingPlate; local e2e build measured + 4, provisional until CI verify-quick re-measures. Measured 9185 / 4105 (over budget only) in the e2e build, the plus 4.
+  { pattern: /^sideCase-.*\.js$/, maxBytes: 9_189, maxGzip: 4_109 },
   // 2,114 / 1,169 -> 2,114 / 1,177 on 2026-11-23: this chunk's size moves with the day's notes (hashed imports). Largest of 26 note days, plus Linux's 4 and the plus 4.
   // 2,114 / 1,177 -> 2,478 / 1,230 on 2026-11-30 (return-flow-1130 over PR B pc-ui-1130b: 재방문 동선; Windows e2e build). Measured 2474 / 1226 (over budget only) in the e2e build, the plus 4.
   { pattern: /^SinceLastCard-.*\.js$/, maxBytes: 2_478, maxGzip: 1_230 },
@@ -2434,7 +2437,8 @@ const budgets = [
   // -> 218,901 / 72,922 merging main e4077465 (#728 date-fix-1201) into return-flow-1130: #725's budget plus #728's delta (+9 / +4); CI re-measures (+4).
   // -> 218,926 / 72,927: CI verify-quick (ab5de905, review fixes: the return counted once a tab, the reset clears its tally, stable return ids, the SR label) measured 218,922 / 72,923, the plus 4.
   // 218,926 / 72,927 -> 223,531 / 74,900 side-into-story #729 (사건 사이 이야기 11편을 본편 흐름으로) over main 93a047da: StoryLinkPanel·sideCase copy·links 문장 ko/en/ja; local e2e build measured + 4, provisional until CI verify-quick re-measures. Measured 223527 / 74896 (over budget only) in the e2e build, the plus 4.
-  { pattern: /^locale-ja-index-.*\.js$/, maxBytes: 223_531, maxGzip: 74_900 },
+  // 223,531 / 74,900 -> 227,824 / 76,500 g10a (10-a 사건 사이 이야기 잇기) over side-into-story a8bf81ea: echo 33줄 × ko/en/ja, SIDE_GIVERS·storyJustClosedBefore, 결말 그림 SideEndingPlate; local e2e build measured + 4, provisional until CI verify-quick re-measures. Measured 227820 / 76496 (over budget only) in the e2e build, the plus 4.
+  { pattern: /^locale-ja-index-.*\.js$/, maxBytes: 227_824, maxGzip: 76_500 },
   // index 91,605 / 33,973 -> 93,179 / 34,900 and overlay 2,894 / 1,183 -> 6,589 / 2,026 on 2026-10-26, en-speakers
   // (사건 11~최종 화자 63명의 영어 이름과 시범 범위 previewThrough: 범위 밖 사건은 영어 파일이 있어도 한국어로).
   // Both load on the English page only. Measured in the e2e build, the gzip plus 4.
@@ -2587,7 +2591,8 @@ const budgets = [
   // -> 183,089 / 65,253 merging main e4077465 (#728 date-fix-1201) into return-flow-1130: #725's budget plus #728's delta (+10 / +5); CI re-measures (+4).
   // -> 183,115 / 65,263: CI verify-quick (ab5de905, review fixes: the return counted once a tab, the reset clears its tally, stable return ids, the SR label) measured 183,111 / 65,259, the plus 4.
   // 183,115 / 65,263 -> 187,186 / 67,083 side-into-story #729 (사건 사이 이야기 11편을 본편 흐름으로) over main 93a047da: StoryLinkPanel·sideCase copy·links 문장 ko/en/ja; local e2e build measured + 4, provisional until CI verify-quick re-measures. Measured 187182 / 67079 (over budget only) in the e2e build, the plus 4.
-  { pattern: /^locale-en-index-.*\.js$/, maxBytes: 187_186, maxGzip: 67_083 },
+  // 187,186 / 67,083 -> 190,777 / 68,394 g10a (10-a 사건 사이 이야기 잇기) over side-into-story a8bf81ea: echo 33줄 × ko/en/ja, SIDE_GIVERS·storyJustClosedBefore, 결말 그림 SideEndingPlate; local e2e build measured + 4, provisional until CI verify-quick re-measures. Measured 190773 / 68390 (over budget only) in the e2e build, the plus 4.
+  { pattern: /^locale-en-index-.*\.js$/, maxBytes: 190_777, maxGzip: 68_394 },
   // The board's blocked words and how far each is matched (src/boardBlockedTerms.js, 2026-11-03; the scopes and guards
   // 2026-11-04, board-auto-hide over main 2bd9a8ba; 시발점 passed 11-04): fetched only when 글 남기기 is pressed, so nothing at first paint carries them. Measured 3,093 / 1,717, the plus 4.
   // 128,593 / 46,483 -> 128,682 / 46,495 on 2026-10-30, E-11 번외 사건 틀 (draft) over main 430dda1e (#373 #374 #375 #376 #378): the side slot's, the finale line's and the side screen's words in English. Measured 128,678 / 46,491, the plus 4.
@@ -3148,7 +3153,8 @@ const FIRST_PAINT_IMAGE = "triggerlab-key-visual-960.webp";
 // -> 392,770 / 461,546 / 470,232: front-1px over main 3f5c9a2f: CI verify-quick (0be30d0b) measured 392,766 / 461,542 / 470,228 (오늘의 1면's phone rule in the critical CSS), the plus 4.
 // -> 392,781 / 461,606 / 470,289: away-msgs-1130 (#718, the return block reads the lines written for returns): CI verify-quick (73dcd5ed) measured +11 / +60 / +57 over #725's CI measure, on #727's measure, the plus 4; CI re-measures.
 // -> 392,781 / 462,964 / 471,805 side-into-story #729 (사건 사이 이야기 11편을 본편 흐름으로) over main 93a047da: StoryLinkPanel·sideCase copy·links 문장 ko/en/ja; local e2e build measured + 4, provisional until CI verify-quick re-measures. Measured first paint, the plus 4.
-const FIRST_PAINT_BUDGETS = { ko: 392_781, en: 462_964, ja: 471_805 };
+// -> 392,781 / 464,599 / 473,726 g10a (10-a 사건 사이 이야기 잇기) over side-into-story a8bf81ea: echo 33줄 × ko/en/ja, SIDE_GIVERS·storyJustClosedBefore, 결말 그림 SideEndingPlate; local e2e build measured + 4, provisional until CI verify-quick re-measures. Measured first paint, the plus 4.
+const FIRST_PAINT_BUDGETS = { ko: 392_781, en: 464_599, ja: 473_726 };
 const LOCALE_FIRST_PAINT = {
   en: [/^locale-overlay-.*\.js$/, /^locale-en-index-.*\.js$/],
   ja: [/^locale-overlay-.*\.js$/, /^locale-ja-index-.*\.js$/],
@@ -3377,7 +3383,8 @@ function checkBudget(file, budget) {
 // -> 13,120 / 4,674 on 2026-11-30 (return-flow-1130 over PR B 8f1b504a: Windows e2e build; CI re-measures), the plus 4.
 // gzip -> 4,680: front-1px over main 3f5c9a2f: CI verify-quick (0be30d0b) measured 4,676, the plus 4.
 // -> 13,151 / 4,680 side-into-story #729 (사건 사이 이야기 11편을 본편 흐름으로) over main 93a047da: StoryLinkPanel·sideCase copy·links 문장 ko/en/ja; local e2e build measured + 4, provisional until CI verify-quick re-measures, the plus 4.
-const WORKER_BUDGET = { maxBytes: 13_151, maxGzip: 4_680 };
+// -> 13,151 / 4,691 g10a (10-a 사건 사이 이야기 잇기) over side-into-story a8bf81ea: echo 33줄 × ko/en/ja, SIDE_GIVERS·storyJustClosedBefore, 결말 그림 SideEndingPlate; local e2e build measured + 4, provisional until CI verify-quick re-measures, the plus 4.
+const WORKER_BUDGET = { maxBytes: 13_151, maxGzip: 4_691 };
 try {
   const worker = readFileSync(path.join(distDir, "sw.js"));
   const gzipBytes = gzipSync(worker).length;
