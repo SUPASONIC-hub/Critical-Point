@@ -40,6 +40,7 @@ import reportLines from "./reportLines.js";
 import result from "./result.js";
 import resultCard from "./resultCard.js";
 import resultCardDraw from "./resultCardDraw.js";
+import returnHome from "./returnHome.js";
 import reveal from "./reveal.js";
 import runLines from "./runLines.js";
 import sceneRates from "./sceneRates.js";
@@ -53,4 +54,4 @@ import unlocks from "./unlocks.js";
 import weekRule from "./weekRule.js";
 import weekRules from "./weekRules.js";
 
-export default { actCard, actTally, audit, board, boardPost, briefing, cascade, cloudSave, cloudSaveBody, cloudSaveStatus, comfort, confirm, edge, edgeNotices, ending, epilogue, farCallbacks, habits, header, intro, introPanels, judgment, leaderboard, loading, logicReport, music, mutations, notices, observer, playReads, ranking, relics, reminder, report, reportLines, result, resultCard, resultCardDraw, reveal, runLines, sceneRates, seasonEnd, seasonLines, sideCase, sinceLast, table, tabTitles, unlocks, weekRule, weekRules };
+export default { actCard, actTally, audit, board, boardPost, briefing, cascade, cloudSave, cloudSaveBody, cloudSaveStatus, comfort, confirm, edge, edgeNotices, ending, epilogue, farCallbacks, habits, header, intro, introPanels, judgment, leaderboard, loading, logicReport, music, mutations, notices, observer, playReads, ranking, relics, reminder, report, reportLines, result, resultCard, resultCardDraw, returnHome, reveal, runLines, sceneRates, seasonEnd, seasonLines, sideCase, sinceLast, table, tabTitles, unlocks, weekRule, weekRules };
