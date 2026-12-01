@@ -861,7 +861,8 @@ const budgets = [
   // -> 234,085 / 85,642 merging main c42f9c9a (#725 #727 #728) into news-i18n-wire: main's budget plus news-i18n-wire's own delta (+307 / +99); CI re-measures (+4).
   // -> 233,788 / 85,553: away-msgs-1130 (#718, the return block reads the lines written for returns): CI verify-quick (73dcd5ed) measured 233,784 / 85,549, the plus 4.
   // -> 234,095 / 85,652 merging main 93a047da (#718) into news-i18n-wire: both sides' deltas over c42f9c9a (#718 +10 / +10, this branch +307 / +99); CI re-measures (+4).
-  { pattern: /^index-.*\.js$/, maxBytes: 234_095, maxGzip: 85_652 },
+  // -> 234,139 / 85,668: CI verify-quick (f5203cde over main 93a047da) measured 234,135 / 85,664, the plus 4.
+  { pattern: /^index-.*\.js$/, maxBytes: 234_139, maxGzip: 85_668 },
   // 첫 30분 자동 기록 (first-hour-1127, 2026-11-27): the record itself, fetched after the first paint only on a first-visit device (or one holding its record). Measured 4,001 / 1,917 in the e2e build, the plus 4.
   { pattern: /^firstHourLog-.*\.js$/, maxBytes: 4_005, maxGzip: 1_921 },
   // The 홈 화면에 추가 hint (components/InstallHint.jsx), fetched only on a
@@ -3164,7 +3165,8 @@ const FIRST_PAINT_IMAGE = "triggerlab-key-visual-960.webp";
 // -> 393,005 / 461,716 / 470,507 merging main c42f9c9a (#725 #727 #728) into news-i18n-wire: main's budget plus news-i18n-wire's own delta (ko +235, en +170, ja +275; growth accepted by the user 2026-12-01); CI re-measures (+4).
 // -> 392,781 / 461,606 / 470,289: away-msgs-1130 (#718, the return block reads the lines written for returns): CI verify-quick (73dcd5ed) measured +11 / +60 / +57 over #725's CI measure, on #727's measure, the plus 4; CI re-measures.
 // -> 393,016 / 461,776 / 470,564 merging main 93a047da (#718) into news-i18n-wire: both sides' deltas over c42f9c9a (#718 +11 / +60 / +57, this branch +235 / +170 / +275); CI re-measures (+4).
-const FIRST_PAINT_BUDGETS = { ko: 393_016, en: 461_776, ja: 470_564 };
+// -> ko 393,027 / en 461,805: CI verify-quick (f5203cde over main 93a047da) measured 393,023 / 461,801, the plus 4 (ja within).
+const FIRST_PAINT_BUDGETS = { ko: 393_027, en: 461_805, ja: 470_564 };
 const LOCALE_FIRST_PAINT = {
   en: [/^locale-overlay-.*\.js$/, /^locale-en-index-.*\.js$/],
   ja: [/^locale-overlay-.*\.js$/, /^locale-ja-index-.*\.js$/],
