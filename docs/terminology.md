@@ -86,7 +86,7 @@ what the copy actually says today.
 | 시작 열기 +N | Start Heat +N | 開始の熱 +N | 판 규칙 17 (9-a) [#722 병합 뒤 채움]. 첫 밀기 전 게이지 줄 |
 | 이 답이면 → {결말} 쪽 · 판에 따라 바뀔 수 있음 | This answer → toward {ending} · the table can change it | この答えなら → {ending}へ · 卓次第で変わりうる | 9-b [#PR 병합 뒤 채움]. 피날레 마지막 장면의 답 카드 한 줄, 표시만 |
 | 돌아온 자리 / 받은 톡 | Where you left off / Messages | 戻ってきた場所 / 届いたトーク | 다시 온 사람의 첫 화면 맨 위 묶음 #725. #709는 「톡」이라 부르지 않는다고 적었으나 #725 화면 말은 「받은 톡」 — 병합 때 한쪽으로 맞춤 |
-| 타이드마크 가제트 | The Tidemark Gazette | タイドマーク・ガゼット | 세계관 신문(옛 석간 원장 / The Evening Ledger / 夕刊元帳) [mobile-fix-1201 #PR 병합 뒤 채움] |
+| 타이드마크 가제트 | The Tidemark Gazette | タイドマーク・ガゼット | 세계관 신문(옛 석간 원장 / The Evening Ledger / 夕刊元帳) [#733 병합 뒤 채움] |
 | 사건 17-1 (앞 사건 번호 + -1) | Case 17-1 | 事件17-1 | 본편에 끼운 옛 번외 11편 [#729 병합 뒤 채움]. 저장 id `side01`…은 그대로 |
 
 ## People (prologue 01 to case 07)
