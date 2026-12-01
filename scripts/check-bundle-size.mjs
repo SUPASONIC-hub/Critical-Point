@@ -314,7 +314,8 @@ const budgets = [
   // 39,571 / 15,423 -> 40,191 / 15,644 gameplay-g6b (G44 G45 G47, MARK 13) over gameplay-g6a: measured 40,187 / 15,640 in the e2e build on Windows, the plus 4; CI re-measures.
   // -> gzip 15,661 gameplay-g7b (RULES_MARK 15: G48 G49, riskLogic.js reading MARK 15 from rulesSwitch.js, the quarter line in three languages) over gameplay-g7a: measured gzip 15,657 in the e2e build on Windows, the plus 4; CI re-measures.
   // -> gzip 15,670 gameplay-g8 (RULES_MARK 16: G52~G55) over main 9895395c: CI verify-quick measured 15,666, the plus 4.
-  { pattern: /^gameLogic-.*\.js$/, maxBytes: 40_191, maxGzip: 15_670 },
+  // 40,191 -> 40,198: g9cd (9-c·9-d act card line, all three designs while the user picks; re-cut after the pick): CI verify-quick (4a62cc4b) measured 40,194, the plus 4.
+  { pattern: /^gameLogic-.*\.js$/, maxBytes: 40_198, maxGzip: 15_670 },
   // Rolldown names this shared file after src/gauntlet/RelicDraft.jsx: the
   // modules the table and the runtime both import since #233, split out on
   // 2026-10-24 like gameLogic above.
@@ -1426,7 +1427,8 @@ const budgets = [
   // g9f-hud (9-f 3안 다음 문턱) over main a86d5bae: main's budget plus g9f's own Windows delta (index.css +1,246 / +250, locale ja +419 / +161, en +398 / +152); CI re-measures (+4).
   // 229,384 / 44,447 -> 230,630 / 44,697 merging main 327472b2 (#724 g9f-hud) into return-flow-1130: both sides' deltas over a86d5bae (return-flow +1,286 / +210, g9f +1,246 / +250); CI re-measures (+4).
   // 44,697 -> 44,704 gzip: CI verify-quick (b05858a6) measured 44,700, the plus 4.
-  { pattern: /^index-.*\.css$/, maxBytes: 230_630, maxGzip: 44_704 },
+  // 230,630 / 44,704 -> 232,010 / 44,916: g9cd (9-c·9-d act card line, all three designs while the user picks; re-cut after the pick): CI verify-quick (4a62cc4b) measured 232,006 / 44,912, the plus 4.
+  { pattern: /^index-.*\.css$/, maxBytes: 232_010, maxGzip: 44_916 },
   // The one font file (scripts/build-fonts.mjs), already compressed, so the raw
   // size is the transfer size. 270,000 bytes on 2026-09-27; it replaced 92
   // dynamic subsets, of which the intro alone pulled ~537KB.
@@ -2050,7 +2052,8 @@ const budgets = [
   // 5,173 / 2,553 -> 5,173 / 2,558 묶음 11-17 CI 수정 뒤 실측 +4 (ecc6b3a5). Measured - / 2554 (over budget only) in the e2e build, the plus 4.
   // 5,173 / 2,558 -> 5,173 / 2,562 on 2026-11-23: this chunk's size moves with the day's notes (hashed imports). Largest of 26 note days, plus Linux's 4 and the plus 4.
   // 5,173 / 2,562 -> 5,178 / 2,562 on 2026-11-30 (return-flow-1130 over PR B pc-ui-1130b: 재방문 동선; Windows e2e build). Measured 5174 / - (over budget only) in the e2e build, the plus 4.
-  { pattern: /^ActTally-.*\.js$/, maxBytes: 5_178, maxGzip: 2_562 },
+  // 5,178 / 2,562 -> 9,811 / 4,203: g9cd (9-c·9-d act card line, all three designs while the user picks; re-cut after the pick): CI verify-quick (4a62cc4b) measured 9,807 / 4,199, the plus 4 (the collapse line reads the standing and the 보상금 count).
+  { pattern: /^ActTally-.*\.js$/, maxBytes: 9_811, maxGzip: 4_203 },
   // The reading clock's one question (src/gauntlet/ReadingClockAsk.jsx,
   // READING_CLOCK_ASK in vite.config.js), 2026-10-22: 프롤로그 01-02 start held
   // and the first page the clock would open asks instead (A-11 = D-4).
@@ -2423,7 +2426,8 @@ const budgets = [
   // date-fix-1201 (사건 08 「부임 첫 달」·사건 12 「추석을 앞두고」, 2026-12-01): Windows e2e build measured 218,414, the plus 4; CI re-measures.
   // -> 218,901 / 72,922 merging main e4077465 (#728 date-fix-1201) into return-flow-1130: #725's budget plus #728's delta (+9 / +4); CI re-measures (+4).
   // -> 218,926 / 72,927: CI verify-quick (ab5de905, review fixes: the return counted once a tab, the reset clears its tally, stable return ids, the SR label) measured 218,922 / 72,923, the plus 4.
-  { pattern: /^locale-ja-index-.*\.js$/, maxBytes: 218_926, maxGzip: 72_927 },
+  // -> 219,863 / 73,263: g9cd (9-c·9-d act card line, all three designs while the user picks; re-cut after the pick): CI verify-quick (4a62cc4b) measured 219,859 / 73,259, the plus 4.
+  { pattern: /^locale-ja-index-.*\.js$/, maxBytes: 219_863, maxGzip: 73_263 },
   // index 91,605 / 33,973 -> 93,179 / 34,900 and overlay 2,894 / 1,183 -> 6,589 / 2,026 on 2026-10-26, en-speakers
   // (사건 11~최종 화자 63명의 영어 이름과 시범 범위 previewThrough: 범위 밖 사건은 영어 파일이 있어도 한국어로).
   // Both load on the English page only. Measured in the e2e build, the gzip plus 4.
@@ -2575,7 +2579,8 @@ const budgets = [
   // date-fix-1201 (사건 08 「부임 첫 달」·사건 12 「추석을 앞두고」, 2026-12-01): Windows e2e build measured 182,695 / 65,104, the plus 4; CI re-measures.
   // -> 183,089 / 65,253 merging main e4077465 (#728 date-fix-1201) into return-flow-1130: #725's budget plus #728's delta (+10 / +5); CI re-measures (+4).
   // -> 183,115 / 65,263: CI verify-quick (ab5de905, review fixes: the return counted once a tab, the reset clears its tally, stable return ids, the SR label) measured 183,111 / 65,259, the plus 4.
-  { pattern: /^locale-en-index-.*\.js$/, maxBytes: 183_115, maxGzip: 65_263 },
+  // -> 183,951 / 65,531: g9cd (9-c·9-d act card line, all three designs while the user picks; re-cut after the pick): CI verify-quick (4a62cc4b) measured 183,947 / 65,527, the plus 4.
+  { pattern: /^locale-en-index-.*\.js$/, maxBytes: 183_951, maxGzip: 65_531 },
   // The board's blocked words and how far each is matched (src/boardBlockedTerms.js, 2026-11-03; the scopes and guards
   // 2026-11-04, board-auto-hide over main 2bd9a8ba; 시발점 passed 11-04): fetched only when 글 남기기 is pressed, so nothing at first paint carries them. Measured 3,093 / 1,717, the plus 4.
   // 128,593 / 46,483 -> 128,682 / 46,495 on 2026-10-30, E-11 번외 사건 틀 (draft) over main 430dda1e (#373 #374 #375 #376 #378): the side slot's, the finale line's and the side screen's words in English. Measured 128,678 / 46,491, the plus 4.
@@ -3129,7 +3134,8 @@ const FIRST_PAINT_IMAGE = "triggerlab-key-visual-960.webp";
 // -> ko 392,598 / en 461,360 / ja 470,031: CI verify-quick (b05858a6, 7bdb78d5) measured 392,594 / 461,356 / 470,027, the plus 4.
 // -> en 461,365 / ja 470,035 merging main e4077465 (#728 date-fix-1201) into return-flow-1130: #725's budget plus #728's delta (en locale +5, ja +4 gzip); CI re-measures (+4).
 // -> 392,747 / 461,521 / 470,189: CI verify-quick (ab5de905, review fixes: the return counted once a tab, the reset clears its tally, stable return ids, the SR label) measured 392,743 / 461,517 / 470,185, the plus 4.
-const FIRST_PAINT_BUDGETS = { ko: 392_747, en: 461_521, ja: 470_189 };
+// -> 392,958 / 462,004 / 470,737: g9cd (9-c·9-d act card line, all three designs while the user picks; re-cut after the pick): CI verify-quick (4a62cc4b) measured 392,954 / 462,000 / 470,733, the plus 4.
+const FIRST_PAINT_BUDGETS = { ko: 392_958, en: 462_004, ja: 470_737 };
 const LOCALE_FIRST_PAINT = {
   en: [/^locale-overlay-.*\.js$/, /^locale-en-index-.*\.js$/],
   ja: [/^locale-overlay-.*\.js$/, /^locale-ja-index-.*\.js$/],
