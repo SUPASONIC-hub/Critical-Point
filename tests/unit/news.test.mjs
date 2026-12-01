@@ -96,7 +96,7 @@ test("every article page is Korean, says twice that it is made up, dates itself 
     for (const caseId of article.cases) {
       const side = SIDE_CASES.find((sideCase) => sideCase.id === caseId);
       // A side case has no case file page: named, never linked.
-      if (side) assert.ok(main.includes(`<li>${side.label} ${side.title} (번외 사건, 게임 안에서만 열립니다)</li>`) && !main.includes(`/cases/${caseId}.html`), `${article.slug}: ${caseId}`);
+      if (side) assert.ok(main.includes(`<li>${side.label} ${side.title} (사건 사이 이야기, 게임 안에서만 열립니다)</li>`) && !main.includes(`/cases/${caseId}.html`), `${article.slug}: ${caseId}`);
       else assert.ok(main.includes(`<a href="/cases/${caseId}.html">`), `${article.slug}: ${caseId}`);
     }
     // Fiction in the data too: a CreativeWork part of the game, never a NewsArticle.

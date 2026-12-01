@@ -10,7 +10,7 @@ const sinceLastCopy = {
   heading: "지난번 이후 · {days}일 만입니다",
   resume: "이어할 곳: {case}",
   rule: "이번 주 규칙: {title}",
-  sides: "새 번외 사건: {names}",
+  sides: "새로 이어진 이야기: {names}",
   posts: "게시판 새 글 {count}개",
   postsMany: "게시판 새 글 {count}개 이상",
   board: "게시판 보기",

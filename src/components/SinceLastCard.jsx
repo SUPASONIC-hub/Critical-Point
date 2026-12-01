@@ -1,9 +1,8 @@
 import { useEffect, useState } from "react";
 import { weekRuleAt } from "../gauntlet/weeklyRules.js";
 import { weeklyRuleNow } from "../state/weeklyClock.js";
-import { getSideSlot } from "../sideCases.js";
 import { fetchBoardPosts } from "../telemetry.js";
-import { countPostsSince, newSideCases, sinceLastLines } from "../sinceLastItems.js";
+import { countPostsSince, sinceLastLines } from "../sinceLastItems.js";
 import { fill } from "../locale.js";
 import words from "../copy/sinceLast.js";
 
@@ -14,8 +13,8 @@ const POST_LIMIT = 50;
  * 「지난번 이후」 (N24): a chunk of its own, fetched by SinceLastSlot.jsx only
  * on a return after three days or more. It borrows the resume card's look
  * (`.resume-panel`), so no style is added, and says only what is there: the
- * case a save is in, this week's rule, the side cases listed since the last
- * visit (on a device that has them open) and the board's posts since then.
+ * case a save is in, this week's rule and the board's posts since the last
+ * visit (12-01: the side cases are links of the story now, so no line names them).
  * With none of them it draws nothing. Its two buttons are words only: an
  * icon here would join the icon chunk every first paint downloads. The board is read the way the board
  * screen reads it; a board that cannot be reached just leaves its line out.
@@ -25,7 +24,7 @@ const POST_LIMIT = 50;
  * resume line and no close, the rest as lines of that block.
  */
 export function SinceLastCard({ visit, view, onClose, merged = false }) {
-  const { start, season, common } = view;
+  const { start, common } = view;
   const [posts, setPosts] = useState(null);
   useEffect(() => {
     let live = true;
@@ -37,11 +36,9 @@ export function SinceLastCard({ visit, view, onClose, merged = false }) {
     };
   }, [visit.since]);
 
-  const slot = getSideSlot({ newGamePlusUnlocked: start.newGamePlusUnlocked, caseResults: season.caseResults });
   const lines = sinceLastLines(words, {
     resume: start.hasResumableSave && !merged ? common.activeCaseMeta : null,
     rule: weekRuleAt(weeklyRuleNow()),
-    sides: newSideCases(slot, visit.sides),
     posts,
     postLimit: POST_LIMIT,
   });
