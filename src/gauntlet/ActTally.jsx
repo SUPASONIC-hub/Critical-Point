@@ -36,6 +36,7 @@ function StandingRow({ line }) {
       <dd data-testid={line.kind === "collapse" ? "act-tally-collapse" : "act-tally-pace"}>
         <b>{line.short}</b>
         <small>{line.sentence}</small>
+        {line.bust && <small data-testid="act-tally-bust">{line.bust}</small>}
       </dd>
     </div>
   );
@@ -74,7 +75,8 @@ export default function ActTally({ caseId, compact = false }) {
         </div>
         {line && <StandingRow line={line} />}
       </dl>
-      {!compact && <p className="gx-tally-note">{actTallyCopy.note}</p>}
+      {/* Q-D (12-02, the user's 1): with the collapse line the card is a line longer, so the makers' note gives way and 계속 stays on the first screen. */}
+      {!compact && line?.kind !== "collapse" && <p className="gx-tally-note">{actTallyCopy.note}</p>}
       {!compact && <ResultCardShare build={build} words={actTallyCopy.buttons} />}
     </section>
   );

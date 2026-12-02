@@ -28,7 +28,7 @@ export function wantsNextRules(scope = globalThis) {
   const env = scope.process?.env?.RULES_NEXT;
   if (env === "0") return false;
   if (env === "1") return true;
-  return rulesNextOn(scope);
+  return rulesNextOn();
 }
 
 /** What a rule set that names neither plays: this page's (or script's) choice, read once. */

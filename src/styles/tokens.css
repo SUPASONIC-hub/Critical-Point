@@ -88,10 +88,8 @@
   --c-ink: rgb(24 32 31);
   --c-ink-deep: rgb(16 23 22);
   --c-paper: rgb(255 255 255);
-  --c-paper-soft: rgb(248 250 247);
   --c-line: rgb(216 222 215);
   --c-ink-muted: rgb(82 96 91);
-  --c-line-soft: rgb(220 229 223);
   --c-acid: rgb(22 96 62);
   --c-acid-deep: rgb(14 74 46);
   --c-sky: rgb(20 82 160);
@@ -99,10 +97,8 @@
   /* Blue ink: 6.6:1 on the paper, 3:1 asked of a focus ring. */
   --c-focus-ring: rgb(20 82 160);
   --c-ink-raised: rgb(36 48 46);
-  --c-teal-deep: rgb(44 74 70);
   --c-green-deep: rgb(29 78 63);
   --c-mint-soft: rgb(223 244 234);
-  --c-paper-muted: rgb(238 241 237);
   --c-violet: rgb(108 101 173);
   --c-sage: rgb(117 167 121);
   --c-danger: rgb(167 67 50);
@@ -121,18 +117,15 @@
   --c-danger-81: rgb(150 30 24);
   --c-gray-68: rgb(88 84 76);
   --c-green-70: rgb(22 96 62);
-  --c-danger-14: rgb(45 30 28);
   --c-danger-73-2: rgb(150 44 34);
   --c-sky-77: rgb(70 56 150);
   --c-sky-86: rgb(70 56 150);
   --c-acid-72: rgb(22 96 62);
-  --c-ink-08: rgb(21 21 21);
   --c-sky-08-a94: rgb(247 242 230 / 0.96);
   --c-gray-61: rgb(88 84 76);
   /* The gauntlet table. Felt for the ground, heat for the wall, chip blue for
      what a card pays, acid for the one control that banks it. */
   --c-gx-felt: rgb(253 251 245);
-  --c-gx-felt-raised: rgb(247 242 230);
   --c-gx-felt-card: rgb(253 251 245);
   --c-gx-text-dim: rgb(88 84 76);
   --c-gx-heat: rgb(196 34 28);
@@ -147,7 +140,6 @@
   --c-gx-hand: rgb(0 104 124);
   --c-gx-hand-a45: rgb(0 104 124 / 0.4);
   --c-gx-fever: rgb(160 30 120);
-  --c-gx-fever-a40: rgb(160 30 120 / 0.35);
   --c-gx-relic: rgb(132 88 0);
   --c-gx-relic-a30: rgb(132 88 0 / 0.28);
   --c-gx-rare: rgb(100 60 170);

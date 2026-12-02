@@ -10,7 +10,7 @@ export default {
   characterProfiles: {
     "한서윤": {
       "appearance": "Hair tied back short, shirt sleeves folded up, a tablet that never sleeps with a credit report from 12 years ago still open.",
-      "thought": "I’m the one who signed the approval line back then. If this person doesn’t do it, it becomes my story.",
+      "thought": "Twelve years ago, I was the one who signed the approval line. If this person doesn’t do it, it becomes my story.",
       "gesture": "Han Seoyun doesn’t answer right away; she scrolls the fund-flow table on the screen down one row.",
       "voice": "She speaks like a practitioner holding her feelings down, leaving only what’s possible and the losses she can carry.",
       "line": "Let’s first see if it’s possible. Whether it sounds good comes after."
@@ -24,7 +24,7 @@ export default {
     },
     "도윤하": {
       "appearance": "An ID badge over a field jacket, a radio held for a long time, eyes where the branch sales board still hasn’t been erased.",
-      "thought": "I sold that loan. At the window, smiling, as one more sale on the board.",
+      "thought": "I sold that product. At the window, smiling, as one more sale on the board.",
       "gesture": "Do Yoonha presses his lips together for a moment. It’s the face of someone thinking of a person’s name, not a number.",
       "voice": "He first asks whose day the cost of a decision gets moved onto.",
       "line": "Then what do we tell the first person this decision hits? I know that person’s face."

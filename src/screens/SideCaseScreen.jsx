@@ -6,6 +6,7 @@ import { sideStartResources } from "../sideStart.js";
 import { loadGameRuntime } from "./IntroScreen.jsx";
 import sideCaseCopy from "../copy/sideCase.js";
 import { fill } from "../locale.js";
+import { noteLastPlay } from "../returnVisit.js";
 
 /**
  * A story between the season's cases (사건 17-1; E-11 side cases, 「번외
@@ -70,6 +71,23 @@ export function SideCaseScreen({ caseId, Music, onClose, onContinue = null, next
 
   // The season case's reading tally is put back as it was when this screen closes.
   useEffect(() => kit?.keepReadingTally(), [kit]);
+
+  // The season save is not written while a story plays, so the story keeps the
+  // last play itself (returnVisit.js `LAST_PLAY_KEY`, #725 리뷰 1): as it opens,
+  // at each step (`step` below) and when the page is hidden or goes away.
+  useEffect(() => {
+    noteLastPlay();
+    const onVisibility = () => {
+      if (document.visibilityState === "hidden") noteLastPlay();
+    };
+    const onPageHide = () => noteLastPlay();
+    document.addEventListener("visibilitychange", onVisibility);
+    globalThis.addEventListener("pagehide", onPageHide);
+    return () => {
+      document.removeEventListener("visibilitychange", onVisibility);
+      globalThis.removeEventListener("pagehide", onPageHide);
+    };
+  }, []);
 
   useEffect(() => {
     titleRef.current?.focus({ preventScroll: true });
@@ -148,6 +166,7 @@ export function SideCaseScreen({ caseId, Music, onClose, onContinue = null, next
   // Each step is written as it is taken, from the run as it last stood: a
   // touch and the verdict after it arrive before the screen has drawn again.
   function step(next) {
+    noteLastPlay();
     stateRef.current = next;
     setTaken(next);
   }

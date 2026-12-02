@@ -509,7 +509,7 @@ const GA_OPT_OUT = `<a href="https://tools.google.com/dlpage/gaoptout">https://t
 
 export const ANALYTICS_EFFECTIVE_DATE = { ko: "2026년 11월 12일", en: "November 12, 2026", ja: "2026年11月12日" };
 
-export const ANALYTICS_POLICY = {
+const ANALYTICS_POLICY = {
   ko: [
     [`${ANALYTICS_NOTICE.ko}\n`, ""],
     [
@@ -856,7 +856,7 @@ export function withShippedFonts(html, shipped) {
  * in turn.
  */
 const HERO_ART = { about: "triggerlab-key-visual", guide: "scene-case02", faq: "scene-case03", contact: "ending-oversight-room", "cases/index": "scene-case01", characters: "scene-case04", making: "scene-case05" };
-export function heroArt(kind) {
+function heroArt(kind) {
   if (HERO_ART[kind]) return HERO_ART[kind];
   const n = /^cases\/(?:case|prologue)(\d+)$/.exec(kind)?.[1];
   if (n) return `scene-case0${((Number(n) - 1) % 5) + 1}`;
@@ -905,7 +905,7 @@ export const gamePath = (language) => (language === "ko" ? "/" : `/${language}/`
  * (src/copy/intro.js and its two translations; tests/unit/site-pages.test.mjs
  * holds them to it).
  */
-export const SHARE_IMAGE = { width: 1200, height: 675 };
+const SHARE_IMAGE = { width: 1200, height: 675 };
 /** The share picture's address in `language`: `/og-ko.jpg`, `/og-en.jpg`, `/og-ja.jpg`. */
 export const shareImagePath = (language) => `/og-${language}.jpg`;
 export const SHARE_IMAGE_ALT = {

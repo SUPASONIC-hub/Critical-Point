@@ -3,6 +3,7 @@ import { createWindow, drawStep, getMultiplier, normalizeSchema } from "../src/g
 import { AUDIT_HEAT } from "../src/gauntlet/auditRisk.js";
 import { STAGED } from "../src/gauntlet/tableUnlocks.js";
 import { coldCashShare, pushIndexRates } from "./sim/round-nine.mjs";
+import { ACT_HEADER, actOf, actVaultGains, formatActRow, timeoutShare, TIMEOUT_FLAG } from "./sim/round-eleven.mjs";
 import { createSeasonBot, POPULATION } from "./sim/season-bot.mjs";
 
 /**
@@ -24,10 +25,13 @@ import { createSeasonBot, POPULATION } from "./sim/season-bot.mjs";
  * cleared it (closer than `stepMin` and no push was safe), and what the pot
  * multiplier was at the gauge it gave up.
  *
- * The window seed is rebuilt from the season and a count of its windows, the
- * way `playSeason` names it; a wall dealt from the rebuilt seed is checked
- * against the verdict's, and a window where they differ is counted and left out
- * (the last line says how many).
+ * The window's seed and the table it was dealt from (case rule, act twist and
+ * the rest laid over the run's board) are the ones `playSeason` hands `watch`
+ * (11-c: they used to be rebuilt from the season, a count of its windows and
+ * the run's bare board, and 27,711 windows of 240 seasons -- the act-twist and
+ * case-rule tables -- dealt another wall and were left out). The wall is still
+ * dealt again from them and checked against the verdict's; a window where they
+ * differ is counted and left out (the line after the cases says how many).
  */
 
 const SEASONS = Number(process.env.NEAR_MISS_SEASONS) || 240;
@@ -65,25 +69,26 @@ function addTally(into, from) {
 
 let mismatched = 0;
 
-function watchSeason(seasonIndex) {
+function watchSeason() {
   const byCase = new Map();
   const total = newTally();
+  // 11-c: the windows by act (round-eleven.mjs `actOf`).
+  const byAct = new Map();
   const tools = {
     caseNumber: 0,
     // The draft `playSeason` takes without tools, from the same stream.
     draft: (run) => pick(run.relicOffer),
   };
-  let windowIndex = 0;
-  const watch = ({ verdict, board }) => {
-    const seed = `season:${seasonIndex}:${windowIndex}`;
-    windowIndex += 1;
+  const watch = ({ verdict, table: board, seed }) => {
     if (createWindow({ schema: board, seed }).wall !== verdict.wall) {
       mismatched += 1;
       return;
     }
     const caseNumber = tools.caseNumber;
     if (!byCase.has(caseNumber)) byCase.set(caseNumber, newTally());
-    for (const tally of [total, byCase.get(caseNumber)]) {
+    const act = actOf(CASE_SEQUENCE[caseNumber - 1]);
+    if (!byAct.has(act)) byAct.set(act, newTally());
+    for (const tally of [total, byCase.get(caseNumber), byAct.get(act)]) {
       tally.windows += 1;
       if (verdict.outcome === "cash") {
         tally.cashes += 1;
@@ -106,7 +111,7 @@ function watchSeason(seasonIndex) {
       tally.forgone.push(getMultiplier(Math.max(0, before)));
     }
   };
-  return { watch, tools, byCase, total };
+  return { watch, tools, byCase, byAct, total };
 }
 
 const groups = new Map();
@@ -115,10 +120,18 @@ const group = (name) => {
   return groups.get(name);
 };
 const perCase = new Map();
+// 11-c·11-f: by act, all hands and split by whether the hand listens; and what each act banked a case.
+const perAct = new Map();
+const actGroup = (act, name) => {
+  const key = `${act}:${name}`;
+  if (!perAct.has(key)) perAct.set(key, newTally());
+  return perAct.get(key);
+};
+const actVault = new Map();
 
 for (let index = 0; index < SEASONS; index += 1) {
   const archetype = POPULATION[index % POPULATION.length];
-  const seen = watchSeason(index);
+  const seen = watchSeason();
   const season = playSeason(index, archetype, false, seen.watch, seen.tools);
   addTally(group("all"), seen.total);
   addTally(group(archetype), seen.total);
@@ -126,6 +139,16 @@ for (let index = 0; index < SEASONS; index += 1) {
   for (const [caseNumber, tally] of seen.byCase) {
     if (!perCase.has(caseNumber)) perCase.set(caseNumber, newTally());
     addTally(perCase.get(caseNumber), tally);
+  }
+  for (const [act, tally] of seen.byAct) {
+    addTally(actGroup(act, "all"), tally);
+    addTally(actGroup(act, season.policy.listens ? "listens" : "heat"), tally);
+  }
+  for (const [act, { gain, cases }] of actVaultGains(season.caseDynamics, season.caseResults)) {
+    const row = actVault.get(act) ?? { gain: 0, cases: 0 };
+    row.gain += gain;
+    row.cases += cases;
+    actVault.set(act, row);
   }
 }
 
@@ -206,4 +229,24 @@ for (const name of ["all", "listens to heartbeat", "cashes at a heat", ...new Se
   console.log(`${name.padEnd(22)} BUST by push ${rows.slice(1).map((entry) => pct(entry.busts, entry.tried)).join(" ")}`);
   console.log(`${"".padEnd(22)} cash by push ${rows.map((entry) => pct(entry.cashes, entry.stood)).join(" ")}`);
   console.log(`${"".padEnd(22)} cold cash ${pct(cold.cold, tally.cashes)} of cashes, ${pct(cold.cold, tally.windows)} of windows`);
+}
+
+// 게임성 11차 11-c·11-f, added after every line above (which stay as they were).
+console.log("");
+console.log(`By act (게임성 11차 11-c·11-f): settled windows, BUST share, BUST share of the 1st/2nd/3rd push, vault banked a case (보상금 left in), timeout share of the act's BUSTs (hands that listen to the heartbeat / cash at a heat); ◆ past ${TIMEOUT_FLAG * 100}%.`);
+console.log(ACT_HEADER);
+for (const act of [...new Set([...perAct.keys()].map((key) => Number(key.split(":")[0])))].sort((a, b) => a - b)) {
+  const tally = actGroup(act, "all");
+  const rows = pushIndexRates({ cash: tally.cashPushes, pushBust: tally.pushBustPushes, otherBust: tally.otherBustPushes }, 3);
+  const vault = actVault.get(act);
+  console.log(formatActRow({
+    act,
+    windows: tally.windows,
+    bust: tally.windows ? bustCount(tally) / tally.windows : null,
+    pushBust: rows.slice(1).map((entry) => entry.bust),
+    vaultPerCase: vault?.cases ? vault.gain / vault.cases : null,
+    timeout: timeoutShare(tally.busts),
+    timeoutListens: perAct.has(`${act}:listens`) ? timeoutShare(perAct.get(`${act}:listens`).busts) : null,
+    timeoutHeat: perAct.has(`${act}:heat`) ? timeoutShare(perAct.get(`${act}:heat`).busts) : null,
+  }));
 }
