@@ -69,7 +69,7 @@ export default {
     },
     "c39_mosaic": {
       "title": "Whose Face It Is",
-      "text": "The legal team’s standard: blur the faces of anyone being sued, any minor, and any employee without company approval. Baek Arin, sued after her whistleblower report, says, 'If you blur me, I become a thief. My mom says she’ll watch at her alterations shop in Anyang.' Do Yoonha, who has an approval text, says too, 'The face that sold that loan is my face.' When Moon Hajun, in his 3rd year of high school, says he’ll appear, Moon Gaeul answers on the phone. 'Not my kid. His dad’s face is going out as it is.'",
+      "text": "The legal team’s standard: blur the faces of anyone being sued, any minor, and any employee without company approval. Baek Arin, sued after her whistleblower report, says, 'If you blur me, I become a thief. My mom says she’ll watch at her alterations shop in Anyang.' Do Yoonha, who has an approval text, says too, 'The face that sold that product is my face.' When Moon Hajun, in his 3rd year of high school, says he’ll appear, Moon Gaeul answers on the phone. 'Not my kid. His dad’s face is going out as it is.'",
       "memo": [
         "Legal team standard: blur anyone sued · minors · employees without approval",
         "Baek Arin: wants to show her face -- sued for leaking trade secrets",

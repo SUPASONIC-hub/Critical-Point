@@ -20,7 +20,6 @@ import {
   readStoredSeasonRecord,
   readStoredValue,
   readUnreadableSave,
-  removeStoredValue,
   writeSaveState,
   writeStoredValue,
 } from "./appConfig.js";
@@ -35,7 +34,7 @@ import { useLocalRanking } from "./state/useLocalRanking.js";
 import { useLeaderboard } from "./state/useLeaderboard.js";
 import { useBoard } from "./state/useBoard.js";
 import { useOverlayScreens } from "./state/useOverlayScreens.js";
-import { createStartSave } from "./state/shellStartSave.js";
+import { clearForNewStart, createStartSave } from "./state/shellStartSave.js";
 import { getReplaySeedFromLocation } from "./state/trace.js";
 import { getOperatorProfiles, isStaleBook } from "./advancedSystems.js";
 import { GAME_TITLE } from "./appCopy.js";
@@ -386,7 +385,7 @@ export function AppContent({ onSuppressSaves = suppressSaves }) {
 
   function startGame() {
     const payload = createStartSave({ playerName, playStyle, dataConsent, operatorOrigin });
-    removeStoredValue(RECOVERY_CENTER_STORAGE_KEY);
+    clearForNewStart();
     if (!writeSaveState(payload, { force: true }).saved) {
       setSaveStatus(shellNotices.save.unavailable);
       setInitialStartState(payload);

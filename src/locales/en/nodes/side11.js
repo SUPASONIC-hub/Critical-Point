@@ -12,7 +12,7 @@ export default {
     "s11_start": {
       "title": "Rematch",
       "place": "Gyeongpo Mulgyeol Stay Guesthouse · Yard",
-      "clock": "September 5 (Sat) 05:40, the day after the fireworks",
+      "clock": "August 29 (Sat) 05:40, the day after the fireworks",
       "lead": "Dawn, the day after the fireworks festival. In the yard a few of last night’s glow sticks still shine faintly.",
       "text": "Kang Taemin knocks twice on the door. 'They need a referee.' In the yard, Oh Jinwoo is limbering up with his goggles pushed up on his forehead. Yesterday he touched the buoy 3 seconds late. Han Seoyun sits on the wooden platform tying her shoelaces. 'I accepted the rematch. 6 o’clock, he says. I don’t think he slept.' Kang Taemin holds up two cups of instant noodles. One his own, the other, as always, someone else’s share. 'For after. The referee’s free.'",
       "question": "A 6 a.m. rematch needs a referee. What do you do?",
@@ -212,11 +212,11 @@ export default {
   "outcomes": {
     "s11_after_record": {
       "title": "Together",
-      "text": "You write: 'September 5, 09:00 rematch, to the buoy, Oh Jinwoo and Han Seoyun together. Time 4 min 11 s. Confirmed by the referee.' Below it Kang Taemin adds 'Referee was fair,' and Kwon Dohyun writes in brackets 'including a 2-minute stop.' Oh Jinwoo takes a photo of the line on his phone; Han Seoyun doesn’t. At 3 in the afternoon the car leaves for Seoul. Till the end of summer, nobody turns that page of the guestbook."
+      "text": "You write: 'August 29, 09:00 rematch, to the buoy, Oh Jinwoo and Han Seoyun together. Time 4 min 11 s. Confirmed by the referee.' Below it Kang Taemin adds 'Referee was fair,' and Kwon Dohyun writes in brackets 'including a 2-minute stop.' Oh Jinwoo takes a photo of the line on his phone; Han Seoyun doesn’t. At 3 in the afternoon the car leaves for Seoul. Till the end of summer, nobody turns that page of the guestbook."
     },
     "s11_after_nobody": {
       "title": "Till 09:00",
-      "text": "You write: 'September 5. Nobody measured till 9.' Kwon Dohyun looks at it a long while, then draws a vertical line beside it and writes 'Time rested: 3 h 20 min.' So he measured after all. Han Seoyun laughs. In the afternoon Yeom Bongsu passes the guesthouse and sees the guestbook. At the very bottom he writes, 'People with a reason, safe today,' and goes. The white paint on the back of Oh Jinwoo’s hand doesn’t come off all that week."
+      "text": "You write: 'August 29. Nobody measured till 9.' Kwon Dohyun looks at it a long while, then draws a vertical line beside it and writes 'Time rested: 3 h 20 min.' So he measured after all. Han Seoyun laughs. In the afternoon Yeom Bongsu passes the guesthouse and sees the guestbook. At the very bottom he writes, 'People with a reason, safe today,' and goes. The white paint on the back of Oh Jinwoo’s hand doesn’t come off all that week."
     },
     "s11_after_none": {
       "title": "Departure",

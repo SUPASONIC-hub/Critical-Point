@@ -28,7 +28,7 @@ export const MENU_KINDS = ["about", "guide", "cases/index", "characters", "makin
  * one Korean list, and says so in its own words. So is the world's newspaper,
  * 타이드마크 가제트 (/news/, scripts/content-pages/news.mjs).
  */
-export const isKoreanOnly = (kind) => /^(notes|news)\//.test(String(kind));
+const isKoreanOnly = (kind) => /^(notes|news)\//.test(String(kind));
 
 /** The menu's words. `game` opens the game in the page's language. */
 export const MENU_LABELS = {

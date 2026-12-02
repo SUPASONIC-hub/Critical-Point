@@ -100,7 +100,7 @@ export default {
     },
     "c42_breakwater": {
       "title": "Why We Couldn’t Stop",
-      "text": "Na Junhyuk opens a notebook. 'Let’s go one at a time. What kept you from stopping. I’ll write it down.' Oh Jinwoo goes first. 'I wanted to win. I still do. It’s embarrassing.' Kwon Dohyun speaks without calculating. '1,140 people. The people at my father’s company.' Do Yoonha: the faces of the people he sold loans to at the window. Kang Taemin: 'The second cup noodle.' Everyone looks at you. A question you never got even at the hearing.",
+      "text": "Na Junhyuk opens a notebook. 'Let’s go one at a time. What kept you from stopping. I’ll write it down.' Oh Jinwoo goes first. 'I wanted to win. I still do. It’s embarrassing.' Kwon Dohyun speaks without calculating. '1,140 people. The people at my father’s company.' Do Yoonha: the faces of the people he signed up for that product at the window. Kang Taemin: 'The second cup noodle.' Everyone looks at you. A question you never got even at the hearing.",
       "memo": [
         "Gyeongpo Fireworks Festival main show 21:00~21:40",
         "Oh Jinwoo wanted to win, Lee Minseo was afraid, Kwon Dohyun 1,140 people",

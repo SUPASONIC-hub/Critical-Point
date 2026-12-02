@@ -121,7 +121,7 @@ export default {
     },
     "c5_aftershock": {
       "title": "A Failure No One Signed",
-      "text": "The cause meeting ends after three hours. The seven signature boxes on the last page of the minutes are all empty. Each team’s decision was right by the standards of the time, and no one will take the blame alone. In the hallway, Do Yoonha points to an empty desk by the window. No belongings, only a nameplate. Reviewer Oh Jinwoo. The person who last reviewed and passed the dispatch weighting table. Do Yoonha says. 'He left without a word. Of everyone who didn’t sign, he’s the only one who cleared his desk.'",
+      "text": "The cause meeting ends after three hours. The seven signature boxes on the last page of the minutes are all empty. Each team’s decision was right by the standards of the time, and no one will take the blame alone. In the hallway, Do Yoonha points to an empty seat at the end of the aisle. His things and his nameplate are still there; only he is gone. Reviewer Oh Jinwoo. The person who last reviewed and passed the dispatch weighting table. Do Yoonha says. 'He left without a word. Of everyone who didn’t sign, he’s the only one who cleared his desk.'",
       "memo": [
         "Each team’s decision was reasonable by the standards of the time",
         "The record that first reported the harm was deleted",

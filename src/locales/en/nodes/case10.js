@@ -38,7 +38,7 @@ export default {
     },
     "c10_locker": {
       "title": "1,740 Names",
-      "text": "The names and contact numbers of 1,740 people ruined by loans sold at the Gangseo Branch windows, each marked 'resolved' or 'unresolved'. At the last page, Lee Minseo stops. There is one more line, in Do Yoonha’s hand. '2023-0412 dissent author -- sent down to the basement. Unresolved.' You were one of the victims he was counting.",
+      "text": "The names and contact numbers of 1,740 people ruined by the trust product sold at the Gangseo Branch windows, each marked 'resolved' or 'unresolved'. At the last page, Lee Minseo stops. There is one more line, in Do Yoonha’s hand. '2023-0412 dissent author -- sent down to the basement. Unresolved.' You were one of the victims he was counting.",
       "memo": [
         "1,740 people over 3 years -- 612 resolved, 1,128 unresolved",
         "47 small transfers in his monthly salary account records",

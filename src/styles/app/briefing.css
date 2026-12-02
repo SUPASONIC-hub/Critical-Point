@@ -1086,8 +1086,9 @@
    desk's fold (main kept it on screen). On a desk the tallied card is wider and
    its rows sit two by two, so 계속 is on the first screen again. */
 @media (min-width: 900px) {
+  /* 사건 18 회복 1안 (12-02): the BUST door and the next payment add a line, so the card is wider again. */
   .gx-act-tallied .gx-act-page {
-    width: min(680px, 100%);
+    width: min(760px, 100%);
   }
 
   .gx-act-tallied .gx-tally dl {

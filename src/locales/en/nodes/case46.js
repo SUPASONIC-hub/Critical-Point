@@ -469,7 +469,7 @@ export default {
     },
     "c46_start_record": {
       "title": "A Restore Request from the One Who Kept the Back Page",
-      "text": "The night Lim Kyungsoo was enshrined, you and Lim Soyul scanned the original back page. Inside the decision-maker’s empty e-signature field, a small pencil dot. Lim Soyul says, 'This isn’t Grandpa’s habit. Grandpa never made dots.' Then a message comes from Lee Minseo. 12 returned servers are shredded at 18:00 tomorrow, and on them are ECHO and the design log, the record of who changed the experiment’s design and when. The only machine that could work out what this dot means.",
+      "text": "The night Lim Kyungsoo was enshrined, you and Lim Soyul scanned the original back page. Inside the decision-maker’s empty e-signature field, a small pencil dot. Lim Soyul says, 'This isn’t Grandpa’s habit. Grandpa never made dots.' The next night a message comes from Lee Minseo. 12 returned servers are shredded at 18:00 tomorrow, and on them are ECHO and the design log, the record of who changed the experiment’s design and when. The only machine that could work out what this dot means.",
       "memo": [
         "Original back-page scan and two custody confirmations -- night of September 17",
         "1 pencil dot inside the empty signature field -- not on the copies",
@@ -499,7 +499,7 @@ export default {
     },
     "c46_start_rush": {
       "title": "A Restore Request from the One Who Ran Ahead",
-      "text": "On the night of the funeral procession, you and Lee Minseo opened the 'echo_fragment' piece in the Pangyo server room. Only one line came up. 'The rest is in 1-4.' You gave Lim Soyul’s back-page envelope back without even opening it. Tonight Lee Minseo finds that 1-4 in the KD Data Lab asset disposal schedule. 12 returned servers, shredded at 18:00 tomorrow. The storage for the design log, the record of who changed the experiment’s design and when, is on that list too. 'My pass won’t get me into B3. We need one person to let us in.'",
+      "text": "On the night of the funeral procession, you and Lee Minseo opened the 'echo_fragment' piece in the Pangyo server room. Only one line came up. 'The rest is in 1-4.' You gave back the page Lim Soyul had left with you without even taking it out to look. Tonight Lee Minseo finds that 1-4 in the KD Data Lab asset disposal schedule. 12 returned servers, shredded at 18:00 tomorrow. The storage for the design log, the record of who changed the experiment’s design and when, is on that list too. 'My pass won’t get me into B3. We need one person to let us in.'",
       "memo": [
         "The piece’s first reply: 'The rest is in 1-4'",
         "12 returned servers -- shredded September 19, 18:00",

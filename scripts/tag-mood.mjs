@@ -82,7 +82,7 @@ import { getRiskPressure } from "../src/riskLogic.js";
 export const MOODS = ["neutral", "bright", "tense", "dread", "sorrow"];
 
 /** [word, weight] per mood. A word may serve two moods (사망 is both grief and dread). */
-export const WORDS = {
+const WORDS = {
   bright: [
     ["웃음소리", 2], ["웃음", 1], ["웃으며", 1], ["웃는", 1], ["웃었", 1], ["함께 웃", 2], ["같이 웃", 2],
     ["농담", 2], ["유머", 2], ["미담", 2], ["장난", 1.5], ["익살", 2],

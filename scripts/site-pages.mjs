@@ -716,7 +716,7 @@ const NOSCRIPT_CONTENT = ["guide", "cases/index", "characters", "making"];
  * pages' paper (2026-11-18, scripts/legal-pages.mjs PAGE_STYLE): ink, the
  * second ink and the link green, each over 6.7:1 on the paper.
  */
-export function startNoscript(language) {
+function startNoscript(language) {
   const copy = START_PAGE[language];
   const item = ([label, href]) => `          <li><a href="${escapeHtml(href)}" style="${NOSCRIPT_LINK}">${escapeHtml(label)}</a></li>\n`;
   const pages = [
