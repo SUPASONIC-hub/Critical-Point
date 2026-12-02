@@ -19,6 +19,9 @@ import { STAKE_CLOCK_CUT, STAKE_CLOCK_FLOOR, WINDOW_SECONDS } from "./tableRules
  * before this clock -- a run saved or a window recorded on an older build --
  * has no `stakeClock` on it and keeps its flat clock (`normalizeSchema`), so
  * an old run replays as it was played.
+ *
+ * 11-f (RULES_MARK 21): a board may carry its own cut a tier (`stakeCut`, 7막
+ * 청문회's HEARING_STAKE_CUT); one without it takes STAKE_CLOCK_CUT.
  */
 
 export { stakeLayerCount } from "./stakeLayers.js";
@@ -37,5 +40,6 @@ export function stakeTier(gauge) {
 export function decisionWindowSeconds(gauge, board = {}) {
   const seconds = board.seconds === null || board.seconds === undefined ? WINDOW_SECONDS : Number(board.seconds);
   if (board.stakeClock === false) return seconds;
-  return Math.max(STAKE_CLOCK_FLOOR, seconds - STAKE_CLOCK_CUT * stakeTier(gauge));
+  const cut = Number.isFinite(board.stakeCut) ? board.stakeCut : STAKE_CLOCK_CUT;
+  return Math.max(STAKE_CLOCK_FLOOR, seconds - cut * stakeTier(gauge));
 }

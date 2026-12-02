@@ -52,14 +52,16 @@ import {
 // 131,356 -> 131,476 on 2026-11-11, bundle 1111 (#301 adds 냄 and 짧 to the start screen). Measured 131,472 plus 4.
 // 131,476 -> 131,832 on 2026-11-13, 다국적 인물 (cast-global): the start screen's one-month rename notice lists the old and new names (프리야 나이르, 레이철 탄 ...). Measured 131,828 plus 4.
 // 131,832 -> 132,240 on 2026-11-20, adsense-notes (draft over main 065d684d): the start screen's reading section (읽을거리) brings its syllables into this file. Measured 132,236 plus 4.
-const MAX_FONT_BYTES = 132_240;
+// 132,240 -> 132,284 on 2026-12-02, g11e (11-e): build:fonts again with 「이 사건 판 N/M」 and the 결재 판 band's words (닫 ...); 냄 left the start screen's set. Measured 132,280 plus 4.
+const MAX_FONT_BYTES = 132_284;
 // 82,784 -> 82,428 on 2026-11-11, bundle 1111 (냄 and 짧 left this file). Measured 82,424 plus 4.
 // 82,428 -> 82,688 on 2026-11-11, E-11 번외 1 (#314) over main 5c93b496: 갭 and 뿌 join this file. Measured 82,684 plus 4.
 // 82,688 -> 86,328 on 2026-11-13, 다국적 인물 (cast-global): the new names' syllables (뤼, 옌, 응, 즈 ...). Measured 86,324 plus 4.
 // 86,328 -> 87,100 on 2026-11-13, 다국적 인물 over main e43f7bf6: the new names' syllables plus 번외 4~7's. Measured 87,096 plus 4.
 // 87,100 -> 87,176 on 2026-11-17, N22 over main 705a809f: 땠 and the feedback line's syllables. Measured 87,172 plus 4.
 // 87,176 -> 87,268 on 2026-12-01, mobile-fix-1201: the paper's Japanese name (ガ, ゼ, ッ of タイドマーク・ガゼット) and the cast notice's syllables gone. Measured 87,264 plus 4.
-const MAX_REST_FONT_BYTES = 87_268;
+// 87,268 -> 87,364 on 2026-12-02, g11e (11-e): the same words' syllables and 決裁/勝負's neighbours. Measured 87,360 plus 4.
+const MAX_REST_FONT_BYTES = 87_364;
 
 /**
  * Characters the source writes that Pretendard has no glyph for. `drawn` ones

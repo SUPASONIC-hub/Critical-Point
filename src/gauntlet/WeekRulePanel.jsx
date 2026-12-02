@@ -3,7 +3,7 @@ import { getCaseRule, getWeekRule } from "./weeklyRules.js";
 import { caseRuleFor, isTwistMoved } from "./caseRules.js";
 import { readSignWay } from "./actTwists.js";
 import { asksOpening, asksToSign, getNameWall } from "./gauntletEngine.js";
-import { OPEN_BIG_CHIPS, OPEN_BIG_WALL, OPEN_WAYS } from "./nextTableRules.js";
+import { OPEN_BIG_CHIPS, OPEN_BIG_WALL, OPEN_WAYS, runPlaysTwentyOne } from "./nextTableRules.js";
 import { fill } from "../locale.js";
 import { getAccessibility } from "../state/accessibilitySettings.js";
 import edgeCopy from "../copy/edge.js";
@@ -46,7 +46,8 @@ export function useWeekRulePanel(id, page = null, caseId = null, run = null) {
   return useMemo(() => {
     const week = getWeekRule(id);
     // G36: a NEW GAME+ season's twist may stand in another act (`run`'s twistSeed), and the kicker says so.
-    const rule = week ?? (caseId ? getCaseRule(caseId, caseRuleFor(caseId, run)) : null);
+    // 11-f (RULES_MARK 21): a season begun at 21 or later reads the hearing's stake clock in its line.
+    const rule = week ?? (caseId ? getCaseRule(caseId, caseRuleFor(caseId, run), { hearingCut: runPlaysTwentyOne(run) }) : null);
     const moved = !week && caseId && isTwistMoved(caseId, run);
     if (!rule && !echo && !recall) return NO_PANEL;
     // The clock reads the rule's line in the story too (E-9 (b)), as the panel prints it.

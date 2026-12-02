@@ -543,7 +543,6 @@ b0ae 낮
 b0b4 내
 b0b8 낸
 b0bc 낼
-b0c4 냄
 b0c5 냅
 b0c8 냈
 b0e5 냥

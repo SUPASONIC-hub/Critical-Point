@@ -29,7 +29,7 @@
 import { DAY_MS, isoWeekKey, KST_OFFSET_MS, WEEKLY_RULES, weekStartMs } from "./weeklyCalendar.js";
 import weekRulesCopy from "../copy/weekRules.js";
 import {
-  ALL_ACT_TWIST_RULES, HEARING_CHIPS, HEARING_CLOCK, LATE_BILL_CHIPS, MERGER_TOP_SHIFT, MERGER_CHIPS, MERGER_SHIFT, PASSED_DOWN_HARM, SCATTER_CHIPS, SCATTER_SPREAD,
+  ALL_ACT_TWIST_RULES, HEARING_CHIPS, HEARING_CLOCK, HEARING_STAKE_CUT, LATE_BILL_CHIPS, MERGER_TOP_SHIFT, MERGER_CHIPS, MERGER_SHIFT, PASSED_DOWN_HARM, SCATTER_CHIPS, SCATTER_SPREAD,
   SIGN_NAME_CHIPS, SIGN_NAME_WALL, SIGN_NAME_WALL_HIGH, SIGN_NAME_WALL_LOW, SIGN_TERMS_CHIPS, SIGN_TERMS_WALL, TRAINED_ABOVE, TRAINED_BELOW,
 } from "./actTwists.js";
 import { HEAT_DEBT_GAUGE, INSURANCE_SHARE, LOCK_DRAG } from "./tableRules.js";
@@ -213,14 +213,19 @@ export function getWeekRule(id) {
  * week's (src/copy/weekRules.js `caseRules`, 「이번 사건은」 where a week says
  * 「이번 주는」) and its line in the story. Null for a rule the catalogue does
  * not have and for a case with no words.
+ *
+ * `hearingCut` (RULES_MARK 21, 11-f): the season plays the hearing's shorter
+ * stake clock, so 청문회's line says so (`stakeLine`); a season begun before
+ * 21 reads the line as it was.
  */
-export function getCaseRule(caseId, id) {
+export function getCaseRule(caseId, id, { hearingCut = false } = {}) {
   const twist = getActTwist(id);
   const rule = getWeekRule(id) ?? twist;
   // An act's twist (G5) says its own line in every case of the act.
   const words = typeof caseId === "string" && Object.hasOwn(weekRulesCopy.caseRules ?? {}, caseId) ? weekRulesCopy.caseRules[caseId] : twist && typeof caseId === "string" ? weekRulesCopy.actTwists[id] : null;
   if (!rule || !words) return null;
-  return { ...rule, title: words.title ?? rule.title, text: fill(words.text, ruleValues()), world: words.world };
+  const stake = hearingCut && id === "hearing" && words.stakeLine ? ` ${fill(words.stakeLine, { cut: HEARING_STAKE_CUT })}` : "";
+  return { ...rule, title: words.title ?? rule.title, text: `${fill(words.text, ruleValues())}${stake}`, world: words.world };
 }
 
 /**

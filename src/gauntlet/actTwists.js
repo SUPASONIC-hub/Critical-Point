@@ -34,6 +34,13 @@ export const SCATTER_CHIPS = 1;
 export const HEARING_CLOCK = 0.7;
 export const HEARING_CHIPS = 1.2;
 /**
+ * 11-f (RULES_MARK 21, the user's 「1」 of 2026-12-02, Q-I): on a hearing's board
+ * each stake tier takes this many seconds off the clock, not STAKE_CLOCK_CUT (5):
+ * 7막's BUST came 11.4% from the clock running out, 38% for the hand that
+ * listens (11차-측정). The board carries it as `stakeCut` (stakeClock.js).
+ */
+export const HEARING_STAKE_CUT = 3;
+/**
  * G20 (RULES_MARK 8): 합병 pulls only the top of the band, this far; its bottom
  * stays. The band's middle moves as MERGER_SHIFT did, and the hand that pushes
  * blind to 50, who met the band's bottom end, is no longer the first one hit.
