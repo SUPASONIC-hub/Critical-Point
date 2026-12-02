@@ -58,6 +58,8 @@ jobs:
           while IFS= read -r line; do
             case "$line" in
               *"경고 없음"*) ;;
+              # F3 X5: the board fingerprint said 「같음」 (words only) or could not compare.
+              "판 데이터 지문: 같음"*|"판 데이터 지문: 기준 없음"*) ;;
               *) echo "::warning title=check:case::$line" ;;
             esac
           done < case-summary.txt
