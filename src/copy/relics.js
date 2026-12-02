@@ -22,6 +22,8 @@ const relicsCopy = {
     ledeFull: "칸이 다 찼으니 고르면 하나를 내려놓는다",
     ledeRoom: "다 차면 하나를 내려놓고 바꾼다",
     drop: "내려놓기",
+    // 12-d (display only): how many windows a held tool worked in this act (relicWork.js); "last" when a new act opens on the draft.
+    work: { this: "이번 막 {count}번 일함", last: "지난 막 {count}번 일함" },
     rare: "해금",
     codexLabel: "도구 도감, {total}개 중 {count}개 해금",
     lockedTitle: "잠김 · {feat}",

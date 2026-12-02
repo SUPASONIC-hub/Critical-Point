@@ -845,7 +845,7 @@ export function GauntletStage({
           {...(holdsCash ? cashHold.buttonProps : { onClick: cash })}
           disabled={!canCash}
           aria-keyshortcuts="Enter"
-          aria-describedby={[holdsCash && "gx-cash-hold", logic && "gx-logic-detail", audit && "gx-audit-detail"].filter(Boolean).join(" ") || undefined}
+          aria-describedby={[holdsCash && "gx-cash-hold", logic && "gx-logic-detail", audit?.spoken && "gx-audit-detail"].filter(Boolean).join(" ") || undefined}
         >
           <span>{cashLabel}</span>
           <b>{live && selectedCard && !sealedLock ? formatMoney(livePot) : ""}</b>
@@ -853,7 +853,7 @@ export function GauntletStage({
         </button>
         {/* Outside the button, so neither is read into its name. */}
         {holdsCash && <span id="gx-cash-hold" className="sr-only">{say.holdHelp}</span>}
-        {audit && <span id="gx-audit-detail" className="sr-only">{audit.spoken}</span>}
+        {audit?.spoken && <span id="gx-audit-detail" className="sr-only">{audit.spoken}</span>}
       </div>
 
       {act.card}

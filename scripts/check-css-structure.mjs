@@ -477,7 +477,8 @@ const fileBudgets = {
   // (9 lines and 690 bytes of them that day), the room unchanged.
   // 473 / 9410 -> 472 / 9356 on 2026-11-05, measured (bundle-rules2): kd-spend-ui's trim moved the draft's two buys into
   // draft-spend.css and left relics.css a line shorter; the ratchet follows.
-  "relics.css": { lines: 472, bytes: 9356 },
+  // 472 / 9,356 -> 492 / 9,693 on 2026-12-02 (#767 12-d 「이번 막 n번 일함」 on the drop cards), CI verify-quick run 46832740767 measured 488 / 9,689, the plus 4.
+  "relics.css": { lines: 492, bytes: 9693 },
   // 200 / 4700 -> 204 / 4800 on 2026-09-27: reduced motion zeroes delays too.
   // 204 / 4800 -> 240 / 5850 on 2026-09-28 for the forced-colours block: an
   // edge on every bar's track and a system colour on its fill.
