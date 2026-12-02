@@ -50,4 +50,12 @@ export default {
     untakenRoad: "行かなかった道: {label}",
     doorsLeft: "手がかり{clues}個と分岐{branches}個が、まだ記録にありません。",
   },
+  stamps: {
+    label: "事件スタンプ",
+    note: "この端末に残る記録です。スコアとランキングには入りません。",
+    names: { people: "人の被害 0", clean: "BUSTなし", bold: "×32 以上" },
+    hints: { people: "人の被害なしで事件を閉じる", clean: "すべての勝負をBUSTなしで", bold: "一度の勝負を×32 以上で確定" },
+    earned: "獲得",
+    missing: "まだ",
+  },
 };

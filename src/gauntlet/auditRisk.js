@@ -261,12 +261,15 @@ const describeAudit = ({ count, limit, smooth }) =>
 
 /**
  * The cases whose step of the ladder does not have the audit yet (tableUnlocks.js
- * opens it at 사건 02 since RULES_MARK 4, C-4). Written out so the table
+ * opens it at 사건 03 since RULES_MARK 17, 9-e). Written out so the table
  * record's chunk does not take the ladder; a unit test holds it to `rulesFor`.
- * `CASES_BEFORE_AUDIT_MARK3` is the ladder of RULES_MARK 3, which opened it at
- * 프롤로그 04: a case closed then is read by the ladder it was played on.
+ * `CASES_BEFORE_AUDIT_MARK4` is the ladder of RULES_MARK 4 to 16, which opened
+ * it at 사건 02 (C-4), and `CASES_BEFORE_AUDIT_MARK3` the ladder of RULES_MARK
+ * 3, which opened it at 프롤로그 04: a case closed then is read by the ladder
+ * it was played on.
  */
-export const CASES_BEFORE_AUDIT = Object.freeze(["prologue01", "prologue02", "prologue03", "prologue04", "prologue05", "case01"]);
+export const CASES_BEFORE_AUDIT = Object.freeze(["prologue01", "prologue02", "prologue03", "prologue04", "prologue05", "case01", "case02"]);
+export const CASES_BEFORE_AUDIT_MARK4 = Object.freeze(["prologue01", "prologue02", "prologue03", "prologue04", "prologue05", "case01"]);
 export const CASES_BEFORE_AUDIT_MARK3 = Object.freeze(["prologue01", "prologue02", "prologue03"]);
 
 /**
@@ -291,7 +294,7 @@ export const CASES_BEFORE_AUDIT_MARK3 = Object.freeze(["prologue01", "prologue02
 export function describeAuditLedger(log, summary, caseId) {
   if (!log.some((entry) => entry?.threshold) || log.some((entry) => entry?.assistStory || entry?.threshold?.firstRecord)) return null;
   const mark = Number(summary?.tableRules);
-  if (!(mark >= 3) || (mark >= 4 ? CASES_BEFORE_AUDIT : CASES_BEFORE_AUDIT_MARK3).includes(caseId)) return null;
+  if (!(mark >= 3) || (mark >= 17 ? CASES_BEFORE_AUDIT : mark >= 4 ? CASES_BEFORE_AUDIT_MARK4 : CASES_BEFORE_AUDIT_MARK3).includes(caseId)) return null;
   // G35: a case closed at RULES_MARK 9 or later was judged on its smoothness; one before it on the count (`before9`).
   const smooth = mark >= 9;
   const count = getAuditLevel(countAudit(log, smooth));

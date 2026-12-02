@@ -2,6 +2,7 @@ import { useEffect, useRef, useState } from "react";
 import { ChevronRight } from "lucide-react";
 import { resourceMeta } from "../appCopy.js";
 import { SIDE_CASES, readSideRecord } from "../sideCases.js";
+import { sideStartResources } from "../sideStart.js";
 import { loadGameRuntime } from "./IntroScreen.jsx";
 import sideCaseCopy from "../copy/sideCase.js";
 import { fill } from "../locale.js";
@@ -27,22 +28,25 @@ import { fill } from "../locale.js";
 // The words are src/copy/sideCase.js, read at render (a page in another
 // language lays its words over the table in place).
 
-function useSideCase(caseId) {
+function useSideCase(caseId, closingResources) {
   const [loaded, setLoaded] = useState(null);
+  // The closing row is read once, as the story opens: a run under way keeps its own.
+  const closingRef = useRef(closingResources);
   const [failed, setFailed] = useState(false);
   useEffect(() => {
     const entry = SIDE_CASES.find((item) => item.id === caseId);
     let live = true;
     if (!entry) return undefined;
-    const table = loadGameRuntime().then(({ sideCaseKit }) => sideCaseKit.loadStage().then((Stage) => ({ kit: sideCaseKit, Stage })));
+    const table = loadGameRuntime().then(({ sideCaseKit }) => sideCaseKit.loadStage().then(({ Stage, Plate }) => ({ kit: sideCaseKit, Stage, Plate })));
     Promise.all([table, entry.load()])
-      .then(([{ kit, Stage }, pack]) => {
+      .then(([{ kit, Stage, Plate }, pack]) => {
         if (!live) return;
         const prepared = kit.prepareSidePack(pack);
-        // The run: the one the record kept, or a new one at the first scene.
+        // The run: the one the record kept, or a new one at the first scene,
+        // on the resources the case before it closed on (10-a, sideStart.js).
         const kept = readSideRecord()[prepared.id]?.inProgress;
-        const opened = kit.resumeSideRun(prepared, kept) ?? kit.createSideRun(prepared);
-        setLoaded({ kit, Stage, pack: prepared, entry, opened });
+        const opened = kit.resumeSideRun(prepared, kept) ?? kit.createSideRun(prepared, { resources: sideStartResources(prepared, closingRef.current) });
+        setLoaded({ kit, Stage, Plate, pack: prepared, entry, opened });
       })
       .catch((error) => {
         console.warn(error);
@@ -55,8 +59,8 @@ function useSideCase(caseId) {
   return { loaded, failed };
 }
 
-export function SideCaseScreen({ caseId, Music, onClose, onContinue = null, nextCase = null }) {
-  const { loaded, failed } = useSideCase(caseId);
+export function SideCaseScreen({ caseId, Music, onClose, onContinue = null, nextCase = null, closingResources = null }) {
+  const { loaded, failed } = useSideCase(caseId, closingResources);
   // The run as each step left it; null until the case has loaded.
   const [taken, setTaken] = useState(null);
   const titleRef = useRef(null);
@@ -94,7 +98,7 @@ export function SideCaseScreen({ caseId, Music, onClose, onContinue = null, next
     );
   }
 
-  const { Stage, pack, entry } = loaded;
+  const { Stage, Plate, pack, entry } = loaded;
   const node = pack.nodes[state.nodeId];
   const sceneIds = Object.keys(pack.nodes);
   const musicKey = `intro:${pack.id}:side:${node.speaker}:${sceneIds.indexOf(state.nodeId)}`;
@@ -102,6 +106,8 @@ export function SideCaseScreen({ caseId, Music, onClose, onContinue = null, next
   if (state.outcomeChoiceId) {
     const ending = pack.outcomes[state.outcomeChoiceId];
     const link = sideCaseCopy.links?.[pack.id];
+    // 10-a (A11): the last scene's room, in the light of the card that closed the story.
+    const closingCard = node?.choices?.find((card) => card.id === state.outcomeChoiceId);
     return (
       <main className="shell game-shell" data-testid="side-case-screen" data-side-ending={state.outcomeChoiceId}>
         <Music modeKey={`intro:${pack.id}:side-ending`} />
@@ -111,6 +117,11 @@ export function SideCaseScreen({ caseId, Music, onClose, onContinue = null, next
             <h1 ref={titleRef} tabIndex={-1}>{ending.title}</h1>
           </div>
         </header>
+        {Plate && node && (
+          <div data-testid="side-case-ending-plate">
+            <Plate node={node} nodeId={state.nodeId} effect={closingCard?.effect ?? {}} />
+          </div>
+        )}
         <section className="resume-panel" data-testid="side-case-ending">
           <div>
             <span>{entry.label} · {entry.title}</span>

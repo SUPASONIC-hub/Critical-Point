@@ -1,4 +1,4 @@
-import { drawStep, GAUGE_MAX, getMultiplier } from "./gauntletEngine.js";
+import { drawStep, GAUGE_MAX, getMultiplier, getOpeningGauge } from "./gauntletEngine.js";
 import { EDGE_CASH_BONUS, isMarkNineOn, readEdgeCash } from "./nextTableRules.js";
 import { tableReactions } from "../caseCopy.js";
 import { formatMoney } from "../gameConstants.js";
@@ -94,7 +94,8 @@ export function readWindowAgainstSeer(win, chips = 0) {
   if (!win?.schema) return null;
   // A window's board is the normalized one (`createWindow`).
   const { schema } = win;
-  let gauge = schema.startGauge;
+  // 9-a (RULES_MARK 17): from the heat the window opened at, its own start heat too.
+  let gauge = getOpeningGauge(schema, win.seed);
   for (let push = 1; push < 40 && gauge + schema.stepMax < win.wall; push += 1) gauge += drawStep(schema, win.seed, push);
   const bare = win.status === "cashed" ? Math.round(chips * getMultiplier(win.gauge)) : 0;
   return [bare, Math.round(chips * getMultiplier(gauge))];

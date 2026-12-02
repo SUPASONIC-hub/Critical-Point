@@ -206,7 +206,11 @@ export function ScoutBand({ band, canScout, onScout, shortcut, narrowTrust = SCO
   if (!canScout && !band.scouted) return <><span className="gx-band-label" aria-hidden="true">{fill(tableCopy.stage.wallRange, { min: band.wallMin, max: band.wallMax })}</span>{shown}</>;
   // After the first look the same button offers the second, which narrows the band (B1, 11-18), while the run can pay for it.
   const narrows = band.scouted && canScout;
-  const label = !band.scouted
+  // 10-b (RULES_MARK 19): a first look the case's record made free says so (its price is 0).
+  const free = !band.scouted && scoutTrust === 0;
+  const label = free
+    ? fill(say.scoutFreeLabel, { min: band.wallMin, max: band.wallMax, seconds: SCOUT_SECONDS })
+    : !band.scouted
     ? fill(say.scoutLabel, { min: band.wallMin, max: band.wallMax, trust: scoutTrust, seconds: SCOUT_SECONDS })
     : narrows
       ? fill(say.narrowLabel, { min: band.wallMin, max: band.wallMax, trust: narrowTrust, seconds: SCOUT_SECONDS, width: SCOUT_NARROW_REACH * 2 })
@@ -214,7 +218,7 @@ export function ScoutBand({ band, canScout, onScout, shortcut, narrowTrust = SCO
   return (
     <><button type="button" className={`gx-band-label gx-scout${band.scouted && !narrows ? " is-scouted" : ""}`} data-testid="commit-scout" onClick={onScout} aria-disabled={!canScout}
       aria-keyshortcuts={shortcut} aria-label={label}>
-      {fill(tableCopy.stage.wallRange, { min: band.wallMin, max: band.wallMax })} · {narrows ? say.narrow : band.scouted ? say.scouted : say.scout}
+      {fill(tableCopy.stage.wallRange, { min: band.wallMin, max: band.wallMax })} · {narrows ? say.narrow : band.scouted ? say.scouted : free ? say.scoutFree : say.scout}
     </button>{shown}</>
   );
 }

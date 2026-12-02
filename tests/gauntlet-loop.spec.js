@@ -4,6 +4,7 @@ import { CASE_RESULT_NODES, CASE_START_NODES } from "../src/gameCases.js";
 import { isResourceGain } from "../src/gameConstants.js";
 import { nodeOrders, nodes } from "../src/gameData.js";
 import { FRACTURE_MIN_BURN } from "../src/gauntlet/gauntletEngine.js";
+import { START_HEAT_DRAW } from "../src/gauntlet/nextTableRules.js";
 import { getLogicDirection, LOGIC_DIRECTIONS } from "../src/gauntlet/logicStreak.js";
 import { getDirectionName } from "../src/gauntlet/tableReadout.js";
 import { isSignNode, STORY_AUTO_HEAT } from "../src/gauntlet/storyAutoCash.js";
@@ -26,6 +27,14 @@ async function openTable(page, caseId, nodeId) {
   await startDebugNode(page, caseId, nodeId);
   await page.addStyleTag({ content: ".debug-overlay { display: none !important; }" });
 }
+
+/**
+ * A season begun before RULES_MARK 17 (its save marked 16): 16's ladder, with
+ * OVERCLOCK in 사건 01, and no start heat of a window's own (9-a), so a board
+ * opens at the heat its schema says. For the tests that read OVERCLOCK in
+ * 사건 01 or race a wall from a set heat.
+ */
+const BEFORE_SEVENTEEN = Object.freeze({ rulesMark: 16 });
 
 async function readNumber(locator) {
   return Number((await locator.textContent()).replace(/[^\d.]/g, ""));
@@ -561,7 +570,9 @@ test("a small phone fits every fresh board's decision", { tag: "@layout" }, asyn
 });
 
 test("every push visibly compounds the pot, and the odds are never printed", async ({ page }) => {
-  await openTable(page, "case01", "start");
+  // OVERCLOCK opens in 사건 01 on 16's ladder (02 on 17's), and three pushes from no start heat stay under any wall.
+  await openBrokenBoard(page, "case01", "start", { run: BEFORE_SEVENTEEN });
+  await page.addStyleTag({ content: ".debug-overlay { display: none !important; }" });
   await expect(page.getByTestId("gauntlet-overdrive")).toContainText("꺼짐");
   await page.locator(".choices .choice").first().click();
   const pot = page.getByTestId("gauntlet-pot");
@@ -653,7 +664,11 @@ test("a bust takes the pot, says BUST, and deals a broken board", async ({ page 
   await expect(page.getByTestId("active-rule-objective")).toContainText("사건 결과까지 살아남아");
   await expect(page.getByTestId("gauntlet-stage")).toHaveClass(/is-face-down/);
   await expect(page.getByTestId("gauntlet-run-signal")).toContainText("BUST 1");
-  await expect(page.getByTestId("gauntlet-gauge")).toHaveText("22");
+  // BLACKOUT's start is 22, and a season begun under RULES_MARK 17 adds the window's own start heat (9-a), said before the first push.
+  const opened = await readNumber(page.getByTestId("gauntlet-gauge"));
+  expect(opened).toBeGreaterThanOrEqual(22);
+  expect(opened).toBeLessThanOrEqual(22 + START_HEAT_DRAW);
+  if (opened > 22) await expect(page.getByTestId("start-heat")).toHaveText(`시작 열기 +${opened - 22}`);
   await expect(page.locator(".gx-card-chips").first()).toHaveText("▒▒");
 });
 
@@ -1355,7 +1370,8 @@ const HOT_WALL = Object.freeze({ wallMin: 72, wallMax: 74, startGauge: 40, tellE
 // The case opened in the middle third of 피로, 시간 and 정당성: no story tilt (G31) lays its own heartbeat error over HOT_WALL's.
 const UNTILTED_OPEN = Object.freeze({ resources: Object.freeze({ fatigue: 18, time: 68, legitimacy: 52 }) });
 async function openHotWall(page, caseId, nodeId, streak = 0) {
-  await openBrokenBoard(page, caseId, nodeId, { schema: HOT_WALL, streak, open: UNTILTED_OPEN });
+  // A season begun before 17: OVERCLOCK in 사건 01, and the board opens at HOT_WALL's 40 with no start heat (9-a).
+  await openBrokenBoard(page, caseId, nodeId, { schema: HOT_WALL, streak, open: UNTILTED_OPEN, run: BEFORE_SEVENTEEN });
   await page.addStyleTag({ content: ".debug-overlay { display: none !important; }" });
 }
 

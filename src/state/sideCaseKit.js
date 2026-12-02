@@ -19,5 +19,6 @@ export const sideCaseKit = {
   // The play screen's table, fetched from here rather than from the side
   // screen: the play screen's chunk is then only ever loaded by this chunk,
   // as before, and the bundler keeps the files the two share as they were.
-  loadStage: () => import("../screens/PlayScreen.jsx").then(loadedChunk).then(({ GauntletStage }) => GauntletStage),
+  // 10-a: with the ending's drawing (SideEndingPlate), which the same chunk holds.
+  loadStage: () => import("../screens/PlayScreen.jsx").then(loadedChunk).then(({ GauntletStage, SideEndingPlate }) => ({ Stage: GauntletStage, Plate: SideEndingPlate })),
 };

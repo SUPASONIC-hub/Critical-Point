@@ -11,7 +11,7 @@ import {
   triggerLabels,
 } from "../gameData.js";
 import { getOutcomeChoiceId, makeEmptyScores } from "../gameLogic.js";
-import { serializeRunState, upgradeRunRecord } from "../gauntlet/gauntletEngine.js";
+import { serializeRunState, upgradeRunRecord, withSeasonMark } from "../gauntlet/gauntletEngine.js";
 import runLines from "../copy/runLines.js";
 import { renameCast } from "../castAliases.js";
 import { recordAppError } from "./errorRecovery.js";
@@ -395,7 +395,8 @@ function normalizeSavedDynamics(state) {
   if (!state || typeof state !== "object" || Array.isArray(state)) return { value: state, repaired: false };
   const saved = state.dynamics;
   if (isMissingSavedValue(saved)) return { value: state, repaired: false };
-  const current = serializeRunState(saved);
+  // RULES_MARK 17: a season saved before it keeps the mark it began under (`withSeasonMark`).
+  const current = serializeRunState(withSeasonMark(saved));
   if (JSON.stringify(current) === JSON.stringify(saved)) return { value: state, repaired: false };
   if (!isSavedValueRepaired(upgradeRunRecord(saved), current)) return { value: { ...state, dynamics: current }, repaired: false };
   return {
