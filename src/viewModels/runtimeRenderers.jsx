@@ -9,6 +9,7 @@ import { ActProgress } from "../components/ActProgress.jsx";
 import { LeaveLine } from "../components/LeaveLine.jsx";
 import { CaseCover } from "../components/CaseCover.jsx";
 import { FirstHourResult } from "../components/FirstHourAsk.jsx";
+import { SeasonHonour } from "../components/SeasonHonour.jsx";
 import { whenCaseReady } from "../state/caseArrival.js";
 
 function getSceneLineType(line) {
@@ -32,7 +33,7 @@ export function useRuntimeRenderers({
   debugToolsEnabled, copyDiagnosticTrace, exportPlaytestLog, refreshLocalErrorLog, clearLocalErrorLog,
   closeRecoveryCenter, telemetryHealth, pendingTelemetry, telemetryRetryInfo, formatSaveTime, localErrorEntries,
   startAtNode, saveSlots, refreshSaveSlots, restoreSaveSlot, deleteSaveSlot, restoreSaveBackup, answerPulse,
-  cover = null,
+  cover = null, runId = "",
 }) {
   // The layout sweep's narrow mode (LAYOUT_SCENES=hand5, tests/layout-sweep.spec.js)
   // walks one scene after another on one page. The debug jump on the start
@@ -62,6 +63,8 @@ export function useRuntimeRenderers({
     renderCaseCover: (caseId) => cover && <CaseCover caseId={caseId} {...cover} />,
     // N42: the foot of 프롤로그 05, 사건 03 and 사건 07 -- saved, and what comes next (LeaveLine.jsx).
     renderLeaveLine: (caseId, nextCaseSignal) => <LeaveLine caseId={caseId} nextCaseSignal={nextCaseSignal} />,
+    // D2 1안: the season's last report, under its stamps -- the hall of fame's line and the device's stamps (SeasonHonour.jsx).
+    renderSeasonHonour: (caseId) => <SeasonHonour caseId={caseId} runId={runId} />,
     renderDecisionReveal: () => <DecisionReveal view={decisionRevealView} />,
     renderRecoveryNotice: () => <RecoveryNotice view={recoveryNoticeView} />,
     renderSaveStatus: () => <SaveStatus view={saveStatusView} />,

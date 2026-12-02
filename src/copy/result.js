@@ -78,6 +78,14 @@ const resultCopy = {
     earned: "받음",
     missing: "아직",
   },
+  // D2 1안 (src/seasonHonour.js, SeasonHonour.jsx): the season's last report, under the case's stamps.
+  honour: {
+    hallBadge: "명예의 전당 · {board} {place}위",
+    hallMainBoard: "본 판",
+    hallProvisional: " (잠정)",
+    hallProgress: "명예의 전당 · {board}: 첫 세 자리는 {min}시즌이 모이면 열립니다 (지금 {count}/{min})",
+    stamps: "이 기기의 사건 도장 {count} / {total}",
+  },
 };
 export default resultCopy;
 

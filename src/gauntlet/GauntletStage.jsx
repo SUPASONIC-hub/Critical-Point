@@ -620,7 +620,7 @@ export function GauntletStage({
           </section>
         )}
 
-        <div className="gx-gauge"><Threshold.SelfTraceRow marks={pastHands} />
+        <div className="gx-gauge"><Threshold.SelfTraceRow marks={pastHands} run={run} scene={scene} />
           {/* The meter is the track, not the block: a meter's children are not read out. */}
           <div
             className="gx-gauge-track"
@@ -685,7 +685,7 @@ export function GauntletStage({
               <button type="button" className="gx-listen" data-testid="table-listen" onClick={live ? askStatus : undefined} aria-disabled={!live}
                 aria-label={say.listen} title={say.listen} aria-keyshortcuts={keys("I")}><HeartPulse size={14} aria-hidden="true" /></button>
               {say.bpm} <b>{schema.sedated ? say.sedated : bpm}</b>
-            </span>
+            </span><Threshold.OthersRead run={run} scene={scene} />
           </div>
         </div>
 

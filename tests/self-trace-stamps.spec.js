@@ -1,5 +1,5 @@
 import path from "node:path";
-import { expect, test } from "./helpers/network.js";
+import { BACKEND_ORIGIN, expect, test } from "./helpers/network.js";
 import { cashStakedCard, completeCurrentCase, startDebugNode } from "./helpers/gameFlow.js";
 
 /**
@@ -63,6 +63,43 @@ test("the heat bar shows where the runs before cashed and BUST, apart from the n
     id: PINNED_RUN_UUID,
     at: { c5_voice: [expect.any(Number), "c"] },
   });
+});
+
+// D3 1안 (12-02): the other players' BUST rate the briefing already asked for,
+// written on in 10-c's row above the heat bar (place 1, the default until the
+// user picks), inside the bar's ends, with no sideways scroll and no new request.
+test("the other players' BUST rate is written on in the past hands' row, in words only", { tag: "@once" }, async ({ page }, testInfo) => {
+  test.setTimeout(90_000);
+  const asked = [];
+  await page.route(`${BACKEND_ORIGIN}/**`, (route) => route.fulfill({ status: 200, contentType: "application/json", body: route.request().method() === "GET" ? "[]" : "null" }));
+  await page.route(`${BACKEND_ORIGIN}/rest/v1/rpc/scene_bust_rates`, (route) => {
+    asked.push(route.request().url());
+    return route.fulfill({ status: 200, contentType: "application/json", body: JSON.stringify({ case05: { c5_voice: [1340, 12] } }) });
+  });
+  await page.addInitScript((url) => {
+    localStorage.setItem("critical-point-telemetry-url", url);
+    localStorage.setItem("critical-point-telemetry-key", "anon");
+  }, BACKEND_ORIGIN);
+  await page.setViewportSize({ width: 390, height: 844 });
+  await page.goto("/?debug=1");
+  await page.evaluate(({ key }) => {
+    localStorage.setItem(key, JSON.stringify({ v: 1, runs: [{ id: "run-older", at: { c5_voice: [48, "b"] } }, { id: "run-before", at: { c5_voice: [71, "c"] } }] }));
+  }, { key: SELF_TRACE_KEY });
+  await page.reload();
+  await startDebugNode(page, "case05", "c5_voice", { navigate: false, resetStorage: false });
+  await page.addStyleTag({ content: ".debug-overlay { display: none !important; }" });
+  await page.locator(".choices .choice:not([aria-disabled='true'])").first().click();
+
+  const flag = page.getByTestId("self-trace-flag");
+  await expect(flag).toHaveText("지난번 71에서 확정 · 그전 48에서 BUST · 다른 분석관 12% BUST (판단 1,340번)");
+  await expect(page.locator(".gx-gauge .sr-only", { hasText: "이 판에서 다른 분석관의 12%가 BUST였습니다." })).toHaveCount(1);
+  const track = await box(page.locator(".gx-gauge-track"));
+  const hung = await box(flag);
+  expect(hung.left).toBeGreaterThanOrEqual(track.left - 1);
+  expect(hung.right).toBeLessThanOrEqual(track.right + 1);
+  expect(await page.evaluate(() => document.documentElement.scrollWidth - document.documentElement.clientWidth)).toBeLessThanOrEqual(1);
+  expect(asked, "the briefing's one ask, none of the table's own").toHaveLength(1);
+  await page.locator(".gx-gauge").screenshot({ path: shotPath(testInfo, "d3-heat-bar-390.png") });
 });
 
 test("a closed case shows its three stamps, and the roadmap card names the ones it holds", { tag: "@once" }, async ({ page }, testInfo) => {
