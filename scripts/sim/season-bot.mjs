@@ -543,7 +543,9 @@ export function createSeasonBot({ seed: start, staged, archetypes = { ...ARCHETY
    *
    * `watch` is handed every settled window (the measurements at the end of
    * check-endings.mjs). It reads and draws nothing, so a season played with one is the season
-   * played without.
+   * played without. `board` is the run's board; `table` and `seed` are what the
+   * window was dealt from (`getTableSchema`: case rule, act twist and the rest
+   * laid over it), and `auto` says G43 cashed it for the player.
    *
    * `tools` is the tool table of the same measurements (`toolTable`), and null
    * for every season before them: it settles a window against a codex as the
@@ -657,7 +659,9 @@ export function createSeasonBot({ seed: start, staged, archetypes = { ...ARCHETY
 
         // G43: a story table other than the case's 결재 판 and its held last decision is cashed at heat 70, through the same reducer.
         const autoCash = isAutoCashTable({ run, caseId, node, playAll: storyPlayAll });
-        const window = autoCash ? playAutoWindow(run, windowSeed({ seasonIndex, windowIndex: run.windowIndex, nodeId }), rules) : playWindow(policy, run, windowSeed({ seasonIndex, windowIndex: run.windowIndex, nodeId }), rules, tools?.hand ? tools.dealHand() : null, resources.trust, isNextOn(rules) ? narrowTrustAt(countNarrows(log)) : SCOUT_NARROW_TRUST, isMarkSevenOn(rules) ? scoutPriceUnder(rules, countScouts(log), isScoutFree(log)) : SCOUT_TRUST);
+        // 11-c: the seed and the table the window is dealt from, handed to `watch` as dealt (report-near-miss.mjs no longer rebuilds them).
+        const dealtSeed = windowSeed({ seasonIndex, windowIndex: run.windowIndex, nodeId });
+        const window = autoCash ? playAutoWindow(run, dealtSeed, rules) : playWindow(policy, run, dealtSeed, rules, tools?.hand ? tools.dealHand() : null, resources.trust, isNextOn(rules) ? narrowTrustAt(countNarrows(log)) : SCOUT_NARROW_TRUST, isMarkSevenOn(rules) ? scoutPriceUnder(rules, countScouts(log), isScoutFree(log)) : SCOUT_TRUST);
         windows += 1;
         if (!autoCash) handWindows += 1;
         const responseTimeSec = Math.max(1, Math.round(window.elapsed));
@@ -689,7 +693,7 @@ export function createSeasonBot({ seed: start, staged, archetypes = { ...ARCHETY
           links.boards += 1;
           if (busted) links.busts += 1;
         }
-        watch?.({ verdict, card: choice, dealtWild: Boolean(reframeChoice), board: run.schema });
+        watch?.({ verdict, card: choice, dealtWild: Boolean(reframeChoice), board: run.schema, table: getTableSchema(run), seed: dealtSeed, auto: autoCash });
         const gauntletEffect = applyGauntletEffect(baseEffect, {
           outcome: verdict.outcome,
           gauge: verdict.gauge,
