@@ -14,14 +14,18 @@ const say = () => tableCopy.stage;
 const stepText = (steps) => fill(say().caseStep, steps);
 const stakeText = () => fill(say().signStake, { chips: SIGN_CHIPS });
 
-/** 1안·3안: the step, a line under the pot's label (no row more on a phone); 1안 adds the stake on the 결재 판. */
-export function StepLine({ steps, staked, option }) {
+/** 1안: on the 결재 판, its stake beside the filled label. */
+export function SignStake({ steps, staked, option }) {
+  if (option !== 1 || !steps?.sign || !staked) return null;
+  return <b className="gx-sign-stake">{stakeText()}</b>;
+}
+
+/** 1안·3안: the step, a line under the pot's label (no row more on a phone). */
+export function StepLine({ steps, option }) {
   if (!steps || (option !== 1 && option !== 3)) return null;
-  const stake = option === 1 && steps.sign && staked;
   return (
     <span className="gx-step-line" data-testid="case-step" data-at={steps.at} data-of={steps.of} aria-label={fill(say().caseStepLabel, steps)}>
       {stepText(steps)}
-      {stake && <b> · {stakeText()}</b>}
     </span>
   );
 }

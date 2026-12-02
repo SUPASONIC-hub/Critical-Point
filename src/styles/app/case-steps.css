@@ -3,8 +3,21 @@
 /* 1안·3안: the label and the step stacked, no taller than the pot's figure beside them. */
 .gx-pot-head {
   display: inline-grid;
-  gap: 3px;
+  grid-template-columns: auto auto;
+  justify-content: start;
+  align-items: center;
+  gap: 3px 6px;
   align-self: center;
+}
+
+.gx-pot-head .gx-step-line {
+  grid-column: 1 / -1;
+}
+
+.gx-sign-stake {
+  color: var(--ledger-pencil);
+  font: 850 0.6875rem/1 var(--font-sans);
+  white-space: nowrap;
 }
 
 .gx-step-line {
@@ -12,11 +25,6 @@
   font: 750 0.6875rem/1 var(--font-sans);
   font-variant-numeric: tabular-nums;
   white-space: nowrap;
-}
-
-.gx-step-line b {
-  color: var(--ledger-pencil);
-  font-weight: 850;
 }
 
 /* 1안: the 결재 판's label as a filled tab, ink on paper turned over. */
@@ -68,12 +76,12 @@
 
 .gx-step-boxes li.is-sign {
   flex: 0 0 auto;
-  height: auto;
+  height: 14px;
   padding: 0 4px;
   border: 1px dashed var(--ledger-pencil);
   color: var(--ledger-pencil);
   font-size: 0.625rem;
-  line-height: 10px;
+  line-height: 12px;
 }
 
 /* 2안·3안: on the 결재 판, a band over the HUD. */

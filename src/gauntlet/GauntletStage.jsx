@@ -544,7 +544,7 @@ export function GauntletStage({
         <div className={`gx-hud${audit ? " has-audit" : ""}`}>
           <div className="gx-pot" aria-live="off">
             {/* 「고점 판」 (C-10) and 「숨 고르기」 (C-7) name the board in the label's place: no line more on a phone. */}
-            {stepUnderLabel ? <span className="gx-pot-head">{boardLabel}<Steps.StepLine steps={steps} staked={signStaked} option={stepsOption} /></span> : boardLabel}
+            {stepUnderLabel ? <span className="gx-pot-head">{boardLabel}<Steps.SignStake steps={steps} staked={signStaked} option={stepsOption} /><Steps.StepLine steps={steps} option={stepsOption} /></span> : boardLabel}
             <strong className="gx-pot-value" data-testid="gauntlet-pot">
               {win.status === "bust" ? 0 : formatMoney(livePot)}
             </strong>
