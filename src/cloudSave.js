@@ -1,4 +1,5 @@
 import {
+  CASE_STAMPS_KEY,
   CLOUD_SAVE_CODE_KEY,
   CLOUD_SAVE_ENABLED_KEY,
   CLOUD_SAVE_SYNC_KEY,
@@ -206,9 +207,10 @@ export function createCloudSavePayload(save, deviceRecords = null) {
  * E-11's side cases ride the same way (`sideCases`), as their completion marks
  * only (`sideCaseMarks`): a side run in progress stays on its device. So does
  * 받은 메시지 (`messageInbox`, src/messageInbox.js), stored as `{ v: 1, list }`
- * and kept under the cap where it is written.
+ * and kept under the cap where it is written. So do 10-e's case stamps
+ * (`caseStamps`, src/caseStamps.js).
  */
-const DEVICE_RECORD_KEYS = { seasonRecord: SEASON_RECORD_KEY, pastPicks: PAST_PICKS_KEY, seenScenes: SEEN_SCENES_KEY, sideCases: SIDE_CASES_KEY, messageInbox: MESSAGE_INBOX_KEY };
+const DEVICE_RECORD_KEYS = { seasonRecord: SEASON_RECORD_KEY, pastPicks: PAST_PICKS_KEY, seenScenes: SEEN_SCENES_KEY, sideCases: SIDE_CASES_KEY, messageInbox: MESSAGE_INBOX_KEY, caseStamps: CASE_STAMPS_KEY };
 const DEVICE_RECORD_SHAPES = { sideCases: sideCaseMarks };
 const DEVICE_RECORD_MAX_LENGTH = 16_000;
 

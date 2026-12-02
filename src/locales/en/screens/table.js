@@ -291,5 +291,6 @@ export default {
     reach: "A push crosses it",
     reachMaybe: "A push may cross it",
     spoken: "Next line at Heat {heat}: {what}, {gap} to go",
+    past: { last: "Last run {what}", before: "run before {what}", cash: "committed {heat}", bust: "BUST {heat}", spoken: "Your hand in past runs: {list}. The wall is dealt again every run." },
   },
 };

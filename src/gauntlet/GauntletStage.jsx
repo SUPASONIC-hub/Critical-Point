@@ -244,6 +244,7 @@ export function GauntletStage({
   // 9-f 「다음 문턱」 (nextThreshold.js): the nearest threshold this table's rules read, on each meter. Display only.
   const ahead = readThresholds({ live, lockOn, sedated: schema.sedated, gauge: win.gauge, nextLow, nextHigh, rules, run, win, audit, card: selectedCard, bpm,
     auto: isAutoCashTable({ run, caseId: scene.node.caseId, node: scene.node, playAll: getAccessibility().playAllTables }) });
+  const pastHands = Threshold.useSelfTrace({ run, seed, scene, win, closed: win.status !== "live" && claimed && !lostToTab }); // 10-c 지난 회차 손. Display only.
   const handSize = cards.length + (reframeChoice ? 1 : 0);
   const handBlocked = !live || isAdvancing || !tableOpen;
   // The folded briefing on the table draws its own copy of the plate; nothing
@@ -619,7 +620,7 @@ export function GauntletStage({
           </section>
         )}
 
-        <div className="gx-gauge">
+        <div className="gx-gauge"><Threshold.SelfTraceRow marks={pastHands} />
           {/* The meter is the track, not the block: a meter's children are not read out. */}
           <div
             className="gx-gauge-track"
@@ -651,7 +652,7 @@ export function GauntletStage({
               <span className="gx-gauge-wall" style={{ left: `${win.wall}%` }} />
             )}
             <span className="gx-gauge-seal" style={{ left: `${schema.sealBreak}%` }} hidden={!sealedId} />
-            <Threshold.ThresholdTick threshold={ahead.heat} />
+            <Threshold.SelfTraceTicks marks={pastHands} /><Threshold.ThresholdTick threshold={ahead.heat} />
           </div>
           <Threshold.ThresholdFlag threshold={ahead.heat} />
           <div className="gx-gauge-read">
