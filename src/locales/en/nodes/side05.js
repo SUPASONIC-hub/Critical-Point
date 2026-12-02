@@ -37,7 +37,7 @@ export default {
     "s5_banner": {
       "title": "In Partnership with KD Bank",
       "place": "Trigger Lab · Analysts’ room · A phone screen",
-      "text": "Your phone buzzes. It is Moon Hajun, who says he got your number from Do Yunha. A photo comes first: the banner on the Kanova app’s front screen. '12% a year on deposits, in partnership with KD Bank.' Texts follow. 'Is this really KD Bank? A friend in my class, his mum put the money he saved for his college application fees in here. She says it’s fine because the bank’s name is on it.' One more line. 'I’m going to KD Bank as an intern the week after next. Can I ask then?' Lee Minseo looks at the screen over your shoulder. At the very bottom of the deposit product’s (money you leave with them) terms is a line of small print. 'This product is not covered by deposit insurance.'",
+      "text": "Your phone buzzes. It is Moon Hajun, who says he got your number from Do Yoonha. A photo comes first: the banner on the Kanova app’s front screen. '12% a year on deposits, in partnership with KD Bank.' Texts follow. 'Is this really KD Bank? A friend in my class, their mum put the money they saved for their college application fees in here. She says it’s fine because the bank’s name is on it.' One more line. 'I’m going to KD Bank as an intern the week after next. Can I ask then?' Lee Minseo looks at the screen over your shoulder. At the very bottom of the deposit product’s (money you leave with them) terms is a line of small print. 'This product is not covered by deposit insurance.'",
       "question": "A high-school student asks whether he can trust the bank’s name. What do you do?",
       "memo": [
         "Kanova app banner: '12% a year on deposits, in partnership with KD Bank'",

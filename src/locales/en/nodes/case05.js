@@ -121,7 +121,7 @@ export default {
     },
     "c5_aftershock": {
       "title": "A Failure No One Signed",
-      "text": "The cause meeting ends after three hours. The seven signature boxes on the last page of the minutes are all empty. Each team’s decision was right by the standards of the time, and no one will take the blame alone. In the hallway, Do Yoonha points to an empty seat at the end of the aisle. His things and his nameplate are still there; only he is gone. Reviewer Oh Jinwoo. The person who last reviewed and passed the dispatch weighting table. Do Yoonha says. 'He left without a word. Of everyone who didn’t sign, he’s the only one who cleared his desk.'",
+      "text": "The cause meeting ends after three hours. The seven signature boxes on the last page of the minutes are all empty. Each team’s decision was right by the standards of the time, and no one will take the blame alone. In the hallway, Do Yoonha points to an empty seat at the end of the aisle. His things and his nameplate are still there; only he is gone. Reviewer Oh Jinwoo. The person who last reviewed and passed the dispatch weighting table. Do Yoonha says. 'He left without a word. Of everyone who didn’t sign, he’s the only one who left his seat empty.'",
       "memo": [
         "Each team’s decision was reasonable by the standards of the time",
         "The record that first reported the harm was deleted",
@@ -479,7 +479,7 @@ export default {
     },
     "c5_route_system": {
       "title": "The Device That Ranks the Quiet Low",
-      "text": "In the design file for the algorithm that sets the dispatch order, hidden weights sit beneath the visible criteria. Homes that complained often move up the queue. Homes that never complained move down. Homes whose family contacts change often get grouped as ECHO says. 'hard to verify' and move down further. 'This system learned that people who cannot loudly ask for help are less urgent. No single person taught it that. Quiet people were underrepresented in its training data from the start, and small approvals were stacked on top.'",
+      "text": "In the design file for the algorithm that sets the dispatch order, hidden weights sit beneath the visible criteria. Homes that complained often move up the queue. Homes that never complained move down. Homes whose family contacts change often get grouped as 'hard to verify' and move down further. ECHO says. 'This system learned that people who cannot loudly ask for help are less urgent. No single person taught it that. Quiet people were underrepresented in its training data from the start, and small approvals were stacked on top.'",
       "memo": [
         "Complaint frequency works in reverse on the protection weight",
         "Unstable family contacts treated as low reliability",

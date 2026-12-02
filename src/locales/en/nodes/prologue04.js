@@ -484,7 +484,7 @@ export default {
           "label": "Tell the tellers why you’re here before standing behind them"
         },
         "p4_start_copy_signature": {
-          "label": "Put the copy in your bag and the sales records in one file"
+          "label": "Put the copy from your bag and the sales records in one file"
         },
         "p4_start_copy_quick": {
           "label": "Fill only the 20 boxes and head back to head office today"
@@ -663,7 +663,7 @@ export default {
     "p4_start_copy_open": "So you don’t stay someone who only watches from behind, you tell the tellers why you’re here before standing behind the windows.",
     "p4_start_copy_board": "Saying you have to see the numbers on the wall before the windows, you photograph the sales board and this month’s target memo first.",
     "p4_start_copy_quick": "Deciding there is nothing to add to a post-sale review, you fill only the 20 boxes and head back to head office today.",
-    "p4_start_copy_signature": "Saying what was written and what was sold are one thread, you decide to put the copy in your bag and today’s sales records in the same file.",
+    "p4_start_copy_signature": "Saying what was written and what was sold are one thread, you decide to put the copy from your bag and today’s sales records in the same file.",
     "p4_start_accept_open": "So you don’t stay someone who only watches from behind, you tell the tellers why you’re here before standing behind the windows.",
     "p4_start_accept_board": "Saying you have to see the numbers on the wall before the windows, you photograph the sales board and this month’s target memo first.",
     "p4_start_accept_quick": "Deciding there is nothing to add to a post-sale review, you fill only the 20 boxes and head back to head office today.",
