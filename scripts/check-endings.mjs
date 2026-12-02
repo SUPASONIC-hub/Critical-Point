@@ -8,6 +8,7 @@ import { SCOUT_NARROW_TRUST, SCOUT_TRUST } from "../src/gauntlet/tableRules.js";
 import { STAGED } from "../src/gauntlet/tableUnlocks.js";
 import { getQuietClueRate } from "../src/seasonStanding.js";
 import { isMarkFifteenOn, isMarkFourteenOn, isMarkNineOn, isMarkTenOn, isMarkThirteenOn } from "../src/gauntlet/nextTableRules.js";
+import { formatDraftRow, lateSwaps, toolCombos, topHeldTool } from "./sim/round-eleven.mjs";
 import { AUDIT_VALUES, AUDIT_ON, CASCADE_ON, CHIP_MARGIN, createSeasonBot, LINK_VALUES, newLinkTally, POPULATION, RELICS_HELD_AT, SCOUT_EXTRA_TIMINGS, SCOUT_TIMINGS, WEEK_RULE, WEEK_VALUES } from "./sim/season-bot.mjs";
 
 /**
@@ -149,6 +150,8 @@ let doorMoved = 0;
 const populationSeen = [];
 const populationBuilds = [];
 const populationHeldAt = [];
+// 11-d: each season's case closes after case10 and the swaps among them (round-eleven.mjs `lateSwaps`).
+const populationLateSwaps = [];
 let doorCouldMove = 0;
 // G38·G39 (RULES_MARK 11; measured, not asserted): decisions that raise 돈·믿음·공정함 and move none of them, and the record doors.
 const marginTally = { gains: 0, dead: 0, records: 0, quiet: 0 };
@@ -195,6 +198,7 @@ for (let index = 0; index < SEASONS; index += 1) {
   populationArchetypes.push(archetype);
   populationCovers.push(season.covers ?? []);
   populationHeldAt.push(season.relicsAt ?? {});
+  populationLateSwaps.push(lateSwaps(season.caseDynamics));
   if (season.audits.caught > 0) auditTally.seasons += 1;
   for (const key of ["caught", "lost", "secured"]) auditTally[key] += season.audits[key];
   addLinks(linkTally, season);
@@ -307,17 +311,24 @@ if (isMarkThirteenOn() && !process.env.ENDING_BASELINE) assert.ok(marginTally.de
  * does not split by play (4 ways at 사건 07, 1 at the end, with or without G33;
  * cp-archive 메모-20261125 g4b g33-held2). What G33 is judged on here is the
  * relic spread of check:pressure (x1.15 or more).
+ *
+ * 11-d (게임성 11차, 2026-12-02): a tie at the top was settled by name, and
+ * auditContact is first by name, so 「every archetype AUDIT CONTACT」 could be
+ * every archetype holding all five. A tie now reads 「동점(a=b)」. The line
+ * after it counts the five-tool sets the seasons end on and how often a case
+ * close after case10 put a tool down for another.
  */
 {
-  const topOf = (lists) => [...new Set(POPULATION)].map((name) => {
-    const held = new Map();
-    lists.forEach((relics, index) => {
-      if (populationArchetypes[index] === name) for (const id of relics) held.set(id, (held.get(id) ?? 0) + 1);
-    });
-    return [name, ([...held.entries()].sort((a, b) => b[1] - a[1] || a[0].localeCompare(b[0]))[0] ?? ["(none)"])[0]];
-  });
+  const ofArchetype = (lists, name) => lists.filter((_, index) => populationArchetypes[index] === name);
+  const topOf = (lists) => [...new Set(POPULATION)].map((name) => [name, topHeldTool(ofArchetype(lists, name)).label]);
   const line = (tops) => `${tops.map(([name, top]) => `${name} ${top}`).join(", ")}; ${new Set(tops.map(([, top]) => top)).size} different`;
   console.log(`Most-held tool by archetype (G33, measured): at case07's close ${line(topOf(populationHeldAt.map((at) => at.case07 ?? [])))}; at the end ${line(topOf(populationBuilds))}`);
+  const draftRows = [...new Set(POPULATION)].map((name) => {
+    const swaps = ofArchetype(populationLateSwaps, name).reduce((sum, row) => ({ closes: sum.closes + row.closes, swapped: sum.swapped + row.swapped }), { closes: 0, swapped: 0 });
+    return formatDraftRow(name, toolCombos(ofArchetype(populationBuilds, name)), swaps);
+  });
+  const all = populationLateSwaps.reduce((sum, row) => ({ closes: sum.closes + row.closes, swapped: sum.swapped + row.swapped }), { closes: 0, swapped: 0 });
+  console.log(`Late tool draft (11-d, measured): five-tool sets at the season's end ${toolCombos(populationBuilds).kinds} kinds over ${populationBuilds.length} seasons; ${formatDraftRow("all", toolCombos(populationBuilds), all)}; by archetype ${draftRows.join("; ")}`);
 }
 // WEEK_RULE (season-bot.mjs): every season above and below was a season begun in that week.
 if (WEEK_RULE) console.log(`Week rule (measured): every season under ${WEEK_RULE}, values ${WEEK_VALUES}`);
