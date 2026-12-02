@@ -46,7 +46,7 @@ import { storageNeedsEveryCase } from "./state/savedRunScope.js";
 import { retryableLazy } from "./state/retryableLazy.js";
 import { adminSheetWanted } from "./boardAdminEntry.js";
 import { useStableEvent } from "./state/useStableEvent.js";
-import { isAwayReturn, noteReturnHome, noteReturnResume, opensHomeOnReturn, pausedForHome } from "./returnVisit.js";
+import { isAwayReturn, noteLastPlay, noteReturnHome, noteReturnResume, opensHomeOnReturn, pausedForHome } from "./returnVisit.js";
 
 // The intro is the first thing painted, so it ships in the entry chunk: lazy()
 // put a second round trip between the page and its first screen. The runtime
@@ -139,6 +139,55 @@ function createResumedSave(current) {
   };
 }
 
+/**
+ * The shell's reasons to open the runtime at once whatever the save's age (a
+ * replay link, the recovery centre, an error to show, telemetry waiting, the
+ * debug tools): a return's start screen is not put in their way.
+ */
+function opensRuntimeDirectly(loaded, replaySeed) {
+  return (
+    debugToolsEnabled ||
+    readStoredValue(RECOVERY_CENTER_STORAGE_KEY, "") === "1" ||
+    Boolean(replaySeed) ||
+    Boolean(loaded?.lastError) ||
+    Boolean(loaded?.dataConsent === true && loaded?.pendingTelemetry?.length > 0) ||
+    needsRecovery(loaded)
+  );
+}
+
+/**
+ * 재방문 for a tab that was never closed (#725 리뷰 3·4, 12-02). While the
+ * runtime is up, the page going to the background stamps the last play
+ * (returnVisit.js `noteLastPlay`): a phone reading a scene, with no table to
+ * write, used to leave the save's time at the last choice, so a 6-minute trip
+ * to another app after 25 minutes of reading read as 31 minutes away. And a
+ * tab come back to after 30 minutes or more, or on another day in Seoul, is
+ * sent to the start screen the way a page load is: saves are held (the
+ * runtime's own visibility and pagehide handlers would write the run as just
+ * played) and the page reloads into the load-time decision, which writes the
+ * run back paused with the table's window the hidden page kept. Registered on
+ * the window in the capture phase, so it runs before the runtime's handler on
+ * the document.
+ */
+function useReturnOnShow(runtimeActive, replaySeed) {
+  useEffect(() => {
+    if (!runtimeActive) return undefined;
+    const onVisibility = () => {
+      const current = readShellSave();
+      if (!current?.started) return;
+      if (globalThis.document?.visibilityState === "hidden") {
+        noteLastPlay();
+        return;
+      }
+      if (!opensHomeOnReturn(current, { direct: opensRuntimeDirectly(current, replaySeed) })) return;
+      suppressSaves();
+      globalThis.location.reload();
+    };
+    globalThis.addEventListener("visibilitychange", onVisibility, true);
+    return () => globalThis.removeEventListener("visibilitychange", onVisibility, true);
+  }, [runtimeActive, replaySeed]);
+}
+
 /** Whether the browser says it is online, kept current by its events. */
 function useOnlineStatus() {
   const [isOnline, setIsOnline] = useState(() => globalThis.navigator?.onLine !== false);
@@ -164,14 +213,7 @@ export function AppContent({ onSuppressSaves = suppressSaves }) {
   // the ways in that open the runtime at once keep doing so.
   const { saved, returnHome } = useMemo(() => {
     const loaded = readShellSave();
-    const direct =
-      debugToolsEnabled ||
-      recoveryCenterRequested ||
-      Boolean(replaySeed) ||
-      Boolean(loaded?.lastError) ||
-      Boolean(loaded?.dataConsent === true && loaded?.pendingTelemetry?.length > 0) ||
-      needsRecovery(loaded);
-    const home = opensHomeOnReturn(loaded, { direct });
+    const home = opensHomeOnReturn(loaded, { direct: opensRuntimeDirectly(loaded, replaySeed) });
     return { saved: home ? pausedForHome(loaded) : loaded, returnHome: home };
     // Once a page: the save as it was loaded.
     // eslint-disable-next-line react-hooks/exhaustive-deps
@@ -186,6 +228,7 @@ export function AppContent({ onSuppressSaves = suppressSaves }) {
       Boolean(saved?.dataConsent === true && saved?.pendingTelemetry?.length > 0) ||
       needsRecovery(saved),
   );
+  useReturnOnShow(runtimeActive, replaySeed);
   // A preference write goes through persist(), which materialises a full save
   // when none exists -- so currentCase and nodeId alone are also true for a
   // player who only ticked a box. The hero shows 이어하기 for a resumable run,
@@ -375,9 +418,14 @@ export function AppContent({ onSuppressSaves = suppressSaves }) {
     );
   }
 
+  // On a return's start screen a preference (consent, play style, name) keeps
+  // the run's own `savedAt`: it is the last play, which the 「돌아옴」 screen
+  // and its 「N분 전」 read, and a reload used to open the plain start screen
+  // after a tick of the consent box (#725 리뷰 5, 12-02).
   function persist(nextState) {
     const current = readShellSave() ?? createStartSave({ playerName, playStyle, dataConsent, operatorOrigin });
-    const payload = { ...current, ...nextState, started: false, savedAt: new Date().toISOString() };
+    const keepsLastPlay = returnVisit && typeof current.savedAt === "string" && current.savedAt;
+    const payload = { ...current, ...nextState, started: false, savedAt: keepsLastPlay ? current.savedAt : new Date().toISOString() };
     const storageSaved = writeSaveState(payload, { force: true }).saved;
     if (!storageSaved) setSaveStatus(shellNotices.save.unavailable);
     return { ...payload, storageSaved };

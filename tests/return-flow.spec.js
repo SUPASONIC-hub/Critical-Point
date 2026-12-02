@@ -1,5 +1,5 @@
 import { expect, test } from "./helpers/network.js";
-import { clickElement, completeCurrentCase, dismissProtocolBreach, startDebugNode, TRANSITION_TIMEOUT_MS } from "./helpers/gameFlow.js";
+import { clickElement, completeCurrentCase, dismissProtocolBreach, openIntroDrawer, startDebugNode, TRANSITION_TIMEOUT_MS } from "./helpers/gameFlow.js";
 import { acceptConfirms } from "./helpers/dialogs.js";
 import { savedRunAt, seedSave } from "./helpers/seededSave.js";
 import { readJsonStorage, TEST_STORAGE_KEYS } from "./helpers/storage.js";
@@ -89,12 +89,14 @@ test("a live table left for two hours comes back as it stood, through the start 
   // The tab is closed (pagehide writes the window as suspended), and a new one
   // opens two hours later: its save is aged before the app reads it.
   const later = await page.context().newPage();
-  await later.addInitScript((key) => {
+  // The page's hide stamps the last play as well (#725 리뷰 3), so it is aged with the save.
+  await later.addInitScript(({ key, playKey }) => {
     const save = JSON.parse(localStorage.getItem(key) || "null");
     if (!save || save.started !== true) return;
     save.savedAt = new Date(Date.now() - 2 * 60 * 60 * 1000).toISOString();
     localStorage.setItem(key, JSON.stringify(save));
-  }, TEST_STORAGE_KEYS.save);
+    if (localStorage.getItem(playKey) !== null) localStorage.setItem(playKey, save.savedAt);
+  }, { key: TEST_STORAGE_KEYS.save, playKey: LAST_PLAY_KEY });
   await page.close({ runBeforeUnload: true });
   await later.goto("/");
   const resume = later.getByTestId("resume-save");
@@ -153,4 +155,85 @@ test("새로 시작 from a return's start screen starts the message list and the
   const inbox = await readJsonStorage(page, "critical-point-inbox-v1");
   expect((inbox?.list ?? []).filter((item) => String(item?.id ?? "").startsWith("return-")), "the old run's 돌아옴 lines").toEqual([]);
   expect(await readJsonStorage(page, "critical-point-return-tally-v1")).toBeNull();
+});
+
+/** The page going to the background or coming back, as the browser tells it. */
+async function setPageVisibility(page, state) {
+  await page.evaluate((value) => {
+    Object.defineProperty(document, "visibilityState", { configurable: true, get: () => value });
+    Object.defineProperty(document, "hidden", { configurable: true, get: () => value === "hidden" });
+    document.dispatchEvent(new Event("visibilitychange"));
+  }, state);
+}
+
+// #725 리뷰 3·4 (12-02): a phone reading a scene writes no save as it goes to
+// another app, so the hide stamps the last play; and a tab come back to after
+// two hours without a reload opens a return's start screen, as a load does.
+test("a tab hidden for two hours opens a return's start screen when it is shown again", { tag: "@once" }, async ({ page }) => {
+  await seedSave(page, startedRun(Date.now() - 60 * 1000));
+  await page.goto("/");
+  await expect(page.locator(".game-shell")).toBeVisible({ timeout: TRANSITION_TIMEOUT_MS });
+  const before = Date.now();
+  await setPageVisibility(page, "hidden");
+  const stamp = await page.evaluate((key) => localStorage.getItem(key), LAST_PLAY_KEY);
+  expect(Date.parse(stamp), "the hide is the last play").toBeGreaterThanOrEqual(before - 1000);
+  // Two hours in the background: the save and the stamp as old as that.
+  const aged = new Date(Date.now() - 2 * HOUR).toISOString();
+  await page.evaluate(
+    ({ saveKey, playKey, at }) => {
+      const save = JSON.parse(localStorage.getItem(saveKey));
+      localStorage.setItem(saveKey, JSON.stringify({ ...save, savedAt: at }));
+      localStorage.setItem(playKey, at);
+    },
+    { saveKey: TEST_STORAGE_KEYS.save, playKey: LAST_PLAY_KEY, at: aged },
+  );
+  await setPageVisibility(page, "visible");
+  await expect(page.getByTestId("resume-save")).toBeVisible({ timeout: TRANSITION_TIMEOUT_MS });
+  await expect(page.getByTestId("return-home")).toBeVisible();
+  await expect(page.locator(".game-shell")).toHaveCount(0);
+  const paused = await readJsonStorage(page, TEST_STORAGE_KEYS.save);
+  expect(paused.started).toBe(false);
+  expect(paused.savedAt, "the runtime did not write the run as just played").toBe(aged);
+  await expect.poll(async () => (await readJsonStorage(page, "critical-point-return-tally-v1"))?.home).toBe(1);
+  await page.getByTestId("resume-save").click();
+  await expect(page.locator(".game-shell")).toBeVisible({ timeout: TRANSITION_TIMEOUT_MS });
+  expect((await readJsonStorage(page, TEST_STORAGE_KEYS.save)).nodeId).toBe("c2_logs");
+});
+
+test("a tab hidden for a minute goes on where it was when it is shown again", { tag: "@once" }, async ({ page }) => {
+  await seedSave(page, startedRun(Date.now() - 2 * HOUR));
+  await page.goto("/");
+  await expect(page.getByTestId("resume-save")).toBeVisible();
+  await page.getByTestId("resume-save").click();
+  await expect(page.locator(".game-shell")).toBeVisible({ timeout: TRANSITION_TIMEOUT_MS });
+  // The last choice two hours back (a long read), then a minute in another app: the hide is the last play.
+  await page.evaluate((saveKey) => {
+    const save = JSON.parse(localStorage.getItem(saveKey));
+    localStorage.setItem(saveKey, JSON.stringify({ ...save, savedAt: new Date(Date.now() - 2 * 60 * 60 * 1000).toISOString() }));
+  }, TEST_STORAGE_KEYS.save);
+  await setPageVisibility(page, "hidden");
+  await setPageVisibility(page, "visible");
+  await page.waitForTimeout(500);
+  await expect(page.locator(".game-shell")).toBeVisible();
+  await expect(page.getByTestId("resume-save")).toHaveCount(0);
+});
+
+// #725 리뷰 5 (12-02): a preference set on a return's start screen wrote the
+// save's time as now, and a reload opened the plain start screen.
+test("a consent tick on a return's start screen keeps the return through a reload", { tag: "@once" }, async ({ page }) => {
+  const savedAt = new Date(Date.now() - 3 * HOUR).toISOString();
+  await seedSave(page, savedRunAt("case05", "c5_voice", { started: true, paused: false, savedAt }));
+  await page.goto("/");
+  await expect(page.getByTestId("return-home")).toBeVisible();
+  await openIntroDrawer(page, ".data-info-panel");
+  const consentCheckbox = page.locator(".consent-box input");
+  await expect(consentCheckbox).not.toBeChecked();
+  await consentCheckbox.check();
+  await expect.poll(async () => (await readJsonStorage(page, TEST_STORAGE_KEYS.save))?.dataConsent).toBe(true);
+  expect((await readJsonStorage(page, TEST_STORAGE_KEYS.save)).savedAt, "the last play is kept").toBe(savedAt);
+  await page.reload();
+  await expect(page.getByTestId("return-home")).toBeVisible();
+  await expect(page.getByTestId("resume-save")).toBeVisible();
+  // Still the one return this tab counted.
+  expect((await readJsonStorage(page, "critical-point-return-tally-v1"))?.home).toBe(1);
 });

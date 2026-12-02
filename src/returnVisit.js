@@ -19,7 +19,11 @@
  * season save, so it stamps `LAST_PLAY_KEY` instead, as it opens, at each
  * step and when the page is hidden or goes away; the later of the two is the
  * last play (#725 리뷰 1, 12-02: 35 minutes into a story, a reload opened the
- * start screen as a return to the case before it).
+ * start screen as a return to the case before it). The shell stamps it too
+ * whenever a run's page is hidden (AppContent `useReturnOnShow`, #725 리뷰 3):
+ * a phone reading a scene writes no save as it goes to another app. That
+ * handler also sends a tab come back to after 30 minutes to the start screen,
+ * as a page load would (리뷰 4).
  *
  * Funnel (scripts/report-funnel.mjs): a tally in this device's storage of the
  * start screens a return opened (`home`), the 이어하기 presses after them
@@ -45,7 +49,7 @@ export function kstDay(ms) {
   return new Date(ms + KST_OFFSET_MS).toISOString().slice(0, 10);
 }
 
-/** A story between cases was just played (or the page left it): the moment, for `lastPlayedAt`. */
+/** A story between cases was just played, or a run's page left or hidden: the moment, for `lastPlayedAt`. */
 export function noteLastPlay(now = Date.now()) {
   return writeStoredValue(LAST_PLAY_KEY, new Date(now).toISOString());
 }
