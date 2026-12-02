@@ -2,10 +2,13 @@ import assert from "node:assert/strict";
 import test from "node:test";
 
 import { flagAnchor, heatForMultiplier, listHeatThresholds, readNextBeat, readNextCharge, readNextHeatThreshold, readThresholds } from "../../src/gauntlet/nextThreshold.js";
-import { BEFORE_TEN_RULE, BEFORE_TWELVE_RULE, HOT_CASH_BPM, SKILL_HARM_MULTIPLIER, STRIKE_HOT_GAUGE } from "../../src/gauntlet/nextTableRules.js";
+import { BEFORE_TEN_RULE, BEFORE_TWELVE_RULE, HOT_CASH_BPM, SKILL_HARM_MULTIPLIER, STRIKE_HOT_GAUGE, STRIKE_HOT_GAUGE_TWENTY_TWO, withMarkTwentyTwo } from "../../src/gauntlet/nextTableRules.js";
 import { AUDIT_HEAT } from "../../src/gauntlet/auditRisk.js";
 import { STANCE_CHARGE } from "../../src/gauntlet/gauntletEngine.js";
 import { ALL_RULES } from "../../src/gauntlet/tableUnlocks.js";
+
+// Before RULES_MARK 22 (12-c) STRIKE's line stands at STRIKE_HOT_GAUGE 60, from it at 56.
+const SIXTY = withMarkTwentyTwo(ALL_RULES, false);
 
 const harmed = { effect: { humanCost: 4 } };
 const ids = (list) => list.map((item) => `${item.id}@${item.heat}`).sort();
@@ -19,9 +22,10 @@ test("the multiplier thresholds stand at the heat the HUD prints them", () => {
 
 test("only the rules on this table give a threshold", () => {
   // Every rule, STRIKE held, a card that harms people, a case audited by the line of 40 (before RULES_MARK 9).
-  assert.deepEqual(ids(listHeatThresholds({ rules: ALL_RULES, win: { focusMode: "strike" }, audit: { count: 1 }, card: harmed })), [
+  assert.deepEqual(ids(listHeatThresholds({ rules: SIXTY, win: { focusMode: "strike" }, audit: { count: 1 }, card: harmed })), [
     `audit@${AUDIT_HEAT}`, "harmHalf@55", "harmQuarter@66", "record@55", `strike@${STRIKE_HOT_GAUGE}`,
   ]);
+  assert.ok(ids(listHeatThresholds({ rules: ALL_RULES, win: { focusMode: "strike" } })).includes(`strike@${STRIKE_HOT_GAUGE_TWENTY_TWO}`));
   // From RULES_MARK 9 the audit reads how smooth the cashes run (G35), no line of 40.
   assert.ok(!ids(listHeatThresholds({ rules: ALL_RULES, win: {}, audit: { smooth: 0.4, band: [30, 50] } })).some((id) => id.startsWith("audit")));
   // No harm on the card, no audit, another stance: the record alone.
@@ -37,7 +41,7 @@ test("only the rules on this table give a threshold", () => {
 });
 
 test("the next threshold is the nearest ahead, with every rule standing at it", () => {
-  const table = { rules: ALL_RULES, win: { focusMode: "strike" }, audit: {}, card: harmed };
+  const table = { rules: SIXTY, win: { focusMode: "strike" }, audit: {}, card: harmed };
   const next = readNextHeatThreshold({ gauge: 41, nextHigh: 50, ...table });
   assert.equal(next.heat, 55);
   assert.equal(next.multiplier, SKILL_HARM_MULTIPLIER);

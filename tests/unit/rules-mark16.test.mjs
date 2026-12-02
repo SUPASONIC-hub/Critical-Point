@@ -6,7 +6,7 @@ import { fill } from "../../src/locale.js";
 import { recheckWindow } from "../../src/gauntlet/windowReplay.js";
 import { createWindowRecorder, thresholdOf } from "./helpers/windowRecorder.mjs";
 import {
-  BEFORE_SIXTEEN_RULE, ENCORE_BOOST_SIXTEEN, EXPOSE_CARRY_CHIPS, EXPOSE_CARRY_SIXTEEN, getExposeCarry, getSteadyLine, getStrikeHotCap, isMarkSixteenOn, RULES_SIXTEEN_MARK, SIXTEEN_RULE, STEADY_LINE_SIXTEEN,
+  BEFORE_SIXTEEN_RULE, ENCORE_BOOST_SIXTEEN, EXPOSE_CARRY_CHIPS, EXPOSE_CARRY_SIXTEEN, getExposeCarry, getSteadyLine, getStrikeHotCap, getStrikeHotGauge, isMarkSixteenOn, RULES_SIXTEEN_MARK, SIXTEEN_RULE, STEADY_LINE_SIXTEEN,
   STRIKE_HOT_CAP, STRIKE_HOT_CAP_SIXTEEN, STRIKE_HOT_GAUGE, wantsMarkSixteen, withMarkFifteen, withMarkSixteen, withNextRules,
 } from "../../src/gauntlet/nextTableRules.js";
 import { boostPercent, getRelicBoost, readRelicBoost, RELIC_BOOSTS } from "../../src/gauntlet/relicsNext.js";
@@ -69,7 +69,7 @@ test("G53: STRIKE cashed hot lifts LOCK to ×1.6 from 16, ×1.55 before; the oth
   assert.equal(getStrikeHotCap(BEFORE), 1.55);
   assert.equal(getLockCap("strike", STRIKE_HOT_GAUGE, true, SIXTEEN), 1.6);
   assert.equal(getLockCap("strike", STRIKE_HOT_GAUGE, true, BEFORE), 1.55);
-  assert.equal(getLockCap("strike", STRIKE_HOT_GAUGE - 1, true, SIXTEEN), 1.5);
+  assert.equal(getLockCap("strike", getStrikeHotGauge(SIXTEEN) - 1, true, SIXTEEN), 1.5);
   assert.equal(getLockCap("steady", 90, true, SIXTEEN), 1.5);
   assert.equal(getLockCap("strike", 90, false, SIXTEEN), 1.5, "not under the old rules");
   const hot = (rules) => getHandBonus(0, 100, "strike", 2, { next: true, gauge: 70, rules });

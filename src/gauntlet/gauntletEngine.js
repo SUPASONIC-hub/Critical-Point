@@ -52,11 +52,12 @@ import { normalizePaid } from "./settlementPay.js";
 import { CASE_RULES_ON, caseRuleFor } from "./caseRules.js";
 import { HEARING_STAKE_CUT, LATE_BILL_CHIPS, LATE_BILL_KEEP, MERGER_EIGHT, PASSED_DOWN_HARM, readSignWay, SIGN_LAST_CASE, SIGN_NAME_CHIPS, SIGN_NAME_WALL, SIGN_NAME_WALL_HIGH, SIGN_NAME_WALL_LOW, SIGN_WAYS, TRAINED_ABOVE, TRAINED_BELOW, TRAINED_MIN_WIDTH, twistHasDevice } from "./actTwists.js";
 import { COLD_BLOOD_WALL, listRefinable, NEXT_REROLL_COST, readRelicBoost, REFINE_COST, RELIC_BOOST_CAP } from "./relicsNext.js";
-import { BEFORE_EIGHT_RULE, BEFORE_SEVEN_RULE, COIN_GAIN_KEYS, COIN_GAIN_WEIGHT, getHotCashMultiplier, HOT_CASH_BPM, isHotCash, isMarkNineOn, isMarkTwelveOn, readEdgeCash, withEdgeBonus, BREATH_GAUGE, BREATH_HOT_FROM, BREATH_HOT_GAUGE, BREATH_HOT_WALL, BREATH_SECONDS, BREATH_WALL, CHARGE_LEAK_GRACE, CHARGE_LEAK_STEP, EIGHT_RULE, isMarkEightOn, isRefineOn, isOpeningCase, METRONOME_HOLD, OPEN_BIG_CHIPS, OPEN_BIG_WALL, OPEN_WAYS, trialByDefault, EXPOSURE_HEAT, getCatchChance, getExposure, isMarkSevenOn, isNextOn, narrowTrustAt, NEXT_RULE, OLD_RULE, SEVEN_RULE, SIGN_CHIPS, SIGN_MARK, STEADY_NEXT, STRIKE_HOT_GAUGE } from "./nextTableRules.js";
-import { getExposeCarry, getSteadyLine, getStrikeHotCap, isMarkSixteenOn, STEADY_LINE_SIXTEEN } from "./nextTableRules.js";
+import { BEFORE_EIGHT_RULE, BEFORE_SEVEN_RULE, COIN_GAIN_KEYS, COIN_GAIN_WEIGHT, getHotCashMultiplier, HOT_CASH_BPM, isHotCash, isMarkNineOn, isMarkTwelveOn, readEdgeCash, withEdgeBonus, BREATH_GAUGE, BREATH_HOT_FROM, BREATH_HOT_GAUGE, BREATH_HOT_WALL, BREATH_SECONDS, BREATH_WALL, CHARGE_LEAK_GRACE, CHARGE_LEAK_STEP, EIGHT_RULE, isMarkEightOn, isRefineOn, isOpeningCase, METRONOME_HOLD, OPEN_BIG_CHIPS, OPEN_BIG_WALL, OPEN_WAYS, trialByDefault, EXPOSURE_HEAT, getCatchChance, getExposure, isMarkSevenOn, isNextOn, narrowTrustAt, NEXT_RULE, OLD_RULE, SEVEN_RULE, SIGN_CHIPS, SIGN_MARK, STEADY_NEXT } from "./nextTableRules.js";
+import { getExposeCarry, getSteadyLine, getStrikeHotCap, getStrikeHotGauge, isMarkSixteenOn, STEADY_LINE_SIXTEEN } from "./nextTableRules.js";
 import { getFrontPageStep, RULES_SEVENTEEN_MARK, runPlaysSeventeen, scoutPriceUnder, START_HEAT_DRAW } from "./nextTableRules.js";
+import { RULES_TWENTY_TWO_MARK } from "./nextTableRules.js";
 import { getLogicCapFor, isMarkTwentyOn } from "./nextTableRules.js";
-import { RULES_TWENTY_ONE_MARK, runPlaysTwentyOne } from "./nextTableRules.js";
+import { runPlaysTwentyOne } from "./nextTableRules.js";
 import { CASCADE_MUTATION, CASCADE_MUTATION_TOP, describeLinkMade, getLinkShift, normalizeLinks } from "./cascadeRisk.js";
 import mutationsCopy from "../copy/mutations.js";
 import runLines from "../copy/runLines.js";
@@ -538,10 +539,11 @@ export function getHandBonus(groove, focus, mode = "strike", streak = 0, { next 
 /**
  * How far LOCK may lift a pot: LOCK_CAP, and under the next rules (G3) STRIKE
  * cashed at STRIKE_HOT_GAUGE or hotter may lift it to STRIKE_HOT_CAP
- * (×1.6 from RULES_MARK 16, G53: nextTableRules.js `getStrikeHotCap` under `rules`).
+ * (×1.6 from RULES_MARK 16, G53: nextTableRules.js `getStrikeHotCap` under `rules`;
+ * from RULES_MARK 22, 12-c, at heat 56: `getStrikeHotGauge`).
  */
 export function getLockCap(mode, gauge = 0, next = false, rules = undefined) {
-  return next && normalizeFocusMode(mode) === "strike" && (Number(gauge) || 0) >= STRIKE_HOT_GAUGE ? getStrikeHotCap(rules) : LOCK_CAP;
+  return next && normalizeFocusMode(mode) === "strike" && (Number(gauge) || 0) >= getStrikeHotGauge(rules) ? getStrikeHotCap(rules) : LOCK_CAP;
 }
 
 /** G3: the streak a board is dealt with already fills LOCK's cap, so LOCK is shut on it (a rule, not a display). */
@@ -1239,7 +1241,7 @@ export const RUN_INITIAL_STATE = Object.freeze({
   // before a mark plays that mark's ladder and start heat off to its end
   // (nextTableRules.js `runPlaysSeventeen`, 18's FRONT PAGE `runPlaysEighteen`, 19's free look `runPlaysNineteen`, 20's streak caps `runPlaysTwenty`, 21's hearing clock `runPlaysTwentyOne`). A save from before 17 has none
   // and is read as 16 (`withSeasonMark`, as the save is read). The page's mark, `RULES_MARK`.
-  rulesMark: RULES_TWENTY_ONE_MARK,
+  rulesMark: RULES_TWENTY_TWO_MARK,
   // B2's links across a case's close (cascadeRisk.js, SAVE_SCHEMA_VERSION 4):
   // those the case on the table opened with, and those its close hands the
   // next real case. Empty on a table without links.
@@ -2752,7 +2754,9 @@ export function createTableRecord(log = []) {
 }
 
 /**
- * The mark of a case closed at the table of RULES_MARK 21 (11-f of the
+ * The mark of a case closed at the table of RULES_MARK 22 (12-c of the
+ * twelfth gameplay notes, the user's 「전부 1」 of 2026-12-02 (Q-N): STRIKE's hot cap opens at heat 56, not 60 (`getStrikeHotGauge`).
+ * For a season begun at 22 or later). 21 was (11-f of the
  * eleventh gameplay notes, the user's 「1」 of 2026-12-02 (Q-I): on 7막 청문회's
  * boards the stake clock takes 3 seconds a tier, not 5; actTwists.js
  * `HEARING_STAKE_CUT`, for a season begun at 21 or later). 20 was 11-a of the
@@ -2823,7 +2827,7 @@ export function createTableRecord(log = []) {
  * ranking only (src/state/useLocalRanking.js).
  */
 export const RULES_MARK_KEY = "tableRules";
-export const RULES_MARK = 21;
+export const RULES_MARK = 22;
 
 export function createRunSummary(run) {
   const state = normalizeRunState(run);

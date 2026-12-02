@@ -1240,3 +1240,70 @@ export function runPlaysTwentyOne(run) {
   if (mark !== undefined && mark !== null && !(Number(mark) >= RULES_TWENTY_ONE_MARK)) return false;
   return twentyOneByDefault();
 }
+
+/* ------------------------------------------ RULES_MARK 22 (게임성 12차 12-c) */
+
+/**
+ * 12-c (게임성 12차, the user's 「전부 1」 of 2026-12-02, Q-N): rules that ship
+ * as RULES_MARK 22, after 21: STRIKE's hot cap opens at heat 56, not 60 (`getStrikeHotGauge`). A row is rechecked under them
+ * only when its mark is `RULES_TWENTY_TWO_MARK` or later (rankingRecheck.js
+ * `getRowRules`); they ride on the marks before. `TWENTY_TWO_RULE` in a set plays
+ * them, `BEFORE_TWENTY_TWO_RULE` the rules before. `RULES_MARK22=0` turns them
+ * off in a script.
+ */
+export const RULES_TWENTY_TWO_MARK = 22;
+export const TWENTY_TWO_RULE = "mark22";
+export const BEFORE_TWENTY_TWO_RULE = "before22";
+
+/** Whether this page (or this script) plays RULES_MARK 22's rules: `RULES_MARK22=0` turns them off in a script. */
+export function wantsMarkTwentyTwo(scope = globalThis) {
+  return scope.process?.env?.RULES_MARK22 !== "0";
+}
+
+/** What a rule set that names neither plays: this page's (or script's) choice, read once. It rides on 21. */
+let twentyTwoChoice;
+export const twentyTwoByDefault = () => (twentyTwoChoice ??= wantsMarkTwentyTwo() && isMarkTwentyOneOn(undefined));
+
+/** Whether `rules` plays RULES_MARK 22's rules (and so those before it too). */
+export function isMarkTwentyTwoOn(rules) {
+  if (!isMarkTwentyOneOn(rules)) return false;
+  if (rules?.has?.(BEFORE_TWENTY_TWO_RULE)) return false;
+  if (rules?.has?.(TWENTY_TWO_RULE)) return true;
+  return twentyTwoByDefault();
+}
+
+const twentyTwoSets = new WeakMap();
+const beforeTwentyTwoSets = new WeakMap();
+/** `rules` playing RULES_MARK 22's rules (`on`) or those before; the same set back when it already does. */
+export function withMarkTwentyTwo(rules, on = twentyTwoByDefault()) {
+  if (!rules || typeof rules.has !== "function") return rules;
+  if (isMarkTwentyTwoOn(rules) === Boolean(on) || (on && !isMarkTwentyOneOn(rules))) return rules;
+  const mark = on ? TWENTY_TWO_RULE : BEFORE_TWENTY_TWO_RULE;
+  const drop = on ? BEFORE_TWENTY_TWO_RULE : TWENTY_TWO_RULE;
+  if (!(rules instanceof Set)) return { has: (id) => id === mark || (id !== drop && rules.has(id)) };
+  const cache = on ? twentyTwoSets : beforeTwentyTwoSets;
+  if (!cache.has(rules)) cache.set(rules, Object.freeze(new Set([...[...rules].filter((id) => id !== drop), mark])));
+  return cache.get(rules);
+}
+
+/**
+ * Whether a run plays RULES_MARK 22: a season stamped with `rulesMark` 22 or
+ * later (gauntletEngine.js `RUN_INITIAL_STATE`), or a run that says nothing of
+ * it, as this page plays. A season begun under 21 (or before) keeps 21's
+ * rules to its end.
+ */
+export function runPlaysTwentyTwo(run) {
+  const mark = run?.rulesMark;
+  if (mark !== undefined && mark !== null && !(Number(mark) >= RULES_TWENTY_TWO_MARK)) return false;
+  return twentyTwoByDefault();
+}
+
+/**
+ * 12-c (RULES_MARK 22): STRIKE's hot cap opens at heat 56, not STRIKE_HOT_GAUGE
+ * 60. Since 17 a window's own start heat brought the line sooner for every
+ * stance but STRIKE's best fell to 40,189 against EXPOSE's 50,482 (check:pressure
+ * 12-01, 20.4% apart); the basic stance a player learns first was the weakest.
+ */
+export const STRIKE_HOT_GAUGE_TWENTY_TWO = 56;
+/** The heat STRIKE's hot cap opens at under `rules`. */
+export const getStrikeHotGauge = (rules) => (isMarkTwentyTwoOn(rules) ? STRIKE_HOT_GAUGE_TWENTY_TWO : STRIKE_HOT_GAUGE);
