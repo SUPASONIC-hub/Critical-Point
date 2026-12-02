@@ -792,6 +792,58 @@ export const CANON = [
     find: /배상 기준에 (?:들어간|든|들어온) ([\d,]+)명|두 번째 기준(?:에|을)[^."]{0,10}?([\d,]+)명/g,
     allow: ["181"],
   },
+  // F3 X1 (2026-12-02): the case-text decisions of that day
+  // (..\cp-archive\메모-20261202\결정-20261202.md Q1-Q8, 사건글-Q8-질문.md),
+  // each held where the copy states it.
+  {
+    id: "transfer-order-after-files",
+    fact: "사건 07's transfer order is dated the day after the 온새 심사 자료 went out in the analyst's name, not the day after a question (Q1)",
+    files: SEASON,
+    find: /작성일(?: =|이) [^."]{0,20}?(심사 자료|질문|물은|상환 조건)[^."]{0,20}? 다음 날|(질문한|자료가 나간) 날과 작성일/g,
+    allow: ["심사 자료", "자료가 나간"],
+  },
+  {
+    id: "gangseo-tellers",
+    fact: "강서지점 had six tellers selling the product in 2023 (프롤로그 04, 사건 07; Q2)",
+    files: SEASON,
+    find: /창구(?: 담당)? (여섯|다섯|일곱|넷|네|셋|\d+) ?(?:명|사람|이름|칸)/g,
+    allow: ["여섯", "6"],
+  },
+  {
+    id: "gangseo-tellers-rest",
+    fact: "of the six names on the target sheet, 도윤하 and the 3번 창구 teller are two and four more remain: 「그리고 네 사람 더」, 「나머지 다섯 사람」 (Q2)",
+    files: caseFiles("case07"),
+    find: /(그리고 \S+) 사람 더|(나머지 \S+) 사람/g,
+    allow: ["그리고 네", "나머지 다섯"],
+  },
+  {
+    id: "gangseo-sold-trust",
+    fact: "what the 강서지점 tellers sold was the 신탁 product (KD 스마트물류 제3호 특정금전신탁), never a loan (Q3)",
+    files: /src\//,
+    find: /창구에서 (?:그 )?(대출|상품|신탁 상품|신탁)을 판|창구에서 팔린 (대출|상품|신탁 상품|신탁)|(대출|상품|신탁 상품)을 창구에서 판|窓口で(?:その)?(融資|ローン|商品|信託商品)を売っ|(融資|ローン|商品|信託商品)を窓口で売っ|窓口で売られた(融資|ローン|商品|信託商品)|\bsold (?:this|that|the) (loan|trust product|product) at (?:the counter|Window)/g,
+    allow: ["상품", "신탁 상품", "신탁", "商品", "信託商品", "trust product", "product"],
+  },
+  {
+    id: "han-signed-twelve-years-ago",
+    fact: "the approval line 한서윤 signed was twelve years ago (프롤로그 05), not the 2023 return, where she pressed 반려 and signed nothing (Q8-8)",
+    files: /src\//,
+    find: /(열두 해 전|12년 전|3년 전|그때|그날)[^."']{0,6}승인란에 서명|\b(Twelve years ago|Three years ago|Back then|That day), I(?:'m| was|’m) the one who signed the approval line|(十二年前|三年前|あの時|あのとき)、?承認欄に署名/g,
+    allow: ["열두 해 전", "12년 전", "Twelve years ago", "十二年前"],
+  },
+  {
+    id: "gyeongpo-fireworks-date",
+    fact: "the 경포 불꽃축제 is Friday 8월 28일 2026: 사건 42 the day before and the day, 번외 11 the morning after, 8월 29일 (Q8-6)",
+    files: /src\//,
+    find: /(\d{1,2})월 (\d{1,2})일[^."'·]{0,16}?불꽃축제 (다음 날|전날|당일)/g,
+    allow: ["8 29 다음 날", "8 28 당일", "8 27 전날"],
+  },
+  {
+    id: "prologue04-national-sales",
+    fact: "프롤로그 04's national sales over 19 days are 2,140 건 and 214억 (Q7)",
+    files: SEASON,
+    find: /(\d+)일간 ([\d,]+)건 · ([\d,]+)억/g,
+    allow: ["19 2,140 214"],
+  },
 ];
 
 /** How far around a match a `context` is read, each side. */
@@ -847,14 +899,137 @@ function* canonStatements(lines, file) {
  * season's calendar" in docs/canon.md). The files that sum up every case can
  * be speaking of any of the four.
  */
-export function canonYears(file) {
+export function canonYears(file, sideAfter = sideCasesAfter()) {
   const normalized = file.replaceAll("\\", "/");
   const prologue = normalized.match(/src\/nodes\/prologue(\d+)\.js$/);
   if (prologue) return Number(prologue[1]) === 1 ? [2022] : [2023];
   const numbered = normalized.match(/src\/nodes\/case(\d+)\.js$/);
   if (numbered) return Number(numbered[1]) <= 18 ? [2025] : [2026];
   if (/src\/nodes\/finalCase\.js$/.test(normalized)) return [2026];
+  // F3 X1: a side case is set between the case it follows (`unlockAfter`) and
+  // the next one, so it takes their years -- one, or two across the new year
+  // (side02, after 사건 18 in 2025, is dated 2026-01-09).
+  const side = normalized.match(/src\/nodes\/(side\d+)\.js$/)?.[1];
+  const after = side && sideAfter[side];
+  if (after) return [...new Set([caseYear(after), caseYear(nextCase(after))])];
   return [2022, 2023, 2025, 2026];
+}
+
+/** The year a season case is set in ("The main season's calendar"). */
+export const caseYear = (caseId) => (caseId === "final" || Number(caseId.slice(4)) > 18 ? 2026 : 2025);
+/** The season case after `caseId`: 사건 49 is followed by the finale. */
+export const nextCase = (caseId) => (caseId === "case49" ? "final" : `case${String(Number(caseId.slice(4)) + 1).padStart(2, "0")}`);
+
+let sideAfterRead = null;
+/**
+ * side id -> the case it follows, read from the text of src/nodes/sidePacks.js
+ * (`{ id: "side01", …, unlockAfter: "case17", … }`), like every other source
+ * here: no import from src/.
+ */
+export function sideCasesAfter(text) {
+  if (text === undefined) {
+    if (sideAfterRead) return sideAfterRead;
+    try {
+      text = readFileSync("src/nodes/sidePacks.js", "utf8");
+    } catch {
+      text = "";
+    }
+    sideAfterRead = sideCasesAfter(text);
+    return sideAfterRead;
+  }
+  return Object.fromEntries([...text.matchAll(/\{ id: "(side\d+)"[^\n]*?unlockAfter: "(case\d+)"/g)].map((match) => [match[1], match[2]]));
+}
+
+const day = (year, month, date) => Date.UTC(year, month - 1, date);
+const DAY_MS = 86_400_000;
+const printDay = (time) => new Date(time).toISOString().slice(0, 10);
+
+/** Every date a file's scene clocks print (`clock: "3월 11일 · 주주총회까지 D-9"`), in the file's year. */
+export function clockDates(text, year) {
+  const dates = [];
+  for (const [index, line] of text.split(/\r?\n/).entries()) {
+    if (isComment(line)) continue;
+    for (const clock of line.matchAll(/\bclock: "([^"]*)"/g)) {
+      const date = clock[1].match(/(\d{1,2})월 (\d{1,2})일/);
+      if (date) dates.push({ time: day(year, Number(date[1]), Number(date[2])), line: index + 1, clock: clock[1] });
+    }
+  }
+  return dates;
+}
+
+/**
+ * F3 X1: each side case's When (docs/canon.md, 「| When | 2025-12-20 (토), …」
+ * under 「### 번외 N, … (sideNN)」) falls between the first date the case it
+ * follows prints and the first date of the next case, and the side's own
+ * first dated clock is that day. A case that prints no date leaves its side of
+ * the window open.
+ */
+export function sideWindowStatements({ canon, sideAfter, caseText, sideText }) {
+  const statements = [];
+  for (const section of canon.split(/^### /m).slice(1)) {
+    const side = section.match(/^[^\n]*\((side\d+)\)/)?.[1];
+    const when = section.match(/^\| When \| (\d{4})-(\d{2})-(\d{2})/m);
+    const after = side && sideAfter[side];
+    if (!side || !when || !after) continue;
+    const time = day(Number(when[1]), Number(when[2]), Number(when[3]));
+    const first = (caseId) => {
+      const text = caseText(caseId);
+      const dates = text ? clockDates(text, caseYear(caseId)) : [];
+      return dates.length ? Math.min(...dates.map((entry) => entry.time)) : null;
+    };
+    const from = first(after);
+    const to = first(nextCase(after));
+    const file = `src/nodes/${side}.js`;
+    const found = `When ${printDay(time)}`;
+    const window = `${from === null ? "…" : printDay(from)} ~ ${to === null ? "…" : printDay(to)}`;
+    statements.push({ id: "side-window", agrees: (from === null || time >= from) && (to === null || time <= to), file: "docs/canon.md", line: 0, found, value: `${side} ${window}`, fact: `${side} is set between ${after} and ${nextCase(after)} (${window})` });
+    const own = clockDates(sideText(side) ?? "", Number(when[1]));
+    if (own.length) {
+      const opening = own[0];
+      statements.push({ id: "side-when-clock", agrees: opening.time === time, file, line: opening.line, found: opening.clock, value: printDay(opening.time), fact: `${side}'s first dated clock is its When in docs/canon.md (${printDay(time)})` });
+    }
+  }
+  return statements;
+}
+
+/**
+ * F3 X1: the day an event is on, as docs/canon.md's calendar gives it, for a
+ * clock that counts down to it (「12월 15일 · 인사위원회까지 D-4」). Keyed by
+ * the case file and the last word before D-n; the same word is a different
+ * day in another case (사건 23's 이사회 is not 사건 43's).
+ */
+export const EVENT_DATES = [
+  { files: caseFiles("case17"), word: "인사위원회", date: "12-19" },
+  { files: caseFiles("case18"), word: "기한", date: "12-29" },
+  { files: caseFiles("case21"), word: "가동", date: "02-10" },
+  { files: caseFiles("case23"), word: "주주총회", date: "03-20" },
+  { files: caseFiles("case26"), word: "만기", date: "04-27" },
+  { files: caseFiles("case33"), word: "퇴거", date: "07-07" },
+  { files: caseFiles("case43"), word: "이사회", date: "09-07" },
+  { files: caseFiles("case44"), word: "선고", date: "09-10" },
+];
+const DATED_COUNTDOWN = /(\d{1,2})월 (\d{1,2})일[^"]*?(?:^|· |\s)([가-힣]+?)(?:까지)? D-(\d+)/;
+
+/**
+ * Every clock of `lines` that prints a date and counts down to an event, and
+ * whether date + n is the event's day: the canon's (`EVENT_DATES`) where it
+ * names one, else the day the file's first such clock gives the same event.
+ */
+export function* countdownDates(lines, file, years = canonYears(file)) {
+  if (!/src\/nodes\/[^/]+\.js$/.test(file) || years.length !== 1) return;
+  const firstSeen = new Map();
+  for (const { number, line } of lines) {
+    for (const clock of line.matchAll(/\bclock: "([^"]*)"/g)) {
+      const match = clock[1].match(DATED_COUNTDOWN);
+      if (!match) continue;
+      const word = match[3];
+      const target = day(years[0], Number(match[1]), Number(match[2])) + Number(match[4]) * DAY_MS;
+      const canon = EVENT_DATES.find((entry) => entry.word === word && entry.files.test(file));
+      const expected = canon ? day(years[0], ...canon.date.split("-").map(Number)) : firstSeen.get(word) ?? target;
+      if (!canon && !firstSeen.has(word)) firstSeen.set(word, target);
+      yield { agrees: target === expected, file, line: number, found: clock[1], value: `${word} ${printDay(target)}`, fact: `「${word}」 is on ${printDay(expected)}${canon ? " (docs/canon.md)" : " (the file's first clock that counts to it)"}` };
+    }
+  }
 }
 
 // A date written with its weekday: "4월 27일 목요일", "1월 16일 (금)", with or
@@ -1005,6 +1180,7 @@ export function readCanon(text, file) {
   const statements = [...canonStatements(lines, normalized)];
   const dates = [...datedWeekdays(lines, normalized)];
   const scenes = [...sceneStatements(lines, normalized)];
+  const countdowns = [...countdownDates(lines, normalized)];
   const violations = [];
   for (const { entry, agrees, ...where } of statements) {
     if (!agrees) violations.push({ ...where, id: entry.id, fact: entry.fact });
@@ -1015,7 +1191,10 @@ export function readCanon(text, file) {
   for (const { rule, agrees, scene, ...where } of scenes) {
     if (!agrees) violations.push({ ...where, id: rule.id, fact: `${rule.fact} (${scene})` });
   }
-  return { statements, dates, scenes, violations };
+  for (const { agrees, fact, ...where } of countdowns) {
+    if (!agrees) violations.push({ ...where, id: "countdown-date", fact });
+  }
+  return { statements, dates, scenes, countdowns, violations };
 }
 
 /** Every statement in `text` that gives a canon fact a value the canon does not allow. */
@@ -1052,10 +1231,19 @@ const COPY_FILES = () => [
   ]),
 ];
 
+const readIfThere = (file) => {
+  try {
+    return readFileSync(file, "utf8");
+  } catch {
+    return null;
+  }
+};
+
 function main() {
   const violations = [];
   const seen = new Map(CANON.map((entry) => [entry.id, 0]));
   const sceneSeen = new Map(SCENE_RULES.map((rule) => [rule.id, 0]));
+  let countdowns = 0;
   let weekdays = 0;
   for (const file of COPY_FILES()) {
     const read = readCanon(readFileSync(file, "utf8"), file);
@@ -1064,11 +1252,22 @@ function main() {
     for (const { entry } of read.statements) seen.set(entry.id, seen.get(entry.id) + 1);
     for (const { rule } of read.scenes) sceneSeen.set(rule.id, sceneSeen.get(rule.id) + 1);
     weekdays += read.dates.length;
+    countdowns += read.countdowns.length;
   }
   const silent = [...CANON.filter((entry) => entry.allow.length > 0 && seen.get(entry.id) === 0), ...SCENE_RULES.filter((rule) => sceneSeen.get(rule.id) === 0)];
   // The same for the calendar: the season prints a weekday beside some two
   // hundred dates, and a pattern that finds none of them has stopped reading.
   if (weekdays === 0) silent.push({ id: "weekday" });
+  if (countdowns === 0) silent.push({ id: "countdown-date" });
+  // F3 X1: each side case's When against the window of the cases around it.
+  const windows = sideWindowStatements({
+    canon: readFileSync("docs/canon.md", "utf8"),
+    sideAfter: sideCasesAfter(),
+    caseText: (caseId) => readIfThere(`src/nodes/${caseId === "final" ? "finalCase" : caseId}.js`),
+    sideText: (side) => readIfThere(`src/nodes/${side}.js`),
+  });
+  for (const { agrees, ...where } of windows) if (!agrees) violations.push(where);
+  if (!windows.some((entry) => entry.id === "side-window")) silent.push({ id: "side-window" });
 
   // `--list` prints what each fact matched, for reading a new pattern's hits.
   if (process.argv.includes("--list")) {
@@ -1089,7 +1288,7 @@ function main() {
   }
   const total = [...seen.values()].reduce((sum, count) => sum + count, 0);
   const scenes = [...sceneSeen.values()].reduce((sum, count) => sum + count, 0);
-  console.log(`Canon check passed (${CANON.length} facts, ${total} statements agree; ${weekdays} dates fit the weekday they are written with; ${SCENE_RULES.length} scene rules read ${scenes} statements).`);
+  console.log(`Canon check passed (${CANON.length} facts, ${total} statements agree; ${weekdays} dates fit the weekday they are written with; ${SCENE_RULES.length} scene rules read ${scenes} statements; ${countdowns} dated countdowns reach their day; ${windows.length} side-case dates sit in their window).`);
 }
 
 if (process.argv[1] && path.resolve(process.argv[1]) === fileURLToPath(import.meta.url)) main();
