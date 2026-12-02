@@ -73,18 +73,18 @@ export default {
       "memo": [
         "Window-by-window sales targets attached to the memo’s back page",
         "Department that sent the targets: Corporate Finance Strategy Team",
-        "If it leaves, the 4 window clerks of that time are identified",
+        "If it leaves, the 6 window clerks of that time are identified",
         "Do Yoonha is one of them"
       ],
       "choices": {
         "c7_counter_mask": {
-          "label": "Take a copy, four names covered"
+          "label": "Take a copy, six names covered"
         },
         "c7_counter_pull": {
           "label": "Take the back page as it is"
         },
         "c7_counter_ask": {
-          "label": "Ask the four clerks first, starting with Do Yoonha"
+          "label": "Ask the six clerks first, starting with Do Yoonha"
         },
         "reframe": {
           "label": "Count same-shaped transfers"
@@ -95,7 +95,7 @@ export default {
       },
       "place": "KD Bank Gangseo Branch",
       "clock": "Transfer in 43h",
-      "question": "If the back page leaves, the names of the four people at the windows then go with it. How do you take it?",
+      "question": "If the back page leaves, the names of the six people at the windows then go with it. How do you take it?",
       "lead": "Do Yoonha opens the door of his old branch for the first time since he left the counter. Branch Manager Bae Seungho, his manager in those days, still sits in the same seat."
     },
     "c7_paper": {
@@ -159,7 +159,7 @@ export default {
     },
     "c7_aftershock": {
       "title": "Effective Time",
-      "text": "9:10 on the morning the transfer takes effect, your staff badge still opens the 4th-floor door. In the analyst room, two desks wait to be cleared: yours and the one at the end of the corridor. Han Seoyun sets a coffee on your desk. 'For today you’re still one of us. How will you use it?' These days she ends her sentences like someone reporting. No reply yet from the outside auditor, and the people who helped wait for it, each at their own desk.",
+      "text": "9:10 on the morning the transfer takes effect, your staff badge still opens the 4th-floor door. In the analyst room, two desks wait to be cleared: yours and the one at the end of the corridor. Han Seoyun sets a coffee on your desk. 'For today you’re still one of us. How will you use it?' No reply yet from the outside auditor, and the people who helped wait for it, each at their own desk.",
       "memo": [
         "Access reduction delayed by one day",
         "External auditor reply: pending",
@@ -272,8 +272,8 @@ export default {
       "question": "The notebook is wrapped in plastic, and he writes his resignation today either way. How do you take it?"
     },
     "c7_teller_reaction": {
-      "title": "Four Names",
-      "text": "At the bus stop, Do Yoonha stands holding the target sheet. The names of the four window clerks who took those targets run down the page. The teller at Window 3, Do Yoonha at Window 4, and two more. 'I’ll put my own name forward. That one I can decide. The other three I can’t decide. Just because we sat together doesn’t mean I can hand over their names for them.' He folds the sheet and gives it to you. The fold runs right through the middle of the four names.",
+      "title": "Six Names",
+      "text": "At the bus stop, Do Yoonha stands holding the target sheet. The names of the six window clerks who took those targets run down the page. The teller at Window 3, Do Yoonha at Window 4, and four more. 'I’ll put my own name forward. That one I can decide. The other five I can’t decide. Just because we sat together doesn’t mean I can hand over their names for them.' He folds the sheet and gives it to you. The fold runs right through the middle of the six names.",
       "memo": [
         "The right to put forward your own name",
         "A witness one year from retirement"
@@ -283,7 +283,7 @@ export default {
           "label": "Erase every name and write only the numbers"
         },
         "c7_teller_reaction_choice_1": {
-          "label": "Let each of the four decide for themselves"
+          "label": "Let each of the six decide for themselves"
         },
         "c7_teller_reaction_choice_2": {
           "label": "Keep one name and erase the rest"
@@ -291,7 +291,7 @@ export default {
       },
       "place": "Outside KD Bank Gangseo Branch",
       "clock": "Transfer in 41h",
-      "question": "The target sheet has four names, and Do Yoonha can only decide his own. What about the other three?"
+      "question": "The target sheet has six names, and Do Yoonha can only decide his own. What about the other five?"
     },
     "c7_ticket_reaction": {
       "text": "When you come down into the alley, ECHO attaches a search result. 'In the last 3 years of tickets on this route, the same pattern appears six times. Issued without an approver, one-way, before the transfer took effect. All six boarded.' The days they traveled all differ, but the time is always 06:40. You are the seventh. Whether you will be standing at the station at that hour is not yet written in any record.",
@@ -316,7 +316,7 @@ export default {
     },
     "c7_branch_quota": {
       "title": "That Year’s Targets",
-      "text": "When you said you would ask the four first, the manager handed over the records room key and left. At the top of the target-sheet printout is a handwritten line. 'May target 1.2 billion -- regardless of credit review.' The order was to sell no matter what the review said. The records room index notes the same words on the target sheets of three other branches. Do Yoonha looks at that line for a long time. 'If I’d seen that sentence back then, would I have stopped selling? I don’t know. That’s what I hate most.'",
+      "text": "When you said you would ask the six first, the manager handed over the records room key and left. At the top of the target-sheet printout is a handwritten line. 'May target 1.2 billion -- regardless of credit review.' The order was to sell no matter what the review said. The records room index notes the same words on the target sheets of three other branches. Do Yoonha looks at that line for a long time. 'If I’d seen that sentence back then, would I have stopped selling? I don’t know. That’s what I hate most.'",
       "memo": [
         "Handwritten at top of target sheet: regardless of credit review",
         "Same department sent the targets and wrote the 2023-0412 clause",
@@ -419,7 +419,7 @@ export default {
       ],
       "choices": {
         "c7_evidence_turn_order": {
-          "label": "Submit the day you asked and the order date side by side"
+          "label": "Submit the day the file went out and the order date side by side"
         },
         "c7_evidence_turn_hold": {
           "label": "Note the sequence and don’t use it this time"
@@ -430,7 +430,7 @@ export default {
       },
       "place": "Trigger Lab, 2nd-floor Internal Audit records room",
       "clock": "Transfer in 10h",
-      "question": "The order was written the day after your question. How do you use this sequence?"
+      "question": "The order was written the day after the Onsae review materials went out under your name. How do you use this sequence?"
     },
     "c7_start_stand": {
       "title": "Transfer for the One Who Kept the Desk",
@@ -530,7 +530,7 @@ export default {
     "c7_ledger_take": "As you take the notebook, Ban Jaewook shuts the empty cabinet. The notebook proves the 47, and the last one on it becomes himself.",
     "c7_ledger_page": "He carefully tears out that page and hands it over, and the back of the notebook is one sheet thinner. One page protects you, but the other 47 are still nowhere.",
     "c7_ledger_refuse": "When you give the notebook back, he turns the key and locks the cabinet again. Testimony carries no dates, so he stays and the document grows thinner.",
-    "c7_counter_pull": "As you take the back page, Do Yoonha’s name in the staff column catches your eye first. The page proves the order, and the same page proves four people’s work records.",
+    "c7_counter_pull": "As you take the back page, Do Yoonha’s name in the staff column catches your eye first. The page proves the order, and the same page proves six people’s work records.",
     "c7_counter_mask": "The copier runs and the name column comes out blank white. Covered names protect them, but a covered document can’t say who sold.",
     "c7_counter_ask": "When you ask, Do Yoonha takes his eyes off the ticket machine and looks at the sales board for the first time. The decision goes to them, and that decision needs time you don’t have.",
     "c7_paper_name": "As you write the name, Lim Kyungsoo puts his glasses back on and reads it letter by letter. The document grows solid, and a man who hid for 3 years goes public in a day.",
@@ -572,7 +572,7 @@ export default {
     "c7_final_system_route_a": "As one document, the blank approval field reads not as a mistake but as a method. The 19 names go out with it.",
     "c7_final_system_route_b": "Your transfer can be canceled. The other rows of the same table never learn that one row was canceled.",
     "c7_final_system_route_c": "As you write your name, the blank row fills. The next person to open this table meets you first, on the last row.",
-    "c7_evidence_turn_order": "With the two dates side by side, it is hard to call it chance. Your question goes on the record too.",
+    "c7_evidence_turn_order": "With the two dates side by side, it is hard to call it chance. Your name goes on the record too.",
     "c7_evidence_turn_hold": "Knowing it keeps you safe today. The 18th transfer goes ahead as scheduled.",
     "c7_evidence_turn_share": "Once those before you know, the table doesn’t stand alone. You don’t know how many of the 17 will answer.",
     "c7_ledger_evidence_turn": "Put the sequence in order, and this transfer is not a result but a trailer.",
@@ -601,9 +601,9 @@ export default {
     "c7_ledger_take": "Knowing his career ends with it, you take Ban Jaewook’s black notebook, all 47 names, as evidence.",
     "c7_ledger_page": "Saying one page is all you need, you take only the page with your name in pencil.",
     "c7_ledger_refuse": "Saying the notebook is his, you leave it in the cabinet and ask Ban Jaewook only to testify.",
-    "c7_counter_pull": "Knowing four names come with it, you walk out with the memo’s back page from the Gangseo branch manager as it is.",
-    "c7_counter_mask": "Laying paper over the name column, you take only a copy of the back page with the four clerks’ names covered.",
-    "c7_counter_ask": "Saying it isn’t yours to decide, you ask the four window clerks, starting with Do Yoonha, and decide after.",
+    "c7_counter_pull": "Knowing six names come with it, you walk out with the memo’s back page from the Gangseo branch manager as it is.",
+    "c7_counter_mask": "Laying paper over the name column, you take only a copy of the back page with the six clerks’ names covered.",
+    "c7_counter_ask": "Saying it isn’t yours to decide, you ask the six window clerks, starting with Do Yoonha, and decide after.",
     "c7_paper_name": "Swallowing the promise to protect him, you write Lim Kyungsoo’s name at the top of the document, as he wants.",
     "c7_paper_shield": "Saying his name going out ends 3 quiet years, you set Lim Kyungsoo’s request aside and submit page 3 anonymously.",
     "c7_paper_pair": "Refusing to let him stand alone, you write your name beside Lim Kyungsoo’s on the bookshop’s 2nd floor.",
@@ -625,9 +625,9 @@ export default {
     "c7_receipt_reaction_choice_1": "Matching his way of owing no one, you say you will take the notebook through formal procedure too.",
     "c7_receipt_reaction_choice_2": "Saying a private record should be taken privately, you quietly take it.",
     "c7_receipt_reaction_choice_3": "Saying you can do without the notebook, you take only his testimony.",
-    "c7_teller_reaction_choice_1": "Saying each of the four should decide, you leave with their contact details.",
+    "c7_teller_reaction_choice_1": "Saying each of the six should decide, you leave with their contact details.",
     "c7_teller_reaction_choice_2": "You keep only the one person at least risk and erase the rest.",
-    "c7_teller_reaction_choice_3": "Since even Do Yoonha can’t decide the other three names, you erase every name and write only the target numbers.",
+    "c7_teller_reaction_choice_3": "Since even Do Yoonha can’t decide the other five names, you erase every name and write only the target numbers.",
     "c7_ticket_reaction_choice_1": "At 06:40 you actually go to the station and put the scene of not going on the record.",
     "c7_ticket_reaction_choice_2": "You use the ticket and go down, but with the files already submitted.",
     "c7_ticket_reaction_choice_3": "Touching neither ticket nor files, you wait one more day.",
@@ -643,7 +643,7 @@ export default {
     "c7_final_system_route_a": "So they never scatter into loose sheets again, you bind all 19 into one document and send it outside.",
     "c7_final_system_route_b": "Saying twelve hours can undo only one thing, you get your own canceled and bury the rest.",
     "c7_final_system_route_c": "Deciding not to hide that you are one row of the same table, you write your name in its last row.",
-    "c7_evidence_turn_order": "Putting the day you asked and the day it was written on the same line, you submit it as it is.",
+    "c7_evidence_turn_order": "Putting the day the materials went out and the day it was written on the same line, you submit it as it is.",
     "c7_evidence_turn_hold": "Saying you will keep this sequence to yourself, you leave it out of this document.",
     "c7_evidence_turn_share": "To the people moved before you, you send this sequence first.",
     "c7_ledger_evidence_turn": "Slotting the order date between the dates of your clues, you set out what came first.",

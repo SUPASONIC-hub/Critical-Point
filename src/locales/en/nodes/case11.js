@@ -101,7 +101,7 @@ export default {
     },
     "c11_sign": {
       "title": "The One Who Returned It",
-      "text": "Han Seoyun’s voice breaks up in the wind. She used to end her sentences as if filing a report; tonight she talks the old way. 'The person who returned your dissent 3 years ago was me. That afternoon Managing Director Yoon called. He said if the dissent went up, the seven people on our team would be scattered. Three of them had babies that year.' Her phone plays that call. 'If you submit this tomorrow, it proves you were right. And I’m finished. Only today did I figure out why I couldn’t delete this file.'",
+      "text": "Han Seoyun’s voice breaks up in the wind. 'The person who returned your dissent 3 years ago was me. That afternoon Managing Director Yoon called. He said if the dissent went up, the seven people on our team would be scattered. Three of them had babies that year.' Her phone plays that call. 'If you submit this tomorrow, it proves you were right. And I’m finished. Only today did I figure out why I couldn’t delete this file.'",
       "memo": [
         "Recording of the call 3 years ago -- Yoon Sanghyuk’s voice can be confirmed",
         "Content of the call: 'If the dissent goes up, the team is broken up'",

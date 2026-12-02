@@ -179,11 +179,14 @@ const BUDGETS = {
   // 969 (E-11) and 970 (memory-line-i18n) -> 971 on 2026-11-11, bundle 1111 (#350 #301 #501): both exports.
   // 971 -> 976 lines, 96 -> 97 names on 2026-11-20 (gameplay-g5-rest, measured): G5 8막 실명 서명, the case's way
   // to sign written on the run (signRun, gauntletEngine's signCase), beside the draft's two answers.
+  // 976 -> 977 lines, 97 -> 98 names, useMemo 7 -> 8 on 2026-12-02 (case-text-1202, 사건 글 Q4, measured):
+  // withEnteredClock, so a hidden route shows the clock of the scene it was opened from. Kept in a useMemo on
+  // one line: called bare, the React Compiler could no longer keep the memo of the choices read from `node`.
   "src/GameRuntime.jsx": {
-    lines: 976,
+    lines: 977,
     longestLine: 190,
-    importedNames: 97,
-    hooks: { useState: 10, useMemo: 7, useEffect: 5, useRef: 7 },
+    importedNames: 98,
+    hooks: { useState: 10, useMemo: 8, useEffect: 5, useRef: 7 },
   },
   // 105 / 3 -> 111 / 4 on 2026-09-23: the header stamp reads the case's own
   // label rather than its position, because the 프롤로그 sits in front of

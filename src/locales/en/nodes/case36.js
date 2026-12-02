@@ -500,7 +500,7 @@ export default {
     },
     "c36_start_rush": {
       "title": "Who Went to the Closed Gate First",
-      "text": "Last night the gate in Hannam-dong didn’t open, and this morning a card came. 'Sunday, 19:00, Hannam-dong. Someone who comes early is always welcome. Still, we eat on the day we set. Seo Dokyung.' The same day, Yoon Sanghyuk gets his second summons on charges of breach of trust (betraying a duty and causing the company a loss). Ban Jaewook taps the back of the card. 'This card was written the night you turned away at the gate. Even making you wait was planned.'",
+      "text": "Last night you left the rejection records at the prosecutors’ office duty window, and on the way back you went as far as the gate in Hannam-dong. It didn’t open, and this morning a card came. 'Sunday, 19:00, Hannam-dong. Someone who comes early is always welcome. Still, we eat on the day we set. Seo Dokyung.' The same day, Yoon Sanghyuk gets his second summons on charges of breach of trust (betraying a duty and causing the company a loss). Ban Jaewook taps the back of the card. 'This card was written the night you turned away at the gate. Even making you wait was planned.'",
       "memo": [
         "At the Hannam-dong gate -- 1 minute on the intercom; the gate stayed shut",
         "Card written: the night you turned back",

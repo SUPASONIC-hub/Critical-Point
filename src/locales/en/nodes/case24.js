@@ -39,7 +39,7 @@ export default {
     },
     "c24_desks": {
       "title": "Emptying Desks",
-      "text": "Oh Jinwoo got an envelope from Bridge Bank in the same name as in December, and this time with a start date. Do Yoonha has received a transfer order to a window at Gangseo Branch. The seat where he sold that loan 3 years ago. He takes out the notebook where he first wrote down the 1,740 names. 'Can I take this to the window? Or do I have to leave it here? When here won’t exist anymore.'",
+      "text": "Oh Jinwoo got an envelope from Bridge Bank in the same name as in December, and this time with a start date. Do Yoonha has received a transfer order to a window at Gangseo Branch. The seat where he sold that trust product 3 years ago. He takes out the notebook where he first wrote down the 1,740 names. 'Can I take this to the window? Or do I have to leave it here? When here won’t exist anymore.'",
       "memo": [
         "Transfers: Ban Jaewook to Internal Audit, Lee Minseo pending reassignment, Oh Jinwoo’s new post settled first",
         "Do Yoonha’s new post: a window at Gangseo Branch",

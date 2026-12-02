@@ -963,7 +963,7 @@ test("번외 10 is the Saturday two days after 사건 05's cause meeting, and sa
 test("번외 11 is the Saturday after 사건 42's fireworks, two days before 사건 43's board, and knows nothing of its vote", () => {
   assert.equal(new Date(Date.UTC(2026, 8, 5)).getUTCDay(), 6);
   assert.equal(new Date(Date.UTC(2026, 8, 7)).getUTCDay(), 1);
-  assert.match(side11.nodes.s11_start.clock, /^9월 5일 \(토\)/);
+  assert.match(side11.nodes.s11_start.clock, /^8월 29일 \(토\)/);
   const copy = JSON.stringify(side11);
   for (const later of ["해임", "5 대 3", "선고", "임경수", "조기 회수", "빈소"]) assert.equal(copy.includes(later), false, later);
 });

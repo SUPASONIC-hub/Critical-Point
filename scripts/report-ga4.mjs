@@ -39,7 +39,7 @@ import { GAME_EVENTS, SCENE_EVENT_CASES } from "../src/gameEvents.js";
 export const SCOPE = "https://www.googleapis.com/auth/analytics.readonly";
 export const TOKEN_URL = "https://oauth2.googleapis.com/token";
 export const API = "https://analyticsdata.googleapis.com/v1beta";
-export const WEEKS = 8;
+const WEEKS = 8;
 const SCENE_DAYS = 28;
 /** N16's event (#577): until it is on main, its name is written here. */
 export const SCENE_EVENT = GAME_EVENTS.scene ?? "cp_scene";
@@ -192,7 +192,7 @@ async function postJson(fetchImpl, url, body, headers = {}) {
 }
 
 /** An access token for the key (the OAuth token endpoint). */
-export async function accessToken(key, fetchImpl = fetch, now = Date.now()) {
+async function accessToken(key, fetchImpl = fetch, now = Date.now()) {
   const body = new URLSearchParams({ grant_type: "urn:ietf:params:oauth:grant-type:jwt-bearer", assertion: serviceAccountJwt(key, now) });
   const response = await fetchImpl(TOKEN_URL, { method: "POST", headers: { "Content-Type": "application/x-www-form-urlencoded" }, body: body.toString() });
   const data = await response.json().catch(() => ({}));

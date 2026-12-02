@@ -206,7 +206,7 @@ export default {
     },
     "c20_pause": {
       "title": "7 Seconds of Hesitation",
-      "text": "Do Yoonha reads his own line on the list. 'Analyst D. Average delay of 7.2 seconds on choices involving window victims. The longer the delay, the higher the rate of protective choices.' 'The time I hesitated became data. When I sold those loans at the window, I didn’t hesitate for 1 second. Those 7 seconds were the time I spent picturing people’s faces.' Of the nine on the list, three had already left; Byun Yujin went back to her window at Saha Branch in Busan the next spring. None of the nine ever consented, or ever saw this field.",
+      "text": "Do Yoonha reads his own line on the list. 'Analyst D. Average delay of 7.2 seconds on choices involving window victims. The longer the delay, the higher the rate of protective choices.' 'The time I hesitated became data. When I sold that trust product at the window, I didn’t hesitate for 1 second. Those 7 seconds were the time I spent picturing people’s faces.' Of the nine on the list, three had already left; Byun Yujin went back to her window at Saha Branch in Busan the next spring. None of the nine ever consented, or ever saw this field.",
       "memo": [
         "Analyst D (Do Yoonha): average hesitation 7.2 seconds",
         "9 Trigger Lab analysts on the list -- 6 now + 3 who left earlier (Byun Yujin among them)",

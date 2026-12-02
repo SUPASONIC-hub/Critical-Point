@@ -160,7 +160,7 @@ export default {
     },
     "c13_aftershock": {
       "title": "The Dark Set",
-      "text": "12 minutes after the broadcast ends, your last words start circulating as a clip. Kang Taemin carries out the four light stands by himself. Moon Hajun opens his sketchbook. A drawing of tonight’s set, and under the last light, in small letters: 'to the end'. At the monitor, Baek Arin is rewinding your last 8 seconds for the 11th time. Without turning around, she says, 'A new product launches next month. Its name has “Sangsaeng” in it. Shared growth. It’ll need a story too.'",
+      "text": "12 minutes after the broadcast ends, your last words start circulating as a clip. Kang Taemin carries out the four light stands by himself. Moon Hajun opens his sketchbook. A drawing of tonight’s set, and under the last light, in small letters: 'to the end'. At the monitor, Baek Arin is rewinding your last 8 seconds for the 11th time. Without turning around, she says, 'A new product launches next week. Its name has “Sangsaeng” in it. Shared growth. It’ll need a story too.'",
       "memo": [
         "Clip views: 900,000 in 3 hours",
         "Moon Hajun’s sketch: 'to the end'",
