@@ -10,7 +10,7 @@ export default {
   characterProfiles: {
     "한서윤": {
       "appearance": "Hair tied back short, shirt sleeves folded up, a tablet that never sleeps with a credit report from 12 years ago still open.",
-      "thought": "I’m the one who signed the approval line back then. If this person doesn’t do it, it becomes my story.",
+      "thought": "Twelve years ago, I was the one who signed the approval line. If this person doesn’t do it, it becomes my story.",
       "gesture": "Han Seoyun doesn’t answer right away; she scrolls the fund-flow table on the screen down one row.",
       "voice": "She speaks like a practitioner holding her feelings down, leaving only what’s possible and the losses she can carry.",
       "line": "Let’s first see if it’s possible. Whether it sounds good comes after."

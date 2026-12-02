@@ -69,12 +69,12 @@ export default {
     },
     "p3_corridor": {
       "title": "12 Years Ago",
-      "text": "In the empty corridor, Manager Han Seoyun sets her tablet on the windowsill. 'I wrote one too, 12 years ago. I was twenty-nine, in my 2nd year as a reviewer.' Her dissent, with a whole branch riding on it, was read at the full committee and not accepted. Three months later she got a transfer order and rotated through four branches in 3 years. 'When I came back, I had learned that if you stand on the returning side, you can protect people.' Her face is not angry. It is explaining. 'There are seven people in the review room now. Three of them had babies this year. This is for your own good.'",
+      "text": "In the empty corridor, Manager Han Seoyun sets her tablet on the windowsill. 'I wrote one too, 12 years ago. I was twenty-nine, in my 2nd year as a reviewer.' Her dissent, with a whole branch riding on it, was read at the full committee and not accepted. Three months later she got a transfer order and rotated through four branches in 3 years. 'When I came back, I had learned that if you stand on the returning side, you can protect people.' Her face is not angry. It is explaining. 'There are seven people in the review room now. Three of them had babies this year. As Team Head Yoon puts it, “this is for your own good.”'",
       "memo": [
         "Han Seoyun -- wrote a dissent 12 years ago, read at full committee",
         "Branch transfer three months later, four branches over 3 years",
         "Review room staff 7 -- 3 new parents that year",
-        "Her words: 'This is for your own good'"
+        "Yoon Sanghyuk’s words, passed on by Han Seoyun: 'This is for your own good'"
       ],
       "choices": {
         "p3_corridor_push": {
