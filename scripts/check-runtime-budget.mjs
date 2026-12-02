@@ -212,10 +212,12 @@ const BUDGETS = {
   // that the side slot opened. 339 lines fit main's 340.
   // 340 / 13 -> 342 / 14 on 2026-11-03, E-11 over main 425eb4da: the side list
   // beside plate-story's ScenePlate. Measured 342 / 14.
+  // 342 / 14 -> 343 / 15 on 2026-12-01 (g10ce, 10-e 사건 도장, measured): the case's stamps
+  // (components/CaseStamps.jsx) beside the season standing; one import, one line.
   "src/screens/ResultScreen.jsx": {
-    lines: 342,
+    lines: 343,
     longestLine: 280,
-    importedNames: 14,
+    importedNames: 15,
     hooks: {},
   },
   // 7 -> 9 on 2026-10-26, 다국어 틀: the archive's copy table
@@ -275,8 +277,14 @@ const BUDGETS = {
   // (nextThreshold.js readThresholds, none on a story's auto-cashed table) and drawn through one
   // namespace import (NextThreshold.jsx).
   // 903 -> 904 on 2026-12-01 (g9b-final, 9-b 3안, measured): the finale's preview passed to the hand.
+  // 903 -> 906 lines on 2026-12-01 (gameplay-g9, RULES_MARK 17 9-a, measured 905 over g9f-hud): 「시작 열기 +N」, the heat a
+  // window's own start added, in the gauge row before the first push.
+  // 906 lines in bundle-1202 (#722 over main 5eb16b82, merged file measured 906).
+  // 903 -> 904 lines on 2026-12-01 (g10ce, 10-c 지난 회차 손, measured): one line reads the past runs'
+  // hands (NextThreshold.jsx useSelfTrace, through the namespace import); the marks share existing lines.
+  // -> 907 lines in bundle-1202 (#722 + #737 g10ce over main 5eb16b82): g9's 906 plus g10ce's line(s), merged file measured 908.
   "src/gauntlet/GauntletStage.jsx": {
-    lines: 904,
+    lines: 908,
     longestLine: 250,
     importedNames: 82,
     hooks: {},

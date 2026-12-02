@@ -64,7 +64,9 @@ test("G46: the heartbeat is the wall's tell, its error in, without the clock's l
 
 test("G46: the table's words name the heartbeat", () => {
   assert.match(MUTATIONS.overclock.text, new RegExp(`심박 ${HOT_CASH_BPM} 이상`));
-  assert.deepEqual(getUnlockIntro("case01"), unlocks.steps.case01.introTwelve);
+  // OVERCLOCK opens in 사건 02 since RULES_MARK 17 (9-e), in 사건 01 for a season begun before it.
+  assert.deepEqual(getUnlockIntro("case02"), unlocks.steps.case01.introTwelve);
+  assert.deepEqual(getUnlockIntro("case01", { rulesMark: 16 }), unlocks.steps.case01.introTwelve);
   assert.match(unlocks.steps.case01.introTwelve[0], new RegExp(`^심박 ${HOT_CASH_BPM} 이상`));
   for (const id of ["live", "held", "dormant"]) assert.match(tableCopy.readout.overdriveBpm[id].text, /\{bpm\}/, id);
 });

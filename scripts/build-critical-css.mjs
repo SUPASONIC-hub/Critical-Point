@@ -41,6 +41,11 @@ const VIEWPORTS = [
   // Japanese -- and the static shell (scripts/static-shell.mjs) paints with
   // nothing but this file, so they are cut too (11-06).
   { name: "small", width: 360, height: 740 },
+  // A short laptop: the photo band's height-only rule (min-width 861px and
+  // max-height 800px, 27vh) matches none of the three above, so the shell
+  // painted 30vh at 1280x720 while the page drew 27vh -- the key visual 21.6px
+  // taller (production-build.spec.js, 12-02 CI on bundle-1202).
+  { name: "laptop-short", width: 1280, height: 720 },
 ];
 // Coverage reads the start page in each language, so the rules only another
 // language's page matches (`:lang(en)`, `:lang(ja)`) are in the file the

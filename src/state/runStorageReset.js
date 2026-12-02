@@ -1,5 +1,6 @@
 import {
   appendStoredErrorLog,
+  CASE_STAMPS_KEY,
   ERROR_LOG_STORAGE_KEY,
   MESSAGE_INBOX_KEY,
   NEXT_PARTICIPANT_MESSAGE_KEY,
@@ -57,6 +58,8 @@ export const RESET_STORAGE_KEYS = [
   MESSAGE_INBOX_KEY,
   // 재방문 funnel tally (src/returnVisit.js): a return to the old run is not the new run's.
   RETURN_TALLY_KEY,
+  // 10-e 사건 도장 (src/caseStamps.js): 초기화 starts the stamp book again; NEW GAME+ keeps it.
+  CASE_STAMPS_KEY,
 ];
 
 /**

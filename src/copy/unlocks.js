@@ -17,6 +17,30 @@ const unlocksCopy = {
     kicker: "PEAK TABLE · 고점 판",
     intro: ["막의 마지막 사건입니다. 이 사건의 판은 모두 벽이 {wall} 가까워지고 칩이 {chips}배입니다."],
   },
+  // 9-e (3안, RULES_MARK 17): a new choice as a card of its own (UnlockCards.jsx).
+  // `{at}` and `{count}` are the card's place and the cards on the page.
+  cards: {
+    counter: "새 규칙 {at}/{count}",
+    next: "다음 규칙",
+    done: "알겠습니다",
+    again: "다시 보기",
+    seen: "새 규칙을 확인했습니다: {names}",
+    practice: "연습 · 판에 영향 없음",
+    titles: {
+      stance: "자세",
+      relics: "도구",
+    },
+    stance: {
+      ask: "자세를 눌러 보세요. LOCK 한 번이 무엇을 키우는지 막대가 보여 줍니다.",
+      bars: { chips: "칩 배율", cool: "식힘", resources: "자원" },
+      modes: { strike: "배율이 먼저 큽니다", steady: "민 뒤에 열기를 식힙니다", expose: "자원 쪽이 큽니다" },
+    },
+    relics: {
+      ask: "도구 하나를 골라 칸에 넣어 보세요. 진짜 고르기는 사건이 닫힐 때입니다.",
+      offer: ["도구 A", "도구 B", "도구 C"],
+      slots: "칸 {held}/{slots}",
+    },
+  },
   steps: {
     prologue01: {
       kicker: "FIRST TABLE · 이 판은 이렇게 합니다",
