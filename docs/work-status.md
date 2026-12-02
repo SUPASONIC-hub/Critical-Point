@@ -1198,7 +1198,7 @@ Still open, on purpose:
   held sideways (height 500 or less: no flag row, no 「/110」). Merged
   worktrees and branches were cleaned up.
   [채움: #748 묶음 병합(#722 RULES_MARK 17·18·19 — 9-a 시작 열기 0~16, 9-e 해금 순서 3안, 9-g FRONT PAGE [1, 2], 10-b 기록 뒤 첫 조회 무료 — + #745 「→ 첫 보기 무료」, #736 10-a, #737 10-c·10-e, #746 첫 화면 사진 2안), 커밋·시각·운영 확인, 랭킹 빠짐 한 번]
-  [채움: #747 11월 제작 일지 노트 병합 커밋·시각]
+  - #747 November making log note at `4fabe310` (10:45 KST): the note `november-2026-log` published 2026-12-02 (first-screen 390,692 bytes filled, cut to the 4,000-character cap), sw.js gzip budget 4,709 (CI 4,705 + 4); production `4fabe310`, the note page answers 200.
 - Side cases in the story (2026-11-18, 「현재 준비된 번외 스토리 전부
   공개해줘. 스토리 흐름 순서에 맞게 곳곳에.」): the written side cases
   (nine then, eleven since 11-25) no longer wait for a closed finale. Each entry of `SIDE_CASES`
