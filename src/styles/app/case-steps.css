@@ -3,21 +3,18 @@
 /* 1안·3안: the label and the step stacked, no taller than the pot's figure beside them. */
 .gx-pot-head {
   display: inline-grid;
-  grid-template-columns: auto auto;
-  justify-content: start;
-  align-items: center;
-  gap: 3px 6px;
+  gap: 3px;
   align-self: center;
 }
 
-.gx-pot-head .gx-step-line {
-  grid-column: 1 / -1;
+/* Tighter than the label alone, so the stack is no wider than it was (English, 390px). */
+.gx-pot-head .gx-label {
+  letter-spacing: 0.06em;
 }
 
-.gx-sign-stake {
+.gx-step-line.is-sign {
   color: var(--ledger-pencil);
-  font: 850 0.6875rem/1 var(--font-sans);
-  white-space: nowrap;
+  font-weight: 850;
 }
 
 .gx-step-line {

@@ -14,6 +14,7 @@ export default {
     caseStep: "この事件の勝負 {at}/{of}",
     caseStepLabel: "この事件の{at}番目の勝負、今の道で全{of}勝負",
     signStake: "賭け金 ×{chips}",
+    caseStepSign: "勝負 {at}/{of} · 賭け金 ×{chips}",
     signCloses: "この事件を閉じる勝負",
     stepSign: "決裁",
     exposure: "目立ち {points}",

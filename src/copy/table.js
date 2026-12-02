@@ -27,6 +27,7 @@ const tableCopy = {
     caseStep: "이 사건 판 {at}/{of}",
     caseStepLabel: "이 사건 {at}번째 판, 지금 길로 모두 {of}판",
     signStake: "판돈 ×{chips}",
+    caseStepSign: "이 사건 판 {at}/{of} · 판돈 ×{chips}",
     signCloses: "이 사건을 닫는 판",
     stepSign: "결재",
     exposure: "눈에 띔 {points}",

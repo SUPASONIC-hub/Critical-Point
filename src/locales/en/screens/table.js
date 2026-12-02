@@ -14,6 +14,7 @@ export default {
     caseStep: "Hand {at}/{of} this case",
     caseStepLabel: "Hand {at} of this case, {of} in all on this path",
     signStake: "stake ×{chips}",
+    caseStepSign: "Hand {at}/{of} · stake ×{chips}",
     signCloses: "the hand that closes this case",
     stepSign: "Sign",
     exposure: "Noticed {points}",
