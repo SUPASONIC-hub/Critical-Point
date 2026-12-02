@@ -118,6 +118,37 @@ export function getReframeTarget(caseId, fromNodeId) {
   return branch.detourIds[0] ?? branch.nextIds[0] ?? null;
 }
 
+const enteredScenes = new WeakMap();
+
+/**
+ * The clock the hidden route's scene shows (사건 글 Q4, the owner's answer of
+ * 2026-12-02, (1)): the clock of the scene 판을 다시 짠다 opened it from. The
+ * route's own clock is written where the route starts, early in the case, but
+ * the card can be played from any scene; a player who opened it late read the
+ * hours going backwards (사건 13: 「생중계 당일 · 01:10」, then 「생중계까지
+ * D-5」). The route goes on from the scene it was opened in, so it keeps that
+ * scene's time. The text, the place and the cards stay the route's own.
+ *
+ * Only on the case's hidden route (`reframeRouteNodes`), only while the last
+ * decision of `log` is the reframe that opened it, and only when that scene
+ * has a clock; otherwise `node` comes back as it is. The Korean clock a
+ * translated scene keeps for its plate (`sourceClock`) goes with it. The same
+ * scene comes back for the same clock, so a page that reads it on every render
+ * does not see a new scene each time.
+ */
+export function withEnteredClock(node, nodeId, log = []) {
+  const entry = log[log.length - 1];
+  const opened = entry?.reframeOpenedRoute && entry.reframeBranchId === nodeId && reframeRouteNodes[entry.caseId] === nodeId;
+  const from = opened ? nodes[entry.nodeId] : null;
+  if (!node || !from?.clock || from.clock === node.clock) return node;
+  const sourceClock = from.sourceClock ?? from.clock;
+  const kept = enteredScenes.get(node);
+  if (kept?.clock === from.clock && kept.sourceClock === sourceClock) return kept;
+  const entered = { ...node, clock: from.clock, sourceClock };
+  enteredScenes.set(node, entered);
+  return entered;
+}
+
 /**
  * The cases where a bust costs the stake and not the scene (N21, the owner's
  * answer of 2026-11-16, (1), for the reset of 11-25): 프롤로그 01 and 02,

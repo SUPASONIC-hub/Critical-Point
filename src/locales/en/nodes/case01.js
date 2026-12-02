@@ -64,7 +64,7 @@ export default {
     },
     "payday": {
       "title": "Payday Is Tomorrow",
-      "text": "Hi-vis vests hang in a row. Lead Kang Taemin peels the lid off a cup of instant noodles and sets it in front of you. 'Come during the day next time. At night this is all I’ve got to offer.' Most people here don’t know the company is in a liquidity crisis. Payroll has to go out at 9 a.m. tomorrow. Do Yoonha stops at the door. 'I’m the one who sold that loan at Window 4, Gangseo Branch, 3 years ago. Forty-seven of them. Back then it was just a sales number, but today is the first time I see that the money was these people’s pay.'",
+      "text": "Hi-vis vests hang in a row. Lead Kang Taemin peels the lid off a cup of instant noodles and sets it in front of you. 'Come during the day next time. At night this is all I’ve got to offer.' Most people here don’t know the company is in a liquidity crisis. Payroll has to go out at 9 a.m. tomorrow. Do Yoonha stops at the door. 'I’m the one who sold that trust product at Window 4, Gangseo Branch, 3 years ago. Forty-seven of them. Back then it was just a sales number, but today is the first time I see that the money was these people’s pay.'",
       "memo": [
         "The 18 on the night shift will likely have contracts ended",
         "3 suppliers shut down if payment is 30 days late",
