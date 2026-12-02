@@ -3088,8 +3088,10 @@ body {
 @media (max-width: 860px) {
   /* The stage turns portrait: the photograph fills the top of the screen and
      fades to ink, and the copy settles onto the floor under it. */
+  /* Capped at 220px: at 34svh alone the resume button stood at 893 on a
+     390x844 phone and the start button at 847 on a 320x844 one (12-01 CI). */
   .intro-hero {
-    --photo-band: 34svh;
+    --photo-band: min(34svh, 220px);
   }
   /* The sunset and the one on the roof, not the clouds above them (12-01). */
   .intro-visual img {
@@ -3103,9 +3105,6 @@ body {
   .intro-hero-copy {
     width: 100%;
     padding: 64px var(--ui-gutter) 28px;
-  }
-  .intro .brand-row {
-    min-height: calc(var(--photo-band) - 64px);
   }
   .wordmark-reading i {
     color: var(--ui-text-2);
@@ -3121,6 +3120,7 @@ body {
   .intro .brand-row {
     align-items: center;
     flex-direction: row;
+    min-height: calc(var(--photo-band) - 64px);
   }
   .intro .top-actions {
     flex-direction: row;
@@ -3471,6 +3471,12 @@ body {
 @media (max-width: 860px) and (max-height: 760px) {
   .intro-hero {
     --photo-band: 29svh;
+  }
+}
+/* A 1440x900 laptop put the start button at 924 with the full band (12-01 CI). */
+@media (min-width: 861px) and (max-height: 920px) {
+  .intro-hero {
+    --photo-band: 30vh;
   }
 }
 @media (min-width: 861px) and (max-height: 800px) {
