@@ -324,14 +324,16 @@ export function useTableVoice({ speaking, run, audit = null, links, caseId = nul
   // The audit's reading is a fresh object every render; its count is what is heard.
   const auditCount = audit?.count ?? null;
   const auditLimit = audit?.limit ?? null;
+  // 12-e: G35's smoothness under one short of its limit is not said (`findAudit`).
+  const auditQuiet = audit?.smooth !== undefined && audit?.atRisk === false;
   useEffect(() => {
-    const dealt = { windowIndex: run.windowIndex, runPot: run.runPot, vault: run.vault, caseId, audit: auditCount === null ? null : { count: auditCount, limit: auditLimit } };
+    const dealt = { windowIndex: run.windowIndex, runPot: run.runPot, vault: run.vault, caseId, audit: auditCount === null ? null : { count: auditCount, limit: auditLimit, ...(auditQuiet ? { quiet: true } : {}) } };
     bankRef.current ??= findBank(heard, dealt);
     actRef.current ??= findActStart(heard, dealt);
     auditRef.current ??= findAudit(heard, dealt);
     linksRef.current ??= linkLine && heard?.windowIndex + 1 === dealt.windowIndex ? linkLine : null;
     heard = dealt;
-  }, [run.windowIndex, run.runPot, run.vault, caseId, auditCount, auditLimit, linkLine]);
+  }, [run.windowIndex, run.runPot, run.vault, caseId, auditCount, auditLimit, auditQuiet, linkLine]);
 
   useEffect(() => {
     const before = factsRef.current;
