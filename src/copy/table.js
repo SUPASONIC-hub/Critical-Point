@@ -23,6 +23,9 @@ const tableCopy = {
     markBreather: "숨 고른 판",
     // G1·G2·G3·G6·G7 (the next rules, nextTableRules.js): 눈에 띔, LOCK 닫힘, 결재 판, 숨 고르기.
     markSign: "결재 판",
+    // 11-e (caseSteps.js, 1안): the tables left before the case's 결재 판, and on it, that its chips are 1.5 times thicker. Display only.
+    toSign: "결재까지 {left}판",
+    signApplied: "판돈 ×{chips} 적용됨",
     exposure: "눈에 띔 {points}",
     exposureChance: "열기 {heat} 밑 확정은 적발 위험 {risk}/{most}",
     exposureSpoken: "눈에 띔 {points}/{most}: 열기 {heat} 밑에서 확정하면 적발될 수 있고, 적발되면 이번 판돈을 잃고 연속이 반으로 준다. 쌓일수록 잘 걸린다. 방향을 바꾸면 풀린다.",

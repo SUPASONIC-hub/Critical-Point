@@ -11,6 +11,8 @@ export default {
     markPeak: "Peak hand",
     markBreather: "Breather hand",
     markSign: "Sign-off hand",
+    toSign: "Sign-off in {left}",
+    signApplied: "stake ×{chips} applied",
     exposure: "Noticed {points}",
     exposureChance: "Commit under Heat {heat}: caught risk {risk}/{most}",
     exposureSpoken: "Noticed {points}/{most}: commit under Heat {heat} and you may be caught, losing this hand’s stake and halving the streak. The more it builds, the likelier. Changing direction clears it.",

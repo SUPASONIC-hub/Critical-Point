@@ -493,7 +493,7 @@ export function GauntletStage({
     briefingOpen, tableOpen, openTable,
   });
 
-  const boardMark = getBoardMark(schema);
+  const boardMark = getBoardMark(schema), caseSteps = Threshold.Steps.useCaseSteps(scene, boardMark); // 11-e 「결재까지 N판」 (caseSteps.js). Display only.
   const bandLeft = (band.wallMin / GAUGE_MAX) * 100;
   const bandWidth = ((band.wallMax - band.wallMin + 1) / GAUGE_MAX) * 100;
   const verdictClass = win.status === "bust" ? " is-bust" : win.status === "cashed" ? " is-cashed" : "";
@@ -509,7 +509,7 @@ export function GauntletStage({
       className={`gauntlet-stage heat-${heatTier}${verdictClass}${schema.faceDown ? " is-face-down" : ""}${schema.sedated ? " is-sedated" : ""}`}
       data-testid="gauntlet-stage"
       data-gauge={Math.round(win.gauge)}
-      data-status={win.status}
+      data-status={win.status} data-to-sign={caseSteps.steps?.left}
       aria-label={say.label} style={{ "--gx-question": scene.question.length }}
     >
       <GauntletFx
@@ -531,9 +531,9 @@ export function GauntletStage({
         <div className={`gx-hud${audit ? " has-audit" : ""}`}>
           <div className="gx-pot" aria-live="off">
             {/* 「고점 판」 (C-10) and 「숨 고르기」 (C-7) name the board in the label's place: no line more on a phone. */}
-            <span className={`gx-label${boardMark ? ` gx-mark-${boardMark}` : ""}`} data-testid="gauntlet-board-mark" data-mark={boardMark ?? undefined}>
+            <Threshold.Steps.PotHead {...caseSteps}><span className={`gx-label${boardMark ? ` gx-mark-${boardMark}` : ""}`} data-testid="gauntlet-board-mark" data-mark={boardMark ?? undefined}>
               {BOARD_MARK_LABELS[boardMark] ?? say.pot}
-            </span>
+            </span></Threshold.Steps.PotHead>
             <strong className="gx-pot-value" data-testid="gauntlet-pot">
               {win.status === "bust" ? 0 : formatMoney(livePot)}
             </strong>

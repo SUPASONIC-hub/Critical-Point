@@ -11,6 +11,8 @@ export default {
     markPeak: "山場の勝負",
     markBreather: "ひと息の勝負",
     markSign: "決裁の勝負",
+    toSign: "決裁まであと{left}勝負",
+    signApplied: "賭け金 ×{chips} 適用済み",
     exposure: "目立ち {points}",
     exposureChance: "熱{heat}未満の確定は摘発の危険 {risk}/{most}",
     exposureSpoken: "目立ち{points}/{most}:熱{heat}未満で確定すると摘発されることがあり、摘発されるとこの勝負の賭け金を失い連続が半分になる。積もるほど摘発されやすい。方向を変えると消える。",
