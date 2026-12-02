@@ -28,6 +28,7 @@ import { leaveReplaySession } from "./useAppPersistence.js";
 import { weeklyRuleNow as weeklyRuleNowDefault } from "./weeklyClock.js";
 import { weekRuleChoice } from "./weeklyRuleChoice.js";
 import { clearReadingTally } from "./readingTally.js";
+import { RETURN_TALLY_KEY } from "../returnVisit.js";
 import noticesCopy from "../copy/notices.js";
 import { fill } from "../locale.js";
 
@@ -101,6 +102,8 @@ export function createRunLifecycle({
     removeStoredValue(RECOVERY_CENTER_STORAGE_KEY);
     // 받은 메시지 (src/messageInbox.js): a new season's story starts its mail over.
     removeStoredValue(MESSAGE_INBOX_KEY);
+    // 재방문 tally (returnVisit.js): the last season's returns are not the new one's first row (#725 리뷰 2, 12-02; NEW GAME+).
+    removeStoredValue(RETURN_TALLY_KEY);
     // A new season reads from nothing: what the last one's open case had read is not this one's (D-11).
     clearReadingTally();
     // Written over whatever another tab held: a new run is this tab's own.
