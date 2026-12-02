@@ -1196,7 +1196,8 @@ const budgets = [
   // 52,651 / 17,406 -> 52,938 / 17,434 2026-12-01 g10ce (10-c 지난 회차 손, 10-e 사건 도장): CI verify-quick 실측 +4. Measured 52934 / 17430 (over budget only) in the e2e build, the plus 4.
   // 52,938 / 17,434 -> 52,951 / 17,442 2026-12-01 g10ce over main 42b38010 (#731): CI verify-quick 실측 +4. Measured 52947 / 17438 (over budget only) in the e2e build, the plus 4.
   // raw -> 53,118: bundle-1202 (#748, + #729 StoryLinkPanel under g10ce's stamps) CI verify-quick measured 53,114, the plus 4.
-  { pattern: /^ResultScreen-.*\.js$/, maxBytes: 53_118, maxGzip: 17_442 },
+  // 53,118 -> 53,131: d2d3-1202 (D2·D3 1안, 표시만), measured locally in the e2e build, the plus 4 (53,127): the finale's hall of fame line and stamp total handed in as a renderer.
+  { pattern: /^ResultScreen-.*\.js$/, maxBytes: 53_131, maxGzip: 17_442 },
   // ScenePlate (src/components/ScenePlate.jsx) became its own chunk on 2026-11-02, plate-story over main 9be94346 (#392): scene plates place the sound beside its source (src/plateStory.js), mark the player figure, and draw the case ending on the result screen. The briefing and ResultScreen both import it. Measured 47,057 / 14,458 in the e2e build, the plus 4.
   // 47,061 / 14,462 -> 47,091 / 14,478 on 2026-11-03, plate-room-locale over main 16b6d349: a translated scene keeps its Korean place and clock for the plate (src/locales/overlay.js, src/scenePlate.js), and the sound tries 17 and 14 before it gives up (src/plateStory.js). Measured 47,087 / 14,474 in the e2e build, the plus 4.
   // 50,356 / 16,517 -> 50,367 / 16,517 on 2026-11-03, #224 merged with main cb904fb6 (#392 #398): #224's personal bests beside main's plate story. Measured 50,367 raw (gzip under 16,517) in the e2e build.
@@ -1230,7 +1231,8 @@ const budgets = [
   // 52,651 / 17,406 -> 52,938 / 17,434 2026-12-01 g10ce (10-c 지난 회차 손, 10-e 사건 도장): CI verify-quick 실측 +4. Measured 52934 / 17430 (over budget only) in the e2e build, the plus 4.
   // 52,938 / 17,434 -> 52,951 / 17,442 2026-12-01 g10ce over main 42b38010 (#731): CI verify-quick 실측 +4. Measured 52947 / 17438 (over budget only) in the e2e build, the plus 4.
   // raw -> 53,118: bundle-1202 (#748, + #729 StoryLinkPanel under g10ce's stamps) CI verify-quick measured 53,114, the plus 4.
-  { pattern: /^ResultScreen-.*\.js$/, maxBytes: 53_118, maxGzip: 17_442 },
+  // 53,118 -> 53,131: d2d3-1202 (D2·D3 1안, 표시만), measured locally in the e2e build, the plus 4 (53,127): the finale's hall of fame line and stamp total handed in as a renderer.
+  { pattern: /^ResultScreen-.*\.js$/, maxBytes: 53_131, maxGzip: 17_442 },
   // 47,091 / 14,478 -> 47,091 / 14,480 on 2026-11-23: this chunk's size moves with the day's notes (hashed imports). Largest of 26 note days, plus Linux's 4 and the plus 4.
   { pattern: /^ScenePlate-.*\.js$/, maxBytes: 47_091, maxGzip: 14_481 },
   // The whole stylesheet (the intro's share is also inlined; see
@@ -1498,7 +1500,8 @@ const budgets = [
   // -> 232,518 / 45,057 merging main 42b38010 (#731 g9cd) into g10ce (10-c 지난 회차 손, 10-e 사건 도장): main's budget plus g10ce's CI-measured delta (+1,289 / +227); CI re-measures (+4).
   // 232,518 / 45,057 -> 232,518 / 45,062 2026-12-01 g10ce over main 42b38010 (#731): CI verify-quick 실측 +4. Measured - / 45058 (over budget only) in the e2e build, the plus 4.
   // -> 237,069 / 45,812 bundle-1202 (+ #737 g10ce): this bundle's budget plus g10ce's delta over 42b38010 (+1,289 / +232); CI re-measures (+4).
-  { pattern: /^index-.*\.css$/, maxBytes: 237_069, maxGzip: 45_812 },
+  // 237,069 -> 237,249: d2d3-1202 (D2·D3 1안, 표시만), measured locally in the e2e build, the plus 4 (237,245): D3's three places in threshold.css.
+  { pattern: /^index-.*\.css$/, maxBytes: 237_249, maxGzip: 45_812 },
   // The one font file (scripts/build-fonts.mjs), already compressed, so the raw
   // size is the transfer size. 270,000 bytes on 2026-09-27; it replaced 92
   // dynamic subsets, of which the intro alone pulled ~537KB.
@@ -1634,6 +1637,8 @@ const budgets = [
   // 8,192 / 3,565 -> 8,278 / 3,602 묶음 11-19b over main ec89d22b (#621 #622 #623 #624 #618 #595 #596 #625 N36b), measured in the e2e build (matches CI verify-quick today). Measured 8274 / 3598 (over budget only) in the e2e build, the plus 4.
   // 8,278 / 3,602 -> 8,278 / 3,611 on 2026-11-23: this chunk's size moves with the day's notes (hashed imports). Largest of 26 note days, plus Linux's 4 and the plus 4.
   { pattern: /^RankingScreen-.*\.js$/, maxBytes: 8_278, maxGzip: 3_611 },
+  // New: d2d3-1202 (D2·D3 1안, 표시만), measured locally in the e2e build, the plus 4 (1,031 / 527). hallOfFameBadges.js, shared by the ranking screen and the finale's hall of fame line (SeasonHonour.jsx).
+  { pattern: /^hallOfFameBadges-.*\.js$/, maxBytes: 1_035, maxGzip: 531 },
   // Online save, which left the entry chunk: a device that never turned it on
   // does not download it. 9,530 / 3,780 and 4,510 / 1,890.
   // -> 10,960 / 4,380 on 2026-10-07, measured 10,438 / 4,173 plus 5%: the
@@ -1947,7 +1952,8 @@ const budgets = [
   // 998 -> 1,055 raw on 2026-11-18, d3-next over main 4d549334: the line prints the window count grouped by thousands. Measured 1,051 raw (gzip under 619) in the CI e2e build, the plus 4.
   // 1,055 / 619 -> 1,172 / 639 on 2026-11-18, n39-n40-n44 over main eb2d9aeb: N44's 「모으는 중 (판단 N번)」 under twenty windows. Measured 1,168 / 635, the plus 4.
   // 1,172 / 639 -> 1,172 / 645 on 2026-11-23: this chunk's size moves with the day's notes (hashed imports). Largest of 26 note days, plus Linux's 4 and the plus 4.
-  { pattern: /^sceneTraces-.*\.js$/, maxBytes: 1_172, maxGzip: 645 },
+  // 1,172 / 645 -> 1,719 / 787: d2d3-1202 (D2·D3 1안, 표시만), measured locally in the e2e build, the plus 4 (1,715 / 783): the table's short line (getSceneTraceShort) and the listener that hears the briefing's ask.
+  { pattern: /^sceneTraces-.*\.js$/, maxBytes: 1_719, maxGzip: 787 },
   // The other players' card share under the decision reveal (E-6, 2026-10-22):
   // src/state/useSceneChoiceRates.js and src/sceneChoices.js, the frame of
   // sceneTraces above (SCENE_CHOICES in vite.config.js). 1,216 / 724
@@ -2553,7 +2559,8 @@ const budgets = [
   // -> 230,388 / 77,356 bundle-1202 (+ #736 g10a): this bundle's budget plus g10a's delta over 5df38e18 (+4,293 / +1,600); CI re-measures (+4).
   // -> 220,578 / 73,520 merging main 42b38010 (#731 g9cd) into g10ce (10-c 지난 회차 손, 10-e 사건 도장): main's budget plus g10ce's CI-measured delta (+708 / +259); CI re-measures (+4).
   // -> 231,096 / 77,615 bundle-1202 (+ #737 g10ce): this bundle's budget plus g10ce's delta over 42b38010 (+708 / +259); CI re-measures (+4).
-  { pattern: /^locale-ja-index-.*\.js$/, maxBytes: 231_096, maxGzip: 77_615 },
+  // 231,096 -> 231,160: d2d3-1202 (D2·D3 1안, 표시만), measured locally in the e2e build, the plus 4 (231,156): the ja lines of D2 and D3.
+  { pattern: /^locale-ja-index-.*\.js$/, maxBytes: 231_160, maxGzip: 77_615 },
   // index 91,605 / 33,973 -> 93,179 / 34,900 and overlay 2,894 / 1,183 -> 6,589 / 2,026 on 2026-10-26, en-speakers
   // (사건 11~최종 화자 63명의 영어 이름과 시범 범위 previewThrough: 범위 밖 사건은 영어 파일이 있어도 한국어로).
   // Both load on the English page only. Measured in the e2e build, the gzip plus 4.
@@ -2729,7 +2736,8 @@ const budgets = [
   // -> 184,582 / 65,762 merging main 42b38010 (#731 g9cd) into g10ce (10-c 지난 회차 손, 10-e 사건 도장): main's budget plus g10ce's CI-measured delta (+626 / +228); CI re-measures (+4).
   // 184,582 / 65,762 -> 184,582 / 65,769 2026-12-01 g10ce over main 42b38010 (#731): CI verify-quick 실측 +4. Measured - / 65765 (over budget only) in the e2e build, the plus 4.
   // -> 193,578 / 69,394 bundle-1202 (+ #737 g10ce): this bundle's budget plus g10ce's delta over 42b38010 (+626 / +235); CI re-measures (+4).
-  { pattern: /^locale-en-index-.*\.js$/, maxBytes: 193_578, maxGzip: 69_394 },
+  // 193,578 -> 193,821: d2d3-1202 (D2·D3 1안, 표시만), measured locally in the e2e build, the plus 4 (193,817): the en lines of D2 and D3.
+  { pattern: /^locale-en-index-.*\.js$/, maxBytes: 193_821, maxGzip: 69_394 },
   // The board's blocked words and how far each is matched (src/boardBlockedTerms.js, 2026-11-03; the scopes and guards
   // 2026-11-04, board-auto-hide over main 2bd9a8ba; 시발점 passed 11-04): fetched only when 글 남기기 is pressed, so nothing at first paint carries them. Measured 3,093 / 1,717, the plus 4.
   // 128,593 / 46,483 -> 128,682 / 46,495 on 2026-10-30, E-11 번외 사건 틀 (draft) over main 430dda1e (#373 #374 #375 #376 #378): the side slot's, the finale line's and the side screen's words in English. Measured 128,678 / 46,491, the plus 4.
@@ -3565,7 +3573,8 @@ function checkBudget(file, budget) {
 // -> 13,184 / 4,715 merging main 5df38e18 (#729) into g10a: main's budget plus g10a's own local delta (+0 / +11); CI re-measures.
 // gzip -> 4,709: notes-nov-log (11월 제작 일지 공개, one more note page in the precache list): CI verify-quick (227761e9) measured 4,705, the plus 4.
 // -> 13,184 / 4,720 merging main 4fabe310 (#747) into bundle-1202: both sides' deltas over 4,704 (this bundle +11, #747 +5); CI re-measures (+4).
-const WORKER_BUDGET = { maxBytes: 13_184, maxGzip: 4_720 };
+// 13,184 -> 13,223: d2d3-1202 (D2·D3 1안, 표시만), measured locally in the e2e build, the plus 4 (13,219): one more chunk in the precache list (hallOfFameBadges).
+const WORKER_BUDGET = { maxBytes: 13_223, maxGzip: 4_720 };
 try {
   const worker = readFileSync(path.join(distDir, "sw.js"));
   const gzipBytes = gzipSync(worker).length;
