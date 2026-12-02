@@ -206,9 +206,16 @@
   }
 
   /* 9-a's 시작 열기 +N wrapped the row to a second line here and the table
-     scrolled 16px; the heat beside it already reads the start. */
+     scrolled 16px; the heat beside it already reads the start. Hidden the
+     way .sr-only is: its sentence stays for a screen reader. */
   .gx-gauge-read .gx-start-heat {
-    display: none;
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    margin: -1px;
+    overflow: hidden;
+    clip: rect(0 0 0 0);
+    white-space: nowrap;
   }
 
   /* The music pills sit lower than a one-line header is tall; drawn at the
@@ -456,6 +463,8 @@
   .score-breakdown i,
   .ranking-comparison em,
   .ending-axis-grid em,
+  .gx-unlock-meter i.is-on,
+  .gx-unlock-slots i.is-on,
   .gx-focus-modes i b,
   .gx-gauge-band,
   .gx-gauge-wall {

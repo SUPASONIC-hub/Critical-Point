@@ -499,7 +499,9 @@ const fileBudgets = {
   // phone on its side keeps v1's scene padding and a 3px double rule.
   // -> 422 / 8254 on 2026-12-01, measured (gameplay-g9, #722): a phone on its
   // side hides 9-a's 시작 열기 +N, which wrapped the gauge row.
-  "responsive.css": { lines: 422, bytes: 8254 },
+  // -> 434 / 8442 on 2026-12-02 (a11y-1202): 시작 열기 +N hidden the way .sr-only is (its sentence stays for a screen reader)
+  // and the unlock cards' bars in forced colours. Measured 430 / 8438 +4.
+  "responsive.css": { lines: 434, bytes: 8442 },
   // 1225 / 25700 -> 1750 / 43100 on 2026-09-15: the result screen stopped
   // mixing white report cards into a dark page. The hero card and rank ring, the
   // tool dock, the lead row, the metric tile grid, and dark surfaces for about
@@ -601,11 +603,14 @@ const fileBudgets = {
   "unlock-cards.css": { lines: 188, bytes: 3808 },
   // 92 / 1533 -> 141 / 2353 on 2026-12-01 (g10ce, 10-c 지난 회차 손): the past runs' marks rising from the bar's lower edge
   // and their words in a row above it (dropped on a phone on its side with the flag's row). Measured 137 / 2349 +4.
-  "threshold.css": { lines: 141, bytes: 2353 },
+  // -> 161 / 2734 on 2026-12-02 (a11y-1202): the rows hidden the way .sr-only is on a phone on its side, and the
+  // past runs' marks and LOCK's tick in forced colours. Measured 157 / 2730 +4.
+  "threshold.css": { lines: 161, bytes: 2734 },
   // New on 2026-12-02 (g11e, 11-e 1안): 「결재까지 N판」 under the pot's label and the 결재 판's filled label
   // (CaseSteps.jsx), in a file of its own so play.css's budget is not touched. Measured 31 / 523 +4.
   // 35 / 527 -> 41 / 600 on 2026-12-02 (g11e): the line hidden on a phone on its side (height 500 or less, season-flow 667x375 scrolled 399 > 377 in CI run 46813627917). Measured 37 / 596 +4.
-  "case-steps.css": { lines: 41, bytes: 600 },
+  // 41 / 600 -> 47 / 728 on 2026-12-02 (a11y-1202): the line hidden the way .sr-only is, so a screen reader still reads it. Measured 43 / 724 +4.
+  "case-steps.css": { lines: 47, bytes: 728 },
 };
 
 /** Every rule, in cascade order, tagged with the at-rules it sits inside. */

@@ -109,7 +109,7 @@ test("10-b 3안: the case file's record line says the first look it buys, under 
   assert.equal(recordFreesLook(sign, {}), false, "no table of the case is left after its 결재 판");
   assert.equal(recordFreesLook(null, {}), false);
   assert.equal(recordFreesLook({ caseId: "case20", choices: [] }, {}), true, "a scene with no cards closes nothing");
-  assert.equal(koBriefing.recordFree, "→ 첫 보기 무료");
-  assert.equal(enBriefing.recordFree, "→ first scout free");
-  assert.equal(jaBriefing.recordFree, "→ 最初の照会は無料");
+  assert.equal(koBriefing.recordFree, "첫 조회 무료");
+  assert.equal(enBriefing.recordFree, "first scout free");
+  assert.equal(jaBriefing.recordFree, "最初の照会は無料");
 });

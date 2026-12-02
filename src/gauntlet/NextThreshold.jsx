@@ -1,6 +1,7 @@
 import { fill } from "../locale.js";
 import tableCopy from "../copy/table.js";
-import { flagAnchor } from "./nextThreshold.js";
+import { flagAnchor, readTail, sayThreshold } from "./nextThreshold.js";
+export { statusMore } from "./nextThreshold.js";
 import { formatMultiplier } from "./tableReadout.js";
 import { useEffect, useState } from "react";
 import { noteSelfTrace, readSelfTrace } from "./selfTrace.js";
@@ -33,10 +34,9 @@ export function ThresholdTick({ threshold }) {
 /** The flag under the tick: a row of its own under the track. */
 export function ThresholdFlag({ threshold }) {
   if (!threshold) return null;
-  const words = say();
   const anchor = flagAnchor(threshold.heat);
   const head = threshold.multiplier ? formatMultiplier(threshold.multiplier) : String(threshold.heat);
-  const tail = threshold.sure ? words.reach : threshold.inReach ? words.reachMaybe : fill(words.gap, { gap: threshold.gap });
+  const tail = readTail(threshold);
   return (
     <div className="gx-th-row">
       <span
@@ -49,7 +49,7 @@ export function ThresholdFlag({ threshold }) {
       >
         <b>{head}</b> {threshold.short} · {tail}
       </span>
-      <span className="sr-only">{fill(words.spoken, { heat: threshold.heat, what: threshold.long, gap: threshold.gap })}</span>
+      <span className="sr-only">{sayThreshold(threshold)}</span>
     </div>
   );
 }
@@ -97,7 +97,7 @@ export function SelfTraceRow({ marks }) {
         style={{ left: `${newest.heat}%`, transform: `translateX(-${anchor.shift}%)` }}>
         {parts.join(" · ")}
       </span>
-      <span className="sr-only">{fill(words.spoken, { list: marks.map(pastWhat).join(", ") })}</span>
+      <span className="sr-only">{fill(words.spoken, { list: parts.join(", ") })}</span>
     </div>
   );
 }

@@ -172,12 +172,13 @@ export const findStanceCarry = (cashMutations = []) => cashMutations.find((mutat
  * built from. `clock` is called as if the table were running, so a pause and
  * a resume do not count as the clock reaching ten seconds again.
  */
-export function readTableFacts({ win, live, dangerLine, cashMutations, clock, hold = "idle", band = null, scoutTrust = SCOUT_TRUST, asked = 0, runPot = 0, pulse = "", exposure = "", lockRefused = 0, lockReason = "", breathLine = "", leakLine = "" }) {
+export function readTableFacts({ win, live, dangerLine, cashMutations, clock, hold = "idle", band = null, scoutTrust = SCOUT_TRUST, asked = 0, runPot = 0, pulse = "", exposure = "", lockRefused = 0, lockReason = "", breathLine = "", leakLine = "", more = "" }) {
   const carry = findStanceCarry(cashMutations);
   return {
     asked,
     // G1: 눈에 띔, said with the status when asked and once whenever the staked card builds or clears it.
-    status: `${describeStatus({ gauge: win.gauge, dangerLine, runPot, remaining: clock.remaining, pulse })}${exposure ? ` ${exposure}` : ""}`,
+    // `more` (NextThreshold.jsx statusMore): 결재까지 N판, the next threshold and the start's heat, where the table shows them.
+    status: `${describeStatus({ gauge: win.gauge, dangerLine, runPot, remaining: clock.remaining, pulse })}${more ? ` · ${more}` : ""}${exposure ? ` ${exposure}` : ""}`,
     exposure,
     lockRefused,
     lockReason,
