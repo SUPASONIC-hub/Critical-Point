@@ -500,9 +500,10 @@ const fileBudgets = {
   // phone on its side keeps v1's scene padding and a 3px double rule.
   // -> 422 / 8254 on 2026-12-01, measured (gameplay-g9, #722): a phone on its
   // side hides 9-a's 시작 열기 +N, which wrapped the gauge row.
-  // -> 430 / 8368 on 2026-12-02, measured 426 / 8364 +4 (phone-fix-1202): a
-  // phone on its side stacks a paired card's stats under its label.
-  "responsive.css": { lines: 430, bytes: 8368 },
+  // -> 435 / 8459 on 2026-12-02, measured 431 / 8455 +4 (phone-fix-1202): a
+  // phone on its side stacks a paired card's stats under its label and a
+  // story ending's panel.
+  "responsive.css": { lines: 435, bytes: 8459 },
   // 1225 / 25700 -> 1750 / 43100 on 2026-09-15: the result screen stopped
   // mixing white report cards into a dark page. The hero card and rank ring, the
   // tool dock, the lead row, the metric tile grid, and dark surfaces for about
