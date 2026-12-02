@@ -20,7 +20,7 @@ const BEFORE = withMarkSixteen(ALL_RULES, false);
 
 test("RULES_MARK 16: on by default, off in a script with RULES_MARK16=0, and a row of 5 to 15 played without it", () => {
   assert.equal(RULES_SIXTEEN_MARK, 16);
-  assert.equal(RULES_MARK, 16);
+  assert.ok(RULES_MARK >= 16, "RULES_MARK 17 keeps 16's rules");
   assert.equal(wantsMarkSixteen({}), true);
   assert.equal(wantsMarkSixteen({ process: { env: { RULES_MARK16: "0" } } }), false);
   assert.equal(isMarkSixteenOn(ALL_RULES), true);

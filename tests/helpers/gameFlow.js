@@ -21,6 +21,17 @@ export async function clickElement(locator, label) {
 }
 
 /**
+ * A card on a table that opens hot (RULES_MARK 17's start heat, 0~16) can sit
+ * near the wall from the first frame, and the frame loop shakes the table
+ * there: Playwright never finds the card "stable" and a plain click() waited
+ * out the 14-minute segment (Verify, 2026-12-01, two shards). A few seconds of
+ * the ordinary click, then the click event itself.
+ */
+export async function clickShakenCard(card) {
+  await card.click({ timeout: 5_000 }).catch(() => card.dispatchEvent("click"));
+}
+
+/**
  * A pointer click on a control that does not hold still. The briefing's and
  * the draft's buttons breathe, and in WebKit Playwright never finds them
  * "stable", so an ordinary click() waits out its timeout. The checks click()
@@ -306,7 +317,7 @@ export async function chooseFirstAvailableChoice(page) {
   if (await result.count()) return;
   const firstChoice = page.locator(".choices .choice:not([aria-disabled='true'])").first();
   if (!(await firstChoice.count())) return;
-  await firstChoice.click();
+  await clickShakenCard(firstChoice);
   await cashStakedCard(page);
   await expect(
     decisionNext.or(result).or(page.locator(".choices .choice:not([aria-disabled='true'])")).first(),
@@ -433,7 +444,7 @@ export async function completeCurrentCase(page) {
     await dismissProtocolBreach(page);
     const choice = page.locator(".choices .choice:not([aria-disabled='true'])").first();
     await expect(choice).toBeVisible();
-    await choice.click();
+    await clickShakenCard(choice);
     await cashStakedCard(page);
     const nextButton = page.getByTestId("decision-next");
     // The reveal can take a while on a loaded machine; wait for it or for the

@@ -497,7 +497,9 @@ const fileBudgets = {
   // side gives the purse line a 30px clock and 2px off the HUD's air.
   // -> 418 / 8196 on 2026-11-18, measured (bundle 11-18): 2안's ledger on a
   // phone on its side keeps v1's scene padding and a 3px double rule.
-  "responsive.css": { lines: 418, bytes: 8196 },
+  // -> 422 / 8254 on 2026-12-01, measured (gameplay-g9, #722): a phone on its
+  // side hides 9-a's 시작 열기 +N, which wrapped the gauge row.
+  "responsive.css": { lines: 422, bytes: 8254 },
   // 1225 / 25700 -> 1750 / 43100 on 2026-09-15: the result screen stopped
   // mixing white report cards into a dark page. The hero card and rank ring, the
   // tool dock, the lead row, the metric tile grid, and dark surfaces for about
@@ -533,7 +535,9 @@ const fileBudgets = {
   // 2546 / 57089 -> 2558 / 57343 on 2026-11-30 (pc-ui-1130), measured: with 막간 the lead row stacks the interlude over the next case in the right seven columns.
   // -> 2567 / 57424 on 2026-11-30 (pc-ux-1130 over #719): the ending's header under the music pills' corner. Measured 2563 / 57420 +4.
   // -> 2579 / 57738 on 2026-12-01 (mobile-fix-1201): the archive's one column no wider than a phone, its panels' min-width 0 and the consequence chain's list. Measured 2575 / 57734 +4.
-  "result.css": { lines: 2579, bytes: 57738 },
+  // -> 2607 / 58183 on 2026-12-01 (g10ce, 10-e 사건 도장): the case's three stamps in the outcome panel, earned or not yet. Measured 2603 / 58179 +4.
+  // -> 2619 / 58497 on 2026-12-02 (bundle-1202: mobile-fix-1201 on main + g10ce 10-e). Merged file measured 2615 / 58493 +4.
+  "result.css": { lines: 2619, bytes: 58497 },
   // New on 2026-09-29 for the comfort settings. Measured 131 / 3,633.
   // 140 / 3800 -> 124 / 2691 on 2026-10-13: comments no longer counted
   // (16 lines and 1109 bytes of them that day), the room unchanged.
@@ -592,7 +596,12 @@ const fileBudgets = {
   "messages.css": { lines: 211, bytes: 4248 },
   // New on 2026-11-30 (g9f-hud, 9-f 3안): the next threshold's tick on the heat bar, the flag under it,
   // the tick at the charge on LOCK's bar and the pulse's line, in a file of its own so play.css's budget is not touched. Measured 75 / 1264; 92 / 1533 with the pulse's /110 drawn after its reading (::after, not on a phone, where the row is one line), and the short-screen rule that drops the flag's row and the pulse's /110 on a phone on its side.
-  "threshold.css": { lines: 92, bytes: 1533 },
+  // New on 2026-11-30 (gameplay-g9, RULES_MARK 17 9-e 3안): the stances and the relics as a card with a
+  // practice hand (UnlockCards.jsx), in a file of its own so briefing.css's budget is not touched. Measured.
+  "unlock-cards.css": { lines: 188, bytes: 3808 },
+  // 92 / 1533 -> 141 / 2353 on 2026-12-01 (g10ce, 10-c 지난 회차 손): the past runs' marks rising from the bar's lower edge
+  // and their words in a row above it (dropped on a phone on its side with the flag's row). Measured 137 / 2349 +4.
+  "threshold.css": { lines: 141, bytes: 2353 },
 };
 
 /** Every rule, in cascade order, tagged with the at-rules it sits inside. */

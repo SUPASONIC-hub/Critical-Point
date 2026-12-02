@@ -22,7 +22,7 @@ import {
   stampCaseOpen,
 } from "../src/gauntlet/gauntletEngine.js";
 import { getLogicDirection, getLogicType, LOGIC_DIRECTIONS, LOGIC_EVEN } from "../src/gauntlet/logicStreak.js";
-import { COIN_GAIN_WEIGHT, getHotCashMultiplier, HOT_CASH_BPM, isMarkFourteenOn, isMarkNineOn, isMarkSixteenOn, isMarkTenOn, isMarkTwelveOn, isNextOn, withMarkNine, withMarkSeven } from "../src/gauntlet/nextTableRules.js";
+import { COIN_GAIN_WEIGHT, getHotCashMultiplier, HOT_CASH_BPM, isMarkFourteenOn, isMarkNineOn, isMarkSeventeenOn, isMarkSixteenOn, isMarkTenOn, isMarkTwelveOn, isNextOn, withMarkNine, withMarkSeven } from "../src/gauntlet/nextTableRules.js";
 import { RELIC_BOOSTS } from "../src/gauntlet/relicsNext.js";
 import { DEFAULT_RELIC_POOL, RELIC_EXTRA_COST, RELIC_IDS, RELIC_SLOTS, RELICS } from "../src/gauntlet/relics.js";
 import { SCOUT_NARROW_TRUST, SCOUT_TRUST, SEAL_BREAK_GAUGE } from "../src/gauntlet/tableRules.js";
@@ -1411,8 +1411,12 @@ if (NEXT_ON) {
   // as the best somewhere and G55 (EXPOSED HAND ×1.35) by a margin (check:pressure 11-30: strike 44,049, steady 46,998,
   // expose 48,524, 9.2% apart; EXPOSE best for the listening hand and the hand that holds people), so 16 holds
   // 11's 10% and all three stances again.
+  // G3 at RULES_MARK 17 and after (9-a, the user's (1) of 2026-12-01): a window's own start heat (0~16) brings STRIKE's
+  // hot cap sooner, so the listening hand's STRIKE falls 44,049 -> 40,189 (-8.8%) while EXPOSE rises to 50,482
+  // (check:pressure 12-01: strike 40,189, steady 47,046, expose 50,482, 20.4% apart; each still best in a hand), so 17
+  // holds the bests within 21%. 16 keeps 10%, 12~15 16%.
   const looseStances = isMarkTwelveOn() && !isMarkSixteenOn();
-  const STANCE_SPREAD = looseStances ? 0.16 : 0.1;
+  const STANCE_SPREAD = isMarkSeventeenOn() ? 0.21 : looseStances ? 0.16 : 0.1;
   assert.ok(stanceLow >= stanceTop * (1 - STANCE_SPREAD), `G3: every stance's best should be within ${Math.round(STANCE_SPREAD * 100)}% of the others': ${JSON.stringify(stanceBest)}`);
   if (looseStances) assert.ok(winners.size >= 2, `G3: at least two stances should be the best in some hand: ${[...winners].join(", ")}`);
   else assert.deepEqual([...winners].sort(), [...FOCUS_MODES].sort(), `G3: every stance should be the best in at least one hand: ${[...winners].join(", ")}`);

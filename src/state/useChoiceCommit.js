@@ -38,6 +38,7 @@ import { readSeasonStandingMark } from "../seasonStanding.js";
 import { telemetryEnabled } from "../telemetry.js";
 import { findFinalChoiceEntry } from "../verdictBranch.js";
 import { newGamePlusMark } from "./newGamePlusCarry.js";
+import { awardCaseStamps } from "../caseStamps.js";
 import { createSeasonLeaderboardRow, createSeasonTelemetryPayload } from "../viewModels/seasonViewModels.js";
 import { recordAppError, reportSilentFailure } from "./savedState.js";
 import { getAccessibility } from "./accessibilitySettings.js";
@@ -475,6 +476,8 @@ export function useChoiceCommit(context) {
         Object.assign(caseSummary, getSeasonLogic({ ...caseResults, [currentCase]: caseSummary }));
       }
       nextCaseResults = { ...caseResults, [currentCase]: caseSummary };
+      // 10-e 사건 도장: read off this case's log onto a device key of their own, never into the summary or a row.
+      awardCaseStamps(currentCase, nextLog, { assistStory: caseSummary.assistStory === true });
       closedCase = { caseSummary, finalResources, nextTriggers, nextCognition, nextLog, nextRun, nextCompletedCases, responseTimeSec };
     }
 

@@ -76,7 +76,8 @@ test("the save this build writes is not called repaired", () => {
   assert.deepEqual(parsed, current.save, "nothing to migrate");
   assert.equal(repaired, false);
   assert.equal(state.lastError, undefined, "no recovery notice on an ordinary resume");
-  assert.deepEqual(state.dynamics, serializeRunState(current.save.dynamics), "and its table record is unchanged");
+  // RULES_MARK 17: the fixture was written before it, so its season is marked as begun under 16 (`withSeasonMark`), not repaired.
+  assert.deepEqual(state.dynamics, serializeRunState({ ...current.save.dynamics, rulesMark: 16 }), "and its table record is unchanged, its season's mark aside");
   assert.deepEqual(normalizeRunState(state.dynamics).linksIn, current.save.dynamics.linksIn, "with the link the case opened on");
 });
 
@@ -122,7 +123,9 @@ test("a save from the table that graded a press loads without a notice, under th
   // So does the case's opening snapshot (S3): none for a case opened before it.
   // And the bank rail's money (moneyFeedback.js): no hand counted yet, and a season that has won what it holds.
   // And the draft's spending (C9): nothing paid, no draft record.
-  const { suspended: _window, practice: _practice, runHand: _f, handVault: _g, weekRule, linksIn, linksOut, open, logic: runLogic, lastChange, seasonGained, seasonLost, seasonSpent, relicDraft, ...kept } = run;
+  const { suspended: _window, practice: _practice, runHand: _f, handVault: _g, weekRule, linksIn, linksOut, open, logic: runLogic, lastChange, seasonGained, seasonLost, seasonSpent, relicDraft, rulesMark, ...kept } = run;
+  // And a season saved before RULES_MARK 17 keeps 16's ladder and table to its end.
+  assert.equal(rulesMark, 16);
   assert.deepEqual([lastChange, seasonGained, seasonLost], [0, saved.runPot + saved.vault, 0]);
   assert.deepEqual([seasonSpent, relicDraft], [0, null]);
   assert.equal(weekRule, null);

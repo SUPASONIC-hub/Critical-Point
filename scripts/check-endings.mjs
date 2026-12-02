@@ -555,25 +555,29 @@ if (AUDIT_ON) console.log(`Audit (measured, values ${AUDIT_VALUES}): ${auditTall
   for (const timing of asked ?? []) if (![...SCOUT_TIMINGS, ...SCOUT_EXTRA_TIMINGS].includes(timing)) throw new Error(`ENDING_SCOUT_TIMINGS: ${timing} is not one of ${[...SCOUT_TIMINGS, ...SCOUT_EXTRA_TIMINGS].join(", ")}`);
   const TIMINGS = asked ? ["never", ...asked.filter((timing) => timing !== "never")] : SCOUT_TIMINGS.filter((timing) => timing !== "narrow" || process.env.ENDING_SCOUT_NARROW === "1");
   const bots = Object.fromEntries(TIMINGS.map((scout) => [scout, createSeasonBot({ seed: 20261105, staged, archetypes: Object.fromEntries(Object.entries(ARCHETYPES).map(([name, base]) => [name, { ...base, board: "listens", scout }])) })]));
-  const rows = Object.fromEntries(TIMINGS.map((scout) => [scout, { endings: new Map(), looks: 0, narrows: 0, trust: 0, busts: 0, moved: 0 }]));
+  const rows = Object.fromEntries(TIMINGS.map((scout) => [scout, { endings: new Map(), looks: 0, free: 0, narrows: 0, trust: 0, busts: 0, moved: 0 }]));
   for (let index = 0; index < SCOUT_SEASONS; index += 1) {
     const archetype = POPULATION[index % POPULATION.length];
     const seasons = Object.fromEntries(TIMINGS.map((scout) => {
       bots[scout].reseed((20261105 + Math.imul(index + 1, 2654435761)) >>> 0);
       let looks = 0;
+      let free = 0;
       let narrows = 0;
       const season = bots[scout].playSeason(`scout:${index}`, archetype, false, ({ verdict }) => {
         if (verdict.scouted) looks += 1;
+        // 10-b (RULES_MARK 19): the looks a case's record made free (logged at 믿음 0).
+        if (verdict.scouted && verdict.scoutTrust === 0) free += 1;
         if (verdict.narrowed) narrows += 1;
       });
-      return [scout, { season, looks, narrows }];
+      return [scout, { season, looks, free, narrows }];
     }));
     const bare = seasons.never.season;
     for (const scout of TIMINGS) {
-      const { season, looks, narrows } = seasons[scout];
+      const { season, looks, free, narrows } = seasons[scout];
       const row = rows[scout];
       row.endings.set(season.ending.id, (row.endings.get(season.ending.id) ?? 0) + 1);
       row.looks += looks;
+      row.free += free;
       row.narrows += narrows;
       row.trust += season.final.resources.trust;
       row.busts += season.strain.seasonBusts;
@@ -584,7 +588,7 @@ if (AUDIT_ON) console.log(`Audit (measured, values ${AUDIT_VALUES}): ${auditTall
   console.log(`Scout spend and the ending (measured, ${SCOUT_SEASONS} population slots, each season played on the heartbeat once per timing of the look on one seed; a look costs 믿음 ${SCOUT_TRUST}, the second (narrow) ${SCOUT_NARROW_TRUST} more):`);
   for (const scout of TIMINGS) {
     const row = rows[scout];
-    console.log(`  ${scout.padEnd(6)} looks ${(row.looks / SCOUT_SEASONS).toFixed(1)}${row.narrows ? ` + narrow ${(row.narrows / SCOUT_SEASONS).toFixed(1)}` : ""} a season, 믿음 at the close ${(row.trust / SCOUT_SEASONS).toFixed(1)}, busts ${(row.busts / SCOUT_SEASONS).toFixed(1)} a season, ending differs from never in ${per(row.moved)}%; ${EXPECTED.map((id) => `${id} ${per(row.endings.get(id) ?? 0)}%`).join(", ")}`);
+    console.log(`  ${scout.padEnd(6)} looks ${(row.looks / SCOUT_SEASONS).toFixed(1)}${row.free ? ` (free ${(row.free / SCOUT_SEASONS).toFixed(1)})` : ""}${row.narrows ? ` + narrow ${(row.narrows / SCOUT_SEASONS).toFixed(1)}` : ""} a season, 믿음 at the close ${(row.trust / SCOUT_SEASONS).toFixed(1)}, busts ${(row.busts / SCOUT_SEASONS).toFixed(1)} a season, ending differs from never in ${per(row.moved)}%; ${EXPECTED.map((id) => `${id} ${per(row.endings.get(id) ?? 0)}%`).join(", ")}`);
   }
 }
 

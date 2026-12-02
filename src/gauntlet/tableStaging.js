@@ -1,6 +1,22 @@
-import { CASE_START_NODES } from "../gameCases.js";
+import { CASE_RESULT_NODES, CASE_START_NODES } from "../gameCases.js";
 import { getUnlockIntro, STAGED } from "./tableUnlocks.js";
 import { caseRuleFor } from "./caseRules.js";
+import { runPlaysNineteen } from "./nextTableRules.js";
+
+/**
+ * 10-b 3안 (display only): whether the case file's record line adds
+ * 「→ 첫 보기 무료」. Under RULES_MARK 19 a record opened here makes the case's
+ * next first look free (nextTableRules.js `isScoutFree`), so the player sees
+ * the benefit before picking. Not on a scene every card of which closes the
+ * case (its 결재 판, storyAutoCash.js `isSignNode`): no table of the case is
+ * left there to look at.
+ */
+export function recordFreesLook(node, run) {
+  if (!node || !runPlaysNineteen(run)) return false;
+  const result = CASE_RESULT_NODES[node.caseId];
+  const choices = (node.choices ?? []).filter((choice) => choice?.type !== "reframe");
+  return !(result && choices.length > 0 && choices.every((choice) => choice.next === result));
+}
 
 /**
  * What the briefing asks of the unlock ladder (`tableUnlocks`). The stage asks

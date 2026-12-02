@@ -126,6 +126,7 @@ const DEFAULT_SPECS = [
   "tests/season-flow.spec.js",
   "tests/season-recovery.spec.js",
   "tests/season-telemetry.spec.js",
+  "tests/self-trace-stamps.spec.js",
   "tests/side-case.spec.js",
   "tests/table-keys.spec.js",
   "tests/threshold-flag.spec.js",

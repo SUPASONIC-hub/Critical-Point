@@ -90,8 +90,9 @@ test("a story run's rules are its case's own, less the seven: on every step, und
     prologue02: ["logic"],
     prologue03: ["logic", "scout"],
     prologue04: ["lock", "logic", "scout"],
-    prologue05: ["lock", "logic", "relics", "scout", "stance"],
-    // 사건 01 to 03 open OVERCLOCK, the audit and the links (C-4), all three off in a story run.
+    // 9-e (RULES_MARK 17): 05 opens the draft alone, the stances in 사건 01.
+    prologue05: ["lock", "logic", "relics", "scout"],
+    // 사건 02 to 04 open OVERCLOCK, the audit and the links (C-4, 9-e), all three off in a story run.
     case01: ["lock", "logic", "relics", "scout", "stance"],
     case02: ["lock", "logic", "relics", "scout", "stance"],
     case03: ["lock", "logic", "relics", "scout", "stance"],
@@ -121,7 +122,9 @@ test("a story run's rules are its case's own, less the seven: on every step, und
     assert.equal(rulesFor(caseId, { staged: false, story: true }), STORY_RULES);
     assert.equal(rulesFor(caseId, { staged: true }), ALL_RULES, "and without the mark nothing has moved");
   }
-  assert.equal(rulesFor("prologue05", { staged: true, story: true }).size, STORY_RULES.size);
+  // 9-e (RULES_MARK 17): a story run is whole from 사건 01, where the stances open; 프롤로그 05 on 16's ladder.
+  assert.equal(rulesFor("case01", { staged: true, story: true }), STORY_RULES);
+  assert.deepEqual(sorted([...rulesFor("prologue05", { staged: true, story: true, seventeen: false })].filter((rule) => rule !== "before17")), sorted(STORY_RULES));
 });
 
 test("a story rule set is the same object every time it is asked for, and nothing can change it", () => {
@@ -155,7 +158,11 @@ test("a story run is introduced only to the rules it plays under", () => {
   assert.match(told("prologue03")[0], /조회/);
   assert.deepEqual(told("prologue04"), [four.intro[1]], "LOCK, and not FRACTURE (OVERCLOCK opens in 사건 01 since C-4)");
   assert.match(told("prologue04")[0], /LOCK을 누르면 .* 누를 때마다 시간이 줄어듭니다/);
-  assert.deepEqual(told("prologue05"), [five.intro[0], five.intro[1]], "the stances (with STEADY's cold board) and the relic slots are kept, and not the line on what a charge pays on the next board");
+  assert.deepEqual(told("prologue05"), [five.intro[0]], "the relic slots (9-e: the stances are 사건 01's)");
+  const six = UNLOCK_LADDER[5];
+  assert.deepEqual(told("case01"), [six.intro[0]], "the stances (with STEADY's cold board) are kept, and not the line on what a charge pays on the next board");
+  // A season begun before RULES_MARK 17 is told both in 프롤로그 05, as it was.
+  assert.equal(introFor("prologue05", { staged: true, story: true, seventeen: false }).length, 2);
   // No line a story run is told is new: each is one the step already says.
   for (const step of UNLOCK_LADDER) {
     for (const line of step.storyIntro) assert.ok(step.intro.includes(line), `${step.caseId}: "${line}"`);
@@ -167,7 +174,7 @@ test("a story run is introduced only to the rules it plays under", () => {
     // The line over the introduction is the step's, whatever the run.
     assert.equal(getUnlockKicker(step.caseId), step.kicker);
   }
-  assert.deepEqual(introFor("case01", { staged: true, story: true }), []);
+  assert.deepEqual(introFor("case02", { staged: true, story: true }), [], "OVERCLOCK's 사건 02 tells a story run nothing");
   assert.deepEqual(three.storyIntro, [three.intro[2]]);
   // The briefing asks through the same door, on the scene the case opens on.
   for (const step of UNLOCK_LADDER) {
@@ -215,8 +222,11 @@ test("under story rules no decision breaks the next board: not a bust, a cold ca
 test("the board a window is dealt from is the run's own, and for a story run the same board with a far wall", () => {
   assert.equal(getTableSchema(null), BASE_SCHEMA);
   assert.equal(getTableSchema(undefined), BASE_SCHEMA);
-  assert.equal(getTableSchema({}), BASE_SCHEMA);
-  const plain = normalizeRunState({ schema: { wallMin: 44, wallMax: 80, startGauge: 12, mutations: ["blackout"] } });
+  assert.equal(getTableSchema({ rulesMark: 16 }), BASE_SCHEMA);
+  // RULES_MARK 17 (9-a): a plain season's board says how much start heat a window may draw; a story board does not.
+  assert.deepEqual(getTableSchema({}), { ...BASE_SCHEMA, startDraw: 16 });
+  assert.equal(getTableSchema({ story: true }).startDraw, undefined);
+  const plain = normalizeRunState({ rulesMark: 16, schema: { wallMin: 44, wallMax: 80, startGauge: 12, mutations: ["blackout"] } });
   assert.equal(getTableSchema(plain), plain.schema, "without the mark it is the very object, so nothing downstream can tell");
   assert.equal(getTableSchema({ ...plain, story: "yes" }), plain.schema, "only the mark itself");
 

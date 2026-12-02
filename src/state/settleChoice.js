@@ -1,7 +1,7 @@
 import { CASE_RESULT_NODES, CASE_SEQUENCE } from "../gameCases.js";
 import { getAuthorityGate, REFRAME_COGNITION, REFRAME_EFFECT } from "../gameLogic.js";
 import { getBranchDetourBypass, nodes } from "../gameData.js";
-import { countNarrows, countScouts, isMarkNineOn } from "../gauntlet/nextTableRules.js";
+import { countNarrows, countScouts, isMarkNineOn, isScoutFree } from "../gauntlet/nextTableRules.js";
 import { applyGauntletEffect, countCaseBoards, isShockDue, resolveWindow } from "../gauntlet/gauntletEngine.js";
 import { countAudit } from "../gauntlet/auditRisk.js";
 import { carryLinksOut, isLinkDue } from "../gauntlet/cascadeRisk.js";
@@ -167,6 +167,8 @@ export function settleChoice(state, { choice, window = null, forced = false, set
     narrows: countNarrows(log),
     // G13 (RULES_MARK 7): the first looks the case has bought.
     scouts: countScouts(log),
+    // 10-b (RULES_MARK 19): the case opened a record and has not yet taken its free look.
+    freeScout: isScoutFree(log),
   };
   const { verdict, nextRun: settledRun, unlockedRelics } = settle ? settle(settlement) : settleAgainstCodex(settlement, unlocked);
   const gauntletEffect = applyGauntletEffect(baseEffect, {
