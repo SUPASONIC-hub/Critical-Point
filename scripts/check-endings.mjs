@@ -463,7 +463,7 @@ if (AUDIT_ON) console.log(`Audit (measured, values ${AUDIT_VALUES}): ${auditTall
     }
     return [name, { blind: (100 * row.blind) / PAIR_SEASONS, listens: (100 * row.listens) / PAIR_SEASONS }];
   }));
-  console.log(`Collapse by listening, paired (Q7, measured, ${PAIR_SEASONS} seasons a hand each played blind and on the heartbeat): ${PAIR_HANDS.map((name) => `${name} ${pairCollapse[name].blind.toFixed(1)} / ${pairCollapse[name].listens.toFixed(1)} (${(pairCollapse[name].blind - pairCollapse[name].listens).toFixed(1)} points)`).join(" · ")} (blind / listens, %)`);
+  console.log(`Collapse by listening, paired (Q7, measured, ${PAIR_SEASONS} seasons a hand each played blind and on the heartbeat): ${PAIR_HANDS.map((name) => `${name} ${pairCollapse[name].blind.toFixed(1)} / ${pairCollapse[name].listens.toFixed(1)} (${(pairCollapse[name].blind - pairCollapse[name].listens).toFixed(1)} points)`).join(" · ")} (blind / listens, %; 시즌 하나 = ${Number((100 / PAIR_SEASONS).toFixed(2))}p)`);
   if (isMarkFourteenOn() && !process.env.ENDING_BASELINE) assert.ok(pairCollapse.money.blind - pairCollapse.money.listens >= PAIR_GAP_LEAST, `Q7: the money hand collapses ${pairCollapse.money.listens.toFixed(1)}% listening against ${pairCollapse.money.blind.toFixed(1)}% blind on the same seasons (gap under ${PAIR_GAP_LEAST} points)`);
   // G42 OVERCLOCK 문턱 (RULES_MARK 10): the population's boards played OVERCLOCKed, and the share of the pot they paid.
   const watched = addSeen(populationSeen);

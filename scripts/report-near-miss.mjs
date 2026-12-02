@@ -4,7 +4,8 @@ import { AUDIT_HEAT } from "../src/gauntlet/auditRisk.js";
 import { STAGED } from "../src/gauntlet/tableUnlocks.js";
 import { coldCashShare, pushIndexRates } from "./sim/round-nine.mjs";
 import { ACT_HEADER, actOf, actVaultGains, formatActRow, timeoutShare, TIMEOUT_FLAG } from "./sim/round-eleven.mjs";
-import { createSeasonBot, POPULATION } from "./sim/season-bot.mjs";
+import { createSeasonBot, POPULATION, SIGN_POLICY } from "./sim/season-bot.mjs";
+import { addAfterBust, FIRST_HOUR_CASES, FIRST_HOUR_LAST, longestBustRun } from "./sim/round-twelve.mjs";
 
 /**
  * Where the simulated players stop, and how close they were.
@@ -74,12 +75,20 @@ function watchSeason() {
   const total = newTally();
   // 11-c: the windows by act (round-eleven.mjs `actOf`).
   const byAct = new Map();
+  // 12-f: every settled window in season order (case, BUST or not), and 사람 피해 by act.
+  const sequence = [];
+  const harmByAct = new Map();
   const tools = {
     caseNumber: 0,
     // The draft `playSeason` takes without tools, from the same stream.
     draft: (run) => pick(run.relicOffer),
+    harm: (caseId, delta) => {
+      const act = actOf(caseId);
+      harmByAct.set(act, (harmByAct.get(act) ?? 0) + delta);
+    },
   };
   const watch = ({ verdict, table: board, seed }) => {
+    sequence.push({ caseNumber: tools.caseNumber, bust: verdict.outcome === "bust" });
     if (createWindow({ schema: board, seed }).wall !== verdict.wall) {
       mismatched += 1;
       return;
@@ -111,7 +120,7 @@ function watchSeason() {
       tally.forgone.push(getMultiplier(Math.max(0, before)));
     }
   };
-  return { watch, tools, byCase, byAct, total };
+  return { watch, tools, byCase, byAct, total, sequence, harmByAct };
 }
 
 const groups = new Map();
@@ -128,6 +137,11 @@ const actGroup = (act, name) => {
   return perAct.get(key);
 };
 const actVault = new Map();
+// 12-f.
+const afterBust = new Map();
+const firstHour = { seasons: 0, twice: 0, thrice: 0 };
+const firstHourAfter = new Map();
+const actHarm = new Map();
 
 for (let index = 0; index < SEASONS; index += 1) {
   const archetype = POPULATION[index % POPULATION.length];
@@ -144,6 +158,14 @@ for (let index = 0; index < SEASONS; index += 1) {
     addTally(actGroup(act, "all"), tally);
     addTally(actGroup(act, season.policy.listens ? "listens" : "heat"), tally);
   }
+  // 12-f: the boards after a BUST by act, the first hour's longest BUST run, 사람 피해 by act.
+  addAfterBust(seen.sequence, actOf, afterBust);
+  addAfterBust(seen.sequence.filter((entry) => entry.caseNumber <= FIRST_HOUR_CASES), () => "first", firstHourAfter);
+  const firstRun = longestBustRun(seen.sequence, FIRST_HOUR_CASES);
+  firstHour.seasons += 1;
+  if (firstRun >= 2) firstHour.twice += 1;
+  if (firstRun >= 3) firstHour.thrice += 1;
+  for (const [act, harm] of seen.harmByAct) actHarm.set(act, (actHarm.get(act) ?? 0) + harm);
   for (const [act, { gain, cases }] of actVaultGains(season.caseDynamics, season.caseResults)) {
     const row = actVault.get(act) ?? { gain: 0, cases: 0 };
     row.gain += gain;
@@ -250,3 +272,15 @@ for (const act of [...new Set([...perAct.keys()].map((key) => Number(key.split("
     timeoutHeat: perAct.has(`${act}:heat`) ? timeoutShare(perAct.get(`${act}:heat`).busts) : null,
   }));
 }
+
+// 게임성 12차 12-f, added after every line above (which stay as they were).
+console.log("");
+console.log(`After a BUST (게임성 12차 12-f): BUST share of the boards right after a BUST in the same case (the board BLACKOUT deals) and of the rest, by act; 사람 피해 the act added a case (the windows' humanCost, 보상금 left out). Signing in 8막: ${SIGN_POLICY ?? "never answered (conditions)"}.`);
+for (const act of [...afterBust.keys()].sort((a, b) => a - b)) {
+  const { after, fresh } = afterBust.get(act);
+  const cases = actVault.get(act)?.cases ?? 0;
+  const harm = cases ? (actHarm.get(act) ?? 0) / cases : null;
+  console.log(`${(act === 0 ? "prologue" : `act ${act}`).padEnd(8)} after a BUST ${pct(after.busts, after.boards).padStart(6)} of ${String(after.boards).padStart(6)}, the rest ${pct(fresh.busts, fresh.boards).padStart(6)} of ${String(fresh.boards).padStart(6)}; 사람 피해 ${harm === null ? "-" : harm.toFixed(2)} a case`);
+}
+const { after: firstAfter, fresh: firstFresh } = firstHourAfter.get("first") ?? { after: { boards: 0, busts: 0 }, fresh: { boards: 0, busts: 0 } };
+console.log(`First hour (프롤로그 01 to ${FIRST_HOUR_LAST}, cases 1-${FIRST_HOUR_CASES}): seasons with 2+ BUSTs in a row ${pct(firstHour.twice, firstHour.seasons)}, 3+ ${pct(firstHour.thrice, firstHour.seasons)} of ${firstHour.seasons}; after a BUST ${pct(firstAfter.busts, firstAfter.boards)} of ${firstAfter.boards}, the rest ${pct(firstFresh.busts, firstFresh.boards)} of ${firstFresh.boards}`);
