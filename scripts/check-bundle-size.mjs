@@ -2,6 +2,7 @@ import { existsSync, readFileSync, readdirSync, statSync } from "node:fs";
 import path from "node:path";
 import { gzipSync } from "node:zlib";
 import { WEB_AD_CODE_MARKERS } from "./adsense-config.mjs";
+import { withoutChunkHashes } from "./bundle-gzip.mjs";
 
 /**
  * Bundle and first-paint budgets.
@@ -17,6 +18,14 @@ import { WEB_AD_CODE_MARKERS } from "./adsense-config.mjs";
  *
  * Raw bytes are what the browser parses; gzip is what reaches a phone. Both are
  * checked, gzip at 40% of the raw budget unless a budget names its own.
+ *
+ * F3 X4 (2026-12-02): a chunk's gzip (`checkBudget`) is measured with the
+ * hashes of the chunk names inside it fixed (scripts/bundle-gzip.mjs), so a
+ * chunk no change touched keeps its number. Every `maxGzip` in `budgets` was
+ * re-measured that way on CI verify-quick and set to the measurement plus 4 on
+ * that day; only the measure changed, not the rule -- the plus 4 and 「down
+ * only」 stand. Older comments below quote the old measure. The raw budgets,
+ * the service worker's and first paint's are measured as before.
  */
 
 const root = process.cwd();
@@ -3385,7 +3394,8 @@ function checkBudget(file, budget) {
     reported.push(`${file}: ${bytes} bytes`);
     return;
   }
-  const gzipBytes = gzipSync(readFileSync(assetPath)).length;
+  // F3 X4 (2026-12-02): gzip with the imported chunk names' hashes fixed (scripts/bundle-gzip.mjs).
+  const gzipBytes = gzipSync(withoutChunkHashes(readFileSync(assetPath))).length;
   const gzipBudget = budget.maxGzip ?? Math.ceil(budget.maxBytes * 0.4);
   reported.push(`${file}: ${bytes} bytes raw / ${gzipBytes} bytes gzip`);
   if (gzipBytes > gzipBudget) failures.push(`${file} is ${gzipBytes} gzip bytes, over the ${gzipBudget} gzip budget.`);
@@ -3668,6 +3678,8 @@ if (process.env.ADSENSE_ADS !== "on") {
 
 if (failures.length) {
   console.error(failures.join("\n"));
+  // Every measurement, the passing ones too: a re-measure reads them from CI.
+  console.error(`Measured: ${reported.join("; ")}`);
   process.exitCode = 1;
 } else {
   console.log(`Bundle size checks passed (${reported.join("; ")}).`);
