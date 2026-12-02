@@ -2570,7 +2570,8 @@ const budgets = [
   // -> 231,096 / 77,615 bundle-1202 (+ #737 g10ce): this bundle's budget plus g10ce's delta over 42b38010 (+708 / +259); CI re-measures (+4).
   // -> gzip 77,628 g11a (RULES_MARK 20·21: 11-a 연속 상한, 11-f 청문회 시계) over main de177267: measured locally (Windows e2e build) plus 4; CI verify-quick re-measures.
   // -> 231,160 / 77,652 d2d3-1202 over main 71c239fc (#766): both sides' deltas (#766 gzip +37, d2d3 bytes +64); CI re-measures (+4).
-  { pattern: /^locale-ja-index-.*\.js$/, maxBytes: 231_160, maxGzip: 77_652 },
+  // -> 231,595 / 77,747 d2d3-1202 over 71c239fc: measured in the merged e2e build 231,591 / 77,743, the plus 4.
+  { pattern: /^locale-ja-index-.*\.js$/, maxBytes: 231_595, maxGzip: 77_747 },
   // index 91,605 / 33,973 -> 93,179 / 34,900 and overlay 2,894 / 1,183 -> 6,589 / 2,026 on 2026-10-26, en-speakers
   // (사건 11~최종 화자 63명의 영어 이름과 시범 범위 previewThrough: 범위 밖 사건은 영어 파일이 있어도 한국어로).
   // Both load on the English page only. Measured in the e2e build, the gzip plus 4.
@@ -2748,7 +2749,8 @@ const budgets = [
   // -> 193,578 / 69,394 bundle-1202 (+ #737 g10ce): this bundle's budget plus g10ce's delta over 42b38010 (+626 / +235); CI re-measures (+4).
   // -> 193,633 g11a (RULES_MARK 20·21: 11-a 연속 상한, 11-f 청문회 시계) over main de177267: measured locally (Windows e2e build) plus 4; CI verify-quick re-measures.
   // -> 193,949 / 69,394 d2d3-1202 over main 71c239fc (#766): both sides' deltas over 193,578 (#766 +128, d2d3 +243); CI re-measures (+4).
-  { pattern: /^locale-en-index-.*\.js$/, maxBytes: 193_949, maxGzip: 69_394 },
+  // -> 194,198 / 69,462 d2d3-1202 over 71c239fc: measured in the merged e2e build 194,194 / 69,458, the plus 4.
+  { pattern: /^locale-en-index-.*\.js$/, maxBytes: 194_198, maxGzip: 69_462 },
   // The board's blocked words and how far each is matched (src/boardBlockedTerms.js, 2026-11-03; the scopes and guards
   // 2026-11-04, board-auto-hide over main 2bd9a8ba; 시발점 passed 11-04): fetched only when 글 남기기 is pressed, so nothing at first paint carries them. Measured 3,093 / 1,717, the plus 4.
   // 128,593 / 46,483 -> 128,682 / 46,495 on 2026-10-30, E-11 번외 사건 틀 (draft) over main 430dda1e (#373 #374 #375 #376 #378): the side slot's, the finale line's and the side screen's words in English. Measured 128,678 / 46,491, the plus 4.
