@@ -3,19 +3,17 @@ import { nodes } from "../gameData.js";
 import { isSignNode } from "./storyAutoCash.js";
 
 /**
- * 11-e (게임성 11차, the user's 「전부 1」 of 2026-12-02): 「이 사건 판 3/8」 on
- * the table, and the case's 결재 판 (G6, `isSignNode`: the board its last
- * decision deals, the one SIGN_CHIPS makes 1.5 times thicker) named as the
- * table that closes the case. Display only: nothing here is read by a rule,
- * a settle, a score or a save.
+ * 11-e (게임성 11차, the user's 「전부 1」 of 2026-12-02, 1안): 「결재까지 N판」
+ * on the table, and the case's 결재 판 (G6, `isSignNode`: the board its last
+ * decision deals, whose chips SIGN_CHIPS makes 1.5 times thicker) named as
+ * the table that closes the case. Display only: nothing here is read by a
+ * rule, a settle, a score or a save.
  *
- * `at` is the tables this case has dealt so far, this one among them: the
- * run's windows since the case opened (`run.open.windowIndex`). `of` is `at`
- * plus the fewest tables left before the 결재 판 on the cards this scene's
- * way can always take -- a card behind an authority (the evidence turn) is
- * not counted on, and a gated detour counts the way its bypass goes too. A
- * card that takes a longer way, or a BUST that skips a scene, moves `of` on
- * the next table; the 결재 판 always reads `of`/`of`.
+ * N is the fewest tables after this one before the 결재 판, on the cards
+ * this scene's way can always take -- a card behind an authority (the
+ * evidence turn) is not counted on, and a gated detour counts the way its
+ * bypass goes too. It is a count down, not a share of a whole: a case's
+ * length depends on the way taken, so no total is printed.
  */
 
 const distances = new Map();
@@ -60,26 +58,11 @@ export function tablesToSign(caseId, nodeId, graph = nodes) {
 }
 
 /**
- * The table's place in its case, `{ at, of, sign }`, or null: a scene off any
- * case's way to its 결재 판 (a story between cases, the final report) has none.
+ * The tables left before the case's 결재 판, `{ left, sign }`, or null: a scene
+ * off any case's way to its 결재 판 (a story between cases, the final report)
+ * has none. `left` is 0 on the 결재 판 itself.
  */
-export function readCaseSteps({ run, node, nodeId }, graph = nodes) {
-  const caseId = node?.caseId;
-  const left = tablesToSign(caseId, nodeId, graph);
-  if (left === null) return null;
-  const open = run?.open?.caseId === caseId ? run.open : null;
-  const at = 1 + (open ? Math.max(0, (Number(run.windowIndex) || 0) - (Number(open.windowIndex) || 0)) : 0);
-  return { at, of: at + left, sign: left === 0 };
-}
-
-/**
- * Temporary (11-e design comparison, removed once the user picks): the
- * option the address names, `?steps=g11e0|g11e1|g11e2|g11e3`; 1안 without one.
- * 0: as before. 1: the step under the pot's label, the 결재 판's label filled
- * in. 2: a row of boxes over the HUD, a band in its place on the 결재 판.
- * 3: 1's step, and 2's band on the 결재 판 only.
- */
-export function readStepsOption(search = globalThis.location?.search ?? "") {
-  const option = /^g11e([0-3])$/.exec(new URLSearchParams(search).get("steps") ?? "")?.[1];
-  return option === undefined ? 1 : Number(option);
+export function readCaseSteps({ node, nodeId }, graph = nodes) {
+  const left = tablesToSign(node?.caseId, nodeId, graph);
+  return left === null ? null : { left, sign: left === 0 };
 }

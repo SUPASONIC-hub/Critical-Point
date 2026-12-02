@@ -76,7 +76,7 @@ import { RELIC_SLOTS } from "../../src/gauntlet/relics.js";
 import { coverCase, readPayOffer } from "../../src/gauntlet/settlementPay.js";
 import { LOCK_PRESS_SECONDS, SCOUT_NARROW_TRUST, SCOUT_TRUST } from "../../src/gauntlet/tableRules.js";
 import { ALL_RULES, getTableRules, MUTATION_RULES, STORY_OFF_RULES } from "../../src/gauntlet/tableUnlocks.js";
-import { countNarrows, countScouts, isMarkSevenOn, isMarkThirteenOn, isNextOn, narrowTrustAt, scoutTrustAt, wantsNextRules, withNextRules } from "../../src/gauntlet/nextTableRules.js";
+import { countNarrows, countScouts, isMarkSevenOn, isMarkThirteenOn, isNextOn, isScoutFree, narrowTrustAt, scoutPriceUnder, scoutTrustAt, wantsNextRules, withNextRules } from "../../src/gauntlet/nextTableRules.js";
 import { readWindowAgainstSeer } from "../../src/gauntlet/tableAfterword.js";
 import { createInheritedChallenge, createSceneChallenge } from "../../src/viewModels/sceneViewModels.js";
 import { describeCaseOpening, getBlackoutSkip, getReframeTarget, keepsSceneOnBust } from "../../src/state/caseRoutes.js";
@@ -657,7 +657,7 @@ export function createSeasonBot({ seed: start, staged, archetypes = { ...ARCHETY
 
         // G43: a story table other than the case's 결재 판 and its held last decision is cashed at heat 70, through the same reducer.
         const autoCash = isAutoCashTable({ run, caseId, node, playAll: storyPlayAll });
-        const window = autoCash ? playAutoWindow(run, windowSeed({ seasonIndex, windowIndex: run.windowIndex, nodeId }), rules) : playWindow(policy, run, windowSeed({ seasonIndex, windowIndex: run.windowIndex, nodeId }), rules, tools?.hand ? tools.dealHand() : null, resources.trust, isNextOn(rules) ? narrowTrustAt(countNarrows(log)) : SCOUT_NARROW_TRUST, isMarkSevenOn(rules) ? scoutTrustAt(countScouts(log)) : SCOUT_TRUST);
+        const window = autoCash ? playAutoWindow(run, windowSeed({ seasonIndex, windowIndex: run.windowIndex, nodeId }), rules) : playWindow(policy, run, windowSeed({ seasonIndex, windowIndex: run.windowIndex, nodeId }), rules, tools?.hand ? tools.dealHand() : null, resources.trust, isNextOn(rules) ? narrowTrustAt(countNarrows(log)) : SCOUT_NARROW_TRUST, isMarkSevenOn(rules) ? scoutPriceUnder(rules, countScouts(log), isScoutFree(log)) : SCOUT_TRUST);
         windows += 1;
         if (!autoCash) handWindows += 1;
         const responseTimeSec = Math.max(1, Math.round(window.elapsed));
@@ -676,7 +676,7 @@ export function createSeasonBot({ seed: start, staged, archetypes = { ...ARCHETY
         if (skip) skipped += 1;
         const nextNode = skip?.nodeId ?? plannedNode;
         const caseClosed = CASE_RESULT_NODES[caseId] === nextNode;
-        const { verdict, nextRun } = (tools?.settle ?? resolveWindow)({ run, window, card: choice, offered, caseClosed, offerRelics: caseId !== "final", rules, nextRules: caseClosed ? nextCaseRules : rules, audit, cascade: isLinkDue(run, linkLog, linkRun, rules), shock: isShockDue(run, countCaseBoards(log), caseClosed), sign: !caseClosed && isSignScene(caseId, nextNode), narrows: countNarrows(log), scouts: countScouts(log) });
+        const { verdict, nextRun } = (tools?.settle ?? resolveWindow)({ run, window, card: choice, offered, caseClosed, offerRelics: caseId !== "final", rules, nextRules: caseClosed ? nextCaseRules : rules, audit, cascade: isLinkDue(run, linkLog, linkRun, rules), shock: isShockDue(run, countCaseBoards(log), caseClosed), sign: !caseClosed && isSignScene(caseId, nextNode), narrows: countNarrows(log), scouts: countScouts(log), freeScout: isScoutFree(log) });
         audit = verdict.audit?.count ?? 0;
         eroded += verdict.eroded ?? 0;
         if (verdict.audit?.caught) {
@@ -738,6 +738,8 @@ export function createSeasonBot({ seed: start, staged, archetypes = { ...ARCHETY
             ...(verdict.narrowed ? { narrowed: true } : {}),
             // G13: the first looks the case has bought (`countScouts`), as useChoiceCommit logs them.
             ...(verdict.scouted ? { scouted: true } : {}),
+            // 10-b (RULES_MARK 19): its price, as useChoiceCommit logs it, so a free look (0) is read back as spent (`countFreeScouts`).
+            ...(verdict.scoutTrust !== undefined ? { scoutTrust: verdict.scoutTrust } : {}),
             // G5 1막 떠넘겨진 손실, as useChoiceCommit logs it: the replay prices the BUST off it (getBustEffect).
             ...(verdict.passedDown ? { passedDown: true } : {}),
             focus: verdict.focus,

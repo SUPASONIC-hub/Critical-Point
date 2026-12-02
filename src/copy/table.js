@@ -23,13 +23,9 @@ const tableCopy = {
     markBreather: "숨 고른 판",
     // G1·G2·G3·G6·G7 (the next rules, nextTableRules.js): 눈에 띔, LOCK 닫힘, 결재 판, 숨 고르기.
     markSign: "결재 판",
-    // 11-e (caseSteps.js): the table's place in its case, and the 결재 판 as the one that closes it. Display only.
-    caseStep: "이 사건 판 {at}/{of}",
-    caseStepLabel: "이 사건 {at}번째 판, 지금 길로 모두 {of}판",
-    signStake: "판돈 ×{chips}",
-    caseStepSign: "이 사건 판 {at}/{of} · 판돈 ×{chips}",
-    signCloses: "이 사건을 닫는 판",
-    stepSign: "결재",
+    // 11-e (caseSteps.js, 1안): the tables left before the case's 결재 판, and on it, that its chips are 1.5 times thicker. Display only.
+    toSign: "결재까지 {left}판",
+    signApplied: "판돈 ×{chips} 적용됨",
     exposure: "눈에 띔 {points}",
     exposureChance: "열기 {heat} 밑 확정은 적발 위험 {risk}/{most}",
     exposureSpoken: "눈에 띔 {points}/{most}: 열기 {heat} 밑에서 확정하면 적발될 수 있고, 적발되면 이번 판돈을 잃고 연속이 반으로 준다. 쌓일수록 잘 걸린다. 방향을 바꾸면 풀린다.",
@@ -79,6 +75,9 @@ const tableCopy = {
     safe: "안전선 ×{count}",
     safeLabel: "안전선 ×{count}, 안전선까지 밀기 {count}번, 열기 {gauge}까지",
     clockHeat: "시계 열기",
+    // 9-a (RULES_MARK 17): the heat this window's own start added, said before the first push.
+    startHeat: "시작 열기 +{heat}",
+    startHeatLabel: "이 판은 열기 {heat}에서 시작합니다",
     bpm: "심박",
     sedated: "교란",
     caseFile: "사건 파일",
@@ -157,6 +156,9 @@ const tableCopy = {
     relicsLabel: "장착한 도구",
     scout: "조회",
     scouted: "조회함",
+    // 10-b (RULES_MARK 19): the case's first look after it opened a record costs no 믿음.
+    scoutFree: "조회 무료",
+    scoutFreeLabel: "벽 {min}–{max} · 조회, 이 사건 기록 덕분에 첫 보기 무료 · 시간 {seconds}초",
     // G13: {trust} climbs within a case (2, 3, ...), so no particle rides on the number.
     scoutLabel: "벽 {min}–{max} · 조회, 믿음 {trust} · 시간 {seconds}초",
     narrow: "좁히기",
@@ -306,6 +308,8 @@ const tableCopy = {
     wall: "지금 열기 {gauge} · {danger}",
     stance: "충전 {focus} · 확정하면 다음 판 {label} · {title}",
     scout: "조회했다(믿음 −{trust}). 벽은 {min}에서 {max} 사이 어딘가",
+    // 10-b (RULES_MARK 19): the look the case's record made free.
+    scoutFree: "기록 덕분에 무료로 조회했다. 벽은 {min}에서 {max} 사이 어딘가",
     scoutNarrow: "더 좁혔다(믿음 −{trust}). 벽은 {min}에서 {max} 사이 어딘가",
     // {hand} is the last hand's ±N, signed by the code (formatChange).
     bank: "이번 판 {hand} · 판돈 {pot} · 금고 {vault}",
@@ -342,6 +346,8 @@ const tableCopy = {
     reach: "밀면 넘음",
     reachMaybe: "밀면 넘을 수 있음",
     spoken: "다음 문턱 열기 {heat}: {what}, {gap} 남음",
+    // 10-c 지난 회차 흔적 (selfTrace.js): the run before's hand on this table, never this run's wall.
+    past: { last: "지난번 {what}", before: "그전 {what}", cash: "{heat}에서 확정", bust: "{heat}에서 BUST", spoken: "지난 회차 당신의 손: {list}. 벽은 회차마다 새로 정해집니다." },
   },
 };
 export default tableCopy;

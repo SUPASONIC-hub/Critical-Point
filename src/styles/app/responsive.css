@@ -205,6 +205,12 @@
     padding-inline: 4px;
   }
 
+  /* 9-a's 시작 열기 +N wrapped the row to a second line here and the table
+     scrolled 16px; the heat beside it already reads the start. */
+  .gx-gauge-read .gx-start-heat {
+    display: none;
+  }
+
   /* The music pills sit lower than a one-line header is tall; drawn at the
      phone's size and a step higher, the hand's top row clears them. */
   .music-controls {

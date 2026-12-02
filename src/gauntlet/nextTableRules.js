@@ -1,5 +1,5 @@
 import { rulesNextOn, rulesTrialOn } from "./rulesNext.js";
-import { HOT_CASH_MULTIPLIER, STEADY_LINE_COOL, STEADY_LINE_WALL } from "./tableRules.js";
+import { FRONT_PAGE_STEP, HOT_CASH_MULTIPLIER, STEADY_LINE_COOL, STEADY_LINE_WALL } from "./tableRules.js";
 
 /**
  * G1·G2·G3·G6·G7 (2026-11-19, 「전부 1」): the numbers of the next table rules
@@ -875,3 +875,243 @@ export const ENCORE_BOOST_SIXTEEN = 1.12;
 export const EXPOSE_CARRY_SIXTEEN = 1.35;
 /** EXPOSED HAND's chips under `rules`. */
 export const getExposeCarry = (rules) => (isMarkSixteenOn(rules) ? EXPOSE_CARRY_SIXTEEN : EXPOSE_CARRY_CHIPS);
+
+/* ------------------------------------------ RULES_MARK 17 (게임성 9차) */
+
+/**
+ * 9-a and 9-e (게임성 9차, the user's 「1」 of 2026-11-30): rules that ship as
+ * RULES_MARK 17. 9-a deals every board of a season begun under them a start
+ * heat of its own, 0 to `START_HEAT_DRAW` from the window's seed, shown before
+ * the first push (gauntletEngine.js `getStartHeat`); 9-e moves the ladder
+ * (tableUnlocks.js): 프롤로그 05 opens the relics alone, the stances open in
+ * 사건 01, OVERCLOCK in 02, the audit in 03, the links with AFTERSHOCK in 04.
+ * A row is rechecked under them only when its mark is `RULES_SEVENTEEN_MARK`
+ * or later (rankingRecheck.js `getRowRules`), and a season begun before them
+ * (a saved run with no `rulesMark`) plays them off to its end. They ride on
+ * the marks before. `SEVENTEEN_RULE` in a set plays them, `BEFORE_SEVENTEEN_RULE`
+ * the rules before, and a set with neither what this page plays.
+ * `RULES_MARK17=0` turns them off in a script.
+ */
+export const RULES_SEVENTEEN_MARK = 17;
+export const SEVENTEEN_RULE = "mark17";
+export const BEFORE_SEVENTEEN_RULE = "before17";
+
+/** Whether this page (or this script) plays RULES_MARK 17's rules: `RULES_MARK17=0` turns them off in a script. */
+export function wantsMarkSeventeen(scope = globalThis) {
+  return scope.process?.env?.RULES_MARK17 !== "0";
+}
+
+/**
+ * What a rule set that names neither plays: this page's (or script's) choice,
+ * read once. It rides on 16, so a script that turns an earlier mark off plays
+ * the ladder before 17 too.
+ */
+let seventeenChoice;
+export const seventeenByDefault = () => (seventeenChoice ??= wantsMarkSeventeen() && isMarkSixteenOn(undefined));
+
+/** The mark RULES_MARK 17 rides on (whether `rules` plays the rules before it). */
+const isMarkBeforeSeventeenOn = (rules) => isMarkSixteenOn(rules);
+
+/** Whether `rules` plays RULES_MARK 17's rules (and so those before it too). */
+export function isMarkSeventeenOn(rules) {
+  if (!isMarkBeforeSeventeenOn(rules)) return false;
+  if (rules?.has?.(BEFORE_SEVENTEEN_RULE)) return false;
+  if (rules?.has?.(SEVENTEEN_RULE)) return true;
+  return seventeenByDefault();
+}
+
+const seventeenSets = new WeakMap();
+const beforeSeventeenSets = new WeakMap();
+/** `rules` playing RULES_MARK 17's rules (`on`) or those before; the same set back when it already does. */
+export function withMarkSeventeen(rules, on = seventeenByDefault()) {
+  if (!rules || typeof rules.has !== "function") return rules;
+  if (isMarkSeventeenOn(rules) === Boolean(on) || (on && !isMarkBeforeSeventeenOn(rules))) return rules;
+  const mark = on ? SEVENTEEN_RULE : BEFORE_SEVENTEEN_RULE;
+  const drop = on ? BEFORE_SEVENTEEN_RULE : SEVENTEEN_RULE;
+  if (!(rules instanceof Set)) return { has: (id) => id === mark || (id !== drop && rules.has(id)) };
+  const cache = on ? seventeenSets : beforeSeventeenSets;
+  if (!cache.has(rules)) cache.set(rules, Object.freeze(new Set([...[...rules].filter((id) => id !== drop), mark])));
+  return cache.get(rules);
+}
+
+/**
+ * Whether a run plays RULES_MARK 17 (the ladder and the start heat): a season
+ * stamped with `rulesMark` 17 or later (gauntletEngine.js `RUN_INITIAL_STATE`),
+ * or a run object that says nothing of it (a case row's summary, a test), as
+ * this page plays. A saved season from before 17 is read with `rulesMark` 16
+ * (`normalizeRunState`) and keeps the rules it began under.
+ */
+export function runPlaysSeventeen(run) {
+  const mark = run?.rulesMark;
+  if (mark !== undefined && mark !== null && !(Number(mark) >= RULES_SEVENTEEN_MARK)) return false;
+  return seventeenByDefault();
+}
+
+/**
+ * 9-a (RULES_MARK 17): the most heat a board's own start adds, drawn 0 to this
+ * from the window's seed on top of what the rules already start it at
+ * (AFTERSHOCK, HEAT DEBT's carry), and never past the board's lowest wall
+ * less 8 (`normalizeSchema`'s cap). 120-season probe of 11-30 (near-miss,
+ * rules-next-quick): BUST on the second push 0.2% -> 1.6%, cash there 4.8% ->
+ * 16.7%, the vault and the ×32 share about as they were.
+ */
+export const START_HEAT_DRAW = 16;
+
+/* ------------------------------------------ RULES_MARK 18 (게임성 9차 9-g) */
+
+/**
+ * 9-g 1안 (게임성 9차, the user's 「1」 of 2026-12-01, taken only if FRONT
+ * PAGE's share of the listening hand still ran over +32% on RULES_MARK 17):
+ * rules that ship as RULES_MARK 18. A row is rechecked under them only when
+ * its mark is `RULES_EIGHTEEN_MARK` or later (rankingRecheck.js
+ * `getRowRules`), so a row of 17 or before is played again as it was. They
+ * ride on the marks before. `EIGHTEEN_RULE` in a set plays them,
+ * `BEFORE_EIGHTEEN_RULE` the rules before, and a set with neither what this
+ * page plays. `RULES_MARK18=0` turns them off in a script.
+ */
+export const RULES_EIGHTEEN_MARK = 18;
+export const EIGHTEEN_RULE = "mark18";
+export const BEFORE_EIGHTEEN_RULE = "before18";
+
+/** Whether this page (or this script) plays RULES_MARK 18's rules: `RULES_MARK18=0` turns them off in a script. */
+export function wantsMarkEighteen(scope = globalThis) {
+  return scope.process?.env?.RULES_MARK18 !== "0";
+}
+
+/** What a rule set that names neither plays: this page's (or script's) choice, read once. It rides on 17. */
+let eighteenChoice;
+export const eighteenByDefault = () => (eighteenChoice ??= wantsMarkEighteen() && isMarkSeventeenOn(undefined));
+
+/** The mark RULES_MARK 18 rides on (whether `rules` plays the rules before it). */
+const isMarkBeforeEighteenOn = (rules) => isMarkSeventeenOn(rules);
+
+/** Whether `rules` plays RULES_MARK 18's rules (and so those before it too). */
+export function isMarkEighteenOn(rules) {
+  if (!isMarkBeforeEighteenOn(rules)) return false;
+  if (rules?.has?.(BEFORE_EIGHTEEN_RULE)) return false;
+  if (rules?.has?.(EIGHTEEN_RULE)) return true;
+  return eighteenByDefault();
+}
+
+const eighteenSets = new WeakMap();
+const beforeEighteenSets = new WeakMap();
+/** `rules` playing RULES_MARK 18's rules (`on`) or those before; the same set back when it already does. */
+export function withMarkEighteen(rules, on = eighteenByDefault()) {
+  if (!rules || typeof rules.has !== "function") return rules;
+  if (isMarkEighteenOn(rules) === Boolean(on) || (on && !isMarkBeforeEighteenOn(rules))) return rules;
+  const mark = on ? EIGHTEEN_RULE : BEFORE_EIGHTEEN_RULE;
+  const drop = on ? BEFORE_EIGHTEEN_RULE : EIGHTEEN_RULE;
+  if (!(rules instanceof Set)) return { has: (id) => id === mark || (id !== drop && rules.has(id)) };
+  const cache = on ? eighteenSets : beforeEighteenSets;
+  if (!cache.has(rules)) cache.set(rules, Object.freeze(new Set([...[...rules].filter((id) => id !== drop), mark])));
+  return cache.get(rules);
+}
+
+/**
+ * Whether a run plays RULES_MARK 18: a season stamped with `rulesMark` 18 or
+ * later (gauntletEngine.js `RUN_INITIAL_STATE`), or a run that says nothing of
+ * it, as this page plays. A season begun under 17 (or before) keeps the rules
+ * it began under to its end, so its rows (marked 17) recheck as it played.
+ */
+export function runPlaysEighteen(run) {
+  const mark = run?.rulesMark;
+  if (mark !== undefined && mark !== null && !(Number(mark) >= RULES_EIGHTEEN_MARK)) return false;
+  return eighteenByDefault();
+}
+
+/**
+ * 9-g 1안 (RULES_MARK 18): FRONT PAGE takes back 1 to 2 of OVERCLOCK's wider
+ * push (OVERCLOCK_STEP +4 to +6), not FRONT_PAGE_STEP's 2 to 3 (about half).
+ * Its ×1.12 on an OVERCLOCK cash (FRONT_PAGE_BOOST_FOURTEEN) stays, so it is
+ * still the OVERCLOCK hand's tool; the hot board's risk comes partly back.
+ * On RULES_MARK 16 its share of the listening hand ran +32.3% (check:pressure
+ * 11-30) over G51's aim of +32% or less.
+ */
+export const FRONT_PAGE_STEP_EIGHTEEN = Object.freeze([1, 2]);
+/** How much of OVERCLOCK's wider push FRONT PAGE takes back under `rules` ([from stepMin, from stepMax]). */
+export const getFrontPageStep = (rules) => (isMarkEighteenOn(rules) ? FRONT_PAGE_STEP_EIGHTEEN : FRONT_PAGE_STEP);
+
+/* ------------------------------------------ RULES_MARK 19 (게임성 10차 10-b) */
+
+/**
+ * 10-b 1안 (게임성 10차, the user's 「1」 of 2026-12-01): rules that ship as
+ * RULES_MARK 19, after 18. A row is rechecked under them only when its mark is
+ * `RULES_NINETEEN_MARK` or later (rankingRecheck.js `getRowRules`), so a row
+ * of 18 or before is played again as it was. They ride on the marks before.
+ * `NINETEEN_RULE` in a set plays them, `BEFORE_NINETEEN_RULE` the rules
+ * before, and a set with neither what this page plays. `RULES_MARK19=0` turns
+ * them off in a script.
+ */
+export const RULES_NINETEEN_MARK = 19;
+export const NINETEEN_RULE = "mark19";
+export const BEFORE_NINETEEN_RULE = "before19";
+
+/** Whether this page (or this script) plays RULES_MARK 19's rules: `RULES_MARK19=0` turns them off in a script. */
+export function wantsMarkNineteen(scope = globalThis) {
+  return scope.process?.env?.RULES_MARK19 !== "0";
+}
+
+/** What a rule set that names neither plays: this page's (or script's) choice, read once. It rides on 18. */
+let nineteenChoice;
+export const nineteenByDefault = () => (nineteenChoice ??= wantsMarkNineteen() && isMarkEighteenOn(undefined));
+
+/** Whether `rules` plays RULES_MARK 19's rules (and so those before it too). */
+export function isMarkNineteenOn(rules) {
+  if (!isMarkEighteenOn(rules)) return false;
+  if (rules?.has?.(BEFORE_NINETEEN_RULE)) return false;
+  if (rules?.has?.(NINETEEN_RULE)) return true;
+  return nineteenByDefault();
+}
+
+const nineteenSets = new WeakMap();
+const beforeNineteenSets = new WeakMap();
+/** `rules` playing RULES_MARK 19's rules (`on`) or those before; the same set back when it already does. */
+export function withMarkNineteen(rules, on = nineteenByDefault()) {
+  if (!rules || typeof rules.has !== "function") return rules;
+  if (isMarkNineteenOn(rules) === Boolean(on) || (on && !isMarkEighteenOn(rules))) return rules;
+  const mark = on ? NINETEEN_RULE : BEFORE_NINETEEN_RULE;
+  const drop = on ? BEFORE_NINETEEN_RULE : NINETEEN_RULE;
+  if (!(rules instanceof Set)) return { has: (id) => id === mark || (id !== drop && rules.has(id)) };
+  const cache = on ? nineteenSets : beforeNineteenSets;
+  if (!cache.has(rules)) cache.set(rules, Object.freeze(new Set([...[...rules].filter((id) => id !== drop), mark])));
+  return cache.get(rules);
+}
+
+/**
+ * Whether a run plays RULES_MARK 19: a season stamped with `rulesMark` 19 or
+ * later (gauntletEngine.js `RUN_INITIAL_STATE`), or a run that says nothing of
+ * it, as this page plays. A season begun under 18 (or before) keeps the rules
+ * it began under to its end.
+ */
+export function runPlaysNineteen(run) {
+  const mark = run?.rulesMark;
+  if (mark !== undefined && mark !== null && !(Number(mark) >= RULES_NINETEEN_MARK)) return false;
+  return nineteenByDefault();
+}
+
+/** How many of a case's log entries opened a record (the scene's hidden clue, gameLogic.js `getDiscoveryClue`). */
+export function countCaseClues(log = []) {
+  return (Array.isArray(log) ? log : []).filter((entry) => Boolean(entry?.clue)).length;
+}
+
+/**
+ * The first looks a case's log took free (10-b): a look bought and logged at
+ * 믿음 0, which no price of `scoutTrustAt` is.
+ */
+export function countFreeScouts(log = []) {
+  return (Array.isArray(log) ? log : []).filter((entry) => entry?.threshold?.scouted === true && entry.threshold.scoutTrust === 0).length;
+}
+
+/**
+ * 10-b 1안 (RULES_MARK 19): a case in which the run has opened a record (a
+ * clue, read off the scene) gives its next first look (SCOUT) free of 믿음, once
+ * a case. The clock's 3 seconds are still paid, and the second look (narrow)
+ * keeps its price. The free look still counts on G13's ladder (`countScouts`).
+ * This reads the case's log before the window: whether the look on it is free.
+ */
+export function isScoutFree(log = []) {
+  return countCaseClues(log) > 0 && countFreeScouts(log) === 0;
+}
+
+/** The first look's price under `rules` on a case's nth look (`scoutTrustAt`), 0 when the case's record made it free (`free`, `isScoutFree`). */
+export const scoutPriceUnder = (rules, count, free = false) => (free && isMarkNineteenOn(rules) ? 0 : scoutTrustAt(count));

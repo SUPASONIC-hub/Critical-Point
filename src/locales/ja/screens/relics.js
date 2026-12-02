@@ -100,6 +100,8 @@ export default {
       // G4: the condition that pays under the next rules (relicsNext.js).
       next: "OVERCLOCKの盤で確定すると賭け金 +{pct}%。",
       softens: "1面: 押す幅の増え方が半分",
+      textEighteen: "特ダネが続いても手は震えない。OVERCLOCKの勝負で押すときに増える熱（+{overMin}〜{overMax}）が{backMin}〜{backMax}減る。",
+      softensEighteen: "1面: 押す幅の増え方が{backMin}〜{backMax}小さい",
     },
     fieldNote: {
       name: "ト・ユナの現場メモ",

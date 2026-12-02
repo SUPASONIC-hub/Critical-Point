@@ -64,6 +64,47 @@ export function storyLinkAfter(caseId, { cases = SIDE_CASES, record = null } = {
   return { ...sideCase, resumable: Boolean(marks[sideCase.id]?.inProgress) };
 }
 
+/**
+ * 게임성 10차 10-a (12-01, 3안): who hands the next draft's handed card over
+ * after each story (relics.js `HANDED_BY` is the season's three). A person of
+ * that story, said in the page's language (`speakerName`); the card, its tool
+ * and the draft's seed are the engine's as before, so only the name changes.
+ */
+export const SIDE_GIVERS = Object.freeze({
+  side10: "변정순",
+  side03: "강태민",
+  side04: "오민정",
+  side01: "반재욱",
+  side02: "임소율",
+  side05: "문하준",
+  side06: "송하율",
+  side07: "한지우",
+  side08: "비노드 타파",
+  side09: "아이굴 세리코바",
+  side11: "한서윤",
+});
+
+/**
+ * 10-a: the story played just before the season case `caseId` in this run --
+ * the one between it and the case before, closed on this device after that
+ * case closed (`completedAt` of its row) -- as `{ id, label, outcomeChoiceId,
+ * giver }`, or null. The case's first briefing carries a line about its ending
+ * (SceneBriefing.jsx) and its first draft the story's person
+ * (RelicDraft.jsx). Read only; a story closed in an earlier season, or before
+ * the case it follows was closed again, is not this run's.
+ */
+export function storyJustClosedBefore(caseId, { caseResults = {}, cases = SIDE_CASES, record = null } = {}) {
+  if (!caseId) return null;
+  const sideCase = cases.find((entry) => caseAfterStoryLink(entry) === caseId);
+  if (!sideCase) return null;
+  const mark = (record ?? readSideRecord())[sideCase.id];
+  const before = caseResults?.[caseBefore(sideCase)];
+  const closedAt = Date.parse(mark?.closedAt ?? "");
+  const caseClosedAt = Date.parse(before?.completedAt ?? "");
+  if (!mark?.outcomeChoiceId || !Number.isFinite(closedAt) || !Number.isFinite(caseClosedAt) || closedAt < caseClosedAt) return null;
+  return { id: sideCase.id, label: sideCase.label, outcomeChoiceId: mark.outcomeChoiceId, giver: SIDE_GIVERS[sideCase.id] ?? null };
+}
+
 // A side case asked for from a case report: the start screen opens it when it
 // mounts (IntroScreen reads it with peekRequestedSideCase, a pure read for its
 // state's first value, and clears it with requestSideCase(null) after mounting).

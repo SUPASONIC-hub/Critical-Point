@@ -83,7 +83,7 @@ const BOARD_MARK_LABELS = { peak: say.markPeak, breather: say.markBreather, sign
 export function GauntletStage({
   seed,
   run,
-  auditCount = 0, narrowCount = 0, scoutCount = 0,
+  auditCount = 0, narrowCount = 0, scoutCount = 0, scoutFree = false,
   links = null,
   cards,
   reframeChoice,
@@ -191,7 +191,7 @@ export function GauntletStage({
   const selectedCard = reframeSelected ? reframeChoice : heldCard && isCardOpen(heldCard) ? heldCard : null;
   const { selectedChips, multiplier, focusBonus, remaining, bpm, nextLow, nextHigh, nextMultiplierLow, nextMultiplierHigh, dangerLine, belowRelief, band, audit, safe, auditBand,
     canPayScout, canPayNarrow, nextClock, next, narrowPrice, scoutPrice, lockSeconds, lockShut, breathable,
-  } = readTableMeters({ win, schema, selectedCard, run, audit: auditCount, resources, caseId: scene.node.caseId, narrowCount, scoutCount }); // G1~G7, MARK 7 (tableMeters.js).
+  } = readTableMeters({ win, schema, selectedCard, run, audit: auditCount, resources, caseId: scene.node.caseId, narrowCount, scoutCount, scoutFree }); // G1~G7, MARK 7, 19 (tableMeters.js).
   const stanceMastery = useMemo(() => getStanceMasteryProfile(run?.stanceMastery), [run?.stanceMastery]);
   const live = win.status === "live";
   // G17: one cash under the audit's line from its limit, the token's label says so in words (in place of 감사: E1g, a phrase beside it overflowed).
@@ -244,6 +244,7 @@ export function GauntletStage({
   // 9-f 「다음 문턱」 (nextThreshold.js): the nearest threshold this table's rules read, on each meter. Display only.
   const ahead = readThresholds({ live, lockOn, sedated: schema.sedated, gauge: win.gauge, nextLow, nextHigh, rules, run, win, audit, card: selectedCard, bpm,
     auto: isAutoCashTable({ run, caseId: scene.node.caseId, node: scene.node, playAll: getAccessibility().playAllTables }) });
+  const pastHands = Threshold.useSelfTrace({ run, seed, scene, win, closed: win.status !== "live" && claimed && !lostToTab }); // 10-c 지난 회차 손. Display only.
   const handSize = cards.length + (reframeChoice ? 1 : 0);
   const handBlocked = !live || isAdvancing || !tableOpen;
   // The folded briefing on the table draws its own copy of the plate; nothing
@@ -491,7 +492,7 @@ export function GauntletStage({
     briefingOpen, tableOpen, openTable,
   });
 
-  const boardMark = getBoardMark(schema), caseSteps = Threshold.Steps.useCaseSteps(run, scene, boardMark); // 11-e 「이 사건 판 N/M」 (caseSteps.js). Display only.
+  const boardMark = getBoardMark(schema), caseSteps = Threshold.Steps.useCaseSteps(scene, boardMark); // 11-e 「결재까지 N판」 (caseSteps.js). Display only.
   const bandLeft = (band.wallMin / GAUGE_MAX) * 100;
   const bandWidth = ((band.wallMax - band.wallMin + 1) / GAUGE_MAX) * 100;
   const verdictClass = win.status === "bust" ? " is-bust" : win.status === "cashed" ? " is-cashed" : "";
@@ -507,7 +508,7 @@ export function GauntletStage({
       className={`gauntlet-stage heat-${heatTier}${verdictClass}${schema.faceDown ? " is-face-down" : ""}${schema.sedated ? " is-sedated" : ""}`}
       data-testid="gauntlet-stage"
       data-gauge={Math.round(win.gauge)}
-      data-status={win.status} data-case-step={caseSteps.steps ? `${caseSteps.steps.at}/${caseSteps.steps.of}` : undefined}
+      data-status={win.status} data-to-sign={caseSteps.steps?.left}
       aria-label={say.label} style={{ "--gx-question": scene.question.length }}
     >
       <GauntletFx
@@ -525,7 +526,7 @@ export function GauntletStage({
         {/* What the player reads before choosing. On a wide screen it is the left
             pane and the hand is the right one, so the table is as tall as the
             taller of the two rather than their sum. */}
-        <div className="gx-read"><Threshold.Steps.OverHud {...caseSteps} />
+        <div className="gx-read">
         <div className={`gx-hud${audit ? " has-audit" : ""}`}>
           <div className="gx-pot" aria-live="off">
             {/* 「고점 판」 (C-10) and 「숨 고르기」 (C-7) name the board in the label's place: no line more on a phone. */}
@@ -619,7 +620,7 @@ export function GauntletStage({
           </section>
         )}
 
-        <div className="gx-gauge">
+        <div className="gx-gauge"><Threshold.SelfTraceRow marks={pastHands} />
           {/* The meter is the track, not the block: a meter's children are not read out. */}
           <div
             className="gx-gauge-track"
@@ -651,7 +652,7 @@ export function GauntletStage({
               <span className="gx-gauge-wall" style={{ left: `${win.wall}%` }} />
             )}
             <span className="gx-gauge-seal" style={{ left: `${schema.sealBreak}%` }} hidden={!sealedId} />
-            <Threshold.ThresholdTick threshold={ahead.heat} />
+            <Threshold.SelfTraceTicks marks={pastHands} /><Threshold.ThresholdTick threshold={ahead.heat} />
           </div>
           <Threshold.ThresholdFlag threshold={ahead.heat} />
           <div className="gx-gauge-read">
@@ -665,6 +666,9 @@ export function GauntletStage({
             {breathable && win.schema.bustHeat > 0 && (
               <span className="gx-breath-bust" data-testid="breath-bust" style={{ color: "var(--c-danger-81)", whiteSpace: "nowrap" }}>{readBreathBust(win.schema)}</span>
             )}
+            {/* 9-a (RULES_MARK 17): the heat this window's own start added, before the first push; an item of the row like G15's. */}
+            {live && !win.pushes && win.startHeat > 0 && <span className="gx-start-heat" data-testid="start-heat" style={{ whiteSpace: "nowrap" }}
+              aria-label={fill(say.startHeatLabel, { heat: Math.round(win.gauge) })}>{fill(say.startHeat, { heat: win.startHeat })}</span>}
             {canPush && !win.pushes && safe.pushes > 0 && <button type="button" className="gx-scout" data-testid="commit-safe" onClick={pushToSafe} aria-keyshortcuts={keys("S")}
               aria-label={fill(say.safeLabel, { count: safe.pushes, gauge: Math.round(safe.gauge) })}>{fill(say.safe, { count: safe.pushes })}</button>}
             {/* Each push makes the clock heat the gauge faster; said once it is.
@@ -853,7 +857,7 @@ export function GauntletStage({
 
       {act.card}
       {draftOpen && (
-        <RelicDraft offer={relicOffer} owned={relics} swapFor={swapFor} run={run} onSpend={onSpendAtDraft} onPick={pickRelic} onBack={() => setSwapFor(null)} onSkip={() => pickRelic(null)} />
+        <RelicDraft offer={relicOffer} owned={relics} swapFor={swapFor} run={run} onSpend={onSpendAtDraft} handedName={scene.sideEcho?.giver ?? null} onPick={pickRelic} onBack={() => setSwapFor(null)} onSkip={() => pickRelic(null)} />
       )}
 
       {briefingOpen && (
@@ -862,7 +866,7 @@ export function GauntletStage({
           nodeId={scene.nodeId}
           portrait={scene.speakerPortrait}
           speakerRole={scene.speakerRole}
-          question={scene.question} bridge={scene.bridge} reaction={scene.reaction} opening={scene.opening} echo={scene.echo} upkeep={scene.upkeep} recordAt={scene.recordAt}
+          question={scene.question} bridge={scene.bridge} reaction={scene.reaction} opening={scene.opening} echo={scene.echo} upkeep={scene.upkeep} recordAt={scene.recordAt} sideEcho={scene.sideEcho ?? null}
           run={run}
           tableSeconds={schema.seconds}
           cards={cards}

@@ -8,7 +8,7 @@ globalThis.localStorage = createStorage();
 const { CASE_RESULT_NODES, CASE_SEQUENCE, CASE_START_NODES } = await import("../../src/gameCases.js");
 const { nodes } = await import("../../src/gameData.js");
 const { isSignNode } = await import("../../src/gauntlet/storyAutoCash.js");
-const { readCaseSteps, readStepsOption, tablesToSign } = await import("../../src/gauntlet/caseSteps.js");
+const { readCaseSteps, tablesToSign } = await import("../../src/gauntlet/caseSteps.js");
 
 const signOf = (caseId) => Object.keys(nodes).find((id) => nodes[id].caseId === caseId && isSignNode(caseId, nodes[id]));
 
@@ -48,25 +48,11 @@ test("an authority's card is not counted on, and a gate's bypass is", () => {
   }
 });
 
-test("the step counts the case's windows so far, and the 결재 판 reads of/of", () => {
+test("the line counts down to the 결재 판, with no total", () => {
   const start = CASE_START_NODES.case01;
-  const left = tablesToSign("case01", start);
-  const run = { windowIndex: 9, open: { caseId: "case01", windowIndex: 7 } };
-  assert.deepEqual(readCaseSteps({ run, node: nodes[start], nodeId: start }), { at: 3, of: 3 + left, sign: false });
+  assert.deepEqual(readCaseSteps({ node: nodes[start], nodeId: start }), { left: tablesToSign("case01", start), sign: false });
   const sign = signOf("case01");
-  assert.deepEqual(readCaseSteps({ run, node: nodes[sign], nodeId: sign }), { at: 3, of: 3, sign: true });
-  // A run whose open snapshot is another case's, or none, starts the count here.
-  assert.equal(readCaseSteps({ run: { windowIndex: 9, open: { caseId: "case02", windowIndex: 1 } }, node: nodes[start], nodeId: start }).at, 1);
-  assert.equal(readCaseSteps({ run: null, node: nodes[start], nodeId: start }).at, 1);
-  assert.equal(readCaseSteps({ run, node: { caseId: "side-made-up" }, nodeId: "x" }), null);
-  assert.equal(readCaseSteps({ run, node: null, nodeId: start }), null);
-});
-
-test("the design option off the address: 1안 without a flag", () => {
-  assert.equal(readStepsOption(""), 1);
-  assert.equal(readStepsOption("?steps=g11e0"), 0);
-  assert.equal(readStepsOption("?steps=g11e2"), 2);
-  assert.equal(readStepsOption("?steps=g11e3&lang=en"), 3);
-  assert.equal(readStepsOption("?steps=g11e9"), 1);
-  assert.equal(typeof readStepsOption(), "number");
+  assert.deepEqual(readCaseSteps({ node: nodes[sign], nodeId: sign }), { left: 0, sign: true });
+  assert.equal(readCaseSteps({ node: { caseId: "side-made-up" }, nodeId: "x" }), null);
+  assert.equal(readCaseSteps({ node: null, nodeId: start }), null);
 });
