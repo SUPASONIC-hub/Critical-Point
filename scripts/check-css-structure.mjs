@@ -461,7 +461,8 @@ const fileBudgets = {
   // 938 / 17852 -> 954 / 18146 on 2026-12-01, g9cd, measured 950 / 18142 +4: 9-c·9-d's collapse line in the heat colour (the user's 1안), and on a desk the tallied act card wider with its rows two by two (계속 back above a 1280x800 fold).
   // 938 / 17852 -> 978 / 18640 on 2026-12-01 (#739, 10-d 1안), measured 974 / 18636 +4: the phone caption's stamp of the last table's prop.
   // -> 994 / 18934 on 2026-12-01 (bundle-1201b: g9cd + 10-d both in briefing.css), measured 990 / 18930 +4.
-  "briefing.css": { lines: 994, bytes: 18934 },
+  // -> 1003 / 19137 on 2026-12-02 (phone-fix-1202), measured 999 / 19133 +4: a short screen keeps the tallied act card's 계속 at its foot (sticky).
+  "briefing.css": { lines: 1003, bytes: 19137 },
   // 270 / 5754 -> 330 / 7100 on 2026-10-06, measured 328 / 7068: the
   // developer's overlay came here from the foot of play.css.
   // 330 / 7100 -> 324 / 6702 on 2026-10-13: comments no longer counted
@@ -499,7 +500,9 @@ const fileBudgets = {
   // phone on its side keeps v1's scene padding and a 3px double rule.
   // -> 422 / 8254 on 2026-12-01, measured (gameplay-g9, #722): a phone on its
   // side hides 9-a's 시작 열기 +N, which wrapped the gauge row.
-  "responsive.css": { lines: 422, bytes: 8254 },
+  // -> 430 / 8368 on 2026-12-02, measured 426 / 8364 +4 (phone-fix-1202): a
+  // phone on its side stacks a paired card's stats under its label.
+  "responsive.css": { lines: 430, bytes: 8368 },
   // 1225 / 25700 -> 1750 / 43100 on 2026-09-15: the result screen stopped
   // mixing white report cards into a dark page. The hero card and rank ring, the
   // tool dock, the lead row, the metric tile grid, and dark surfaces for about

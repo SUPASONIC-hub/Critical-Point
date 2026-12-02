@@ -336,6 +336,13 @@
     grid-template-columns: repeat(2, minmax(0, 1fr));
   }
 
+  /* Two cards a row leave each one half the column: with the stats beside it
+     the label was a letter wide (사건 01's 결재 판, 667x375, 12-02 probe), so a
+     paired card puts its stats under the label. */
+  .gauntlet-stage :is(.hand-3, .hand-5, .hand-6) > .gx-card {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
   .gauntlet-stage .gx-card {
     gap: 4px;
     min-height: 0;
