@@ -874,7 +874,7 @@ export const ENCORE_BOOST_SIXTEEN = 1.12;
  */
 export const EXPOSE_CARRY_SIXTEEN = 1.35;
 /** EXPOSED HAND's chips under `rules`. */
-export const getExposeCarry = (rules) => (isMarkSixteenOn(rules) ? EXPOSE_CARRY_SIXTEEN : EXPOSE_CARRY_CHIPS);
+export const getExposeCarry = (rules) => (isMarkTwentyTwoOn(rules) ? EXPOSE_CARRY_TWENTY_TWO : isMarkSixteenOn(rules) ? EXPOSE_CARRY_SIXTEEN : EXPOSE_CARRY_CHIPS);
 
 /* ------------------------------------------ RULES_MARK 17 (게임성 9차) */
 
@@ -1245,7 +1245,7 @@ export function runPlaysTwentyOne(run) {
 
 /**
  * 12-c (게임성 12차, the user's 「전부 1」 of 2026-12-02, Q-N): rules that ship
- * as RULES_MARK 22, after 21: STRIKE's hot cap opens at heat 56, not 60 (`getStrikeHotGauge`). A row is rechecked under them
+ * as RULES_MARK 22, after 21: STRIKE's hot cap opens at heat 56, not 60 (`getStrikeHotGauge`), and a charged EXPOSE cash carries ×1.33, not ×1.35 (`getExposeCarry`, 12-c 3안). A row is rechecked under them
  * only when its mark is `RULES_TWENTY_TWO_MARK` or later (rankingRecheck.js
  * `getRowRules`); they ride on the marks before. `TWENTY_TWO_RULE` in a set plays
  * them, `BEFORE_TWENTY_TWO_RULE` the rules before. `RULES_MARK22=0` turns them
@@ -1307,6 +1307,13 @@ export function runPlaysTwentyTwo(run) {
 export const STRIKE_HOT_GAUGE_TWENTY_TWO = 56;
 /** The heat STRIKE's hot cap opens at under `rules`. */
 export const getStrikeHotGauge = (rules) => (isMarkTwentyTwoOn(rules) ? STRIKE_HOT_GAUGE_TWENTY_TWO : STRIKE_HOT_GAUGE);
+/**
+ * 12-c 3안 (RULES_MARK 22, 결정 12-02 Q-Y): a charged EXPOSE cash carries ×1.33
+ * chips into the next board, not EXPOSE_CARRY_SIXTEEN 1.35. The threshold alone
+ * (60 → 56, even 44) lifted STRIKE's best by 0.5~1.2%, so the gap closes from
+ * the top as well (`getExposeCarry`).
+ */
+export const EXPOSE_CARRY_TWENTY_TWO = 1.33;
 
 /* ------------------------------------------ RULES_MARK 23 (게임성 12차 12-a) */
 

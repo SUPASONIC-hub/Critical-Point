@@ -11,6 +11,7 @@ import {
 } from "../../src/gauntlet/nextTableRules.js";
 import { boostPercent, getRelicBoost, readRelicBoost, RELIC_BOOSTS } from "../../src/gauntlet/relicsNext.js";
 import { getRowRules } from "../../src/rankingRecheck.js";
+import { withMarkTwentyTwo } from "../../src/gauntlet/nextTableRules.js";
 import { STEADY_LINE_COOL, STEADY_LINE_SECONDS, STEADY_LINE_WALL } from "../../src/gauntlet/tableRules.js";
 import { ALL_RULES } from "../../src/gauntlet/tableUnlocks.js";
 import { marksOnByDefault } from "../../src/gauntlet/rulesSwitch.js";
@@ -96,10 +97,12 @@ test("G54: ENCORE pays ×1.12 from 16, ×1.15 before; its card says +12%", () =>
 test("G55: a charged EXPOSE cash carries ×1.35 chips from 16, ×1.3 before", () => {
   assert.equal(EXPOSE_CARRY_CHIPS, 1.3);
   assert.equal(EXPOSE_CARRY_SIXTEEN, 1.35);
-  assert.equal(getExposeCarry(SIXTEEN), 1.35);
+  // From 22 it is ×1.33 (12-c 3안, rules-mark22.test.mjs); 16 to 21 here.
+  const sixteenToTwentyOne = withMarkTwentyTwo(SIXTEEN, false);
+  assert.equal(getExposeCarry(sixteenToTwentyOne), 1.35);
   assert.equal(getExposeCarry(BEFORE), 1.3);
   const cash = { outcome: "cash", cause: "cash", gauge: 40, pushes: 4, streak: 2, focusMode: "expose", focusCharge: 100, focusHits: 9 };
-  const [now, before] = [SIXTEEN, BEFORE].map((rules) => buildNextSchema({ ...cash, rules }));
+  const [now, before] = [sixteenToTwentyOne, BEFORE].map((rules) => buildNextSchema({ ...cash, rules }));
   assert.ok(now.mutations.includes("exposedHand"));
   assert.ok(Math.abs(now.chipsScale / before.chipsScale - 1.35 / 1.3) < 1e-9);
 });
