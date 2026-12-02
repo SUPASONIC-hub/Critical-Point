@@ -3480,7 +3480,8 @@ function checkBudget(file, budget) {
 // -> 13,153 / 4,698 merging main c42f9c9a (#725 #727 #728) into news-i18n-wire: main's budget plus news-i18n-wire's own delta (+33 / +18); CI re-measures (+4).
 // -> 13,184 / 4,698 merging main 446a5f95 into side-into-story (#729): main's budget plus #729's own local delta (+31 / 0); CI re-measures (+4).
 // gzip: CI verify-quick (7132c936, side-into-story) measured 4,700, the plus 4.
-const WORKER_BUDGET = { maxBytes: 13_184, maxGzip: 4_704 };
+// gzip -> 4,709: notes-nov-log (11월 제작 일지 공개, one more note page in the precache list): CI verify-quick (227761e9) measured 4,705, the plus 4.
+const WORKER_BUDGET = { maxBytes: 13_184, maxGzip: 4_709 };
 try {
   const worker = readFileSync(path.join(distDir, "sw.js"));
   const gzipBytes = gzipSync(worker).length;
