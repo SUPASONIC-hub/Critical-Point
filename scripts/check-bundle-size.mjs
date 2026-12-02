@@ -1196,8 +1196,8 @@ const budgets = [
   // 52,651 / 17,406 -> 52,938 / 17,434 2026-12-01 g10ce (10-c 지난 회차 손, 10-e 사건 도장): CI verify-quick 실측 +4. Measured 52934 / 17430 (over budget only) in the e2e build, the plus 4.
   // 52,938 / 17,434 -> 52,951 / 17,442 2026-12-01 g10ce over main 42b38010 (#731): CI verify-quick 실측 +4. Measured 52947 / 17438 (over budget only) in the e2e build, the plus 4.
   // raw -> 53,118: bundle-1202 (#748, + #729 StoryLinkPanel under g10ce's stamps) CI verify-quick measured 53,114, the plus 4.
-  // 53,118 -> 53,131: d2d3-1202 (D2·D3 1안, 표시만), measured locally in the e2e build, the plus 4 (53,127): the finale's hall of fame line and stamp total handed in as a renderer.
-  { pattern: /^ResultScreen-.*\.js$/, maxBytes: 53_131, maxGzip: 17_442 },
+  // 53,118 / 17,442 -> 53,144 / 17,450: d2d3-1202 (D2·D3 1안, 표시만), CI verify-quick 실측 53,140 / 17,446 (run 46823813456), the plus 4: the finale's hall of fame line and stamp total handed in as a renderer.
+  { pattern: /^ResultScreen-.*\.js$/, maxBytes: 53_144, maxGzip: 17_450 },
   // ScenePlate (src/components/ScenePlate.jsx) became its own chunk on 2026-11-02, plate-story over main 9be94346 (#392): scene plates place the sound beside its source (src/plateStory.js), mark the player figure, and draw the case ending on the result screen. The briefing and ResultScreen both import it. Measured 47,057 / 14,458 in the e2e build, the plus 4.
   // 47,061 / 14,462 -> 47,091 / 14,478 on 2026-11-03, plate-room-locale over main 16b6d349: a translated scene keeps its Korean place and clock for the plate (src/locales/overlay.js, src/scenePlate.js), and the sound tries 17 and 14 before it gives up (src/plateStory.js). Measured 47,087 / 14,474 in the e2e build, the plus 4.
   // 50,356 / 16,517 -> 50,367 / 16,517 on 2026-11-03, #224 merged with main cb904fb6 (#392 #398): #224's personal bests beside main's plate story. Measured 50,367 raw (gzip under 16,517) in the e2e build.
@@ -1231,8 +1231,8 @@ const budgets = [
   // 52,651 / 17,406 -> 52,938 / 17,434 2026-12-01 g10ce (10-c 지난 회차 손, 10-e 사건 도장): CI verify-quick 실측 +4. Measured 52934 / 17430 (over budget only) in the e2e build, the plus 4.
   // 52,938 / 17,434 -> 52,951 / 17,442 2026-12-01 g10ce over main 42b38010 (#731): CI verify-quick 실측 +4. Measured 52947 / 17438 (over budget only) in the e2e build, the plus 4.
   // raw -> 53,118: bundle-1202 (#748, + #729 StoryLinkPanel under g10ce's stamps) CI verify-quick measured 53,114, the plus 4.
-  // 53,118 -> 53,131: d2d3-1202 (D2·D3 1안, 표시만), measured locally in the e2e build, the plus 4 (53,127): the finale's hall of fame line and stamp total handed in as a renderer.
-  { pattern: /^ResultScreen-.*\.js$/, maxBytes: 53_131, maxGzip: 17_442 },
+  // 53,118 / 17,442 -> 53,144 / 17,450: d2d3-1202 (D2·D3 1안, 표시만), CI verify-quick 실측 53,140 / 17,446 (run 46823813456), the plus 4: the finale's hall of fame line and stamp total handed in as a renderer.
+  { pattern: /^ResultScreen-.*\.js$/, maxBytes: 53_144, maxGzip: 17_450 },
   // 47,091 / 14,478 -> 47,091 / 14,480 on 2026-11-23: this chunk's size moves with the day's notes (hashed imports). Largest of 26 note days, plus Linux's 4 and the plus 4.
   { pattern: /^ScenePlate-.*\.js$/, maxBytes: 47_091, maxGzip: 14_481 },
   // The whole stylesheet (the intro's share is also inlined; see
