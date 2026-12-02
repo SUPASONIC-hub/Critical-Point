@@ -1,7 +1,7 @@
 import { GameHeader } from "../components/GameHeader.jsx";
 import { CASE_SEQUENCE, seasonCasesBase } from "../gameData.js";
 import { GauntletStage } from "../gauntlet/GauntletStage.jsx";
-export { GauntletStage }; // E-11: the side screen's table, from this chunk (SideCaseScreen.jsx)
+export { GauntletStage }; export { SideEndingPlate } from "../gauntlet/SideEndingPlate.jsx"; // E-11 / 10-a: the side screen's table and ending
 
 /**
  * The gauntlet table and nothing in front of it.
@@ -74,7 +74,7 @@ export function PlayScreen({ view, renderers, sceneTitleRef: titleRef, actions }
           node, nodeId: resolvedNodeId,
           speakerPortrait,
           speakerRole: speakerProfile.role,
-          question: narrativeSpine.question, challenge: sceneChallenge.title,
+          question: narrativeSpine.question, challenge: sceneChallenge.title, sideEcho: narrativeSpine.sideEcho ?? null,
           bridge: narrativeSpine.bridge, caseCast: narrativeSpine.caseCast, reaction: narrativeSpine.reaction,
           opening: narrativeSpine.opening, echo: narrativeSpine.seasonOpening, upkeep: narrativeSpine.upkeep ?? null, recordAt: narrativeSpine.recordAt ?? null,
           finalePreview: narrativeSpine.finalePreview ?? null,

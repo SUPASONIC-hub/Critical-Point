@@ -44,13 +44,18 @@ export function prepareSidePack(pack) {
 const readResources = (value, fallback) =>
   Object.fromEntries(RESOURCE_KEYS.map((key) => [key, Number.isFinite(value?.[key]) ? value[key] : fallback[key]]));
 
-/** A side run at its first scene, on the pack's own resources and a table of its own. */
-export function createSideRun(pack, { runId = `side-${Date.now().toString(36)}` } = {}) {
+/**
+ * A side run at its first scene, on a table of its own. `resources` is where
+ * it starts (10-a: the run's, src/sideStart.js `sideStartResources`); left
+ * out, the pack's own.
+ */
+export function createSideRun(pack, { runId = `side-${Date.now().toString(36)}`, resources = null } = {}) {
+  const own = readResources(pack.startState?.resources, initialResources);
   return {
     caseId: pack.id,
     runId,
     nodeId: pack.startNode,
-    resources: readResources(pack.startState?.resources, initialResources),
+    resources: resources ? readResources(resources, own) : own,
     log: [],
     run: serializeRunState(openCaseRun(RUN_INITIAL_STATE)),
     outcomeChoiceId: null,

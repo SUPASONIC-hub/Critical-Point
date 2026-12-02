@@ -399,7 +399,8 @@ export function IntroScreen({ view, renderers = {} }) {
   // A story between cases (사건 17-1), opened from the report of the case it
   // follows; its ending leads on to the next season case (12-01, Q2 (1)).
   if (sideCaseId) {
-    const nextCaseId = caseAfterStoryLink(SIDE_CASES.find((entry) => entry.id === sideCaseId));
+    const sideEntry = SIDE_CASES.find((entry) => entry.id === sideCaseId);
+    const nextCaseId = caseAfterStoryLink(sideEntry);
     const nextCase = seasonCasesBase.find((caseItem) => caseItem.id === nextCaseId) ?? null;
     return (
       <LazyScreen>
@@ -407,6 +408,8 @@ export function IntroScreen({ view, renderers = {} }) {
           caseId={sideCaseId}
           Music={Music}
           nextCase={nextCase}
+          // 10-a: the story opens on what the case before it closed on (sideStart.js).
+          closingResources={caseResults?.[sideEntry?.unlockAfter]?.finalResources ?? null}
           onClose={() => setSideCaseId(null)}
           onContinue={() => {
             setSideCaseId(null);

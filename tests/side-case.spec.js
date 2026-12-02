@@ -149,12 +149,16 @@ test("closing 사건 14 leads into 사건 14-1, which picks up where it was left
 
   await playToEnding(page, "s3", 10);
   await expect(page.getByTestId("side-case-link-after")).toContainText("귤");
+  // 10-a (A11): the ending is drawn, its last scene's room (ScenePlate), not a silhouette.
+  await expect(page.getByTestId("side-case-ending-plate").locator("svg.gx-plate-result")).toHaveCount(1);
   const record = JSON.parse(await readStorage(page, SIDE_CASES_KEY));
   expect(record.side03.closedAt).toBeTruthy();
   const continueButton = page.getByTestId("side-case-continue");
   await expect(continueButton).toContainText("사건 15");
   await clickElement(continueButton, "on to 사건 15");
   await expect.poll(async () => JSON.parse((await readStorage(page, TEST_STORAGE_KEYS.save)) ?? "{}").currentCase, { timeout: TRANSITION_TIMEOUT_MS }).toBe("case15");
+  // 10-a: 사건 15's first briefing says, in one line, how 사건 14-1 ended.
+  await expect(page.getByTestId("briefing-side-echo")).toContainText("사건 14-1에서:", { timeout: TRANSITION_TIMEOUT_MS });
   expect(errors).toEqual([]);
 });
 
