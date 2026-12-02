@@ -20,7 +20,7 @@ const held = (streak, extra = {}) => normalizeLogic({ ...LOGIC_INITIAL, type: "p
 
 test("RULES_MARK 20: on by default, off in a script with RULES_MARK20=0, riding on 19, and a row of 19 or before played without it", () => {
   assert.equal(RULES_TWENTY_MARK, 20);
-  assert.equal(RULES_MARK, 20);
+  assert.ok(RULES_MARK >= 20, "RULES_MARK 21 keeps 20's rules");
   assert.equal(wantsMarkTwenty({}), true);
   assert.equal(wantsMarkTwenty({ process: { env: { RULES_MARK20: "0" } } }), false);
   assert.equal(isMarkTwentyOn(ALL_RULES), true);
@@ -100,12 +100,12 @@ test("11-a: the table says where a held combo stops, in ko, en and ja", () => {
 test("11-a: a new season is stamped 20; one begun under 19 pays every streak to x1.6 to its end and its rows say 19", () => {
   const fresh = normalizeRunState(RUN_INITIAL_STATE);
   const nineteen = normalizeRunState({ ...RUN_INITIAL_STATE, rulesMark: 19 });
-  assert.equal(fresh.rulesMark, 20);
+  assert.equal(fresh.rulesMark, RULES_MARK, "a new season is stamped with the page's mark (21 since 11-f)");
   assert.equal(runPlaysTwenty(fresh), true);
   assert.equal(runPlaysTwenty(nineteen), false);
   assert.equal(runPlaysTwenty({}), true, "a run that says nothing is this page's");
   assert.equal(isMarkTwentyOn(getTableRules("case20", fresh)), true);
   assert.equal(isMarkTwentyOn(getTableRules("case20", nineteen)), false);
-  assert.equal(createRunSummary(fresh)[RULES_MARK_KEY], 20);
+  assert.equal(createRunSummary(fresh)[RULES_MARK_KEY], RULES_MARK);
   assert.equal(createRunSummary(nineteen)[RULES_MARK_KEY], 19, "rechecked by 19 (before20), as it played");
 });

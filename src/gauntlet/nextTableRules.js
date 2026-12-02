@@ -1182,3 +1182,61 @@ export function runPlaysTwenty(run) {
  * (x1.3). Before 20 every streak goes to `LOGIC_CAP`.
  */
 export const getLogicCapFor = (logic, rules) => (isMarkTwentyOn(rules) && logic?.answered !== true ? LOGIC_HELD_CAP : LOGIC_CAP);
+
+/* ------------------------------------------ RULES_MARK 21 (게임성 11차 11-f) */
+
+/**
+ * 11-f (게임성 11차, the user's 「1」 of 2026-12-02, Q-I): rules that ship as
+ * RULES_MARK 21, after 20: on 7막 청문회's boards the stake clock takes
+ * `HEARING_STAKE_CUT` (3) seconds a tier, not 5 (actTwists.js). A row is
+ * rechecked under them only when its mark is `RULES_TWENTY_ONE_MARK` or later
+ * (rankingRecheck.js `getRowRules`); they ride on the marks before.
+ * `TWENTY_ONE_RULE` in a set plays them, `BEFORE_TWENTY_ONE_RULE` the rules
+ * before. `RULES_MARK21=0` turns them off in a script.
+ */
+export const RULES_TWENTY_ONE_MARK = 21;
+export const TWENTY_ONE_RULE = "mark21";
+export const BEFORE_TWENTY_ONE_RULE = "before21";
+
+/** Whether this page (or this script) plays RULES_MARK 21's rules: `RULES_MARK21=0` turns them off in a script. */
+export function wantsMarkTwentyOne(scope = globalThis) {
+  return scope.process?.env?.RULES_MARK21 !== "0";
+}
+
+/** What a rule set that names neither plays: this page's (or script's) choice, read once. It rides on 20. */
+let twentyOneChoice;
+export const twentyOneByDefault = () => (twentyOneChoice ??= wantsMarkTwentyOne() && isMarkTwentyOn(undefined));
+
+/** Whether `rules` plays RULES_MARK 21's rules (and so those before it too). */
+export function isMarkTwentyOneOn(rules) {
+  if (!isMarkTwentyOn(rules)) return false;
+  if (rules?.has?.(BEFORE_TWENTY_ONE_RULE)) return false;
+  if (rules?.has?.(TWENTY_ONE_RULE)) return true;
+  return twentyOneByDefault();
+}
+
+const twentyOneSets = new WeakMap();
+const beforeTwentyOneSets = new WeakMap();
+/** `rules` playing RULES_MARK 21's rules (`on`) or those before; the same set back when it already does. */
+export function withMarkTwentyOne(rules, on = twentyOneByDefault()) {
+  if (!rules || typeof rules.has !== "function") return rules;
+  if (isMarkTwentyOneOn(rules) === Boolean(on) || (on && !isMarkTwentyOn(rules))) return rules;
+  const mark = on ? TWENTY_ONE_RULE : BEFORE_TWENTY_ONE_RULE;
+  const drop = on ? BEFORE_TWENTY_ONE_RULE : TWENTY_ONE_RULE;
+  if (!(rules instanceof Set)) return { has: (id) => id === mark || (id !== drop && rules.has(id)) };
+  const cache = on ? twentyOneSets : beforeTwentyOneSets;
+  if (!cache.has(rules)) cache.set(rules, Object.freeze(new Set([...[...rules].filter((id) => id !== drop), mark])));
+  return cache.get(rules);
+}
+
+/**
+ * Whether a run plays RULES_MARK 21: a season stamped with `rulesMark` 21 or
+ * later (gauntletEngine.js `RUN_INITIAL_STATE`), or a run that says nothing of
+ * it, as this page plays. A season begun under 20 (or before) keeps the
+ * hearing's 5 seconds a tier to its end.
+ */
+export function runPlaysTwentyOne(run) {
+  const mark = run?.rulesMark;
+  if (mark !== undefined && mark !== null && !(Number(mark) >= RULES_TWENTY_ONE_MARK)) return false;
+  return twentyOneByDefault();
+}
