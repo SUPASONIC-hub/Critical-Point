@@ -64,7 +64,11 @@ test("a PR's summary is one line a case, counts by kind, no items", () => {
 test("check:case --summary and --json print what the workflow and the report read, and exit 0", () => {
   const summary = spawnSync(process.execPath, ["scripts/check-case.mjs", "--summary", "side01"], { encoding: "utf8" });
   assert.equal(summary.status, 0);
-  assert.match(summary.stdout.trim(), /^side01: (경고 없음|경고 \d+개 \(.+\))$/);
+  const [caseLine, boardLine, ...rest] = summary.stdout.trim().split("\n");
+  assert.match(caseLine, /^side01: (경고 없음|경고 \d+개 \(.+\))$/);
+  // F3 X5: the 판 데이터 지문 line comes last (같음 / 다름 / 기준 없음 in a shallow clone).
+  assert.match(boardLine, /^판 데이터 지문: (같음|다름|기준 없음)/);
+  assert.deepEqual(rest, []);
   const json = spawnSync(process.execPath, ["scripts/check-case.mjs", "--json", "side01"], { encoding: "utf8" });
   assert.equal(json.status, 0);
   const parsed = JSON.parse(json.stdout);
