@@ -439,10 +439,10 @@ export default {
     },
     "c6_start_owner": {
       "title": "After Owning My Part",
-      "text": "Do Yoonha shows you the internal board. The post from the last case, where you wrote that you would answer for your own decision first, is being passed around. 'The guy who left his desk the morning this started going around? Three days now and he hasn’t come in. He did read it, apparently.' On the monitor of your rival analyst, Oh Jinwoo, an unsubmitted review of the dispatch failure still sits open. The group wants to name him the official owner of the dispatch failure. The HR committee meets in two days. 'They say the committee might use that post as grounds. This is how you take responsibility, they’ll say.'",
+      "text": "Do Yoonha shows you the internal board. The post from the last case, where you wrote that you would answer for your own decision first, is being passed around. 'The guy who had already left his desk before this started going around? Three days now and he hasn’t come in. He did read it, apparently.' On the monitor of your rival analyst, Oh Jinwoo, an unsubmitted review of the dispatch failure still sits open. The group wants to name him the official owner of the dispatch failure. The HR committee meets in two days. 'They say the committee might use that post as grounds. This is how you take responsibility, they’ll say.'",
       "memo": [
         "Your statement of responsibility is circulating inside the company",
-        "Oh Jinwoo has been absent since the day the post went around",
+        "Oh Jinwoo was already absent before the post went around",
         "The committee may use that post as grounds"
       ],
       "choices": {

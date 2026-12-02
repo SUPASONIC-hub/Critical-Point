@@ -56,7 +56,7 @@ const prologue03Nodes = {
         label: "한서윤 과장에게 마지막 장까지 읽어 달라고 한다",
         effect: { trust: 11, humanCost: -4, time: -6, capital: -2, fatigue: 4 },
         voice: "첨부로 붙은 채로는 회의에서 안 읽힐 테니, 한서윤 과장에게 마지막 장까지 읽어 달라고 직접 부탁한다.",
-        echo: "부탁하자 한서윤이 '읽었습니다'라고 답합니다. 그리고 몇 쪽을 읽었는지는 말하지 않습니다.",
+        echo: "부탁하자 한서윤이 '읽었어요'라고 답합니다. 그리고 몇 쪽을 읽었는지는 말하지 않습니다.",
         next: "p3_committee",
         cognition: { persistence: 2 },
       },
@@ -158,7 +158,7 @@ const prologue03Nodes = {
         label: "반려 사유를 서면으로 달라고 그 자리에서 요청한다",
         effect: { legitimacy: 12, trust: 2, time: -5, humanCost: 2, capital: -1, fatigue: 4 },
         voice: "나를 위한 거라는 말로는 반박할 수 없어서, 반려 사유를 서면으로 달라고 그 자리에서 요청한다.",
-        echo: "서면을 요청하자 그가 잠깐 웃습니다. '사유서를 쓰면 제 이름이 거기 남아요. 그래도 원하시면 쓰겠습니다.'",
+        echo: "서면을 요청하자 그가 잠깐 웃습니다. '사유서를 쓰면 제 이름이 거기 남아요. 그래도 원하시면 쓸게요.'",
         cognition: { inference: 2 },
       },
       {
