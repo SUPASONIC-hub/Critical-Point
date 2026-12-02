@@ -2023,7 +2023,7 @@ function applyFocusCarry(schema, { outcome, focusMode = "strike", focusCharge = 
     next.chipsScale = Math.max(next.chipsScale, BASE_SCHEMA.chipsScale);
     next.mutations = next.mutations.filter((id) => id !== "coldFeet");
     // G3 (the next rules): EXPOSE's carry pays too, a little under STRIKE WAKE and with no wider push.
-    // G55 (RULES_MARK 16): ×1.35 (nextTableRules.js `getExposeCarry`).
+    // G55 (RULES_MARK 16): ×1.35, ×1.33 from 22 (nextTableRules.js `getExposeCarry`).
     if (isNextOn(rules)) next.chipsScale *= getExposeCarry(rules);
     addMutation("exposedHand");
   }

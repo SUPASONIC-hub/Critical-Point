@@ -2,7 +2,7 @@ import assert from "node:assert/strict";
 import test from "node:test";
 import { createRunSummary, getLockCap, LOCK_CAP, normalizeRunState, RULES_MARK, RULES_MARK_KEY, RUN_INITIAL_STATE } from "../../src/gauntlet/gauntletEngine.js";
 import {
-  BEFORE_TWENTY_TWO_RULE, getStrikeHotCap, getStrikeHotGauge, isMarkTwentyTwoOn, RULES_TWENTY_TWO_MARK, runPlaysTwentyTwo, STRIKE_HOT_GAUGE, STRIKE_HOT_GAUGE_TWENTY_TWO, TWENTY_TWO_RULE, wantsMarkTwentyTwo, withMarkTwentyOne, withMarkTwentyTwo,
+  BEFORE_TWENTY_TWO_RULE, EXPOSE_CARRY_SIXTEEN, EXPOSE_CARRY_TWENTY_TWO, getExposeCarry, getStrikeHotCap, getStrikeHotGauge, isMarkTwentyTwoOn, RULES_TWENTY_TWO_MARK, runPlaysTwentyTwo, STRIKE_HOT_GAUGE, STRIKE_HOT_GAUGE_TWENTY_TWO, TWENTY_TWO_RULE, wantsMarkTwentyTwo, withMarkTwentyOne, withMarkTwentyTwo,
 } from "../../src/gauntlet/nextTableRules.js";
 import { getRowRules } from "../../src/rankingRecheck.js";
 import { ALL_RULES, getTableRules } from "../../src/gauntlet/tableUnlocks.js";
@@ -49,4 +49,10 @@ test("12-c: a new season is stamped 22; one begun under 21 keeps 60 to its end a
   assert.equal(getStrikeHotGauge(getTableRules("case20", twentyOne)), 60);
   assert.ok(createRunSummary(fresh)[RULES_MARK_KEY] >= 22);
   assert.equal(createRunSummary(twentyOne)[RULES_MARK_KEY], 21, "rechecked by 21 (before22), as it played");
+});
+
+test("12-c 3안: a charged EXPOSE cash carries ×1.33 under 22 and ×1.35 before", () => {
+  assert.deepEqual([EXPOSE_CARRY_SIXTEEN, EXPOSE_CARRY_TWENTY_TWO], [1.35, 1.33]);
+  assert.equal(getExposeCarry(TWENTY_TWO), 1.33);
+  assert.equal(getExposeCarry(BEFORE), 1.35);
 });
