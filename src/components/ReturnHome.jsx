@@ -7,6 +7,7 @@ import edgeNoticesCopy, { EDGE_SENDERS } from "../copy/edgeNotices.js";
 import awayMessagesCopy, { AWAY_SPEAKERS, awayMessagesReady } from "../awayMessages.js";
 import { awayCaseId, awayMessageLines, edgeNoticeLines, pickAwayMessages } from "../returnMessages.js";
 import { noteInboxOpened } from "../returnVisit.js";
+import { storyLinkAfter } from "../sideCases.js";
 import { unreadCount } from "../messageInbox.js";
 import { InboxDialog, MessageFace, receiveMessage, setMessageInboxOpen, useMessageInbox } from "./MessageInbox.jsx";
 import { SinceLastSlot } from "./SinceLastSlot.jsx";
@@ -34,7 +35,10 @@ export function ReturnHome({ view }) {
   useEffect(() => {
     if (added) return;
     added = true;
-    const caseId = awayCaseId({ currentCase, completedCases: Object.keys(caseResults ?? {}), sequence: CASE_SEQUENCE });
+    const completedCases = Object.keys(caseResults ?? {});
+    // A story between cases left under way after the closed case (사건 N-1): its people write.
+    const story = completedCases.includes(currentCase) ? storyLinkAfter(currentCase) : null;
+    const caseId = awayCaseId({ currentCase, completedCases, sequence: CASE_SEQUENCE, storyInPlay: story?.resumable ? story.id : null });
     const linesFor = awayMessageLines(awayMessagesCopy.messages, AWAY_SPEAKERS, edgeNoticeLines(edgeNoticesCopy.notices, EDGE_SENDERS));
     // After the page's language is laid over the lines written for returns (#718), so an en/ja page keeps no Korean line.
     awayMessagesReady.then(() => {
