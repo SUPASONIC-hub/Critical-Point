@@ -9,7 +9,7 @@
 export default {
   "nodes": {
     "c6_start": {
-      "text": "Oh Jinwoo, the rival analyst at the desk at the end of the aisle, has not come in for three days. On his monitor, an unsubmitted review of the dispatch failure still sits open. The group wants to name him the official owner of the dispatch failure. The HR committee meets in two days. Han Seoyun says. 'This comes from inside the Group Strategy Office. The order is to close it before the New York shareholder’s quarterly review. Seconded staff don’t stay in the group’s HR records. It means he’s the easiest person to let go.' Today Han Seoyun ends her sentences like someone giving a report.",
+      "text": "Oh Jinwoo, the rival analyst at the desk at the end of the aisle, has not come in for three days. On his monitor, an unsubmitted review of the dispatch failure still sits open. The group wants to name him the official owner of the dispatch failure. The HR committee meets in two days. Han Seoyun says. 'This comes from inside the Group Strategy Office. The order is to close it before the New York shareholder’s quarterly review. Seconded staff don’t stay in the group’s HR records. It means he’s the easiest person to let go.'",
       "memo": [
         "Oh Jinwoo was the final reviewer of the dispatch weighting table",
         "Unreachable for three days; no resignation filed",
