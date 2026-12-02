@@ -24,8 +24,8 @@ test("a first run shows nothing; the next run shows the run before's cash or BUS
     { heat: 55, kind: "bust", ago: 1 },
     { heat: 71, kind: "cash", ago: 2 },
   ]);
-  // A run that never reached the table leaves a gap, not a mark.
-  assert.deepEqual(trace.readSelfTrace({ runId: "run-c", nodeId: "c01_n2" }), [{ heat: 64, kind: "bust", ago: 2 }]);
+  // A run that never reached the table is passed over before the count: the last hand there is still 「지난번」 (review 12-02).
+  assert.deepEqual(trace.readSelfTrace({ runId: "run-c", nodeId: "c01_n2" }), [{ heat: 64, kind: "bust", ago: 1 }]);
   // A case played again in the same run keeps its last close.
   note("run-b", "c01_n1", "cashed", 30);
   assert.deepEqual(trace.readSelfTrace({ runId: "run-c", nodeId: "c01_n1" })[0], { heat: 30, kind: "cash", ago: 1 });
@@ -56,4 +56,17 @@ test("a damaged record reads as none, and a reset keeps the key (the next run is
   );
   assert.deepEqual(trace.normalizeSelfTrace(null), []);
   assert.ok(!RESET_STORAGE_KEYS.includes(SELF_TRACE_KEY));
+});
+
+test("a table between cases (사이 이야기) leaves no mark and shows none, and a stored \"side\" run is dropped (review 12-02)", () => {
+  assert.equal(trace.traceRunOf("run-a:3:c01_n1"), "run-a");
+  assert.equal(trace.traceRunOf("side:run-a:0:s1"), null);
+  assert.equal(trace.traceRunOf(""), null);
+  assert.equal(note("side", "s1", "cashed", 40), false);
+  note("run-a", "c01_n1", "cashed", 70);
+  note("run-b", "c01_n2", "cashed", 20);
+  note("run-c", "c01_n2", "cashed", 25);
+  // Three runs kept, none of them the stories: run-a's hand on c01_n1 is still there.
+  assert.deepEqual(trace.readSelfTrace({ runId: "run-d", nodeId: "c01_n1" }), [{ heat: 70, kind: "cash", ago: 1 }]);
+  assert.deepEqual(trace.normalizeSelfTrace({ runs: [{ id: "side", at: { s1: [40, "c"] } }, { id: "run-a", at: { n: [1, "c"] } }] }).map((run) => run.id), ["run-a"]);
 });

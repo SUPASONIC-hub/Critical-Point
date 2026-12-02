@@ -9,7 +9,7 @@
  *
  *   - a public ranking row: `season-final`, `seasonComplete`, a score;
  *   - the day's check read it whole: recheckRun's status `checked` (not
- *     `unverified`, other table rules; not `unrecorded`, a build before the
+ *     `unverified`, table rules it cannot replay; not `unrecorded`, a build before the
  *     replay record);
  *   - no mark: none from today's check (phase 2 and the chain), and none from
  *     the insert trigger (`suspicion` read off the ranking row, the checker's
@@ -22,7 +22,8 @@
  *   - not a story season (never on the public board anyway).
  *
  * Boards (설계안 1절 "판 나누기"): the table's own, `table-<RULES_MARK>`, for
- * the ordinary ranking (`week` null), and one per week's rule board
+ * the ordinary ranking (`week` null) -- a season begun at an older mark on
+ * that mark's (`table-<its mark>`, Q-V of 2026-12-02) -- and one per week's rule board
  * (`summary.week`, the server's). Each keeps its first three, best first in
  * the ranking's own order (buildLeaderboard), and only once five seasons on it
  * passed (question 6 (1)); below that it is kept empty, 「표본 부족」.
@@ -51,7 +52,7 @@ import { CHAIN_MARK, UNCHECKED } from "./chainRecheck.js";
 import { CASE_SEQUENCE } from "./gameCases.js";
 import { HALL_OF_FAME_MIN_SEASONS, HALL_OF_FAME_PLACES, WEEK_SETTLE_DAYS, hallOfFameBoardLabel } from "./hallOfFameBadges.js";
 import { buildLeaderboard } from "./ranking.js";
-import { RECHECK_MARKS } from "./rankingRecheck.js";
+import { getRunTableMark, RECHECK_MARKS } from "./rankingRecheck.js";
 
 export { HALL_OF_FAME_MIN_SEASONS, HALL_OF_FAME_PLACES, WEEK_SETTLE_DAYS, hallOfFameBoardLabel };
 
@@ -155,7 +156,10 @@ export function pickHallOfFame({ results, rows, rulesMark, counts = new Map() })
   for (const result of results) {
     const runRows = byRun.get(result.runId) ?? [];
     const ranking = runRows.find((row) => row.case_id === "season-final");
-    const board = boardOf(ranking, rulesMark);
+    // Q-V (2026-12-02): a season begun at an older mark stands on that mark's
+    // table board, as hall_of_fame_counts and hall_of_fame_settle read it
+    // (the `final` case row's `tableRules`), not on this engine's.
+    const board = boardOf(ranking, getRunTableMark(runRows.filter((row) => row.case_id !== "season-final")) ?? rulesMark);
     if (!boards.has(board)) boards.set(board, []);
     const refusal = hallOfFameRefusal(result, runRows);
     if (refusal) {

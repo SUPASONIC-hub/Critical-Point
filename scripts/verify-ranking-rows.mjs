@@ -323,7 +323,7 @@ export function formatReport(results, { redact = false } = {}) {
     const name = redact ? (result.runTag ?? `run ${place + 1}`) : result.runId;
     const head = `${name}  score ${result.score ?? "?"}  ${result.caseRows} case rows`;
     if (result.status === "unverified") {
-      lines.push(`${head}  not checked: played under other table rules than this engine's`);
+      lines.push(`${head}  not checked: played under table rules this engine cannot replay (below the last wipe's mark, or cases of different marks)`);
       continue;
     }
     if (result.status === "unrecorded") lines.push(`${head}  not replayed: no window carries a record (a build before the record); scores read`);

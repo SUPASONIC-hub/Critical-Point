@@ -2,7 +2,7 @@ import { useEffect, useMemo, useRef, useState } from "react";
 import { Flame, Lock, TriangleExclamationPoint } from "lucide-react";
 import { CardType, WildName } from "./GauntletHand.jsx";
 import { getReadingSeconds, hashSeed, isPenaltyMutation, REFRAME_CARD_ID } from "./gauntletEngine.js";
-import { RELICS } from "./relics.js";
+import { relicOf } from "./relics.js";
 import { RelicIcon } from "./RelicDraft.jsx";
 import { describeStanding } from "./tableReadout.js";
 import { getBriefingCaseRuleCase, getBriefingIntro, getBriefingOpening, getBriefingWeekRuleId, opensCase, recordFreesLook } from "./tableStaging.js";
@@ -39,7 +39,7 @@ function pickSfx(nodeId, broken) {
 }
 
 /** A rule of this board as a row: its label, what it is, what it does, the relic that softened it. */
-function RuleRows({ rules, resourceMeta }) {
+function RuleRows({ rules, resourceMeta, run = null }) {
   return (
     <ul>
       {rules.map((mutation) => (
@@ -52,7 +52,7 @@ function RuleRows({ rules, resourceMeta }) {
           <small>{mutation.text}</small>
           {mutation.softenedBy && (
             <em className="gx-mutation-relic">
-              <RelicIcon id={mutation.softenedBy} size={11} /> {RELICS[mutation.softenedBy].softens.text}
+              <RelicIcon id={mutation.softenedBy} size={11} /> {relicOf(mutation.softenedBy, run).softens.text}
             </em>
           )}
         </li>
@@ -418,7 +418,7 @@ export function SceneBriefing({
           {carried.length > 0 && (
             <div className="gx-panel gx-panel-breach gx-carry" data-testid="carried-rules" style={at(broken ? 3 : 0)}>
               <p className="gx-breach-kicker">{briefingCopy.carried}</p>
-              <RuleRows rules={carried} resourceMeta={resourceMeta} />
+              <RuleRows rules={carried} resourceMeta={resourceMeta} run={run} />
             </div>
           )}
 
@@ -427,7 +427,7 @@ export function SceneBriefing({
               <p className="gx-breach-kicker">
                 <TriangleExclamationPoint size={14} aria-hidden="true" /> <span><span lang="en">PROTOCOL BREACH</span>{briefingCopy.breach}</span>
               </p>
-              <RuleRows rules={penalties} resourceMeta={resourceMeta} />
+              <RuleRows rules={penalties} resourceMeta={resourceMeta} run={run} />
             </div>
           )}
         </div>

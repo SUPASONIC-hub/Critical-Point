@@ -109,6 +109,11 @@ test("10-b 3안: the case file's record line says the first look it buys, under 
   assert.equal(recordFreesLook(sign, {}), false, "no table of the case is left after its 결재 판");
   assert.equal(recordFreesLook(null, {}), false);
   assert.equal(recordFreesLook({ caseId: "case20", choices: [] }, {}), true, "a scene with no cards closes nothing");
+  // Review 12-02 낮음2: not in a case whose rules have no SCOUT yet (프롤로그 01·02 on the ladder).
+  const noScout = ["prologue01", "prologue02"].filter((caseId) => !getTableRules(caseId, {}).has("scout"));
+  assert.ok(noScout.length > 0, "a prologue opens before SCOUT");
+  for (const caseId of noScout) assert.equal(recordFreesLook({ caseId, choices: [] }, {}), false, caseId);
+  assert.ok(getTableRules("case20", {}).has("scout"));
   assert.equal(koBriefing.recordFree, "첫 조회 무료");
   assert.equal(enBriefing.recordFree, "first scout free");
   assert.equal(jaBriefing.recordFree, "最初の照会は無料");
