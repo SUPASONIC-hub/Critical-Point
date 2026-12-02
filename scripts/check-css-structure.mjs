@@ -604,7 +604,8 @@ const fileBudgets = {
   "threshold.css": { lines: 141, bytes: 2353 },
   // New on 2026-12-02 (g11e, 11-e 1안): 「결재까지 N판」 under the pot's label and the 결재 판's filled label
   // (CaseSteps.jsx), in a file of its own so play.css's budget is not touched. Measured 31 / 523 +4.
-  "case-steps.css": { lines: 35, bytes: 527 },
+  // 35 / 527 -> 41 / 600 on 2026-12-02 (g11e): the line hidden on a phone on its side (height 500 or less, season-flow 667x375 scrolled 399 > 377 in CI run 46813627917). Measured 37 / 596 +4.
+  "case-steps.css": { lines: 41, bytes: 600 },
 };
 
 /** Every rule, in cascade order, tagged with the at-rules it sits inside. */

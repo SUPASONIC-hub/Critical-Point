@@ -455,7 +455,8 @@ const budgets = [
   // -> 52,532 / 21,937 bundle-1202 (+ #737 g10ce): this bundle's budget plus g10ce's delta over 42b38010 (+190 / +82); CI re-measures (+4).
   // raw -> 52,562: bundle-1202 (#748) CI verify-quick (eb141cf9 over main 5eb16b82) measured 52,558, the plus 4.
   // 52,562 / 21,937 -> 52,912 / 22,058 on 2026-12-02, bundle-1202b (#757: #750 #752 #756 #755 #754) over main 60035548, CI verify-quick run 46801524423 (01d52768). Measured 52908 / 22054 (over budget only) in CI verify-quick, the plus 4.
-  { pattern: /^RelicDraft-.*\.js$/, maxBytes: 52_912, maxGzip: 22_058 },
+  // 52,912 / 22,058 -> 52,993 / 22,086 on 2026-12-02, g11e (#753 11-e) over main de177267, CI verify-quick run 46813627917. Measured 52989 / 22082 (over budget only) in CI verify-quick, the plus 4.
+  { pattern: /^RelicDraft-.*\.js$/, maxBytes: 52_993, maxGzip: 22_086 },
   // The season's store as the app build reads it (src/runtime/gameData.app.js
   // and virtual:season, scripts/vite-season-data.mjs), split out of the
   // runtime's chunk by Rolldown on 2026-10-24 (see GameRuntime above). It is
@@ -1498,7 +1499,8 @@ const budgets = [
   // -> 232,518 / 45,057 merging main 42b38010 (#731 g9cd) into g10ce (10-c 지난 회차 손, 10-e 사건 도장): main's budget plus g10ce's CI-measured delta (+1,289 / +227); CI re-measures (+4).
   // 232,518 / 45,057 -> 232,518 / 45,062 2026-12-01 g10ce over main 42b38010 (#731): CI verify-quick 실측 +4. Measured - / 45058 (over budget only) in the e2e build, the plus 4.
   // -> 237,069 / 45,812 bundle-1202 (+ #737 g10ce): this bundle's budget plus g10ce's delta over 42b38010 (+1,289 / +232); CI re-measures (+4).
-  { pattern: /^index-.*\.css$/, maxBytes: 237_069, maxGzip: 45_812 },
+  // 237,069 / 45,812 -> 237,085 / 45,812 on 2026-12-02, g11e (#753 11-e) over main de177267, CI verify-quick run 46813627917. Measured 237081 / - (over budget only) in CI verify-quick, the plus 4. Plus 50 for the landscape rule hiding .gx-step-line (@media (height<=500px), not yet measured; CI re-measures).
+  { pattern: /^index-.*\.css$/, maxBytes: 237_135, maxGzip: 45_812 },
   // The one font file (scripts/build-fonts.mjs), already compressed, so the raw
   // size is the transfer size. 270,000 bytes on 2026-09-27; it replaced 92
   // dynamic subsets, of which the intro alone pulled ~537KB.
@@ -1514,7 +1516,8 @@ const budgets = [
   // 131,356 -> 131,476 on 2026-11-11, bundle 1111 (#350 #301 #501) after merging main d4048d83: build:fonts for the two start-screen characters #301 adds (냄, 짧). Measured 131,472, the plus 4.
   // 131,476 -> 131,832 on 2026-11-13, 다국적 인물 (cast-global): build:fonts for the start screen's one-month rename notice (old and new names). Measured 131,828, the plus 4.
   // -> 132,240 on 2026-11-20, adsense-notes (draft over main 065d684d): build:fonts for the start screen's 읽을거리. Measured 132,236, the plus 4.
-  { pattern: /^pretendard-cp-(?!rest-).*\.woff2$/, maxBytes: 132_240, compressed: true },
+  // 132,240 -> 132,284 on 2026-12-02, g11e (#753 11-e: 새 글자 결·판) over main de177267, CI verify-quick run 46813627917 measured 132,280, the plus 4.
+  { pattern: /^pretendard-cp-(?!rest-).*\.woff2$/, maxBytes: 132_284, compressed: true },
   // The second file, every other syllable of the copy, fetched by unicode-range
   // when a page prints one and precached by the worker (service-worker-build.mjs).
   // Not in the first paint. Measured 82,780 plus 4 on 2026-11-10.
@@ -1526,7 +1529,8 @@ const budgets = [
   // 87,100 -> 87,176 on 2026-11-17, 묶음 11-17 over main 705a809f: build:fonts (N22 글자 등). Measured 87,172, the plus 4.
   // 87,100 -> 87,176 on 2026-11-17, 묶음 11-17 over main 705a809f: build:fonts. Measured 87,172, the plus 4.
   // 87,176 -> 87,268 on 2026-12-01, mobile-fix-1201: build:fonts for the paper's Japanese name (ガ, ゼ, ッ). CI measured 87,264, the plus 4.
-  { pattern: /^pretendard-cp-rest-.*\.woff2$/, maxBytes: 87_268, compressed: true },
+  // 87,268 -> 87,364 on 2026-12-02, g11e (#753 11-e: 새 글자 결·판) over main de177267, CI verify-quick run 46813627917 measured 87,360, the plus 4.
+  { pattern: /^pretendard-cp-rest-.*\.woff2$/, maxBytes: 87_364, compressed: true },
   // The chunks below had no budget until 2026-09-28: the list named six files
   // and the build emits eleven, so a new 400KB lazy screen would have passed a
   // check described as a ratchet on every chunk. Measured that day, plus 5%.

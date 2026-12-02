@@ -32,3 +32,10 @@
   background: var(--ledger-ink);
   color: var(--ledger-white);
 }
+
+/* A phone on its side (height 500 or less) keeps the whole decision on one screen: the line goes, as 9-f's flag row does. */
+@media (max-height: 500px) {
+  .gx-step-line {
+    display: none;
+  }
+}
