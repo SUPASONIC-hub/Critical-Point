@@ -1,83 +1,67 @@
 /**
- * E-11 번외 사건: what the start screen needs to know about the side cases, in
- * the entry chunk and small. The side run itself -- the table, the record
- * writes -- is state/sideRun.js, in the runtime's chunk, and the screen that
- * plays it is screens/SideCaseScreen.jsx, a chunk of its own.
+ * The stories between the season's cases (E-11 side cases; 「번외 사건」 until
+ * 2026-12-01): what the shell and the report need to know about them, in the
+ * entry chunk and small. The run itself -- the table, the record writes -- is
+ * state/sideRun.js, in the runtime's chunk, and the screen that plays it is
+ * screens/SideCaseScreen.jsx, a chunk of its own.
  *
- * What a side case never touches (E11-번외사건-설계안 4절): the season save,
- * NEW GAME+ and its memory, the season record, the past picks, the local
- * ranking, the settled-window log and the telemetry queue. It keeps one key of
- * its own, `SIDE_CASES_KEY`:
+ * Since 12-01 each is a link of the story (src/nodes/sidePacks.js): the
+ * report of the case it follows leads into it (`storyLinkAfter`) and its
+ * ending leads on to the next case (`caseAfterStoryLink`). What it still never
+ * touches: the season save, NEW GAME+ and its memory, the season record, the
+ * past picks, the local ranking, the settled-window log and the telemetry
+ * queue (Q3 (1): the score and the ranking are the season's). It keeps one key
+ * of its own, `SIDE_CASES_KEY`, unchanged, so a record written before 12-01
+ * reads as it did:
  *
  *   { "side01": { "closedAt": "2026-12-..", "outcomeChoiceId": "s1_after_warm", "inProgress": null } }
  *
  * `inProgress` is the run under way (`{ nodeId, resources, log, run }`), or null.
- *
  * The online save (cloudSave.js) carries the completion marks of that key and
- * no more (설계안 질문 5 (1), the PR after the framework; state/sideMarks.js).
- * A run in progress stays on the device it was played on.
+ * no more (state/sideMarks.js). A run in progress stays on its device.
  */
 import { readStoredValue, SIDE_CASES_KEY } from "./appConfig.js";
-import introCopy from "./copy/intro.js";
-import { fill } from "./locale.js";
-import { NEXT_SEASON, SIDE_CASES } from "./nodes/sidePacks.js";
-import { weeklyRuleNow } from "./state/weeklyClock.js";
+import { CASE_SEQUENCE } from "./gameCases.js";
+import { SIDE_CASES } from "./nodes/sidePacks.js";
 
-export { NEXT_SEASON, SIDE_CASES, SIDE_CASES_KEY };
+export { SIDE_CASES, SIDE_CASES_KEY };
 
 /** A side case's id: `side` and two digits. Never `caseNN`, which the server reads as a season case. */
-export const SIDE_CASE_ID_PATTERN = /^side\d{2}$/;
+const SIDE_CASE_ID_PATTERN = /^side\d{2}$/;
 
 export function isSideCaseId(caseId) {
   return typeof caseId === "string" && SIDE_CASE_ID_PATTERN.test(caseId);
 }
 
-const DAY_MS = 24 * 60 * 60 * 1000;
-
-/**
- * The side cases a release has opened by `ms` (the weekly clock): every entry
- * without `opensAt`, and those whose Season has begun (NEXT_SEASON,
- * src/nodes/sidePacks.js). The start screen's slot, the report's 「번외 사건이
- * 열렸습니다」 line and 「지난번 이후」 read this list; SIDE_CASES itself stays
- * whole for check:case and report:season-ready.
- */
-export function releasedSides(cases = SIDE_CASES, ms = weeklyRuleNow()) {
-  return cases.filter((sideCase) => !Number.isFinite(sideCase?.opensAt) || Number(ms) >= sideCase.opensAt);
+/** The season case a story between cases follows (`unlockAfter`): `case17` for 사건 17-1. */
+function caseBefore(sideCase) {
+  return typeof sideCase?.unlockAfter === "string" ? sideCase.unlockAfter : null;
 }
 
 /**
- * The start screen's Season line at `ms`, or null: from `noticeDays` before
- * the Season opens to the end of its first day, and only while some side case
- * names it. `{ count, today }` -- `today` once it has opened.
+ * The season case played after a story between cases: the one after the case
+ * it follows in `CASE_SEQUENCE` (사건 17-1 → `case18`), or null.
  */
-export function seasonNoticeAt(ms = weeklyRuleNow(), { season = NEXT_SEASON, cases = SIDE_CASES } = {}) {
-  const at = Number(ms);
-  const count = cases.filter((sideCase) => sideCase?.opensAt === season.opensAt).length;
-  if (!count || !Number.isFinite(at)) return null;
-  if (at < season.opensAt - season.noticeDays * DAY_MS || at >= season.opensAt + DAY_MS) return null;
-  return { count, today: at >= season.opensAt };
+export function caseAfterStoryLink(sideCase) {
+  const before = caseBefore(sideCase);
+  if (!before) return null;
+  const at = CASE_SEQUENCE.indexOf(before);
+  return at >= 0 ? (CASE_SEQUENCE[at + 1] ?? null) : null;
 }
 
 /**
- * Whether this device has closed a finale: the condition NEW GAME+ opens on
- * (useNewGamePlus). A device that has opens every side case, as it always did.
+ * 12-01 (Q2 (1), Q4 (1)): the story the report of `caseId` leads into before
+ * the next season case -- the one that follows it (`unlockAfter`) and is not
+ * closed on this device -- or null, and the report leads on to the next case
+ * as before. `resumable` when a run of it is under way.
  */
-export function isSideSlotOpen({ newGamePlusUnlocked = false, caseResults = null } = {}) {
-  return newGamePlusUnlocked === true || Boolean(caseResults?.final);
-}
-
-/**
- * Whether one side case is open (2026-11-18 「현재 준비된 번외 스토리 전부
- * 공개, 스토리 흐름 순서에 맞게」): once the season case it follows in the
- * story (`unlockAfter`, src/nodes/sidePacks.js) is closed in this run, once a
- * finale is closed on this device (NEW GAME+), or once the side case itself is
- * in this device's side record (played in an earlier run).
- */
-export function isSideCaseOpen(sideCase, { newGamePlusUnlocked = false, caseResults = null, record = {} } = {}) {
-  if (!sideCase) return false;
-  if (isSideSlotOpen({ newGamePlusUnlocked, caseResults })) return true;
-  if (record?.[sideCase.id]) return true;
-  return Boolean(sideCase.unlockAfter) && Boolean(caseResults?.[sideCase.unlockAfter]);
+export function storyLinkAfter(caseId, { cases = SIDE_CASES, record = null } = {}) {
+  if (!caseId) return null;
+  const sideCase = cases.find((entry) => caseBefore(entry) === caseId);
+  if (!sideCase) return null;
+  const marks = record ?? readSideRecord();
+  if (marks[sideCase.id]?.closedAt) return null;
+  return { ...sideCase, resumable: Boolean(marks[sideCase.id]?.inProgress) };
 }
 
 // A side case asked for from a case report: the start screen opens it when it
@@ -116,28 +100,4 @@ export function readSideRecord() {
   } catch {
     return {};
   }
-}
-
-/**
- * The start screen's slot, or null when there is none to show: no side case
- * is open on this device yet (isSideCaseOpen), or none is written. Each open
- * case says whether it was closed and whether a run of it is under way, and
- * `book` is the line the 결말 도감 keeps for side cases apart from the
- * season's (설계안 질문 5 (1)): the cases closed, of all those written.
- */
-export function getSideSlot({ newGamePlusUnlocked = false, caseResults = null, cases = releasedSides(), record = null } = {}) {
-  if (!cases.length) return null;
-  const marks = record ?? readSideRecord();
-  const rows = cases
-    .filter((sideCase) => isSideCaseOpen(sideCase, { newGamePlusUnlocked, caseResults, record: marks }))
-    .map(({ id, label, title }) => ({
-      id,
-      label,
-      title,
-      closed: Boolean(marks[id]?.closedAt),
-      resumable: Boolean(marks[id]?.inProgress),
-    }));
-  if (!rows.length) return null;
-  const closed = cases.filter(({ id }) => marks[id]?.closedAt).length;
-  return { cases: rows, book: fill(introCopy.sideSlot.book, { closed, total: cases.length }) };
 }

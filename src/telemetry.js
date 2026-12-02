@@ -251,15 +251,30 @@ export async function checkTelemetryHealth() {
 }
 
 /** One call to a Postgres function exposed through PostgREST. */
-export async function callSupabaseRpc(name, body = {}) {
+export async function callSupabaseRpc(name, body = {}, { keepalive = false } = {}) {
   if (!telemetryEnabled) return { skipped: true, data: null };
   const response = await fetchWithTimeout(`${SUPABASE_URL}/rest/v1/rpc/${name}`, {
     method: "POST",
+    keepalive,
     headers: restHeaders({ "Content-Type": "application/json" }),
     body: JSON.stringify(body),
   });
   if (!response.ok) throw await createTelemetryError(response, `${name} failed`);
-  return { data: await response.json() };
+  // A function that returns nothing answers 204 with no body.
+  const text = await response.text();
+  return { data: text ? JSON.parse(text) : null };
+}
+
+/**
+ * 첫 30분 자동 기록 (src/firstHourLog.js): the one compact record of a first
+ * visit, sent whole each time (`first_hour_record`, *_first_hour_runs.sql
+ * keeps the latest by its id). `keepalive` lets the send outlive a page that
+ * is closing. Not counted with the play record's deliveries: a lost send is
+ * carried by the next one, and the player is never told either way.
+ */
+export async function saveFirstHourRecord(id, record, { keepalive = false } = {}) {
+  const sent = await callSupabaseRpc("first_hour_record", { p_id: id, p_record: record }, { keepalive });
+  return sent.skipped ? { skipped: true } : { saved: true };
 }
 
 /**
@@ -304,6 +319,24 @@ export async function fetchBoardPosts(limit = 50) {
 }
 
 /**
+ * 「만든 사람 공지」 (20261202010000_board_notice.sql): the makers' one notice,
+ * as anon may read it -- its words and times while it lasts, never who posted
+ * it. No row is no notice. src/boardNotice.js reads the row.
+ */
+export async function fetchBoardNotice() {
+  if (!telemetryEnabled) return { skipped: true, rows: [] };
+
+  const query = new URLSearchParams({ select: "body_ko,body_en,body_ja,posted_at,expires_at", limit: "1" });
+  const response = await fetchWithTimeout(`${SUPABASE_URL}/rest/v1/board_notice?${query.toString()}`, {
+    headers: restHeaders(),
+  });
+
+  if (!response.ok) throw await createTelemetryError(response, "Board notice fetch failed");
+
+  return { rows: await response.json() };
+}
+
+/**
  * The best completed seasons, best first. The server orders by its own `score`
  * column, so what reaches the client is the top of the table -- not the most
  * recent rows, which a flood of fresh ones could fill. `run_tag` is the short
@@ -338,7 +371,7 @@ export async function fetchLeaderboard(limit = 100, week = null) {
  * The hall of fame's boards (D2, `public_hall_of_fame`): board, place, run tag,
  * whether the board is settled and its count of checked seasons, for the
  * ranking screen's badges and, on a board with no place yet, its progress
- * line (N46, src/hallOfFameBadges.js). A board below ten is one row with no
+ * line (N46, src/hallOfFameBadges.js). A board below five is one row with no
  * place. A few hundred bytes at most.
  */
 export async function fetchHallOfFame() {

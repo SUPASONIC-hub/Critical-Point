@@ -159,8 +159,27 @@ test("runs are read by the language their rows name, a run naming none is presum
   assert.match(none, /### 영어 런 퍼널[^\n]*\n\n아직 없음/);
 });
 
-test("the query takes each row's language out of its summary and nothing else of it", () => {
-  assert.match(QUERY, /jsonb_build_array\(s\.case_id, extract\(epoch from s\.completed_at\), s\.summary->>'locale'\)/);
+test("the query takes each row's language and return tally out of its summary and nothing else of it", () => {
+  assert.match(QUERY, /jsonb_build_array\(s\.case_id, extract\(epoch from s\.completed_at\), s\.summary->>'locale', s\.summary->'returnFlow'\)/);
+});
+
+test("재방문: the returns rows carry are summed, with the press times, and a funnel without any says so", () => {
+  const flow = (home, resume, resumeMs, inbox) => ({ home, resume, resumeMs, inbox });
+  const rows = [
+    { device: 1, marked: false, new_game_plus: false, cases: [["case01", T0, "ko", flow(1, 1, [2000], 1)], ["case02", T0 + DAY, "ko", JSON.stringify(flow(2, 1, [4000], 0))]] },
+    { device: 2, marked: false, new_game_plus: false, cases: [["case01", T0, "ko", null], ["case02", T0 + 600, "ko", "{broken"], ["case03", T0 + 1200, "ko", flow(1, 0, [], 0)]] },
+    { device: 3, marked: false, new_game_plus: false, cases: [["case01", T0, "ko", flow(-1, "x", [1.5, 6000], 2)]] },
+    // A season-final row that repeats the finale's returns is not counted again.
+    { device: 4, marked: false, new_game_plus: false, cases: [["final", T0, "ko", flow(1, 1, [3000], 0)], ["season-final", T0 + 60, "ko", flow(1, 1, [3000], 0)]] },
+  ];
+  const f = readFunnel(rows, NOW);
+  assert.deepEqual(f.returns, { runs: 4, home: 5, resume: 3, inbox: 3, resumeMsMedian: 3000, resumeMsP90: 6000 });
+  const text = describeFunnel(f, { since: "", at: new Date(NOW * 1000) });
+  assert.match(text, /### 재방문/);
+  assert.match(text, /\| 그 메인에서 누른 이어하기 \| 3 \(60\.0%\) \|/);
+  assert.match(text, /\| 메인 → 이어하기까지: 중앙값 \/ P90 \| 3초 \/ 6초 \|/);
+  const none = describeFunnel(readFunnel([{ device: 1, marked: false, new_game_plus: false, cases: through("case01", T0) }], NOW), { since: "", at: new Date(NOW * 1000) });
+  assert.match(none, /아직 없음: 사건 행 `summary`에 `returnFlow`/);
 });
 
 test("the funnel's JSON for the run's artifact carries the summary's numbers and no device or row", async () => {
@@ -205,7 +224,8 @@ test("a season counts as finished from its finale case row too, once a run, and 
   const text = describeFunnel(f, { since: "", at: new Date((after + 3 * DAY) * 1000) });
   assert.match(text, /시즌을 끝낸 런\(season-final 또는 피날레 사건 행, 런마다 한 번\) \| 4 \(80\.0%\) \|/);
   assert.match(text, /└ season-final 행이 남은 완주 \| 1 \|/);
-  assert.match(text, /└ 비움 전 완주\(피날레 사건 행만 남음: 2026-11-12 랭킹 비움 전에 끝냄[^|]*\| 2 \|/);
+  // The day follows LAST_RANKING_RESET as it moves on with each reset.
+  assert.match(text, new RegExp("└ 비움 전 완주\\(피날레 사건 행만 남음: " + LAST_RANKING_RESET.slice(0, 10) + " 랭킹 비움 전에 끝냄[^|]*\\| 2 \\|"));
   assert.match(text, /└ 그 뒤 랭킹 행 없이 끝낸 완주[^|]*\| 1 \|/);
 
   // The traffic tables count the same finishes, on the day each was made.

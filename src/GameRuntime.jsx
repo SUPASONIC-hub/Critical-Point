@@ -554,7 +554,7 @@ export function GameRuntime({ onSuppressSaves, saveControls, initialStartState =
     nextCaseSignal, screenOpen: showRanking || showBoard,
     saveCurrentGame: saveCurrentGameEvent,
     startCase: openCaseEvent,
-    started,
+    started, setStarted, // 12-01: N into the story between cases (useRuntimeShortcuts)
   });
   useEffect(() => {
     if (decisionReveal) {
@@ -656,9 +656,9 @@ export function GameRuntime({ onSuppressSaves, saveControls, initialStartState =
    * that prices the card. There are no side bonuses stacked on top: what the
    * player sees on the table is what the resources receive.
    */
-  function resolveGauntlet({ card, window: closedWindow, forced = false }) {
+  function resolveGauntlet({ card, window: closedWindow, forced = false, auto = false }) {
     if (!card) return;
-    choose(card, closedWindow, forced);
+    choose(card, closedWindow, forced, auto); // `auto`: G43's story table cashed for the player (storyAutoCash.js).
   }
 
   /** Another tab moved the run on: this tab stops writing and reloads what storage holds. */
@@ -671,8 +671,8 @@ export function GameRuntime({ onSuppressSaves, saveControls, initialStartState =
   function pickRelic(relicId = null, dropId = null) {
     if (!staleSave) applyRun({ gauntletRun: relicTable.equip(gauntletRun, relicId, dropId) });
   }
-  function spendAtDraft(kind) {
-    const paid = relicTable.spend(gauntletRun, kind);
+  function spendAtDraft(kind, id = null) {
+    const paid = relicTable.spend(gauntletRun, kind, id);
     if (!staleSave && paid !== gauntletRun) applyRun({ gauntletRun: paid });
   }
   /** G5 8막 실명 서명: the case's way to sign, on its open snapshot before its first board (gauntletEngine's signCase). */
@@ -871,10 +871,8 @@ export function GameRuntime({ onSuppressSaves, saveControls, initialStartState =
 
   const {
     renderSceneLines, renderSceneMinutes,
-    renderDecisionReveal,
-    renderRecoveryNotice,
-    renderSaveStatus,
-    renderErrorLogPanel, renderActProgress, renderLeaveLine,
+    renderDecisionReveal, renderRecoveryNotice, renderSaveStatus,
+    renderErrorLogPanel, renderActProgress, renderLeaveLine, renderCaseCover, renderResultTop,
   } = useRuntimeRenderers({
     decisionReveal, decisionRevealRef, trapDecisionRevealFocus, simplifyPlayerText, setDecisionReveal, resourceMeta,
     lastRecoveredError, started, pauseAfterRecovery: lifecycle.pauseAfterRecovery, startFreshAfterRecovery, showRecoveryCenter, showErrorLog,
@@ -882,6 +880,7 @@ export function GameRuntime({ onSuppressSaves, saveControls, initialStartState =
     debugToolsEnabled, copyDiagnosticTrace, exportPlaytestLog: exportPlaytestLogEvent, refreshLocalErrorLog, clearLocalErrorLog,
     closeRecoveryCenter, telemetryHealth, pendingTelemetry, telemetryRetryInfo, formatSaveTime, localErrorEntries,
     startAtNode: startAtNodeEvent, saveSlots, refreshSaveSlots, restoreSaveSlot, deleteSaveSlot, restoreSaveBackup, answerPulse,
+    cover: { caseResults, run: gauntletRun, log, onApply: applyRun, locked: staleSave },
   });
 
   if (showRanking && (!started || isResult)) { // over a result page too, closing back onto it (RankingScreen returnTo)
@@ -945,7 +944,7 @@ export function GameRuntime({ onSuppressSaves, saveControls, initialStartState =
     seasonGoals, delayedConsequences, showErrorLog, setShowErrorLog, operationsSnapshot,
   });
   if (isResult) {
-    const renderers = { renderDecisionReveal, renderRecoveryNotice, renderErrorLogPanel, renderActProgress, renderLeaveLine };
+    const renderers = { renderDecisionReveal, renderRecoveryNotice, renderErrorLogPanel, renderActProgress, renderLeaveLine, renderCaseCover, renderResultTop };
     return (
       <LazyScreen quiet>
         <ResultScreen view={resultView} renderers={renderers} sceneTitleRef={sceneTitleRef} shortcuts={shortcutHints} />
@@ -955,7 +954,8 @@ export function GameRuntime({ onSuppressSaves, saveControls, initialStartState =
 
   const playView = createPlayView({
     AdaptiveMusic, musicModeKey, screenReaderStatus, currentCase,
-    node, speakerProfile, speakerPortrait, narrativeSpine, resolvedNodeId, sceneChallenge,
+    // G38 (RULES_MARK 11): what 유지비 took as this case opened, for the case file's line; G44 (13): and the 운영비, tagged.
+    node, speakerProfile, speakerPortrait, narrativeSpine: sceneViewModels.withOpeningCosts(narrativeSpine, openingLegacy), resolvedNodeId, sceneChallenge,
     gauntletRun, gauntletSeed, isAdvancing, decisionRevealOpen: Boolean(decisionReveal), staleSave,
     fixedChoices, clueCount, casesOpened, reframeChoice, tableRisk,
     resources, resourceMeta, progress, routePath: `${Math.max(0, routeIndex) + 1}/${routeLength}`,

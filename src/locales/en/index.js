@@ -417,7 +417,7 @@ export const copy = {
         "eyebrow": "Next case unlocked",
         "title": "Case 08 - The Money Trail",
         "button": "Start Case 08",
-        "premise": "Day 9 at Yeongdong Branch, Gangwon. A long-dormant company account receives an advisory fee every quarter and sends it the same day to a gallery in Seoul. The company is liquidated in 72 hours.",
+        "premise": "First month at Yeongdong Branch, Gangwon. A long-dormant company account receives an advisory fee every quarter and sends it the same day to a gallery in Seoul. The company is liquidated in 72 hours.",
         "hook": "People have desires, desires spend money, and money leaves a trail. The person who sent you 240km away sent you to the very counter that trail passes through.",
         "movement": "Trigger Lab, 4th floor > Yeongdong Branch, Gangwon > Gallery On, Cheongdam-dong > Haeon Guesthouse, Gyeongpo",
         "reason": "To follow one account found at a demoted counter to whose desire it leads, before the liquidation is registered",
@@ -751,54 +751,54 @@ export const copy = {
       }
     }
   },
-  // E-11 번외 사건: the side list's label and title (src/nodes/sidePacks.js,
+  // The stories between the cases (E-11 side cases): the list's label and title (src/nodes/sidePacks.js,
   // `SIDE_CASES`), the way seasonCasesBase names a season case; the label in
   // the case labels' form (10-29, the user's choice (1)). A side case's scenes
   // and endings are nodes/sideNN.js.
   "sidePacks": {
     "SIDE_CASES": {
       "side01": {
-        "label": "Side case 1",
+        "label": "Case 17-1",
         "title": "The Seven Not Yet Visited"
       },
       "side02": {
-        "label": "Side case 2",
+        "label": "Case 18-1",
         "title": "What Must Be Given Back"
       },
       "side03": {
-        "label": "Side case 3",
+        "label": "Case 14-1",
         "title": "An Ordinary Night"
       },
       "side04": {
-        "label": "Side case 4",
+        "label": "Case 16-1",
         "title": "Year-End Settlement"
       },
       "side07": {
-        "label": "Side case 7",
+        "label": "Case 31-1",
         "title": "Friday, 17:58"
       },
       "side06": {
-        "label": "Side case 6",
+        "label": "Case 27-1",
         "title": "The Deposit"
       },
       "side05": {
-        "label": "Side case 5",
+        "label": "Case 21-1",
         "title": "Listing Eve"
       },
       "side08": {
-        "label": "Side case 8",
+        "label": "Case 34-1",
         "title": "Back on Track"
       },
       "side09": {
-        "label": "Side case 9",
+        "label": "Case 40-1",
         "title": "92 Days"
       },
       "side10": {
-        "label": "Side case 10",
+        "label": "Case 05-1",
         "title": "No Goodbye"
       },
       "side11": {
-        "label": "Side case 11",
+        "label": "Case 42-1",
         "title": "To the Buoy"
       }
     }

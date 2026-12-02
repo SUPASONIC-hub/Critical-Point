@@ -73,8 +73,8 @@ export const DELETION_REQUEST_COPY = {
   cloud: " 온라인 저장은 「다른 기기에서 이어하기」 패널에서 직접 지울 수 있습니다.",
   before: "기록 삭제는 ",
   beforeUnset: "기록 삭제 요청을 받을 연락처는 출시 전에 이 자리에 적습니다(아직 정하지 않았습니다). ",
-  after: "로 요청해 주세요. 8자리 세션 코드를 함께 적어 주시면 기록을 찾아 지웁니다.",
-  afterUnset: "요청에는 8자리 세션 코드가 필요하니 결과 화면의 「코드 복사」로 남겨 두세요.",
+  after: "로 요청해 주세요. 8자리 기록 코드를 함께 적어 주시면 기록을 찾아 지웁니다.",
+  afterUnset: "요청에는 8자리 기록 코드가 필요하니 결과 화면의 「코드 복사」로 남겨 두세요.",
 };
 
 export function getDeletionRequestText(contact = SUPPORT_CONTACT) {
@@ -121,6 +121,10 @@ export const WEEKLY_REMINDER_SYNC_KEY = "critical-point-weekly-reminder-sync-v1"
 // N24: when this device last opened the start screen and which side cases it listed then
 // (`{ at, sides }`, src/state/sinceLastVisit.js), for the 「지난번 이후」 card. Kept on the device only.
 export const LAST_VISIT_KEY = "critical-point-last-visit-v1";
+/** 첫 30분 자동 기록 (src/firstHourLog.js): a first-visit device's one record of its first half hour. */
+export const FIRST_HOUR_KEY = "critical-point-first-hour-v1";
+/** 받은 메시지 (src/messageInbox.js): the table's messenger lines and mail this run, newest first. A reset or a new season clears it. */
+export const MESSAGE_INBOX_KEY = "critical-point-inbox-v1";
 
 /**
  * Debug tooling is on in a build that asks for it, and in a dev server visited

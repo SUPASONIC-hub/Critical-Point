@@ -2,6 +2,7 @@
 export default {
   sfxCalm: ["tick", "thump", "bzzz", "tap", "swish", "click"],
   sfxBroken: ["BANG!", "CRACK!", "SMASH!"],
+  afterBust: "THUD",
   timer: {
     label: "Pause reading time",
     held: "Paused · press to resume",
@@ -12,6 +13,17 @@ export default {
   yourCall: "Your Call",
   caseFile: "Case File",
   carried: "Carried over · rules that continue into this hand",
+  tilt: {
+    fatigueHigh: "Fatigue {value} — the heartbeat blurs (error ±{error})",
+    fatigueLow: "Fatigue {value} — the heartbeat is clear (error ±{error})",
+    timeLow: "Time left {value} — table clock {seconds}s shorter",
+    timeHigh: "Time left {value} — table clock {seconds}s longer",
+    legitimacyLow: "Fairness {value} — audit limit −{limit}",
+    legitimacyHigh: "Fairness {value} — audit limit +{limit}",
+  },
+  upkeep: "{name} {from} → {to} (upkeep)",
+  operating: "{name} {from} → {to} (running costs)",
+  recordAt: "This scene’s record: opens on a cash of ×{at} or more",
   breach: " · this hand’s rules have changed",
   hint: "Pick a card to open the table with it already staked",
   cardsLabel: "Cards to stake now",

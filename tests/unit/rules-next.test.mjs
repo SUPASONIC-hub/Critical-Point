@@ -1,3 +1,5 @@
+// RULES_MARK 8's audit, links and chips (G35, G32, G29 are rules-mark9.test.mjs's).
+import "./helpers/markEight.mjs";
 import assert from "node:assert/strict";
 import test from "node:test";
 import {
@@ -23,7 +25,7 @@ import { countAudit } from "../../src/gauntlet/auditRisk.js";
 import {
   BREATH_GAUGE,
   BREATH_HOT_FROM,
-  BREATH_HOT_GAUGE,
+  BREATH_HOT_GAUGE, BREATH_HOT_WALL,
   BREATH_WALL,
   countNarrows,
   EXPOSURE_FROM,
@@ -40,6 +42,7 @@ import {
   STRIKE_HOT_CAP,
   STRIKE_HOT_GAUGE,
   wantsNextRules,
+  withMarkSixteen,
   withNextRules,
 } from "../../src/gauntlet/nextTableRules.js";
 import { RULES_NEXT_DEFAULT, rulesNextOn } from "../../src/gauntlet/rulesNext.js";
@@ -130,7 +133,8 @@ test("G2: the case's second looks climb in price, and the settle bills the price
 });
 
 test("G3: LOCK is shut where the carried streak fills its cap, STRIKE pays more hot, EXPOSE adds no audit mark", () => {
-  assert.equal(getLockCap("strike", STRIKE_HOT_GAUGE, true), STRIKE_HOT_CAP);
+  // STRIKE_HOT_CAP before RULES_MARK 16, ×1.6 from it (G53, rules-mark16.test.mjs).
+  assert.equal(getLockCap("strike", STRIKE_HOT_GAUGE, true, withMarkSixteen(ALL_RULES, false)), STRIKE_HOT_CAP);
   assert.equal(getLockCap("strike", STRIKE_HOT_GAUGE - 1, true), LOCK_CAP);
   assert.equal(getLockCap("steady", 90, true), LOCK_CAP);
   assert.equal(getLockCap("strike", 90, false), LOCK_CAP);
@@ -192,7 +196,9 @@ test("G7: 숨 고르기, once, on the board after a BUST and before its first pu
   const cool = createWindow({ schema: buildNextSchema({ outcome: "bust", cause: "push", gauge: BREATH_HOT_FROM - 1, pushes: 3, streak: 0, rules: NEXT }), seed: "g7" });
   assert.equal(reduceWindow(cool, { type: "BREATHE" }, NEXT).gauge, Math.max(0, cool.gauge - BREATH_GAUGE));
   assert.equal(buildNextSchema({ outcome: "bust", cause: "push", gauge: 70, pushes: 3, streak: 0, rules: OLD }).bustHeat, undefined, "the old table writes none");
-  assert.equal(breathed.wall, win.wall + BREATH_WALL);
+  // G22 (RULES_MARK 8): this board's BUST went at 70, so the wall moves BREATH_HOT_WALL.
+  assert.equal(breathed.wall, win.wall + BREATH_HOT_WALL);
+  assert.equal(reduceWindow(cool, { type: "BREATHE" }, NEXT).wall, cool.wall + BREATH_WALL, "under BREATH_HOT_FROM it moves BREATH_WALL");
   assert.equal(breathed.elapsed, 2);
   assert.equal(reduceWindow(breathed, { type: "BREATHE" }, NEXT), breathed, "once");
   assert.equal(reduceWindow(reduceWindow(win, { type: "PUSH" }, NEXT), { type: "BREATHE" }, NEXT).breathed, undefined, "not after a push");

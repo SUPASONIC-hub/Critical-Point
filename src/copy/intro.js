@@ -37,7 +37,7 @@ const introCopy = {
     restartCase: "이 사건을 처음부터 다시 시작할까요? 지금 판의 선택 기록은 지워집니다.",
   },
   consentLine: {
-    before: "플레이 기록은 플레이테스트용으로 익명 전송됩니다. 아래 ",
+    before: "플레이 기록은 게임을 더 좋게 만드는 데 쓰려고 익명으로 보냅니다. 아래 ",
     link: "데이터 저장 안내",
     after: "에서 끌 수 있습니다.",
   },
@@ -54,15 +54,6 @@ const introCopy = {
   round: " · {round}회차",
   stats: { cases: "사건", oneCase: "한 사건", minutes: "분 안팎", answers: "정답" },
   previousMessage: "이전 참가자가 남긴 말: “{message}”",
-  // N10: from 11-16 to the end of 11-30 (rankingResetNoticeAt).
-  rankingReset: "랭킹 안내: 11월 30일(월) 규칙 개편과 함께 공개 랭킹을 한 번 비웁니다. 명예의 전당 표는 그대로 남습니다.",
-  // From 11-13 to the end of 12-13 (castNoticeAt); {names} is castAliasLine.
-  castRenamed: "등장인물 안내: 몇몇 인물이 새 이름과 얼굴로 바뀌었습니다. 이전 기록의 옛 이름은 새 이름으로 보입니다({names}).",
-  // The next Season (seasonNoticeAt, src/sideCases.js): a week before it opens, then its first day. {count} side cases.
-  seasonNotice: {
-    soon: "새 Season 안내: 12월 14일(월) 0시에 번외 사건 {count}편이 더해집니다. 이야기 속 제자리를 지나면 번외 칸에 열립니다.",
-    today: "새 Season: 오늘 번외 사건 {count}편이 더해졌습니다. 이야기 속 제자리를 지나면 번외 칸에 열립니다.",
-  },
   setup: {
     label: "게임 시작 준비",
     title: "기록 진입 설정",
@@ -111,13 +102,13 @@ const introCopy = {
   guide: { title: "처음 플레이 가이드", heading: "처음 플레이할 때 보는 기준" },
   data: {
     title: "데이터 저장 안내",
-    consent: "플레이테스트 데이터 제공 동의",
-    noRemote: "현재 배포 환경에는 원격 저장이 설정되어 있지 않습니다.",
+    consent: "플레이 데이터 제공 동의",
+    noRemote: "기록은 이 기기에만 저장됩니다.",
     offline: "오프라인",
-    ready: "원격 저장 준비됨",
-    local: "로컬 저장",
+    ready: "기록 보내기 준비됨",
+    local: "이 기기에만 저장",
     status: "저장 상태",
-    sessionCode: "세션 코드 ",
+    sessionCode: "기록 코드 ",
     notice: "데이터 안내",
     privacy:
       "이름은 원격 저장하지 않습니다. 피드백에는 실명, 연락처, 회사명처럼 개인이나 조직을 식별할 수 있는 정보는 쓰지 마세요. 다른 기기에서 이어하기를 위한 온라인 저장은 이 동의와 별개로, 직접 켤 때만 진행 기록을 올리며 이름과 피드백 내용은 올리지 않습니다. ",
@@ -183,6 +174,10 @@ const introCopy = {
     frontTitle: "오늘의 1면",
     frontNote: "게임 속 가상 기사입니다 — 실제 사건·인물·회사와 관계없습니다",
     frontAll: "세계관 신문 전체 보기",
+    // The article's date is the story's (1997~2026), not today's: said so on the dateline.
+    frontDated: "작중 날짜",
+    // An English or Japanese page links the Korean article page as the original (src/news/newsLocale.js); unused in Korean.
+    frontOriginal: "한국어 원문",
   },
   legal: { about: "게임 소개", faq: "자주 묻는 질문", contact: "문의", privacy: "개인정보처리방침", terms: "이용약관" },
   opening: {
@@ -190,18 +185,6 @@ const introCopy = {
     entering: "{case} 진입 중",
     first: "첫 판단 조건 동기화 중",
     syncing: "{case} 판단 조건 동기화 중",
-  },
-  // E-11 번외 사건: the start screen's side slot (sideCases.getSideSlot), hidden
-  // until a side case is open on this device (11-18: at its place in the story).
-  sideSlot: {
-    label: "번외 사건",
-    heading: "번외 사건 · 랭킹 밖 · {book}",
-    text: "시즌과 따로 하는 짧은 사건입니다. 시즌 저장과 랭킹은 그대로입니다.",
-    // How many side cases this device has closed, of those written.
-    book: "번외 {closed}/{total}",
-    // After a side case's label and title.
-    resumable: " · 이어하기",
-    closed: " · 끝냄",
   },
 };
 export default introCopy;

@@ -38,20 +38,21 @@ function assertAgrees(input, message) {
 }
 
 test("the harm route is over exactly where the ending collapses on harm", () => {
-  const under = assertAgrees({ caseResults: season(199) }, "19.9 a case");
-  assert.equal(under.standing.harm.perCase, 19.9);
+  // G47 (RULES_MARK 13) moves the gate 20 -> 13: the seasons sit a tenth under, at and over the page's gate.
+  const under = assertAgrees({ caseResults: season(HARM_GATE * 10 - 1) }, `${HARM_GATE - 0.1} a case`);
+  assert.equal(under.standing.harm.perCase, (HARM_GATE * 10 - 1) / 10);
   assert.equal(under.standing.harm.level, "near");
   assert.equal(under.standing.level, "near");
   assert.notEqual(under.ending.id, "collapse");
 
-  const at = assertAgrees({ caseResults: season(200) }, "20 a case");
+  const at = assertAgrees({ caseResults: season(HARM_GATE * 10) }, `${HARM_GATE} a case`);
   assert.equal(at.standing.harm.perCase, HARM_GATE);
   assert.equal(at.standing.harm.level, "over");
   assert.equal(at.standing.cause, "harm");
   assert.equal(at.ending.id, "collapse");
 
-  const past = assertAgrees({ caseResults: season(201) }, "20.1 a case");
-  assert.equal(past.standing.harm.perCase, 20.1);
+  const past = assertAgrees({ caseResults: season(HARM_GATE * 10 + 1) }, `${HARM_GATE + 0.1} a case`);
+  assert.equal(past.standing.harm.perCase, (HARM_GATE * 10 + 1) / 10);
   assert.equal(past.standing.level, "over");
 });
 
@@ -116,7 +117,8 @@ test("overreach is near only when harm and bust rate are both at the near share 
     { harm: 1.2, busts: 1.25, level: "over", why: "both over" },
   ];
   const halfLevel = (share) => (share >= 1 ? "over" : share >= SEASON_STANDING_NEAR ? "near" : "clear");
-  for (const { harm, busts, level, why } of grid) {
+  // G47 (RULES_MARK 13): under a harm gate of 13 its own near begins at 10.4, so the rows past that are the harm route's, not read here.
+  for (const { harm, busts, level, why } of grid.filter((row) => row.harm * OVERREACH_HARM_GATE < HARM_GATE * SEASON_STANDING_NEAR)) {
     const input = { caseResults: season(Math.round(harm * OVERREACH_HARM_GATE * 10), Math.round(busts * BUST_GATE * 100)) };
     const { standing } = assertAgrees(input, why);
     assert.equal(standing.overreach.harmLevel, halfLevel(harm), why);
@@ -235,7 +237,7 @@ test("summaries from before a field existed, and holes, add nothing", () => {
   const caseResults = { [CASE_SEQUENCE[0]]: { finalHumanCost: 12 }, [CASE_SEQUENCE[1]]: null, [CASE_SEQUENCE[2]]: { pushRecord: { busts: 2 } }, [CASE_SEQUENCE[3]]: { finalHumanCost: "8", pushRecord: { cashes: 3 } } };
   assert.equal(readClosedCases(caseResults).length, 3);
   assert.equal(readClosedCases().length, 0);
-  assert.deepEqual(readCollapseTally(), { casesPlayed: 0, seasonWindows: 0, seasonHumanCost: 0, seasonBusts: 0 });
+  assert.deepEqual(readCollapseTally(), { casesPlayed: 0, seasonWindows: 0, seasonHumanCost: 0, seasonCovers: 0, seasonBusts: 0 });
   const { standing } = assertAgrees({ caseResults });
   assert.deepEqual([standing.casesClosed, standing.harm.total, standing.overreach.busts, standing.overreach.windows], [3, 20, 2, 5]);
   assert.deepEqual(readCollapseGate(), { cases: CASE_SEQUENCE.length, harmTotal: 0, harm: 0, bustRate: 0, over: { harm: false, overreachHarm: false, bustRate: false }, cause: null });

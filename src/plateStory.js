@@ -172,7 +172,7 @@ function round(value) {
  * little over half. Generous on purpose -- an estimate that runs long only
  * keeps the word further from a face.
  */
-export function measureEms(text = "", { tight = false } = {}) {
+function measureEms(text = "", { tight = false } = {}) {
   let ems = 0;
   for (const glyph of String(text)) {
     const code = glyph.codePointAt(0);
@@ -279,9 +279,10 @@ function beside([x0, y0, x1, y1], [dx, dy], { width, height }) {
  * is tried smaller, four times. A sound is decoration and a face is not, so a room
  * with no room for it prints no word rather than one over a head.
  */
-export function placePlateSound({ kind, label, motif = "desk", figures = [], lit = null, place = "", clock = "" } = {}) {
+export function placePlateSound({ kind, label, motif = "desk", figures = [], lit = null, place = "", clock = "", from = null } = {}) {
   if (!label) return null;
-  const source = getSoundSource(kind, { motif, figures, lit });
+  // 10-d: a sound with a thing of its own to come from (the papers a BUST left) starts there.
+  const source = from ?? getSoundSource(kind, { motif, figures, lit });
   const caption = getCaptionZone(place, clock);
   const blocked = figures.map((figure) => stagedBox(figure.box));
   if (caption) blocked.push(caption);

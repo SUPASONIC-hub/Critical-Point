@@ -1,10 +1,9 @@
 import { expect, test } from "./helpers/network.js";
 import { existsSync, readFileSync } from "node:fs";
-import { completeCurrentCase, startDebugNode } from "./helpers/gameFlow.js";
+import { cashStakedCard, completeCurrentCase, startDebugNode, TRANSITION_TIMEOUT_MS } from "./helpers/gameFlow.js";
 import { measureTable } from "./helpers/layout.js";
 import { readJsonStorage, TEST_STORAGE_KEYS } from "./helpers/storage.js";
-import { savedRunAt } from "./helpers/seededSave.js";
-import { ACCESSIBILITY_SETTINGS_KEY, NEW_GAME_PLUS_KEY } from "../src/appConfig.js";
+import { ACCESSIBILITY_SETTINGS_KEY } from "../src/appConfig.js";
 
 test.use({ colorScheme: "light" });
 
@@ -92,9 +91,16 @@ async function stabilizeVisualPage(page, { expectMasked = [] } = {}) {
       .home-reading-notes ul,
       .home-reading-notes > p,
       /* 오늘의 1면 (src/news/newsIndex.js) is a different article each day in
-         Seoul, and arrives as its own chunk: out of the flow the same way. */
+         Seoul, and arrives as its own chunk: out of the flow the same way.
+         At the top of the screen since 2026-11-30 (.today-front): its
+         article is blanked in place at one height, so the frame stands still. */
       .home-reading-story {
         display: none !important;
+      }
+      .today-front-story {
+        visibility: hidden !important;
+        height: 12rem !important;
+        overflow: hidden !important;
       }
       /* Debug-only chrome, taken out of the flow rather than blanked. The
          ?debug=1 entry turns these buttons on in the harness
@@ -436,6 +442,29 @@ for (const viewport of [
   }
 }
 
+// 오늘의 1면 (.today-front) flows under the start row on a phone with a gutter on
+// each side. A 100% flex basis plus those margins put it at 33..413 on a
+// 412x839 phone (2026-11-30): a pixel past the edge and no right gutter, which
+// the overflow check above missed because the stage clips it.
+for (const viewport of [
+  { width: 412, height: 839 },
+  { width: 390, height: 844 },
+  { width: 360, height: 740 },
+]) {
+  test(`today's front page keeps equal gutters at ${viewport.width}x${viewport.height}`, { tag: "@prod" }, async ({ page }) => {
+    await page.setViewportSize(viewport);
+    await page.goto("/");
+    const front = page.locator(".today-front");
+    await expect(front).toBeVisible();
+    const box = await front.boundingBox();
+    const left = box?.x ?? -1;
+    const right = viewport.width - ((box?.x ?? 0) + (box?.width ?? Number.POSITIVE_INFINITY));
+    expect(left).toBeGreaterThan(0);
+    expect(right).toBeGreaterThan(0);
+    expect(Math.abs(left - right), `left gutter ${left}, right gutter ${right}`).toBeLessThanOrEqual(1);
+  });
+}
+
 // Budget, not a measurement: ratchet it down, never up. The intro was 6,687px on
 // a 390x844 screen -- 7.9 viewports -- against 3,953px for the play screen it was
 // supposed to be the door to.
@@ -445,7 +474,15 @@ test("intro fits a phone reading budget", { tag: "@prod" }, async ({ page }) => 
   await expect(page.locator(".intro")).toBeVisible();
   // 읽을거리 (HomeReading.jsx, 2026-11-20) is the site's reading under the game's
   // door, not part of it: the budget is the intro's, taken without that section.
-  const pageHeight = await page.evaluate(() => document.body.scrollHeight - (document.querySelector(".home-reading")?.getBoundingClientRect().height ?? 0));
+  // 오늘의 1면 (.today-front, TodayFront) is the same reading, moved up from that
+  // section to under the start row on 2026-11-30 (PC 브라우저 테스트 2); it is taken
+  // out with its margin, so the door's own budget is the one it was.
+  const pageHeight = await page.evaluate(() => {
+    const reading = document.querySelector(".home-reading")?.getBoundingClientRect().height ?? 0;
+    const front = document.querySelector(".today-front");
+    const frontHeight = front ? front.getBoundingClientRect().height + parseFloat(getComputedStyle(front).marginTop) + parseFloat(getComputedStyle(front).marginBottom) : 0;
+    return document.body.scrollHeight - reading - frontHeight;
+  });
   expect(pageHeight).toBeLessThan(844 * 4);
 });
 
@@ -577,21 +614,77 @@ test.describe("a device that has not seen the cold opening", () => {
   });
 });
 
-test("side case slot mobile visual baseline @visual", async ({ page }, testInfo) => {
-  await openPhone(page);
-  await page.addInitScript(
-    ({ saveKey, save, newGamePlusKey }) => {
-      if (sessionStorage.getItem("visual-side-seeded")) return;
-      sessionStorage.setItem("visual-side-seeded", "1");
-      localStorage.setItem(saveKey, JSON.stringify(save));
-      localStorage.setItem(newGamePlusKey, "true");
-    },
-    { saveKey: TEST_STORAGE_KEYS.save, save: savedRunAt("case12", "c12_start"), newGamePlusKey: NEW_GAME_PLUS_KEY },
-  );
-  await page.goto("/");
-  const slot = page.getByTestId("side-case-slot");
-  await expect(slot).toBeVisible();
-  await stabilizeVisualPage(page);
-  await expectCaptureGeometry(slot, testInfo, "side-case-slot-mobile.png");
-  await expect(slot).toHaveScreenshot("side-case-slot-mobile.png", PANEL_SHOT);
+// PC browser pass (2026-11-29 report; the start screen's side slot left on
+// 12-01 with the 번외 칸): the reveal's way on, the KD은행 계좌 and the result's lead row, measured at the
+// common laptop and desktop sizes. Desktop Chrome only: the sizes are set in each test.
+
+test.describe("PC layout", () => {
+  test.beforeEach(({ browserName }, testInfo) => {
+    test.skip(testInfo.project.name !== "chromium" || browserName !== "chromium", "desktop sizes are set by the test");
+  });
+
+  for (const viewport of [{ width: 1920, height: 1080 }, { width: 1366, height: 900 }]) {
+    test(`the reveal's next button keeps its gap from the box above at ${viewport.width}x${viewport.height}`, async ({ page }) => {
+      await page.setViewportSize(viewport);
+      await startDebugNode(page, "case01", "start");
+      await page.locator(".choices .choice:not([aria-disabled='true'])").first().click();
+      await cashStakedCard(page);
+      await expect(page.getByTestId("decision-next")).toBeVisible({ timeout: TRANSITION_TIMEOUT_MS });
+      const gap = await page.locator(".decision-reveal-footer").evaluate((footer) => {
+        let above = footer.previousElementSibling;
+        while (above && !above.getClientRects().length) above = above.previousElementSibling;
+        const button = footer.querySelector("button").getBoundingClientRect();
+        return button.top - above.getBoundingClientRect().bottom;
+      });
+      expect(gap).toBeGreaterThanOrEqual(16);
+    });
+  }
+
+  for (const viewport of [{ width: 1366, height: 768 }, { width: 1920, height: 1080 }]) {
+    test(`the KD은행 계좌 and the music pills end on the header's edge at ${viewport.width}x${viewport.height}`, async ({ page }) => {
+      await page.setViewportSize(viewport);
+      await startDebugNode(page, "case01", "start");
+      const purse = page.getByTestId("gauntlet-purse");
+      await expect(purse).toBeVisible();
+      const edges = await page.evaluate(() => {
+        const rect = (selector) => document.querySelector(selector).getBoundingClientRect();
+        return { header: rect(".gauntlet-shell .game-header"), pills: rect(".music-controls"), purse: rect("[data-testid=gauntlet-purse]") };
+      });
+      expect(Math.abs(edges.pills.right - edges.header.right)).toBeLessThanOrEqual(2);
+      expect(edges.purse.right).toBeLessThanOrEqual(edges.pills.left);
+      expect(edges.pills.left - edges.purse.right).toBeLessThanOrEqual(24);
+      expect(Math.abs(edges.purse.top - edges.pills.top)).toBeLessThanOrEqual(2);
+    });
+  }
+  for (const viewport of [{ width: 1366, height: 768 }, { width: 1920, height: 1080 }]) {
+    test(`the result's lead row is one block with even edges at ${viewport.width}x${viewport.height}`, async ({ page }) => {
+      test.setTimeout(120_000);
+      await page.setViewportSize(viewport);
+      await startDebugNode(page, "case01", "c1_aftershock");
+      await completeCurrentCase(page);
+      await expect(page.locator(".result-page > .interlude-panel")).toBeVisible();
+      const boxes = await page.evaluate(() => {
+        const rect = (selector) => document.querySelector(selector).getBoundingClientRect();
+        return {
+          page: rect(".result-page"),
+          outcome: rect(".result-page > .outcome-panel"),
+          interlude: rect(".result-page > .interlude-panel"),
+          next: rect(".result-page > .next-case-panel"),
+        };
+      });
+      const near = (a, b) => expect(Math.abs(a - b)).toBeLessThanOrEqual(1.5);
+      // The consequence on the left, the interlude over the next case on the right.
+      near(boxes.outcome.left, boxes.page.left);
+      near(boxes.interlude.left, boxes.next.left);
+      near(boxes.interlude.right, boxes.page.right);
+      near(boxes.next.right, boxes.page.right);
+      expect(boxes.interlude.left).toBeGreaterThan(boxes.outcome.right);
+      near(boxes.outcome.top, boxes.interlude.top);
+      near(boxes.outcome.bottom, boxes.next.bottom);
+      // Two equal halves, and the page's edges on both sides.
+      expect(Math.abs(boxes.outcome.width - boxes.next.width)).toBeLessThanOrEqual(1.5);
+      near(boxes.interlude.width, boxes.next.width);
+      expect(boxes.next.top).toBeGreaterThan(boxes.interlude.bottom);
+    });
+  }
 });

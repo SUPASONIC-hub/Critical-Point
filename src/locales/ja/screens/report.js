@@ -27,6 +27,7 @@ export default {
   },
   aftermathLabel: "エンディング後の変化",
   delayedLabel: "チャプターの遅れて来る結果",
+  delayedEarlier: "それより前の{count}件の事件の最後の選択も、次の事件の基準として残っています。",
   comparisonLabel: "記録の比較",
   seasonGoalsLabel: "シーズン目標",
   balance: {
@@ -54,7 +55,7 @@ export default {
     empty: "選択ログがたまると、通り過ぎたシーンの別の経路が開きます。",
   },
   session: {
-    text: "記録の削除を依頼するときに使う短いセッションコードです。",
+    text: "記録の削除を依頼するときに使う短い記録コードです。",
     noRemote: "リモートランキングの設定がないため、このブラウザにだけ保存されます。",
     noConsent: "データ提供の同意がないため、リモートランキングに記録しませんでした。",
     pending: "リモート保存待ち {count}件",
@@ -94,7 +95,7 @@ export default {
     basis: "今回の報告書の解釈基準: {label}",
   },
   feedback: {
-    title: "プレイテストのフィードバック",
+    title: "ご意見を送る",
     subtitle: "この事件でどれだけ悩んだかを残してください。",
     prompts: "今回の事件で確かめたい質問",
     clarity: "わかりやすさ",
@@ -115,7 +116,7 @@ export default {
       "5 · とても決めにくかった",
     ],
     placeholder: "詰まったシーン、わからなかった用語、もう一度見たい選択肢を短く残してください。",
-    commentLabel: "プレイテストのフィードバック 自由記述",
+    commentLabel: "自由記述",
     note: "実名、連絡先、会社名、実際の事件関係者の名前は書かないでください。{count}/{max}",
     privacyTitle: "フィードバックに、個人を特定できそうな表現があります。",
     privacyText: "検出項目: {signals}。保存するには、インタビュー記録とリモート保存の記録に残す前に、匿名の表現に変えてください。",

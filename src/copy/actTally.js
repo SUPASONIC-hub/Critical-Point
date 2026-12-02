@@ -37,6 +37,30 @@ const actTallyCopy = {
   ending: "가까운 결말",
   // The next nearest ending, with what it lacks (src/nearestEnding.js; the gaps are the report's words).
   nearLine: "한 걸음 옆: {ending}까지 {gaps}",
+  // 9-c·9-d (12-01): one more line on the act cards of 사건 19 and 37 (actTally.js `buildStandingLine`).
+  // The cases are the main story's 55; a side story is not counted.
+  collapse: {
+    title: "붕괴선",
+    short: "{harmLabel} 사건당 {perCase} / {gate}",
+    under: "남은 사건 {left}편을 사건당 {allow} 아래로 닫으면 선을 넘지 않습니다",
+    over: "선을 넘었습니다. 남은 사건 {left}편을 사건당 {allow} 아래로 닫으면 다시 선 아래입니다",
+    shut: "남은 사건 {left}편을 피해 없이 닫는 것만으로는 선 아래로 돌아오지 못합니다",
+    covers: " · 보상금 남은 횟수 {n}",
+  },
+  pace: {
+    title: "다음 막 목표",
+    lead: "남은 사건 {left}편 동안 {items}",
+    items: {
+      trust: "{label} 사건마다 약 +{pace}",
+      legitimacy: "{label} 사건마다 약 +{pace}",
+      capital: "{label} 사건마다 약 +{pace}",
+      trustOver: "{label} 사건마다 약 −{pace}",
+      coldGap: "{legitimacy}−{trust} 차이 사건마다 약 +{pace}",
+      pactGap: "{trust}−{legitimacy} 차이 사건마다 약 +{pace}",
+      clues: "단서 약 {count}개 더",
+      reframes: "판 다시 짜기 약 {count}번 더",
+    },
+  },
   // The makers' line under the three rows.
   note: "막이 바뀌는 자리에서 우리가 지금까지를 한 장에 묶었습니다. 점수와 결말은 아직 정해지지 않았습니다.",
   shareLine: "「임계점: CRITICAL POINT」 시즌을 {end}까지 왔습니다. 판단 유형은 '{habit}', 가까운 결말은 '{ending}'.",

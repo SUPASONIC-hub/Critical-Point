@@ -24,6 +24,8 @@ export default {
     signCell: "壁 {cell}から",
     breath: "息を整える",
     breathBust: "前回{heat}でBUST",
+    breathHotWall: " · 今回の壁 +{wall}",
+    chargeLeak: "充電が漏れ始めた。今確定するか、もう一度押そう。",
     breathLabel: "息を整える:時計を{seconds}秒使い、熱を{gauge}下げ、壁を{wall}遠ざける。最初の押し込みの前に一度だけ。",
     breathDone: "息を整えた。熱が{gauge}下がって{to}、壁が{wall}遠のいた。",
     combo: "コンボ",
@@ -95,6 +97,10 @@ export default {
     scout: "照会",
     commit: "確定",
     save: "保存",
+    status: "状況",
+    safe: "安全線",
+    leave: "終了",
+    held: "長押し",
   },
   notices: {
     lostKicker: "この勝負は別のタブで握られた",
@@ -110,6 +116,7 @@ export default {
     slamPot: "賭け金",
     slamStill: "鼓動が止まった場所に、壁が現れた。",
     slamCombo: " · ロジックコンボ {streak}",
+    slamEdge: "ギリギリ ×{bonus} · 壁まで{gap}",
     equipped: "装備",
     dropped: "· {name}を手放した",
     logicWord: "ロジック",
@@ -135,8 +142,16 @@ export default {
     preview: "選んだカードの詳しい影響: ",
     crack: "ひびの候補",
     more: "ほか{count}",
+    halfHarm: "×{at}以上で確定すると人的被害は半分",
+    quarterHarm: "×{at}以上で確定すると人的被害は半分、×{quarter}以上なら4分の1",
     seal: "最高チップを封印",
     locked: "ロック · {reason}",
+  },
+  finalePreview: {
+    weight: { burn: "記録を封印" },
+    toward: "この答えなら → {ending}へ",
+    towardShaky: "この答えなら → {ending}へ · 卓次第で変わりうる",
+    srLabel: "この答えの結末プレビュー: ",
   },
   stance: {
     modes: {
@@ -233,11 +248,11 @@ export default {
       },
       live: {
         label: "継続中",
-        text: "もう一度×4以上で確定するとオーバークロック",
+        text: "もう一度×{multiplier}以上で確定するとオーバークロック",
       },
       held: {
         label: "維持",
-        text: "この勝負も×4以上で確定しないと続かない",
+        text: "この勝負も×{multiplier}以上で確定しないと続かない",
       },
       ignition: {
         label: "点火",
@@ -245,7 +260,21 @@ export default {
       },
       dormant: {
         label: "オフ",
-        text: "×4以上の確定から連続が始まる",
+        text: "×{multiplier}以上の確定から連続が始まる",
+      },
+    },
+    overdriveBpm: {
+      live: {
+        label: "継続中",
+        text: "もう一度心拍{bpm}以上で確定するとオーバークロック",
+      },
+      held: {
+        label: "維持",
+        text: "この勝負も心拍{bpm}以上で確定しないと続かない",
+      },
+      dormant: {
+        label: "オフ",
+        text: "心拍{bpm}以上で2回確定するとオーバークロック",
       },
     },
     rulesOn: "{rules} 適用中",
@@ -267,6 +296,7 @@ export default {
     status: "熱 {gauge} · {danger} · 賭け金 {pot} · 残り{seconds}秒 · 心拍 {bpm}",
   },
   afterword: {
+    edge: "ギリギリ ×{bonus} · 壁まで{gap}。",
     nextPush: "もう一度押していたら +{step} → {gauge}、壁 {wall}: {outcome}。",
     nextSafe: "行けた",
     nextBust: "BUSTだった",
@@ -278,5 +308,13 @@ export default {
     cashed: "直前の勝負 · {pushes}回押して熱 {gauge}で確定{tail}",
     cashedNoPush: "直前の勝負 · 押さずに確定{tail}",
     vaultPerCase: "事件あたりの金庫 {vault}",
+  },
+  threshold: {
+    short: { chain: "連鎖", record: "記録", harmHalf: "被害 1/2", harmQuarter: "被害 1/4", audit: "監査" },
+    long: { chain: "OVERCLOCK 連鎖", record: "記録が開く", harmHalf: "人の被害 1/2", harmQuarter: "人の被害 1/4", audit: "監査 1件", strike: "STRIKE 上限が上がる" },
+    gap: "あと {gap}",
+    reach: "押せば越える",
+    reachMaybe: "押せば越えうる",
+    spoken: "次の境目は熱 {heat}: {what}、あと {gap}",
   },
 };

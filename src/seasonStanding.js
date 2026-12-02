@@ -1,5 +1,6 @@
 import { CASE_SEQUENCE } from "./gameCases.js";
 import { ENDING_GATES, initialResources } from "./gameConstants.js";
+import { cashOpensClue, CLUE_CASH_MULTIPLIER, FINALE_WEIGHT_FOURTEEN, getUpkeep, isMarkEightOn, isMarkElevenOn, isMarkFourteenOn, isMarkTenOn, isMarkThirteenOn, readSoft, SOFT_KEYS, BURN_COVER_QUIET } from "./gauntlet/nextTableRules.js";
 
 /**
  * Where a season stands against SYSTEM COLLAPSE, read the one way the ending
@@ -12,6 +13,27 @@ import { ENDING_GATES, initialResources } from "./gameConstants.js";
 
 const { collapseHarmPerCase: HARM_PER_CASE, collapseBustRate: BUST_RATE, collapseOverreachHarm: OVERREACH_HARM } = ENDING_GATES;
 
+// G26 (RULES_MARK 8): the slack door opens further: the record bar 0.5, and OPEN OVERSIGHT's legitimacy and trust this much lower (6.1% of open doors change the ending).
+const CLUE_RATE_SLACK_EIGHT = 0.5;
+const OVERSIGHT_SLACK_EIGHT = 9;
+const OVERSIGHT_TRUST_SLACK_EIGHT = 8;
+/** What an open slack door lowers, for the ruling (gameLogic.js) and the finale's line (nearestEnding.js); `bar` is the record bar before 8. */
+export const getSlackGates = (bar) => (isMarkEightOn() ? { clueRate: CLUE_RATE_SLACK_EIGHT, oversight: OVERSIGHT_SLACK_EIGHT, trust: OVERSIGHT_TRUST_SLACK_EIGHT } : { clueRate: bar, oversight: 0, trust: 0 });
+
+// G39 (RULES_MARK 11): a scene's record opens only on a table cashed at ×32 or more, and HUMAN RECORD asks this share of the records, not every one.
+const RECORD_CLUE_RATE_ELEVEN = 0.85;
+// G39 (RULES_MARK 11): with the records tied to the cash, a season under half of them is no longer rare (20% of
+// 600): QUIET COVER's record door moves 0.5 -> 0.2 (11.7%), and the finale's answer moves 77.3% of standing endings again (G40, 72.7%).
+const QUIET_CLUE_RATE_ELEVEN = 0.2;
+/** QUIET COVER's record door; `bar` is the door before 11. */
+export const getQuietClueRate = (bar) => (isMarkElevenOn() ? QUIET_CLUE_RATE_ELEVEN : bar);
+/** HUMAN RECORD's record bar, for the ruling and the finale's line; `bar` is the bar before 11. */
+export const getRecordClueRate = (bar) => (isMarkElevenOn() ? RECORD_CLUE_RATE_ELEVEN : bar);
+/** The cash a record opens at, or null before 11 (the case file's line). */
+export const getRecordCashBar = () => (isMarkElevenOn() ? CLUE_CASH_MULTIPLIER : null);
+/** Whether a decision whose table cashed at `multiplier` can open its scene's record (null: no table read, as the previews ask). */
+export const clueCashed = (multiplier) => multiplier === null || multiplier === undefined || !isMarkElevenOn() || cashOpensClue(multiplier);
+
 /**
  * How much of a gate counts as close to it. The one number the readout's
  * warning state hangs on; where it sits is the owner's call.
@@ -21,6 +43,96 @@ export const SEASON_STANDING_NEAR = 0.8;
 // in 100 windows is at the line, not under it.
 const NEAR_TOLERANCE = 1e-9;
 const HARM_CASES_LISTED = 3;
+
+/**
+ * G34 (RULES_MARK 9, 보상금): a case whose harm was paid off at its close
+ * (`covered`, src/gauntlet/settlementPay.js) counts what is left of it, and
+ * the cover is kept: each one takes COVER_LEGITIMACY off the season's mean
+ * 공정함 (gameLogic.js `getSeasonStrain`), and the ruling leans to the endings
+ * made of silence -- PROFITABLE SILENCE's trust bar COVER_SILENCE_TRUST
+ * higher a cover, QUIET COVER from COVER_QUIET covers on.
+ */
+export const caseHarm = (summary) => Math.max(0, (Number(summary?.finalHumanCost) || 0) - (Number(summary?.covered?.harm) || 0));
+export const COVER_LEGITIMACY = 1;
+export const COVER_SILENCE_TRUST = 3;
+export const COVER_QUIET = 6;
+
+/**
+ * G40 (RULES_MARK 10, 마지막 답의 무게): the finale's answer weighs once more on
+ * the season's mean standing the ruling reads -- 증언 (witness) the people's
+ * 믿음, 개혁 (control) the system's 공정함, FINALE_WEIGHT each, up to 100; 소각
+ * (burn) nothing. Only the mean (`getSeasonStrain().seasonResources`): a caller
+ * that hands the last case's resources alone is read as it was. Measured
+ * (게임성 5차 G40, with G41): the answer moves the ending in 75.8% of standing
+ * seasons (63.3% before); +8 took COLD JUSTICE under 3%.
+ */
+export const FINALE_WEIGHT = 5;
+/** What the answer weighs under `rules`: FINALE_WEIGHT_FOURTEEN (6) from RULES_MARK 14 (G50), FINALE_WEIGHT before. */
+export const getFinaleWeight = (rules) => (isMarkFourteenOn(rules) ? FINALE_WEIGHT_FOURTEEN : FINALE_WEIGHT);
+const FINALE_KEYS = Object.freeze({ witness: "trust", control: "legitimacy" });
+/** The season's mean standing with the finale's answer on it, as the ruling (gameLogic.js) and the finale's line (nearestEnding.js) read it. */
+export function weighFinale(seasonResources, finale) {
+  const standing = weighUpkeep(seasonResources);
+  const key = FINALE_KEYS[finale];
+  if (!standing || !key || !isMarkTenOn()) return standing;
+  return { ...standing, [key]: Math.min(100, (Number(standing[key]) || 0) + getFinaleWeight()) };
+}
+/**
+ * G38 (RULES_MARK 11): the ending gates the means' 유지비 moved, as the ruling
+ * (gameLogic.js) reads them: `gates` before 11, with `moved` (index: gate) laid
+ * over them from 11. PROFITABLE SILENCE's 돈 97 -> 91 and COLD JUSTICE's 공정함
+ * 88 -> 85 (the old bars after the 유지비), story mode's cold gap 10 -> 9 (story
+ * COLD JUSTICE 2.2% -> 3.2% of 600). Read once, as the module loads.
+ */
+export function withUpkeepGates(gates, moved) {
+  return isMarkElevenOn() ? gates.map((gate, index) => moved[index] ?? gate) : gates;
+}
+/**
+ * G38 유지비 on the ending (RULES_MARK 11, the user's (1) of 2026-11-26): the
+ * season's mean 믿음·공정함·돈 count a third less of what stands over 80 (100
+ * reads as 93), as a case opens on them (nextTableRules.js `getUpkeep`). Before
+ * the finale's weight (G40) goes on.
+ */
+export function weighUpkeep(seasonResources) {
+  if (!seasonResources || !isMarkElevenOn()) return seasonResources;
+  const plain = readSoftMeans(seasonResources);
+  const cut = getUpkeep(plain);
+  return { ...plain, ...Object.fromEntries(Object.entries(cut).map(([key, value]) => [key, (Number(plain[key]) || 0) + value])) };
+}
+/**
+ * G44 (RULES_MARK 13, the user's (1) of 2026-11-27): the season's mean 돈·믿음·
+ * 공정함 read back through the softer gains' curve (nextTableRules.js
+ * `readSoft`), rounded, before the 유지비 and the finale's weight: the ending's
+ * gates moved by the same curve, so none of them had to be set again.
+ */
+export function readSoftMeans(seasonResources) {
+  if (!seasonResources || !isMarkThirteenOn()) return seasonResources;
+  return { ...seasonResources, ...Object.fromEntries(SOFT_KEYS.filter((key) => key in seasonResources).map((key) => [key, Math.round(readSoft(Number(seasonResources[key]) || 0))])) };
+}
+/**
+ * G44 (RULES_MARK 13): what an entry moved, as the ledger sums it -- 돈·믿음·
+ * 공정함's gains as they landed (resourcesAfter less resourcesBefore: softer
+ * near the top), every other key as the effect says. Before 13, the effect.
+ */
+export function readPaidEffect(entry) {
+  const effect = entry?.effect ?? {};
+  const { resourcesBefore: before, resourcesAfter: after } = entry ?? {};
+  if (!isMarkThirteenOn() || !before || !after) return effect;
+  return Object.fromEntries(Object.entries(effect).map(([key, value]) => (SOFT_KEYS.includes(key) && Number(value) > 0 && Number.isFinite(Number(after[key]) - Number(before[key])) ? [key, Number(after[key]) - Number(before[key])] : [key, value])));
+}
+/**
+ * G41 (RULES_MARK 10): a season that paid COVER_QUIET cases off or more and did
+ * not burn its records closes on QUIET COVER where it would have closed on
+ * PROFITABLE SILENCE: it kept the records and bought the quiet (게임성 5차 G41).
+ */
+export const coversBeforeSilence = (seasonCovers) => isMarkTenOn() && seasonCovers >= COVER_QUIET;
+/**
+ * G45 (RULES_MARK 13): a season that burned its records and paid the whole
+ * ladder of covers (BURN_COVER_QUIET, ten) closes on QUIET COVER where it would
+ * have closed on PROFITABLE SILENCE: it bought the quiet twice over (게임성 6차
+ * G45: spend-people 3 endings, collapse 60.0 / silence 21.3 / quiet cover 18.7).
+ */
+export const coversBurnedSilence = (seasonCovers) => isMarkThirteenOn() && seasonCovers >= BURN_COVER_QUIET;
 
 /**
  * The season's closed cases as `[caseId, summary]`, the case that is closing
@@ -37,7 +149,8 @@ export function readCollapseTally(summaries = []) {
   return {
     casesPlayed: summaries.length,
     seasonWindows: summaries.reduce((sum, summary) => sum + (Number(summary.pushRecord?.busts) || 0) + (Number(summary.pushRecord?.cashes) || 0), 0),
-    seasonHumanCost: summaries.reduce((sum, summary) => sum + (Number(summary.finalHumanCost) || 0), 0),
+    seasonHumanCost: summaries.reduce((sum, summary) => sum + caseHarm(summary), 0),
+    seasonCovers: summaries.filter((summary) => summary?.covered).length,
     seasonBusts: summaries.reduce((sum, summary) => sum + (Number(summary.pushRecord?.busts) || 0), 0),
   };
 }
@@ -132,7 +245,7 @@ export function getSeasonStanding({ caseResults = {}, pending = null, resources 
       level: overreachLevel,
     },
     harmCases: closed
-      .map(([caseId, summary]) => ({ caseId: caseId ?? null, harm: Number(summary.finalHumanCost) || 0 }))
+      .map(([caseId, summary]) => ({ caseId: caseId ?? null, harm: caseHarm(summary) }))
       .filter((entry) => entry.harm > 0)
       .sort((a, b) => b.harm - a.harm || seasonOrder(a.caseId) - seasonOrder(b.caseId))
       .slice(0, HARM_CASES_LISTED),
@@ -159,7 +272,9 @@ export const HELD_LINE_CAPITAL_SHARE = 0.8;
  */
 export function readHeldLine({ level, closing } = {}) {
   const capital = Number(closing?.capital);
-  return level === "clear" && Number.isFinite(capital) && capital < initialResources.capital * HELD_LINE_CAPITAL_SHARE ? { capital } : null;
+  // G44 (RULES_MARK 13): the mean is read back through the softer gains, as the ending reads it, against the same share.
+  const plain = isMarkThirteenOn() ? readSoft(capital) : capital;
+  return level === "clear" && Number.isFinite(capital) && plain < initialResources.capital * HELD_LINE_CAPITAL_SHARE ? { capital } : null;
 }
 
 /** The values a season-final row's `seasonStanding` takes (`readSeasonStandingMark`; payloadSchemas.js checks it). */

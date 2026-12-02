@@ -6,8 +6,9 @@
  * log written before then still holds the old name in the words it kept
  * (`speaker`, `title`, `choice`, `spokenChoice`, `sourceChoice`): savedState
  * reads every entry through `renameCast`, so the records show the new name and
- * a card matched by its Korean words (`sourceChoice`) still matches. The start
- * screen lists the same table for a month (`castNoticeAt`).
+ * a card matched by its Korean words (`sourceChoice`) still matches. The
+ * start screen no longer lists the renames (removed 2026-12-01: release notes,
+ * not a game screen).
  *
  * The old Korean names are written only here; check:canon (cast-old-names)
  * keeps them out of every other season file.
@@ -81,17 +82,3 @@ export function renameCast(text) {
   return out;
 }
 
-/** The start screen lists the renames from the change to the end of 12-13 KST. */
-export const CAST_NOTICE_FROM_MS = Date.parse("2026-11-13T00:00:00+09:00");
-export const CAST_NOTICE_UNTIL_MS = Date.parse("2026-12-14T00:00:00+09:00");
-
-/** Whether the start screen tells of the renames at `ms`. */
-export function castNoticeAt(ms) {
-  const at = Number(ms);
-  return Number.isFinite(at) && at >= CAST_NOTICE_FROM_MS && at < CAST_NOTICE_UNTIL_MS;
-}
-
-/** "old → new · old → new" in `lang` (ko when the language has no table). */
-export function castAliasLine(lang) {
-  return (CAST_ALIASES[lang] ?? CAST_ALIASES.ko).map(([from, to]) => `${from} → ${to}`).join(" · ");
-}

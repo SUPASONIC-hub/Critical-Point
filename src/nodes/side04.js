@@ -43,7 +43,7 @@
  */
 export const side04 = {
   id: "side04",
-  label: "번외 4",
+  label: "사건 16-1",
   title: "연말 정산",
   startNode: "s4_start",
   // A table from between 사건 16 and 17, not this device's season.
@@ -52,7 +52,7 @@ export const side04 = {
   },
   nodes: {
     s4_start: {
-      phase: "SIDE 04 BRIEFING",
+      phase: "CASE 16-1 BRIEFING",
       title: "312건",
       speaker: "한기호",
       place: "KD은행 고객센터 · 야간 상담석",
@@ -69,7 +69,7 @@ export const side04 = {
       ],
     },
     s4_script: {
-      phase: "SIDE 04 SCRIPT",
+      phase: "CASE 16-1 SCRIPT",
       title: "응원합니다",
       speaker: "오민정",
       place: "KD은행 고객센터 · 야간 상담석 7번",
@@ -85,7 +85,7 @@ export const side04 = {
       ],
     },
     s4_first: {
-      phase: "SIDE 04 CALLS",
+      phase: "CASE 16-1 CALLS",
       title: "첫 백 통",
       speaker: "오민정",
       place: "KD은행 고객센터 · 야간 상담석 7번",
@@ -101,7 +101,7 @@ export const side04 = {
       ],
     },
     s4_callback: {
-      phase: "SIDE 04 CALLBACK",
+      phase: "CASE 16-1 CALLBACK",
       title: "다시 건 사람",
       speaker: "문정택",
       place: "KD은행 고객센터 · 야간 상담석 7번",
@@ -117,7 +117,7 @@ export const side04 = {
       ],
     },
     s4_receipt: {
-      phase: "SIDE 04 RECEIPTS",
+      phase: "CASE 16-1 RECEIPTS",
       title: "카드 단말기",
       speaker: "문정택",
       place: "KD은행 고객센터 · 야간 상담석 7번",
@@ -133,7 +133,7 @@ export const side04 = {
       ],
     },
     s4_memo: {
-      phase: "SIDE 04 RULE",
+      phase: "CASE 16-1 RULE",
       title: "예외 없음",
       speaker: "한기호",
       place: "KD은행 고객센터 · 팀장석",
@@ -149,7 +149,7 @@ export const side04 = {
       ],
     },
     s4_queue: {
-      phase: "SIDE 04 QUEUE",
+      phase: "CASE 16-1 QUEUE",
       title: "대기 열일곱",
       speaker: "오민정",
       place: "KD은행 고객센터 · 야간 상담석 7번",
@@ -165,7 +165,7 @@ export const side04 = {
       ],
     },
     s4_bottom: {
-      phase: "SIDE 04 THE LAST NAME",
+      phase: "CASE 16-1 THE LAST NAME",
       title: "맨 아래 이름",
       speaker: "오민정",
       place: "KD은행 고객센터 · 야간 상담석 7번",
@@ -181,7 +181,7 @@ export const side04 = {
       ],
     },
     s4_morning: {
-      phase: "SIDE 04 REPORT",
+      phase: "CASE 16-1 REPORT",
       title: "08:40",
       speaker: "한기호",
       place: "KD은행 고객센터 · 팀장석",
@@ -197,7 +197,7 @@ export const side04 = {
       ],
     },
     s4_aftershock: {
-      phase: "SIDE 04 AFTERMATH",
+      phase: "CASE 16-1 AFTERMATH",
       title: "아침 9시",
       speaker: "오민정",
       place: "KD은행 고객센터 · 야간 상담석 7번",

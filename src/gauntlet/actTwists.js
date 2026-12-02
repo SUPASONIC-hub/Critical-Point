@@ -33,9 +33,17 @@ export const SCATTER_SPREAD = 4;
 export const SCATTER_CHIPS = 1;
 export const HEARING_CLOCK = 0.7;
 export const HEARING_CHIPS = 1.2;
+/**
+ * G20 (RULES_MARK 8): 합병 pulls only the top of the band, this far; its bottom
+ * stays. The band's middle moves as MERGER_SHIFT did, and the hand that pushes
+ * blind to 50, who met the band's bottom end, is no longer the first one hit.
+ */
+export const MERGER_TOP_SHIFT = 6;
+/** The way RULES_MARK 8 lays 합병 over a board (gauntletEngine.js `getTableSchema`). */
+export const MERGER_EIGHT = Object.freeze({ wallTopShift: -MERGER_TOP_SHIFT, chipsFactor: MERGER_CHIPS });
 
 /** The twist's numbers, in the catalogue's schema terms (weeklyRules.js `weekRuleOverlay`). */
-export const ACT_TWIST_RULES = Object.freeze({
+const ACT_TWIST_RULES = Object.freeze({
   merger: Object.freeze({ label: "MERGER", act: 3, schema: Object.freeze({ wallShift: -MERGER_SHIFT, chipsFactor: MERGER_CHIPS }) }),
   scattered: Object.freeze({ label: "SCATTERED", act: 5, schema: Object.freeze({ wallSpread: SCATTER_SPREAD, chipsFactor: SCATTER_CHIPS }) }),
   hearing: Object.freeze({ label: "HEARING", act: 7, schema: Object.freeze({ secondsFactor: HEARING_CLOCK, chipsFactor: HEARING_CHIPS }) }),
@@ -89,6 +97,16 @@ export const SIGN_NAME_CHIPS = 1.25;
 export const SIGN_NAME_WALL = 2;
 export const SIGN_TERMS_WALL = 3;
 export const SIGN_TERMS_CHIPS = 0.9;
+/**
+ * G16 (RULES_MARK 7, 2026-11-25): 「이름만」's wall is drawn for each case,
+ * SIGN_NAME_WALL_LOW to SIGN_NAME_WALL_HIGH closer, and shown before the
+ * choice; the season's last signature (`SIGN_LAST_CASE`) is always the
+ * highest. One hand gave every one of the four cases the same answer (게임성
+ * 개선점 G16), so the choice made once was the choice for the act.
+ */
+export const SIGN_NAME_WALL_LOW = 1;
+export const SIGN_NAME_WALL_HIGH = 3;
+export const SIGN_LAST_CASE = "case49";
 
 /** 8막 실명 서명: the two ways to sign, as the board's numbers move (weeklyRules.js `weekRuleOverlay`). Not choosing is `terms`. */
 export const SIGN_WAYS = Object.freeze({
@@ -131,12 +149,70 @@ export const ACT_DEVICE_TWISTS_DEALT = Object.freeze(["passedDown", "lateBill", 
 /** Every twist, 3, 5 and 7 and the device ones, by id. */
 export const ALL_ACT_TWIST_RULES = Object.freeze({ ...ACT_TWIST_RULES, ...ACT_DEVICE_TWIST_RULES });
 
-/** The act's twist a case is dealt under the next rules, or null. */
-export function actTwistFor(caseId, dealt = ACT_DEVICE_TWISTS_DEALT) {
+/* ------------------------------------------- G36 NEW GAME+ 비틀기 자리 */
+
+/**
+ * G36 (RULES_MARK 9, the user's 「전부 1」 of 2026-11-25): a season begun with
+ * NEW GAME+ deals the act twists in other places, drawn from the season's seed
+ * (the run's `twistSeed`, its run id), so the second season's table is not
+ * the first one learned by heart. A twist only moves inside its group, the
+ * pairs the story holds together: acts 3, 5 and 7 (the board's numbers: a
+ * merger, scattered seats, a hearing), acts 1 and 2 (a cost passed on: the
+ * loss handed down, the bill that comes late) and acts 4 and 6 (what the table
+ * keeps of you: the wall that learned, the statement on record). 8막's
+ * signature stays where the season ends. A slot keeps its cases: the twist
+ * that moves to act 2 is dealt in 사건 10 only, the one that moves to act 1
+ * in 사건 04-06. At least one group always moves.
+ */
+export const TWIST_SHUFFLE_GROUPS = Object.freeze([
+  Object.freeze(["merger", "scattered", "hearing"]),
+  Object.freeze(["passedDown", "lateBill"]),
+  Object.freeze(["trainedWall", "onRecord"]),
+]);
+
+const permutations = (items) => (items.length <= 1 ? [items] : items.flatMap((item, at) => permutations([...items.slice(0, at), ...items.slice(at + 1)]).map((rest) => [item, ...rest])));
+const GROUP_ORDERS = TWIST_SHUFFLE_GROUPS.map(permutations);
+/** A unit draw off a string; written out, as this module imports nothing. */
+function unitOf(seed) {
+  let hash = 2166136261;
+  for (const character of String(seed)) {
+    hash ^= character.charCodeAt(0);
+    hash = Math.imul(hash, 16777619);
+  }
+  hash ^= hash >>> 13;
+  hash = Math.imul(hash, 2246822519) >>> 0;
+  hash ^= hash >>> 16;
+  return (hash >>> 0) / 4294967296;
+}
+
+const shuffles = new Map();
+/** The twist each slot deals in a season of seed `seed`: { slot: twist }, only the slots that moved. */
+export function getTwistShuffle(seed) {
+  const key = String(seed);
+  if (!shuffles.has(key)) {
+    let moved = {};
+    for (let attempt = 0; attempt < 16 && !Object.keys(moved).length; attempt += 1) {
+      moved = {};
+      GROUP_ORDERS.forEach((orders, group) => {
+        const order = orders[Math.floor(unitOf(`${key}:${group}:${attempt}`) * orders.length)];
+        TWIST_SHUFFLE_GROUPS[group].forEach((slot, at) => {
+          if (order[at] !== slot) moved[slot] = order[at];
+        });
+      });
+    }
+    if (shuffles.size > 64) shuffles.clear();
+    shuffles.set(key, Object.freeze(moved));
+  }
+  return shuffles.get(key);
+}
+
+/** The act's twist a case is dealt under the next rules, or null; `shuffle` (G36) moves it to another slot's. */
+export function actTwistFor(caseId, dealt = ACT_DEVICE_TWISTS_DEALT, shuffle = null) {
   if (typeof caseId !== "string") return null;
-  if (Object.hasOwn(ACT_TWIST_CASES, caseId)) return ACT_TWIST_CASES[caseId];
-  const id = Object.hasOwn(ACT_DEVICE_CASES, caseId) ? ACT_DEVICE_CASES[caseId] : null;
-  return id && dealt.includes(id) ? id : null;
+  const slot = Object.hasOwn(ACT_TWIST_CASES, caseId) ? ACT_TWIST_CASES[caseId] : Object.hasOwn(ACT_DEVICE_CASES, caseId) ? ACT_DEVICE_CASES[caseId] : null;
+  const id = slot && shuffle && Object.hasOwn(shuffle, slot) ? shuffle[slot] : slot;
+  if (!id) return null;
+  return Object.hasOwn(ACT_TWIST_RULES, id) || dealt.includes(id) ? id : null;
 }
 
 /** Whether the twist `id` switches on `device`, which has to be one `ACT_DEVICES` allows. */

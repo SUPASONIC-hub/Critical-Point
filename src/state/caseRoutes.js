@@ -14,6 +14,7 @@ import {
 } from "../gameData.js";
 import { applyEffect, getCaseOutcome, getContinuityChallenge, getOutcomeCarryover, getSeasonWear, getUnattendedNext } from "../gameLogic.js";
 import { runsInto } from "../seasonRules.js";
+import { capOpeningCapital, getUpkeep, isMarkElevenOn, isMarkThirteenOn } from "../gauntlet/nextTableRules.js";
 import { createOpeningResources } from "./openingState.js";
 
 /**
@@ -34,8 +35,18 @@ import { createOpeningResources } from "./openingState.js";
  * `route` is what the opening was picked by, for the case-open snapshot (F1
  * step 2, gauntletEngine `normalizeOpeningRoute`): the case before's outcome
  * and rank, and the scene they led to.
+ *
+ * G38 유지비 (RULES_MARK 11; `upkeep`, the page's rules unless the caller
+ * says, as the recheck does for a row's mark): a case after the first opens
+ * with a third of 믿음·공정함·돈 over 80 taken off (nextTableRules.js
+ * `getUpkeep`), and its legacy says what was taken (`openingLegacy.upkeep`:
+ * [key, from, to] rows) for the case file's line.
+ *
+ * G44 운영비 (RULES_MARK 13; `capOn`, likewise): every case, the season's first
+ * too, opens with 돈 at OPEN_CAPITAL_MOST or less (`capOpeningCapital`), after
+ * the 유지비; the legacy's `operating` row ([key, from, to]) says what it took.
  */
-export function describeCaseOpening(caseId, { caseResults, operatorOrigin }) {
+export function describeCaseOpening(caseId, { caseResults, operatorOrigin }, upkeepOn = isMarkElevenOn(), capOn = isMarkThirteenOn()) {
   const baseStartNode = CASE_START_NODES[caseId];
   const introEcho = caseIntroEchoes[caseId] ?? caseIntroEchoes[SEASON_ENTRY_CASE];
   const previousCaseId = CASE_SEQUENCE[CASE_SEQUENCE.indexOf(caseId) - 1];
@@ -60,8 +71,12 @@ export function describeCaseOpening(caseId, { caseResults, operatorOrigin }) {
   [carryoverEffect, getSeasonWear(caseId)].forEach((effect) => Object.entries(effect).forEach(([key, value]) => {
     openingEffect[key] = (openingEffect[key] ?? 0) + value;
   }));
+  const held = previousResult ? applyEffect(initialResources, openingEffect) : null;
+  const upkeep = held && upkeepOn ? getUpkeep(held) : {};
+  const upkeepRows = Object.entries(upkeep).map(([key, cut]) => [key, held[key], held[key] + cut]);
   const openingLegacy = previousResult
     ? {
+        ...(upkeepRows.length ? { upkeep: upkeepRows } : {}),
         ...baseLegacy,
         effect: openingEffect,
         continuity: previousOutcome,
@@ -79,11 +94,14 @@ export function describeCaseOpening(caseId, { caseResults, operatorOrigin }) {
   // The origin bonus is the run's opening hand, so it belongs to the season's
   // first case -- which is the 프롤로그 now, not 사건 01.
   const seasonOpening = caseId === SEASON_ENTRY_CASE && !previousResult;
-  const resources = seasonOpening
+  const kept = seasonOpening
     ? createOpeningResources(operatorOrigin)
-    : previousResult ? applyEffect(initialResources, openingEffect) : initialResources;
+    : held ? { ...held, ...Object.fromEntries(upkeepRows.map(([key, , to]) => [key, to])) } : initialResources;
+  const resources = capOn ? { ...kept, capital: capOpeningCapital(kept.capital) } : kept;
+  const operating = resources.capital < kept.capital ? ["capital", kept.capital, resources.capital] : null;
+  const legacy = openingLegacy && operating ? { operating, ...openingLegacy } : openingLegacy;
   const route = { after: previousResult?.outcomeChoiceId ?? null, rank: previousResult?.rank ?? null, nodeId };
-  return { nodeId, resources, openingLegacy, echo, note: previousResult?.outcomeChoiceId ?? "season-start", route };
+  return { nodeId, resources, openingLegacy: legacy, ...(operating ? { operating } : {}), echo, note: previousResult?.outcomeChoiceId ?? "season-start", route };
 }
 
 /**
@@ -101,6 +119,20 @@ export function getReframeTarget(caseId, fromNodeId) {
 }
 
 /**
+ * The cases where a bust costs the stake and not the scene (N21, the owner's
+ * answer of 2026-11-16, (1), for the reset of 11-25): 프롤로그 01 and 02,
+ * the first ten minutes, where a player who has just begun the story lost
+ * the next scene to their first bust. The caller asks before
+ * `getBlackoutSkip`, as it asks whether the run is a story run.
+ */
+export const SCENE_KEPT_CASES = Object.freeze(["prologue01", "prologue02"]);
+
+/** Whether a bust in `caseId` plays the next scene with the analyst in it (`SCENE_KEPT_CASES`). */
+export function keepsSceneOnBust(caseId) {
+  return SCENE_KEPT_CASES.includes(caseId);
+}
+
+/**
  * What a bust costs the story, not just the score. The room does not wait for
  * an analyst who blew up: the scene the card led to plays out without them,
  * and the table deals the one after it. Never onto a result -- a bust does not
@@ -111,7 +143,8 @@ export function getReframeTarget(caseId, fromNodeId) {
  * It used to follow the first card dealt, which the shuffled deal made a
  * different route on forty fork scenes, and it walked into gated detours.
  *
- * A story run is not skipped past anything (the caller does not ask): the
+ * A story run is not skipped past anything (the caller does not ask), nor is
+ * a run in 프롤로그 01 or 02 (`keepsSceneOnBust`, N21): the
  * mode is there so the story can be read, and a scene played without the
  * player is a scene they did not read. The bust still costs what a bust costs.
  *

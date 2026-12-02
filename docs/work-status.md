@@ -1,6 +1,6 @@
 # Critical Point Work Status
 
-Last updated: 2026-11-23 (the state of `main` at `7b45eff7`, after #635 G5's other acts, G8~G17 and RULES_MARK 6, with #637 the outside guide; before that 2026-11-20 at `78be3bd4`, after #641 background boxes on the 55 Korean case pages, #645 the 11-20 cleanup, #643 six notes and the November log draft, #644 the gauge-row hotfix, #639 the world-news paper; before that 2026-11-20 at `0d83f9fb`, after #628 bundle 11-20 (G1~G7, N26, RULES_MARK 5), #633, #634, #636 the rule-chip hotfix, #632 the home reading list and notes, #638 fifteen notes; before that 2026-11-17 at `705a809f`, after #553 dev tooling and #580 bundle 11-16b (#572 #571 #563 #559 #560 #564 #568 #567 #570 #569 #565 #574 #573 #575 #576 #578): decision T sheet, ops-mode calendar, the weekly rules page, calendar 2027-W17~W26, stake clock read aloud, share links in the player's language, page heroes, side case 8, board report queue, README showcase, UI quick wins, finish count, link preview pictures per language, the GAUGE logo; before that 2026-11-16 at `60dc8551`, after #566 (#557 #558 #562 #561) board admin tool, market shock result line, case-writing chapter 18, event-week doc test; #551 crisis edge alert, #555 (#550 #552) two weekly rules in the catalogue only, #556 the hall of fame threshold line; before that 2026-11-13 at `bd2bd589`, after #535 #537 #547 (#534 #538 #540 #541 #542 #543 #544 #545 #546) #539 #548 #549; before that 2026-11-11 at `5202715`, after #503 #426 #504 (#350 #301 #501) #477 #314 #317 #321 #333 #509 (#505 #506 #507 #508) #512 (#510 #511); before that 2026-11-10, after #492 #493 #495 #491 #496 #497 #498 #499 #500 #484; before that 2026-11-09, after #476 360px five card hand, #481 studio names and the makers as we, #478 content pages (177 plain pages), #485 about page accuracy, #488 bundle 1109b (#482 #483 #487), #489 page accessibility and #490 judgment tool bot line).
+Last updated: 2026-12-01 (after #728 the case 08 and 12 date lines at `e4077465`, #725 the returning-player flow at `3f5c9a2f`, #724 the next-threshold flag (9-f) at `327472b2`; #726 오늘의 1면 in en/ja at `446a5f95` (with #734), #718 the away messages at `93a047da`, #727 the phone front-page margin at `c42f9c9a`, bundle #738 at `2eb5a572` (#709 docs, #707 note, #711 #712 dependencies), #731 the act tally collapse and next-act lines (9-c, 9-d) at `42b38010`, #733 the phone fixes from the 12-01 test at `724e83a4`, #744 the installed-app manifest pin at `ec07e4ec`, #729 the eleven side cases in the main story at `5df38e18`; moved to 12-02: #736, bundle #743 (#741 #742 #739), #722 marks 17~19, #737; before that 2026-11-30, after #719 PC layout fixes from the weekend PC test, #721 오늘의 1면 block with message bubbles and 받은 메시지; before that 2026-11-27 at `9895395c`, after #706 the first-hour question on top, #705, E1h at 55 of 55 cases, #704 RULES_MARK 15 (G48 G49) at `38a729f0`, bundle #703 at `130acf1e` (#700 first-hour in-game record with migration `first_hour_runs`, #702, #701 RULES_MARK 14 (G50 G51)), #699 the Galaxy A32 hold fix, the E1h layout sweep, #697; before that #696 RULES_MARK 13 (G44 G47 G45) with marks 12~13 docs and the note `late-choices-count`, #695 RULES_MARK 12 (G46), #694, #693 docs for marks 8~11, #683 RULES_MARK 11 (G38 G39), #691, #690 CI budgets, #689; before that 2026-11-26 at `7449dcaa`, after #688 (#687 #686 G43 #684 RULES_MARK 10), #685 makers' notice, #682, #681, #680, #679, #678, #673 gameplay round 4 B (G31 G33 G34, migration); before that 2026-11-25 at `aa53c792`, after #671 no ops mode, #670 and #667 every written note out now, #669 side cases 10 and 11 open now, #668 bundle R (#582 #590 #586 #640 #646 #655 #648) with the ranking wipe and RULES_MARK 7, #674 the wipe time, #662 RULES_MARK 8, #672 G37 story-mode ending gates and #660 unused exports; before that 2026-11-24 at `d418828d`, after #664 the quarter-Monday calendar window and #665 the BUST display hotfix; before that 2026-11-23, the state of `main` at `981a2404`, after #635 G5's other acts, G8~G17 and RULES_MARK 6, with #637 the outside guide; #650 (#647 #649 #653) page dates, notes 18 and 20 and text contrast; #642 (#654) the first Season's two side cases, locked until 2026-12-14; #656 (#651 #652) dependencies; #657 day-varying bundle budgets; #659 (#661) dates and bylines on every content page and the note retry; before that 2026-11-20 at `78be3bd4`, after #641 background boxes on the 55 Korean case pages, #645 the 11-20 cleanup, #643 six notes and the November log draft, #644 the gauge-row hotfix, #639 the world-news paper; before that 2026-11-20 at `0d83f9fb`, after #628 bundle 11-20 (G1~G7, N26, RULES_MARK 5), #633, #634, #636 the rule-chip hotfix, #632 the home reading list and notes, #638 fifteen notes; before that 2026-11-17 at `705a809f`, after #553 dev tooling and #580 bundle 11-16b (#572 #571 #563 #559 #560 #564 #568 #567 #570 #569 #565 #574 #573 #575 #576 #578): decision T sheet, ops-mode calendar, the weekly rules page, calendar 2027-W17~W26, stake clock read aloud, share links in the player's language, page heroes, side case 8, board report queue, README showcase, UI quick wins, finish count, link preview pictures per language, the GAUGE logo; before that 2026-11-16 at `60dc8551`, after #566 (#557 #558 #562 #561) board admin tool, market shock result line, case-writing chapter 18, event-week doc test; #551 crisis edge alert, #555 (#550 #552) two weekly rules in the catalogue only, #556 the hall of fame threshold line; before that 2026-11-13 at `bd2bd589`, after #535 #537 #547 (#534 #538 #540 #541 #542 #543 #544 #545 #546) #539 #548 #549; before that 2026-11-11 at `5202715`, after #503 #426 #504 (#350 #301 #501) #477 #314 #317 #321 #333 #509 (#505 #506 #507 #508) #512 (#510 #511); before that 2026-11-10, after #492 #493 #495 #491 #496 #497 #498 #499 #500 #484; before that 2026-11-09, after #476 360px five card hand, #481 studio names and the makers as we, #478 content pages (177 plain pages), #485 about page accuracy, #488 bundle 1109b (#482 #483 #487), #489 page accessibility and #490 judgment tool bot line).
 
 This file holds what is true now: the shape of the project, the rules a change
 has to keep, and the commands that prove it. What changed and why is in `git
@@ -193,11 +193,11 @@ Still open, on purpose:
   (`hall_of_fame_boards`, `hall_of_fame`, the service-role-only
   `hall_of_fame_settle` and the anon view `public_hall_of_fame`),
   `src/hallOfFame.js` (which checked seasons stand, boards, the threshold of
-  ten, tags, the page), `src/hallOfFameBadges.js` (the ranking row's badge),
+  five since bundle R (#648; ten before), tags, the page), `src/hallOfFameBadges.js` (the ranking row's badge),
   and two steps in `verify-ranking.yml`: the settle call right after the
   marks, from the same check, and a job of its own with `contents: write`
   that force-pushes one commit to the orphan branch `hall-of-fame`. Each
-  board is read on its own: the threshold of ten counts the board's complete
+  board is read on its own: the threshold (five since bundle R, ten before) counts the board's complete
   seasons with no mark over the whole board (`hall_of_fame_counts`, counted
   again inside the settle call), and the replay reads each open board's first
   ten candidates beside the top `limit`. A week's
@@ -207,10 +207,11 @@ Still open, on purpose:
   at the earliest).
 - Since #556 (2026-11-16) the nightly Verify Ranking summary's "Hall of fame
   (D2)" section carries one line, `formatHallOfFameThreshold` in
-  `scripts/verify-ranking-rows.mjs`: how many boards hold ten and five or more
-  complete seasons with no mark, and the fullest board. Read only; the
-  threshold `HALL_OF_FAME_MIN_SEASONS = 10` and the server stay, for decision
-  T's T12 (11-23).
+  `scripts/verify-ranking-rows.mjs`: how many boards hold five (the threshold)
+  and ten (the one before) or more complete seasons with no mark, and the
+  fullest board. Since bundle R (#648, merged with the 11-25 wipe) the
+  threshold is five: `HALL_OF_FAME_MIN_SEASONS = 5` and the server's
+  `hall_of_fame_settle` (20261130000200_hall_of_fame_threshold_five.sql).
 - Bundle 11-16a (#566, 2026-11-16, `60dc8551`): the board has an admin tool
   for the two makers only (#561): `?admin` or `#admin` opens it, Google sign-in
   through Supabase Auth's REST (no supabase-js), and `is_board_admin()` asks
@@ -919,30 +920,276 @@ Still open, on purpose:
   daily (the user's choice); and points the sitemap test at the rendered
   date. Decision T: every threshold is still short (finished seasons 0/30,
   case records 88/150, BUST hands 55/100, W47 records 0/80), so the numbers
-  stay and the held items come back on 12-01. The day's first deploy is `7b45eff7`.
-  Waiting: the 11-30 bundle R (#582 with #586 #590) with RULES_MARK 7 (local
-  branch `gameplay-mark7`: G11c, G13, G16, G18), whose ranking wipe clears
+  stay and the held items come back on 12-01. Later that day: #650 (page
+  dates kept out of the sitemap hash, notes 18 and 20, text contrast on rare
+  states), #642 with #654 (two side cases locked by the device clock until
+  2026-12-14 00:00 KST, notice from 12-07, review on 12-04; the midnight test
+  boundary and the local build cache's day), #656 (dependencies) and #657
+  (chunks whose size moves with the day's notes budgeted at their largest
+  day). #659 with #661 dates and bylines the content, about, FAQ and contact
+  pages, and Notes Publish retries a past-due note that production still
+  answers 404 for, once a Seoul day. The E1f phone sweep on `af5d5ef1` read
+  11,532 rows with no overflow. The day's last code deploy is `981a2404`.
+  Waiting: the 11-30 bundle R (#582 with #586 #590 #648) with RULES_MARK 7
+  (#640 #646 #655: G11c, G13, G16, G18), whose ranking wipe clears
   rows below mark 7 (`>= 7` kept). GA4 still counts no
   `cp_scene` event: the custom dimensions (`case_no`, `scene_no`, `value`)
   are registered; no consenting device has played the first hour since.
+- 2026-11-24: #665 (`hotfix-bust-keeps`, merged 12:30 KST,
+  `d418828d`): the first BUST of cases 04~06
+  keeps a third of the pot, but the table and the BUST line showed $0. Saved
+  values and settlement were right, so only the display changed; rule
+  numbers, scores and the save format stay. #664 (`ops-calendar-quarter`,
+  merged 11:33 KST, `614dc3bd`): `ops-calendar --merge` allowed only Tuesday and Friday,
+  against the rule that rule numbers change on a quarter's first Monday; it
+  now also allows that Monday (January, April, July, October, KST), which
+  still does not count as a deploy day. The 11-30 bundle R passed a local
+  combined check, still unmerged: 2480 unit tests, grants, pressure, endings
+  and bundle checks; the one failing BUST
+  test moved to case 07, where no pot is kept, and the four changed specs then ran 117 passed, 1 skipped.
+- 2026-11-25 (the user): ops mode is dropped before it starts. Every day
+  deploys as now (a green PR merges by 18:50 that day); no Tuesday/Friday
+  deploy days and no quarter-first-Monday window for ranking wipes and rule
+  numbers, nor its 14-day notice: a change merges when it is ready (bundle
+  R and its wipe merged the same day, 14:04). The same day: no Season notice (a ready side
+  story opens at once), no note release dates (a written note goes out at
+  once), and operational data verdicts (decision T and the like) wait
+  until the user sets a date. `scripts/ops-calendar.mjs` keeps only the
+  weekly rule calendar's weeks left for the Funnel summary; `--merge`, the
+  deploy days and the quarter days are gone (`docs/ops-mode.md`).
+- 2026-11-25 merges (KST): #671 (`d1559cdd`, 11:40) the ops mode above;
+  #670 (`169a06b6`, 12:08) moves 21 notes dated 11-27 to 2027-01-20 to
+  11-25 (on one day the later entry in `NOTES` is the newer note) and #667
+  (`88cf8085`, 12:38) adds note 19 with no operational numbers; #669
+  (`c967db59`, 13:14) opens 번외 10 and 11 (release rule below), and release
+  v2026.11.25 went out from it. Bundle R (#668, `b2fa5c01`, 14:04, with
+  #582 #590 #586 #640 #646 #655 #648) moved up from 11-30: the ranking wipe
+  (`season-final` rows only, mark 7 and up kept), RULES_MARK 7, N18, N21,
+  the hall of fame threshold 10 → 5 and the last three notes out on 11-25;
+  its three migrations keep their `20261130…` names, so a later migration
+  must sort after `20261130000200`. #674 (`e990ec93`, 14:35) sets
+  `LAST_RANKING_RESET` to 14:05, one minute after the real merge. #662
+  (`49d84be5`, 15:17) RULES_MARK 8: G20, G21, G22, G23 and G26 on, G19 and
+  G24 off, G25 and G27 only behind the local `?rules=next`; rows marked 5~7
+  are rechecked by the older rules, the hall of fame starts `table-8`, no
+  server change. #672 (`5b2b3e92`, 16:04) G37 moves two ending gates in
+  story-mode seasons only (RULES_MARK unchanged; every ending at 2% or more
+  in check:endings' story line). #660 (`364da91e`, 16:17) drops the unused
+  `EXPOSE_SHIELD` and 12 exports with no chunk size change. #675
+  (`90db9f3d`, 17:55) gameplay round 4 A, RULES_MARK 9: G29 money-side
+  chips (cash and time gains weigh ×2.75, other gains ×2), G30 a cash 3 or
+  less under the real wall pays its pot ×1.25 on top of the tools, G32
+  CASCADE moves only the band's far end, −10, G35 the audit reads a ledger
+  too smooth (5 pushed cashes within ±1 heat in a case), G36 a NEW GAME+
+  season shuffles the act twists' places (act 8 fixed); rows marked 8 or
+  less are rechecked by the older rules. G35 was decided at ±2/4 and set to
+  ±1/5 after a bot remeasure that also counts charged EXPOSE cashes (80
+  seasons: 7.63 catches a season at ±2/4, 0.61 at ±1/5). It was the day's
+  ninth production deploy; production runs `90db9f3d`.
+- 2026-11-26 merges (KST): #673 (`d5d79552`, 13:10) gameplay round 4 B, still
+  RULES_MARK 9: G31 a case opened with Fatigue, Time left or Fairness in
+  its top or bottom third tilts that case's table (heartbeat error 16/20,
+  table clock ±2s, audit limit ±1; one line on the briefing of the scene
+  that opens the case; story mode unchanged); G33 the draft's first slot
+  comes from the set of the side the last case closed on (`side` in the
+  draft record, rechecked by `recheckRelicDraft`); G34 settlement pay on a
+  case's result screen wipes that case's human cost from the account
+  (9,000, ×1.5 each time, ten a season, Fairness −1 per covered record).
+  Migration `20261202000000_settlement_pay_g34.sql` applied on merge: the
+  server checks `open.paid` against the pay ladder. The two first-briefing
+  baselines were re-recorded for the G31 line and the 45 → 47s clock.
+  No ranked rows existed under the earlier MARK 9 (0 rows after the 11-25
+  wipe), so the shared mark rechecks nothing differently.
+  #679 (`f75dd8e9`, 14:08) README and the outside guide: cash/time chip
+  weight ×2.75 (was written ×2.5) and the round 4 B rules. #680
+  (`baf336a7`, 14:32) the note `story-tilts-the-table`. #681 (`9f0537f5`,
+  14:55) e2e for the settlement pay line; it found that a replayed
+  (practice) case's result page offered the pay, which could break the next
+  case's `open.paid` chain check — `CaseCover` now reads the closing
+  record's `threshold.firstRecord`; the button is 44px and the paid line
+  is announced once through `role="status"`.
+  #682 (`e4a5df69`) focus goes to the next-case button after paying. #685
+  (`045c9ad3`) the board's makers' notice, migration
+  `20261202010000_board_notice.sql` (one row, ko required, en/ja optional,
+  written only through admin RPCs; players read text and times). Bundle
+  #688 (`7449dcaa`, 18:24) with #687 (the action row refuses text selection
+  and the long-press callout: a Galaxy A32 hold opened the copy menu and the
+  assistant and was cancelled), #686 G43 (story mode plays the sign-off
+  hand and the held last decisions by hand, the rest auto-cash at Heat 70;
+  story-only gates cold gap 9, storyOpenTrust 87) and #684 RULES_MARK 10
+  (G40 final answer +5 Trust/Fairness in the season averages, G41
+  `quiet-cover` at 6+ covers, G42 OVERCLOCK needs two ×32+ cashes in a row;
+  check:pressure re-baselined to mark 10). Some bundle budgets in #688 are
+  Windows +4 (gzip +8), to be lowered to the CI measure. #683 (RULES_MARK
+  11, G38 G39) stays a draft.
+- 2026-11-27 (KST): #689 (`89ff89d1`, 10:00) records 11-26 here and in
+  history. #690 (`e9efafbf`, 10:17) lowers #688's temporary bundle budgets
+  to the main CI measure +4. #691 drops `export` from 20 names no other
+  file uses (14 files, no behaviour change; the 9 in files #683 edits stay).
+  #683 gameplay round 5 B, RULES_MARK 11: G38 upkeep (from the second case,
+  a third of Trust, Fairness and Cash over 80 is taken at the case's open,
+  100 → 93, one line in the case file; the season averages the ending reads
+  take the same upkeep, G40's +5 after it), G39 a scene's record (clue)
+  opens only on a ×32+ cash, `human-record` clue bar 1.0 → 0.85; mark 11
+  only: PROFITABLE SILENCE cash 97 → 91, COLD JUSTICE fairness 88 → 85,
+  QUIET COVER record door 0.5 → 0.2 (story cold gap 10 → 9 came with #686).
+  Rows marked 10 or less recheck as `before11`; no migration. G38 misses its
+  12% target (unmoved choices 27.9 → 22.6%); story mode, mark 11 only:
+  cold gap 9 → 6, open-question trust 87 → 85 (the old gates after
+  upkeep). #693 (`674360fb`) and #694 (`dbace016`) bring README,
+  terminology and event-week up to marks 8~11. #695 (`5a9207c8`)
+  RULES_MARK 12, G46: OVERCLOCK's chain counts cashes at heartbeat 110+
+  (`before12` keeps ×32); check:pressure re-baselined at mark 12 only (one
+  tool ≤1.40, stance spread ≤16%, breather ≤4%, two of three stances best
+  somewhere). #696 (`e052534f`, with #698 keeping the mark-13 switch out of the
+  first paint) RULES_MARK 13: G44 money opens at 70 or less (running
+  costs, replacing mark 11's upkeep), gains above 70 halved and above 85 a
+  third, the ending reads the inverse curve (unmoved choices 5.8%); G47 a
+  ×32+ cash halves the scene's human cost, collapse gate 20 → 13 (collapse
+  20.0%, final answer 76.0%); G45 ten compensation payments close a burn
+  season as QUIET COVER (three endings on the spend-people path);
+  `before13`. Risk noted: money-style collapse 78.7%. #697 (`4ff896f3`,
+  14:30) adds marks 12~13 to README and terminology and the note
+  `late-choices-count`. The E1h layout sweep on `e052534f` read 25,097 rows
+  over 54 of 55 cases with no hand overflow and no horizontal overflow; 13
+  of its 16 jobs hit the 120-minute limit before measuring every scene.
+  #699 (`cf7cbf6c`, 15:23) hotfix: on a Galaxy A32 (Android Chrome) the
+  held 꾹 눌러 확정 still broke mid-hold or needed a second press after
+  #687 — `touch-action: manipulation` let a few pixels of finger drift read
+  as a pan and Chrome sent `pointercancel`; the held cash
+  (`.gx-cash[data-hold]`) alone is now `touch-action: none`, other buttons
+  still scroll. Bundle #703 (`130acf1e`, 17:25) with #700, #702 and
+  #701: #700 replaces the three-person first-hour watch with an in-game
+  record — first-visit devices only (no game data stored when the page
+  first loaded), the first 30 minutes, sent only with data sharing on, no
+  IP, UA, name or session number, no free text; two skippable tap
+  questions, 「무엇을 잃었나요?」 (stake / next scene / not sure) on the
+  first BUST's verdict sheet and 「다음에 또 켤 것 같나요?」 (0~10) on
+  프롤로그 01's report; migration `20261202020000_first_hour_runs.sql`
+  (table `first_hour_runs`, RPC `first_hour_record`, 25 fixed keys,
+  purged after 180 days) applies on merge; the Funnel job summary gains a
+  grouped table (`scripts/report-first-hour.mjs`), and reading it waits
+  for a date. #702 makes e2e expect #699's `touch-action: none` (main
+  Verify on `cf7cbf6c` was red). #701 gameplay round 7 A, RULES_MARK 14:
+  G50 the final answer weighs 6 (was 5 since mark 10; it moves the ending
+  in 79.2% of standing seasons, was 76.0%), G51 FRONT PAGE ×1.2 → ×1.12
+  (refined ×1.3 → ×1.18, the guide's +20% → +12%, tool spread ×1.290);
+  check:pressure's one-tool bound is ×1.35 again on the listening hand's
+  one-tool line (the streak hand's ENCORE and METRONOME lines keep ×1.40);
+  the judge-skill collapse assertion is a paired measure (the same season
+  played blind and listening) at 18%p for mark 14 (money pair 37.5%p; 40%p
+  comes with G48 at mark 15). Rows marked 13 or less recheck as
+  `before14`. #705 (`93dfbed8`, 18:05) adds mark 14 to README and records
+  the afternoon. #706 (`9895395c`, 18:41) moves the first-hour question
+  「다음에 또 켤 것 같나요?」 to the top of 프롤로그 01's result screen, just
+  under the button row, where the user first asked for it (#700 had it
+  under the act progress line for the result screen's line budget). The
+  E1h sweep's missing case 22, measured on its own, shows no overflow, so
+  E1h now reads no hand overflow and no horizontal overflow in all 55
+  cases.
+- 2026-11-28~29 (KST), the weekend PC test: the user played from the
+  prologue in a desktop browser and found six things the phone-width
+  sweeps did not: the intro's side-case buttons ran off the screen, 오늘의
+  1면 was easy to miss, the gap above 「다음 판」 changed from screen to
+  screen, a messenger line did not say clearly who sent it and could not be
+  read again once gone, the KD은행 account box moved between screens, and
+  the case-end screen's boxes had uneven widths on a PC. The note
+  「넘침 0의 뜻」 (#707) records the lesson: a zero-overflow sweep speaks
+  only for what it measured.
+- 2026-11-30 (KST): #719 (`d1d8a832`, 15:42) PC layout fixes from
+  the weekend test: the intro's side-case buttons wrap inside the screen
+  with no scroll; the gap above 「다음 판」 is the same on every screen; the
+  KD은행 account box sits in the same grid cell; the case-end screen lays
+  its sections out as a grid on a PC, while a phone still swipes between
+  them. #721 (`a86d5bae`, 18:27) 오늘의 1면 moves near the
+  top of the intro as a newspaper-style block; messenger and mail lines
+  during a hand become speech-bubble toasts with the sender's portrait (an
+  institution icon for mail), and an icon at the top opens 받은 메시지, the
+  list of who sent what, with an unread badge, stored on the device. #725
+  (`3f5c9a2f`, 12-01 11:53) the returning-player flow (user 「전부 1」):
+  after 30+ minutes since the last play, or on a new KST date, the game
+  opens on the intro instead of the table; a reload within 30 minutes
+  resumes directly (replay, recovery and the error-report wait are
+  unchanged). The intro's top is the 이어하기 card (where, how long ago,
+  `Enter`), then a front-page article tied to the current case (dated
+  rotation for cases without one and for side cases), then a message
+  summary (unread count, last two bubbles); 「지난번 이후」 is folded into
+  it. The table's clock is paused while the intro is open, as on 저장하고
+  나가기. On return, one or two messages from the current case's people
+  are added unread (#718: two lines written for returns, per case, ko/en/ja). A first-time visitor's flow is
+  unchanged. The funnel counts on the device the intro a return opened, the
+  이어하기 press with its milliseconds, and the message list opened, and
+  sends them with the next case row (`summary.returnFlow`, not GA4;
+  `docs/analytics.md`). This
+  docs PR records 11-27 evening to 11-30.
+- 2026-12-01 (KST), user decisions 「전부 1」: the case 08 and 12 dates keep
+  canon and only the sentences change; #726 takes its first-screen bytes
+  (ko +235 / en +170 / ja +275) and merges today; the rest of gameplay
+  round 9 (9-c, 9-d, 9-g) takes option 1 each (9-c only if the turning-back
+  bot recovers 30% or more, else ask again; 9-g after mark 17, if FRONT
+  PAGE still wins more than 32% of drafts).
+  #724 (`327472b2`, 10:07) round 9's 9-f, display only: the Heat bar shows
+  the nearest line above the current Heat among the rules open in this
+  hand, as a tick and a flag under the bar (「×32 기록 · 9 남음」); the flag
+  turns to 「밀면 넘을 수 있음」 (red outline) when the next push's largest
+  step reaches it and 「밀면 넘음」 (red fill) when even the smallest does.
+  The LOCK bar gets a tick at charge 70, and hands where OVERCLOCK reads the
+  heartbeat (mark 12 on) show 「/110」. Each line is judged the way its rule
+  reads it (×32 from the shown multiplier 54.98, the audit on rounded Heat,
+  the heartbeat on the beat the commit hears). Story auto-commit hands draw
+  nothing. Engine, rules and payouts are untouched: check:pressure and
+  check:endings output is byte-identical to main 28a809d3
+  (`src/gauntlet/nextThreshold.js`, coverage floor 100; e2e
+  `threshold-flag`). #728 (`e4077465`, 10:42) case 08 「부임 9일째」 →
+  「부임 첫 달」 and case 12 「국정감사 2주 뒤」 → 「추석을 앞두고」 in
+  ko/en/ja; canon dates unchanged.
+  Merged: #727 (`c42f9c9a`, 12:32) the phone 오늘의
+  1면 box no longer runs 1px past the right edge (equal side margins,
+  checked at 412x839, 390x844 and 360x740). Merged: #726 (`446a5f95`, 13:59,
+  with the #734 review of 13 articles) 오늘의 1면 in en/ja (paper
+  name, section, title, summary, in-story date, with a link to the Korean
+  original; replaces #714; all 81 articles; translations load late with the
+  article chunk). Merged: #718 (`93a047da`, 13:04) the away
+  messages, two lines per case for 66 cases in ko/en/ja
+  (`src/awayMessages.js`), shown first in the return summary. Merged: #733 (`724e83a4`, 17:07) the cast-rename notice leaves
+  the start screen for the release notes, the rooftop sunset photo keeps
+  its colour, the result screen's full record stays inside its width and
+  CONSEQUENCE CHAIN lists only the last three cases, the world paper is
+  renamed 타이드마크 가제트 (The Tidemark Gazette / タイドマーク・ガゼット),
+  and the paper's list and articles get a back link. Merged: #731 (`42b38010`, 16:16) 9-c and 9-d lines on the act tally cards at
+  cases 19 and 37 (display only; the turning-back bot recovered every
+  near-line season, so option 1; the user picked design 1). #744
+  (`ec07e4ec`, 17:35) pins the installed-app manifest fields and icon hashes.
+  #729 (`5df38e18`, 18:08) moves the eleven side cases into the main flow
+  at their `unlockAfter` places as 「사건 17-1」 style numbers (save ids
+  `side01`… unchanged; no score, ranking or server change; `CASE_SEQUENCE`
+  unchanged); the start screen's side-case shelf goes.
+  Moved to 12-02 (not merged by the 18:50 deploy): #736 on top of #729, bundle #743 (#741 #742 9-b #739), #722 marks
+  17~19, #737.
 - Side cases in the story (2026-11-18, 「현재 준비된 번외 스토리 전부
-  공개해줘. 스토리 흐름 순서에 맞게 곳곳에.」): the nine written side cases
-  no longer wait for a closed finale. Each entry of `SIDE_CASES`
+  공개해줘. 스토리 흐름 순서에 맞게 곳곳에.」): the written side cases
+  (nine then, eleven since 11-25) no longer wait for a closed finale. Each entry of `SIDE_CASES`
   (`src/nodes/sidePacks.js`) has its in-world `date` and `unlockAfter`, the
   season case whose date comes just before it, and opens once that case is
   closed in the run, once a finale is closed (NEW GAME+), or once the side
   case is in the device's side record (`isSideCaseOpen`, `src/sideCases.js`).
   Order: 사건 14 → 번외 3 (2025-11-08), 16 → 번외 4 (12-11), 17 → 번외 1
   (12-20), 18 → 번외 2 (2026-01-09), 21 → 번외 5 (02-12), 27 → 번외 6
-  (05-08), 31 → 번외 7 (06-12), 34 → 번외 8 (07-10), 40 → 번외 9 (08-13).
+  (05-08), 31 → 번외 7 (06-12), 34 → 번외 8 (07-10), 40 → 번외 9 (08-13);
+  since 11-25 also 05 → 번외 10 (2025-09-13) and 42 → 번외 11 (2026-09-05).
   Nothing opens before 프롤로그 01. The report of the case that opens one
   carries one line, 「번외 사건이 열렸습니다: 번외 N 「제목」」, and a button
   that goes to the start screen and opens it (`side-opened`); the finale's
   old 「번외 사건 칸이 열렸습니다」 line is gone, since every case is open by
   then. Side cases stay outside the season's score, ranking and rules mark.
-- Release rule (2026-11-18): new content is released as a "Season" on a date
-  the owner chooses, all at once; there is no fixed monthly schedule. The
-  plan of one side case a month (N11, N35) is dropped: what is ready is open.
+- Release rule (2026-11-25, replacing 11-18's Season dates): new content
+  opens as soon as it is ready, with no notice and no date set ahead
+  (「시즌제로 예고하고 오픈하는 방식이 아니라 준비되면 불시에 오픈」). The
+  December Season's 번외 10 and 11 opened on 11-25 instead of 12-14; the
+  date lock (`NEXT_SEASON`, `opensAt`, `releasedSides`) and the start
+  screen's Season line (`seasonNoticeAt`) are gone. Their 12-04 review runs
+  after the release and ships as a later PR. There is still no monthly
+  schedule (N11, N35 dropped).
 - What #239 measured (2026-10-22): a hand that plays the table well cuts
   BUST to about a third, but moves the collapse ending by only about 4
   points; collapse is decided by which cards a season picks -- the `money`
@@ -1804,10 +2051,14 @@ Still open, on purpose:
     it removes or rewrites any row but the `season-final` ones.
     The funnel (`scripts/report-funnel.mjs`, N15) counts a finished season
     from its `final` case row as well, since the reset takes the ranking row:
-    every reset (11-30's included, and the quarterly ones after it) deletes
+    every reset (11-25's included, moved up from 11-30, and any later one) deletes
     `season-final` only and keeps the `final` case rows, or snapshots the
     finished count first, and moves `LAST_RANKING_RESET` there to its own
     merge time; point check:grants' newest reset at the new file too.
+    From 11-25 on a reset keeps the mark unless the rules change and is named
+    by its day (`*_ranking_reset_<MMDD>.sql`); check:grants replays the newest
+    such file (`DATED_RESET`). The day's order is under Database Deployment,
+    "11-30 당일 순서".
 71. Plain language is a check, not a habit. `npm run check:plain-language`
     bans the Japanese-era loan vocabulary from every file that carries player
     copy, and requires every glossary term (191) to carry a plain explanation
@@ -2430,6 +2681,50 @@ Manual steps after pushing the 2026-09-28 migrations:
   governs the local stack.
 - Expect the public ranking to be empty: season rows the new rules would refuse
   were deleted.
+
+### 11-30 당일 순서 (묶음 R, 랭킹 비움 + 개편) → 11-25(수)로 앞당김
+
+**11-25 사용자 결정(보기 2, 이어서 13시대 「1」)**: 수정·개선은 개발이 끝나는 대로 앞당겨 병합한다. 묶음 R은 11-25(수)
+CI가 초록이 되는 대로 병합·배포하며 PR 「묶음 R 앞당김 (11-25)」 하나(갈래 `bundle-r-early`)에 모았고, `RANKING_RESET_MS`와
+시작 화면·가이드의 예고 문구는 11-25로 바꿨다. 병합이 더 늦어지면 그 날 0시로 다시 맞춘다. 마이그레이션
+파일 이름 `20261130…`은 그대로 둔다(이름이 이미 적용된 가장 늦은 번호 `20261129120000`보다 뒤라 순서대로
+적용됨). 다만 그 뒤에 만드는 마이그레이션은 `20261130000200`보다 늦은 이름이어야 한다. 아래 순서의 「11-30」은
+11-25로 읽는다.
+
+묶음 R은 draft PR 「묶음 R 뼈대 (11-30 랭킹 비움)」 하나에 모은다. 마이그레이션
+`20261130000000_ranking_reset_1130.sql`은 병합 1분 안에 적용되므로 11-30 전에는
+병합하지 않는다. 비움은 우선순위 70의 규칙대로 `season-final` 행만 지우고
+`final` 사건 행은 남긴다.
+
+1. ~~11-23(월) 결정 T~~ → **11-19에 닫음**(사용자 Q4 (1)): `report-decision-t.mjs --fetch`
+   (run 44453002577)에서 끝난 시즌 0/30·사건 행 87/150·BUST 판 55/100·W47 0/80, 판단할
+   줄 0. 이용자가 적어 11-23에도 같으므로 「바꿈 없음」.
+2. ~~11-24~11-29 숫자 채움~~ → `[SLOT DECISION-T]`에 「바꿈 없음」을 적었다(서버 문장 없음). RULES_MARK는 11-17에 5로 올렸다(`[SLOT RULES_MARK]` 채움):
+   N26(#591)이 주간 규칙 없는 시즌의 사건 09·11·14·16에 「이번 사건만」 규칙을
+   깔아 채점이 바뀌기 때문이다. 마이그레이션은 `>= 5`를 요구하고, check:grants의
+   `SERVER_MARK`는 그 파일의 `>= N`을 읽는다. verify-ranking-rows.mjs의 `DB_MARKS`는
+   검사기의 글자 표시라 이 숫자와 상관없다. 기기 안 로컬 랭킹 키는 v12 그대로다(Q2).
+   명예의 전당 본 판은 `table-5`로 새로 시작하고 `table-4`는 남는다.
+3. **N18·N21 합치기**: 프롤로그 02 규칙 나누기(N18)와 첫 BUST 장면 유지(N21)의 draft
+   갈래를 묶음 R 갈래에 병합한다(충돌은 표시된 부분만 고친다). main 따라가기는
+   병합 직전에 한 번만 한다. 그 뒤 `npm run check:grants`, `npm test`,
+   `npm run check:changed`를 돌리고, `e2e` 라벨이 붙은 CI가 초록인지 본다.
+4. **11-30(월) 비움 전 숫자 남기기**: 병합 전에 Funnel 워크플로를 한 번 돌려
+   (`gh workflow run funnel.yml`) 요약을 `..\cp-archive\메모-20261130\`에 남긴다.
+   완주 수와 `season-final` 행 수가 들어 있어야 한다. 마이그레이션의 `raise notice`는
+   두 번째 사본이다.
+5. **병합**: scripts/report-funnel.mjs의 `LAST_RANKING_RESET`을 실제 병합 예정 시각
+   +1분으로 고치고 push한다. 갈래가 main보다 뒤처지지 않았는지 확인하고 손으로
+   병합한다(`--auto` 금지). 마이그레이션이 먼저 적용되고(병합 커밋의 「Supabase Preview」
+   체크), 클라이언트는 약 15분 뒤 Verify·Deploy로 따라온다. 실제 병합 시각이 예정과
+   어긋나면 `LAST_RANKING_RESET`만 고치는 한 줄 PR을 따로 낸다.
+6. **확인**: `gh workflow run migration-drift.yml`을 돌려 초록인지, 열린 drift 이슈가
+   없는지 본다. 공개 랭킹은 0행, 명예의 전당 표는 그대로, 시작 화면 예고는
+   11-25이 끝나면 저절로 사라졌고, 12-01에 코드째 뺐다.
+7. **알림**: 게시판에 비움과 개편이 끝났다는 글을 올리고, README 새 소식 한 줄을 쓴다.
+8. ~~12-01(화)부터 운영 모드~~ → 11-25 사용자 결정으로 없앰(#671): 매일 배포 그대로(docs/ops-mode.md).
+   다음 비움도 `*_ranking_reset_<MMDD>.sql` 이름으로
+   만든다. check:grants는 이름이 가장 늦은 파일을 재생한다.
 
 ## Looked at and left
 

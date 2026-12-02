@@ -191,8 +191,9 @@ const BUDGETS = {
   // 111 -> 100 on 2026-09-27: ratcheted to what it measures (98).
   // 100 -> 101 on 2026-10-25 (E-11 framework, draft), measured: the stage
   // re-exported for the side screen, which plays its table from this chunk.
+  // 101 -> 102 on 2026-12-01 (g9b-final, 9-b 3안, measured): the finale's preview handed to the stage.
   "src/screens/PlayScreen.jsx": {
-    lines: 101,
+    lines: 102,
     longestLine: 170,
     importedNames: 4,
     hooks: {},
@@ -265,10 +266,19 @@ const BUDGETS = {
   // 876 -> 886 on 2026-11-20 (G15, G17, G10): the scout band's line broken in two for the board 숨 고르기 reads (ScoutBand `board`) and the line under the row
   // saying where the BUST before went,
   // the HUD's audit warning in words (`auditWarn`), and G10's mark where a rule pulled the band from (`gauge-pulled`).
+  // 886 -> 898 lines, 76 -> 79 names on 2026-11-26 (story-g43, measured): G43, a story table other than the case's
+  // 결재 판 cashed at heat 70 once its card is picked (storyAutoCash.js `stake`), and the setting that plays them all.
+  // 79 -> 80 names on 2026-11-30 (pc-ux-1130, measured): the hand's key line moved out to
+  // HandKeyLine.jsx (I, S, Shift+P and a held Enter named), one import for the lines it took.
+  // 898 -> 903 lines, 80 -> 82 names (over pc-ux-1130's 896) on 2026-11-30 (g9f-hud, 9-f 3안, measured): the next threshold's tick
+  // and flag on the heat bar, the charge's tick on LOCK's bar and the pulse's line, read at once
+  // (nextThreshold.js readThresholds, none on a story's auto-cashed table) and drawn through one
+  // namespace import (NextThreshold.jsx).
+  // 903 -> 904 on 2026-12-01 (g9b-final, 9-b 3안, measured): the finale's preview passed to the hand.
   "src/gauntlet/GauntletStage.jsx": {
-    lines: 886,
+    lines: 904,
     longestLine: 250,
-    importedNames: 76,
+    importedNames: 82,
     hooks: {},
   },
 };

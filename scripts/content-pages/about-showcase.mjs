@@ -29,7 +29,7 @@ const IMG = "/about";
 const PHONE = { width: 480, height: 1039 };
 
 /** Each language's words for the showcase: plain text, except `bullets` and `quote`, which are HTML. */
-export const SHOWCASE = {
+const SHOWCASE = {
   ko: {
     keyAlt: "해 질 녘 고층 옥상에서 도시를 내려다보는 두 분석관의 뒷모습",
     lockupAlt: "CRITICAL POINT 임계점 로고: C자 게이지에서 막 벗어난 점",
@@ -41,7 +41,7 @@ export const SHOWCASE = {
     cards: [
       ["🃏", "45초의 판단", "밀지, 멈출지. 시계는 판마다 돈다"],
       ["💓", "심박으로 읽는 벽", "벽은 안 보이고 심박만 흔들린다"],
-      ["🧾", `${CASES}개의 사건`, "프롤로그 다섯 장과 번외 사건들"],
+      ["🧾", `${CASES}개의 사건`, "프롤로그 다섯 장과 사건 사이 이야기들"],
       ["🎭", "결말과 판단 리포트", "결말 카드와 칭호를 나눠 보세요"],
       ["🗓️", "매주 바뀌는 규칙", "위기 주간처럼 한 주씩 판이 바뀐다"],
       ["🌏", "세 언어, 어디서나", "한·영·일, 오프라인 PWA"],
@@ -76,7 +76,7 @@ export const SHOWCASE = {
     cards: [
       ["🃏", "45-second calls", "Push or stop. The clock runs every hand"],
       ["💓", "A Wall you read by heartbeat", "You never see the Wall; only the heartbeat shakes"],
-      ["🧾", `${CASES} cases`, "Five prologue cases and side cases"],
+      ["🧾", `${CASES} cases`, "Five prologue cases and the stories between cases"],
       ["🎭", "Endings and a judgment report", "Share your ending card and title"],
       ["🗓️", "Rules that change every week", "Like a crisis week, the table shifts week by week"],
       ["🌏", "Three languages, anywhere", "Korean, English, Japanese; works offline as a PWA"],
@@ -111,7 +111,7 @@ export const SHOWCASE = {
     cards: [
       ["🃏", "45秒の判断", "押すか、止まるか。時計は勝負ごとに回る"],
       ["💓", "心拍で読む壁", "壁は見えず、心拍だけが揺れる"],
-      ["🧾", `${CASES}の事件`, "プロローグの五章と番外事件"],
+      ["🧾", `${CASES}の事件`, "プロローグの五章と事件のあいだの物語"],
       ["🎭", "結末と判断レポート", "結末カードと称号をシェアしよう"],
       ["🗓️", "毎週変わるルール", "危機の週のように、一週ごとに勝負が変わる"],
       ["🌏", "三つの言語、どこでも", "日・韓・英、オフラインでも動くPWA"],

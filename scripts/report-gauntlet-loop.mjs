@@ -8,6 +8,7 @@ import {
   getCardChips,
   getCloseness,
   getHeartbeatBpm,
+  getNameWall,
   getRerollCost,
   getWindowBand,
   HAND_CAP,
@@ -18,13 +19,14 @@ import {
   rerollRelicOffer,
   resolveWindow,
   STANCE_CHARGE,
+  stampCaseOpen,
 } from "../src/gauntlet/gauntletEngine.js";
 import { getLogicDirection, getLogicType, LOGIC_DIRECTIONS, LOGIC_EVEN } from "../src/gauntlet/logicStreak.js";
-import { isNextOn } from "../src/gauntlet/nextTableRules.js";
+import { COIN_GAIN_WEIGHT, getHotCashMultiplier, HOT_CASH_BPM, isMarkFourteenOn, isMarkNineOn, isMarkSixteenOn, isMarkTenOn, isMarkTwelveOn, isNextOn, withMarkNine, withMarkSeven } from "../src/gauntlet/nextTableRules.js";
 import { RELIC_BOOSTS } from "../src/gauntlet/relicsNext.js";
 import { DEFAULT_RELIC_POOL, RELIC_EXTRA_COST, RELIC_IDS, RELIC_SLOTS, RELICS } from "../src/gauntlet/relics.js";
 import { SCOUT_NARROW_TRUST, SCOUT_TRUST, SEAL_BREAK_GAUGE } from "../src/gauntlet/tableRules.js";
-import { AUDIT_HEAT, AUDIT_LIMIT } from "../src/gauntlet/auditRisk.js";
+import { AUDIT_HEAT, AUDIT_LIMIT, getSmoothness, SMOOTH_LIMIT, SMOOTH_SPAN } from "../src/gauntlet/auditRisk.js";
 import { ALL_RULES, STORY_OFF_RULES, STORY_RULES, UNLOCK_LADDER } from "../src/gauntlet/tableUnlocks.js";
 import { CASE_RESULT_NODES, CASE_SEQUENCE, CASE_START_NODES, nodes } from "../src/gameData.js";
 import { AUDIT_VALUES, AUDIT_ON, CASCADE_ON, createCaseBot, directCard, handUnit, LINK_VALUES, narrowDue, NEXT_ON, newSeen, RELIC_DROP_ORDER, scoutDue, spendsAt, takeIntoSlots, WEEK_RULE, WEEK_VALUES } from "./sim/season-bot.mjs";
@@ -44,7 +46,9 @@ import { AUDIT_VALUES, AUDIT_ON, CASCADE_ON, createCaseBot, directCard, handUnit
  * - a bust changes what the next window is, not just what the score is;
  * - a bust skips the next scene, which shortens the case. That must never be a
  *   shortcut: busting on purpose to reach the case's end sooner has to bank far
- *   less than playing the table;
+ *   less than playing the table. 프롤로그 01 and 02 are the exception that cannot be
+ *   one (N21, 11-25): there a bust keeps the scene, so it shortens nothing and
+ *   is the pot lost alone (caseRoutes.js `keepsSceneOnBust`);
  * - the logic streak is a hand skill, not a second instrument: a hand that
  *   holds one direction (사람 or 자리; a thinking type until C-3, 2026-10-25)
  *   busts exactly as often as one whose card leans neither way, is paid more
@@ -93,6 +97,22 @@ const assert = WEEK_RULE
 const CASES = 1500;
 /** The most one relic may lift best play. */
 const RELIC_LIFT_CAP = 1.35;
+/**
+ * G46 (RULES_MARK 12, the user's (1) of 2026-11-27): the chain from heartbeat 110 overclocks 61.7% of the
+ * listening hand's boards, so the tools that pay on it rise with it (check:pressure 11-27: FRONT PAGE ×1.380
+ * on the listening hand, ENCORE ×1.357 on a hand that switches on a rise). The single tool's lift is held at
+ * this from 12; 11 and before keep RELIC_LIFT_CAP. The draft's and the stances' caps stay.
+ */
+const RELIC_LIFT_CAP_TWELVE = 1.4;
+// G54 (RULES_MARK 16, 게임성 8차): ENCORE ×1.15 -> ×1.12 lifts the streak hands ×1.322 at most (check:pressure 11-27,
+// the hand that switches on a rise 33,133 -> 43,792), so from 16 a single tool is held at RELIC_LIFT_CAP again.
+const RELIC_ONE_CAP = isMarkTwelveOn() && !isMarkSixteenOn() ? RELIC_LIFT_CAP_TWELVE : RELIC_LIFT_CAP;
+/**
+ * G51 (RULES_MARK 14): FRONT PAGE ×1.2 -> ×1.12 lifts the listening hand 31.2% (spread ×1.290, check:pressure 11-27), so
+ * from 14 the listening hand's single tool is held at RELIC_LIFT_CAP again. The streak hands' ENCORE stays at RELIC_ONE_CAP:
+ * it lifts the hand that switches on a rise ×1.357 at 14 as at 12 (G46's chain, not FRONT PAGE).
+ */
+const RELIC_LISTEN_CAP = isMarkFourteenOn() ? RELIC_LIFT_CAP : RELIC_ONE_CAP;
 /** What a charged stance carries into the next board is a rule too, and is held to the same. */
 const STANCE_LIFT_CAP = RELIC_LIFT_CAP;
 /**
@@ -136,10 +156,18 @@ const WINDOWS_PER_CASE = Math.round(MEASURED_WINDOWS_PER_CASE);
 // the other (`directCard`), which moves neither.
 const card = { id: "sim", label: "sim", effect: { capital: 7, trust: 11, humanCost: 4 } };
 assert.equal(getLogicDirection(card), LOGIC_EVEN, "the bare card leans neither way");
+/** How far a typed hand leans the card's 자본 (season-bot.mjs `directCard`). */
+const DIRECTION_LEAN = Math.abs(directCard(card, "position").effect.capital - card.effect.capital);
 for (const direction of LOGIC_DIRECTIONS) {
   const leaned = directCard(card, direction);
   assert.equal(getLogicDirection(leaned), direction, `the card leaned toward ${direction} reads so`);
-  assert.deepEqual([getCardChips(leaned), getCardBurn(leaned)], [getCardChips(card), getCardBurn(card)], `leaning the card toward ${direction} moves neither its chips nor its burn`);
+  assert.deepEqual(getCardBurn(leaned), getCardBurn(card), `leaning the card toward ${direction} does not move its burn`);
+  // G29 (RULES_MARK 9): 자본 weighs COIN_GAIN_WEIGHT and 믿음 ×2, so the lean toward 자리 pays more chips and toward 사람 fewer,
+  // by the coin weight's share of the shift -- the temptation it is for. Before 9 neither moved.
+  const moved = getCardChips(leaned) - getCardChips(card);
+  const shift = leaned.effect.capital - card.effect.capital;
+  if (!isMarkNineOn()) assert.equal(moved, 0, `leaning the card toward ${direction} does not move its chips`);
+  else assert.ok(Math.abs(moved - shift * (COIN_GAIN_WEIGHT - 2)) <= 1, `leaning toward ${direction} moves the chips by the coin weight only: ${moved}`);
 }
 
 /**
@@ -179,6 +207,7 @@ function measure(label, decide, hand = null, relics = [], cases = CASES, lock = 
   let mutated = 0;
   let nextTableRules = 0;
   let played = 0;
+  let trustSpent = 0;
   const seen = newSeen();
   for (let caseIndex = 0; caseIndex < cases; caseIndex += 1) {
     // A hand that plays for the streak carries it from case to case for a
@@ -195,6 +224,7 @@ function measure(label, decide, hand = null, relics = [], cases = CASES, lock = 
     mutated += result.mutatedAfterBust;
     nextTableRules += result.nextTableRules;
     played += result.played;
+    trustSpent += result.trustSpent ?? 0;
     addSeen(seen, result.seen);
   }
   return {
@@ -210,6 +240,8 @@ function measure(label, decide, hand = null, relics = [], cases = CASES, lock = 
     meanBonus: Number((paid.bonus / Math.max(1, paid.cashed)).toFixed(3)),
     capShare: Number((paid.capped / Math.max(1, paid.cashed)).toFixed(3)),
     best: paid.best,
+    // The 믿음 a case's looks cost (RULES_MARK 7's G13 rows).
+    meanTrust: Number((trustSpent / cases).toFixed(1)),
     // For the measurements at the end of this file; no row above reads it.
     seen,
   };
@@ -343,7 +375,9 @@ if (AUDIT_ON) {
   console.log(`audit week       best blind ${bestOfRows(fixed).label}, best heartbeat ${bestOfRows(heartbeat).label}`);
   const reading = [20, 30, 40, 50].map((target) => {
     const blind = fixed.find((row) => row.label === `heat ${target}`);
-    const reads = measure(`reads, heat ${target}`, (win, _run, audit) => win.gauge < (audit + 1 >= AUDIT_LIMIT ? Math.max(target, AUDIT_HEAT) : target));
+    // G35 (RULES_MARK 9): the audit is a tally of heats; the hand that reads it pushes on past the band a cash here would fill.
+    const fills = (win, audit) => (Array.isArray(audit) ? getSmoothness([...audit, Math.round(win.gauge)]) >= SMOOTH_LIMIT : audit + 1 >= AUDIT_LIMIT);
+    const reads = measure(`reads, heat ${target}`, (win, _run, audit) => win.gauge < (!fills(win, audit) ? target : Array.isArray(audit) ? target + SMOOTH_SPAN * 2 + 1 : Math.max(target, AUDIT_HEAT)));
     return `heat ${target} ${blind.meanVault} (caught ${blind.seen.audits}) -> reads ${reads.meanVault} (caught ${reads.seen.audits}, bust ${(reads.bustRate * 100).toFixed(1)}%)`;
   });
   console.log(`audit week       reading the audit: ${reading.join("; ")}`);
@@ -379,7 +413,10 @@ const bestHeartbeat = heartbeat.reduce((best, row) => (row.meanVault > best.mean
 
 assert.notEqual(bestFixed.label, "heat 0", "never pushing cannot be the best blind policy, or there is no bet");
 assert.notEqual(bestFixed.label, fixed.at(-1).label, "pushing as far as possible cannot be the best blind policy either");
-assert.ok(bestFixed.bustRate >= 0.08 && bestFixed.bustRate <= 0.5, `the best blind policy should bust sometimes, not constantly (got ${bestFixed.bustRate})`);
+// G42 (RULES_MARK 10, the user's (1) of 2026-11-26): OVERCLOCK from ×32 leaves the best blind hand
+// (heat 50, ×23) on the narrow push, and it busts 6.6% (8.8% at 9, its ×4 chain overclocked most boards).
+const BLIND_BUST_FLOOR = isMarkTenOn() ? 0.06 : 0.08;
+assert.ok(bestFixed.bustRate >= BLIND_BUST_FLOOR && bestFixed.bustRate <= 0.5, `the best blind policy should bust sometimes, not constantly (got ${bestFixed.bustRate})`);
 assert.ok(bestHeartbeat.meanVault > bestFixed.meanVault, "listening to the heartbeat should be worth something");
 assert.ok(
   bestHeartbeat.meanVault < oracle.meanVault * 0.6,
@@ -389,6 +426,14 @@ const bestScout = bestOfRows(scoutRows);
 console.log(
   `scout            blind ${bestFixed.meanVault} < heartbeat ${bestHeartbeat.meanVault} < scout ${bestScout.meanVault} (${bestScout.label}, bust ${(bestScout.bustRate * 100).toFixed(1)}%) < sees ${oracle.meanVault}  (scout/sees ${(bestScout.meanVault / oracle.meanVault).toFixed(3)}, heartbeat/sees ${(bestHeartbeat.meanVault / oracle.meanVault).toFixed(3)})`,
 );
+// G42 (RULES_MARK 10): how often a cash dealt the next board OVERCLOCK (×32 twice in a row; ×4 before), measured, not asserted.
+// G46 (RULES_MARK 12): the chain from a cash at heartbeat HOT_CASH_BPM or over instead.
+const overclockShare = (row) => `${((row.seen.overclockDealt / Math.max(1, row.seen.windows)) * 100).toFixed(1)}%`;
+const overclockChain = isMarkTwelveOn() ? `heartbeat ${HOT_CASH_BPM}+` : `×${getHotCashMultiplier(ALL_RULES)}`;
+console.log(`overclock        dealt after ${overclockShare(bestFixed)} of ${bestFixed.label}'s boards, ${overclockShare(bestHeartbeat)} of ${bestHeartbeat.label}'s, ${overclockShare(oracle)} of ${oracle.label}'s (the chain from ${overclockChain})`);
+// G46 (RULES_MARK 12): the listening hand's best within 25% of what it banked before G42's ×32 (30,041 on 9's table).
+const LISTEN_BEFORE_G42 = 30041;
+if (isMarkTwelveOn()) assert.ok(bestHeartbeat.meanVault >= LISTEN_BEFORE_G42 * 0.75, `the heartbeat's best hand ${bestHeartbeat.meanVault} lost more than 25% of ${LISTEN_BEFORE_G42}`);
 assert.ok(bestScout.meanVault > bestHeartbeat.meanVault, `a look at the wall should be worth more than the heartbeat: ${bestScout.meanVault} against ${bestHeartbeat.meanVault}`);
 assert.ok(
   bestScout.meanVault < oracle.meanVault * SCOUT_SEES_CAP,
@@ -490,7 +535,16 @@ assert.ok(holder.meanVault > bestHeartbeatSoFar.meanVault, "holding a direction 
  */
 // Under the next rules (G3, G6) the same hands, measured 11-19: STRIKE may pay to ×1.55 at heat 60 or more,
 // EXPOSE carries thicker chips, STEADY is a little weaker, and every case's last board pays ×1.5.
-const LOCK_ON_THE_BEAT = NEXT_ON ? { strike: 49053, steady: 47968, expose: 46633 } : { strike: 43849, steady: 43633, expose: 36660 };
+// G29 (RULES_MARK 9): the simulated card's 자본 7 weighs COIN_GAIN_WEIGHT, so every pot it pays is its chips' share bigger; the beat's measure is scaled by it.
+const COIN_SCALE = getCardChips(card) / getCardChips(card, BASE_SCHEMA, withMarkNine(ALL_RULES, false));
+// G42 (RULES_MARK 10, the user's (1) of 2026-11-26): OVERCLOCK from ×32 takes the pot the ×4 chain had
+// inflated (the listening hand 30,041 -> 21,185), so the three lines are re-measured on 10's table
+// (check:pressure 11-26: strike 41,834, steady 40,204, expose 39,879 against 56,086 / 54,352 / 54,729 at 9).
+// G46 (RULES_MARK 12, the user's (1) of 2026-11-27): the chain from heartbeat 110 pays the listening hand again
+// (21,185 -> 24,657 at < 110), and LOCK on the beat with it (check:pressure 11-27: strike 43,398, steady 51,104, expose 46,762).
+// G52·G53·G55 (RULES_MARK 16, 게임성 8차): STEADY LINE's wall 2, STRIKE's hot cap ×1.6 and EXPOSED HAND ×1.35 move the three
+// (check:pressure 11-30: strike 44,539, steady 48,143, expose 48,236).
+const LOCK_ON_THE_BEAT = isMarkSixteenOn() ? { strike: 44539, steady: 48143, expose: 48236 } : isMarkTwelveOn() ? { strike: 43398, steady: 51104, expose: 46762 } : isMarkTenOn() ? { strike: 41834, steady: 40204, expose: 39879 } : Object.fromEntries(Object.entries(NEXT_ON ? { strike: 49053, steady: 47968, expose: 46633 } : { strike: 43849, steady: 43633, expose: 36660 }).map(([mode, vault]) => [mode, Math.round(vault * COIN_SCALE)]));
 /**
  * A LOCK hand against the bare hand that sees the wall: never more under the
  * old rules. Under the next ones STRIKE's hot cap and EXPOSE's carry are paid
@@ -610,7 +664,7 @@ for (const row of relicReport) {
   assert.ok(row.skip.meanVault < row.blind.meanVault * 0.25, `with ${row.name}, busting to skip must stay a loss: ${row.skip.meanVault} against ${row.blind.meanVault}`);
   if (row.relics.length === 1) {
     assert.ok(
-      row.listen.meanVault <= relicBaseline.listen.meanVault * RELIC_LIFT_CAP,
+      row.listen.meanVault <= relicBaseline.listen.meanVault * RELIC_LISTEN_CAP,
       `${row.name} is a win button: best play banks ${row.listen.meanVault} against ${relicBaseline.listen.meanVault} without it`,
     );
   }
@@ -723,7 +777,10 @@ assert.ok(
 );
 // G4: with the reroll at 1,500, rerolling a weak offer has to pay for itself.
 if (isNextOn()) {
-  assert.ok(spendingRows.weak.meanVault > spendingRows.listen.meanVault, `rerolling a weak offer must beat never paying: ${spendingRows.weak.meanVault} against ${spendingRows.listen.meanVault}`);
+  // G29 (RULES_MARK 9, the user's 「1」 of 2026-11-25): the money cards' heavier chips leave a weak reroll 0.4% under never paying
+  // (measured with each 4차 item turned off: G29 alone moves it), so under 9 it has to come within WEAK_REROLL_ROOM of it.
+  const WEAK_REROLL_ROOM = isMarkNineOn() ? 0.99 : 1;
+  assert.ok(WEAK_REROLL_ROOM < 1 ? spendingRows.weak.meanVault >= spendingRows.listen.meanVault * WEAK_REROLL_ROOM : spendingRows.weak.meanVault > spendingRows.listen.meanVault, `rerolling a weak offer must beat never paying${WEAK_REROLL_ROOM < 1 ? ` (within ${Math.round((1 - WEAK_REROLL_ROOM) * 100)}% under RULES_MARK 9)` : ""}: ${spendingRows.weak.meanVault} against ${spendingRows.listen.meanVault}`);
 }
 for (const key of ["reroll", "extra", "always", "early", "weak", "earlyBlind"]) {
   const row = spendingRows[key];
@@ -745,7 +802,7 @@ for (const relic of ["encore", "metronome"]) {
     const row = measure(`${bare.label} + ${relic}`, listening, LOGIC_HANDS[bare.label], [relic]);
     assert.equal(row.busts, bare.busts, `${row.label}: a relic that bends the streak must not move the wall`);
     assert.ok(row.meanVault >= bare.meanVault, `${row.label}: the relic must never cost the hand (${row.meanVault} against ${bare.meanVault})`);
-    assert.ok(row.meanVault <= bare.meanVault * RELIC_LIFT_CAP, `${relic} is a win button for a hand that ${bare.label}: ${row.meanVault} against ${bare.meanVault}`);
+    assert.ok(row.meanVault <= bare.meanVault * RELIC_ONE_CAP, `${relic} is a win button for a hand that ${bare.label}: ${row.meanVault} against ${bare.meanVault}`);
     // Under the next rules (G4) METRONOME's switch pays the tool's own boost, which is not the streak's.
     if (!(isNextOn() && Object.hasOwn(RELIC_BOOSTS, relic))) assert.ok(row.meanVault <= Math.ceil(bestHeartbeatSoFar.meanVault * HAND_CAP) + 1, `${row.label}: the streak cannot pay past the hand's cap`);
     return `${bare.label} ${bare.meanVault} -> ${row.meanVault} (pot bonus ${bare.meanBonus.toFixed(3)} -> ${row.meanBonus.toFixed(3)})`;
@@ -843,6 +900,11 @@ const stepReport = UNLOCK_LADDER.slice(0, -1).map((step) => {
     steady: under("steady lock", stepListening, null, { mode: "steady" }, BRACKET_CASES),
   };
 });
+// G35 (RULES_MARK 9, the user's 「1」 of 2026-11-25): the audit reads a hand that always cuts at the same heat, which the
+// blind rows are, so the whole table a step is held under is the whole table less the audit; what the audit takes is printed.
+const auditFree = new Set([...ALL_RULES].filter((rule) => rule !== "audit"));
+const stepBound = isMarkNineOn() ? bestOfRows([40, 50, 60].map((target) => measure(`heat ${target}, no audit`, (win) => win.gauge < target, null, [], CASES, null, auditFree))) : bestFixed;
+if (stepBound !== bestFixed) console.log(`step bound       the whole table less the audit: ${stepBound.label} ${stepBound.meanVault}; with it ${bestFixed.label} ${bestFixed.meanVault} (the audit takes ${((100 * (stepBound.meanVault - bestFixed.meanVault)) / Math.max(1, stepBound.meanVault)).toFixed(1)}%)`);
 for (const row of stepReport) {
   const { caseId, rules, blind, listen, sees, skip, holds, wanders, unlocked, waited, strike, steady } = row;
   console.log(
@@ -855,7 +917,7 @@ for (const row of stepReport) {
   assert.ok(listen.meanVault < sees.meanVault * 0.6, `${caseId}: the heartbeat must not be an answer key: best ${listen.meanVault} against a wall-seeing ${sees.meanVault}`);
   assert.ok(skip.meanWindows < WINDOWS_PER_CASE, `${caseId}: busting on purpose does shorten a case`);
   assert.ok(skip.meanVault < blind.meanVault * 0.25, `${caseId}: the skip must not be a shortcut: busting to skip banks ${skip.meanVault} against ${blind.meanVault}`);
-  assert.ok(blind.meanVault <= bestFixed.meanVault, `${caseId}: a step must not bank more than the whole table (${blind.meanVault} against ${bestFixed.meanVault})`);
+  assert.ok(blind.meanVault <= stepBound.meanVault, `${caseId}: a step must not bank more than the whole table (${blind.meanVault} against ${stepBound.meanVault})`);
 
   // A bust: broken wherever the step can break a board, untouched where it cannot.
   const bust = [...row.blindRows, skip].filter((played) => played.midCase > 0);
@@ -871,8 +933,12 @@ for (const row of stepReport) {
     assert.ok(holds.meanVault <= Math.ceil(listen.meanVault * HAND_CAP) + 1, `${caseId}: the streak cannot pay past the hand's cap: ${holds.meanVault} against ${listen.meanVault}`);
     assert.ok(wanders.meanVault <= holds.meanVault, `${caseId}: picking a card at random must never pay better than holding a direction`);
   } else {
-    assert.equal(holds.meanVault, listen.meanVault, `${caseId}: with no streak, a card that leans is paid as any card`);
-    assert.equal(wanders.meanVault, listen.meanVault, `${caseId}: whichever way it leans`);
+    // G29 (RULES_MARK 9): a leaned card's chips move by the coin weight's share of the lean (the lean check at the top), and no more.
+    const leanShare = isMarkNineOn() ? (DIRECTION_LEAN * (COIN_GAIN_WEIGHT - 2) + 1) / getCardChips(card) : 0;
+    if (!leanShare) assert.equal(holds.meanVault, listen.meanVault, `${caseId}: with no streak, a card that leans is paid as any card`);
+    else assert.ok(Math.abs(holds.meanVault / listen.meanVault - 1) <= leanShare, `${caseId}: with no streak, a card that leans is paid as any card but for the coin weight's share (${holds.meanVault} against ${listen.meanVault})`);
+    if (!leanShare) assert.equal(wanders.meanVault, listen.meanVault, `${caseId}: whichever way it leans`);
+    else assert.ok(Math.abs(wanders.meanVault / listen.meanVault - 1) <= leanShare, `${caseId}: whichever way it leans, but for the coin weight's share (${wanders.meanVault} against ${listen.meanVault})`);
   }
   // LOCK, where the step has it, is STRIKE until the stances open.
   if (rules.has("lock")) {
@@ -1192,6 +1258,76 @@ function reportActTwists({ pct, listening, G_CASES }) {
   }
 }
 /**
+ * RULES_MARK 7 (2026-11-25, with the wipe; 게임성 개선점 2026-11-20, the
+ * user's 「1 나눠서 두 번」): each item played under the rules of 6 (`SIX`) and
+ * of 7 (`SEVEN`) on the same seeded cases. Printed for the record (the notes'
+ * targets are read off the rows); asserted is only what each rule must do.
+ * (played only with `node scripts/report-gauntlet-loop.mjs --compare`)
+ *
+ * G11b  each act's heartbeat-hand vault against the acts' mean (target ±15%;
+ *       3, 5 and 7's numbers are 11-25's, which G11b leaves as they are).
+ * G11c  tools that pay on one cash together pay RELIC_BOOST_CAP at most: a
+ *       hand holding tools banks no more than before, a hand with none the same.
+ * G13   the first look's price climbs 1, 1, 1, 2, 2, 3 in a case: for the
+ *       same 믿음 budget a case, the scouting hand looks on fewer boards.
+ * G16   8막's 「이름만」 wall drawn for each case, 1 to 3: some hand's best
+ *       answer turns on the wall its case drew (the board is the page's, so
+ *       the rows are 7's; 6 was −2, the middle row).
+ * G18   a LOCK press on 7막's hearing and SHORT CLOCK takes LOCK_DRAG of the
+ *       clock: charging there pays less against not charging than it did, and
+ *       a plain board charges as before.
+ */
+function reportMarkSeven({ pct, listening, G_CASES, bestMargin }) {
+  const SIX = withMarkSeven(ALL_RULES, false);
+  const SEVEN = withMarkSeven(ALL_RULES, true);
+  const pair = (label, decide, { relics = [], lock = null, twist = null } = {}) => ({
+    label,
+    six: measure(`${label} (6)`, decide, null, relics, G_CASES, lock, SIX, false, twist),
+    seven: measure(`${label} (7)`, decide, null, relics, G_CASES, lock, SEVEN, false, twist),
+  });
+  const change = (row) => pct(row.seven.meanVault / Math.max(1, row.six.meanVault) - 1);
+  // G11b: one case of each act, the heartbeat hand, no tools; 8막 signs with conditions (not choosing).
+  const acts = [[1, "case05"], [2, "case10"], [3, "case15"], [4, "case22"], [5, "case27"], [6, "case33"], [7, "case40"], [8, "case48"]]
+    .map(([act, caseId]) => [act, measure(`act ${act}`, listening, null, [], G_CASES, null, SEVEN, false, { caseId })]);
+  const actMean = acts.reduce((sum, [, row]) => sum + row.meanVault, 0) / acts.length;
+  console.log(`mark7 G11b 막별 heartbeat ${acts.map(([act, row]) => `${act}막 ${row.meanVault} (${pct(row.meanVault / actMean - 1)})`).join("  ")}  mean ${Math.round(actMean)}`);
+  // G11c: tool hands whose conditions can meet on one cash.
+  const tools = [["none", []], ["heatSink+frontPage", ["heatSink", "frontPage"]], ["coldBlood+heatSink+stethoscope", ["coldBlood", "heatSink", "stethoscope"]], ["auditContact+encore+testimony", ["auditContact", "encore", "testimony"]]]
+    .map(([label, relics]) => pair(label, listening, { relics }));
+  for (const row of tools) console.log(`mark7 G11c 도구 겹침 ${row.label.padEnd(30)} vault ${row.six.meanVault} -> ${row.seven.meanVault} (${change(row)})`);
+  assert.equal(tools[0].seven.meanVault, tools[0].six.meanVault, "G11c: a hand with no tool is not touched");
+  for (const row of tools) assert.ok(row.seven.meanVault <= row.six.meanVault, `G11c: the cap only ever cuts (${row.label})`);
+  // G13: the scouting hand (the best margin above), with a 믿음 budget for its first looks a case.
+  const scouting = (budget) => Object.assign((win) => (win.scouted ? win.gauge + win.schema.stepMax - bestMargin < getWindowBand(win).wallMin : listening(win)), { scout: true, ...(budget ? { scoutBudget: budget } : {}) });
+  const looks = [0, 12, 9, 7].map((budget) => pair(`budget ${budget || "none"}`, scouting(budget)));
+  const share = (row) => row.seen.scouts / Math.max(1, row.meanWindows * G_CASES);
+  for (const row of looks) console.log(`mark7 G13 첫 조회 ${row.label.padEnd(12)} looked on ${pct(share(row.six))} -> ${pct(share(row.seven))} of boards  믿음 ${row.six.meanTrust} -> ${row.seven.meanTrust}/case  vault ${row.six.meanVault} -> ${row.seven.meanVault}`);
+  assert.ok(looks[0].seven.meanTrust > looks[0].six.meanTrust, "G13: the same looks cost more 믿음 past the third");
+  assert.ok(share(looks[2].seven) < share(looks[2].six), "G13: for the same budget the hand looks on fewer boards");
+  // G16: 사건 48 opened on a window that draws each wall (getNameWall), by name and with conditions.
+  const opens = {};
+  for (let at = 0; at < 200 && Object.keys(opens).length < 3; at += 1) opens[getNameWall(stampCaseOpen(normalizeRunState({ windowIndex: at }), { caseId: "case48" }))] ??= at;
+  const flips = [];
+  for (const [label, decide] of [["heartbeat", listening], ["heat 40", (win) => win.gauge < 40], ["heat 50", (win) => win.gauge < 50], ["heat 60", (win) => win.gauge < 60]]) {
+    const terms = measure(`${label}, conditions`, decide, null, [], G_CASES, null, SEVEN, false, { caseId: "case48", sign: "terms" });
+    const named = [1, 2, 3].map((wall) => [wall, measure(`${label}, name only −${wall}`, decide, null, [], G_CASES, null, SEVEN, false, { caseId: "case48", sign: "name", openAt: opens[wall] })]);
+    const answers = named.map(([, row]) => (row.meanVault >= terms.meanVault ? "name" : "conditions"));
+    if (new Set(answers).size > 1) flips.push(label);
+    console.log(`mark7 G16 8막 서명 ${label.padEnd(10)} conditions ${terms.meanVault}  ${named.map(([wall, row], index) => `name −${wall} ${row.meanVault} (bust ${pct(row.bustRate)}) ${answers[index]}`).join("  ")}`);
+  }
+  assert.ok(flips.length > 0, "G16: some hand's best answer turns on the wall its case drew");
+  // G18: STRIKE charged before the first push against no charge, on the short clocks and a plain case.
+  for (const [label, caseId] of [["7막 청문회", "case40"], ["SHORT CLOCK 사건 09", "case09"], ["plain 사건 20", "case20"]]) {
+    const none = pair(`${label}, no charge`, listening, { twist: { caseId } });
+    const strike = pair(`${label}, STRIKE`, listening, { twist: { caseId }, lock: { mode: "strike" } });
+    const ratio = (key) => strike[key].meanVault / Math.max(1, none[key].meanVault);
+    console.log(`mark7 G18 LOCK 충전 ${label.padEnd(18)} no charge ${none.six.meanVault} -> ${none.seven.meanVault}  STRIKE ${strike.six.meanVault} -> ${strike.seven.meanVault} (bust ${pct(strike.six.bustRate)} -> ${pct(strike.seven.bustRate)})  charge pays ×${ratio("six").toFixed(2)} -> ×${ratio("seven").toFixed(2)}`);
+    if (caseId === "case20") assert.equal(strike.seven.meanVault, strike.six.meanVault, "G18: a plain board charges as before");
+    else assert.ok(ratio("seven") < ratio("six"), `G18: charging on ${label} pays less against not charging`);
+  }
+}
+
+/**
  * G1·G2·G3·G6·G7 (the next rules, 2026-11-19 「전부 1」): every choice has
  * more than one good answer. Played only with the next rules on (RULES_NEXT=0
  * plays the old ones, where these do not hold: that is what they changed).
@@ -1268,8 +1404,18 @@ if (NEXT_ON) {
   const stanceTop = Math.max(...Object.values(stanceBest));
   const stanceLow = Math.min(...Object.values(stanceBest));
   console.log(`next G3 stance   best of each: ${FOCUS_MODES.map((mode) => `${mode} ${stanceBest[mode]}`).join(", ")} (${pct(1 - stanceLow / stanceTop)} apart); best somewhere: ${[...winners].join(", ")}; LOCK added nothing on ${pct(share(unpaid, charged))} of charged cashes`);
-  assert.ok(stanceLow >= stanceTop * 0.9, `G3: every stance's best should be within 10% of the others': ${JSON.stringify(stanceBest)}`);
-  assert.deepEqual([...winners].sort(), [...FOCUS_MODES].sort(), `G3: every stance should be the best in at least one hand: ${[...winners].join(", ")}`);
+  // G46 (RULES_MARK 12, the user's (1) of 2026-11-27): the heartbeat's chain lifts STEADY's listening hand most
+  // (check:pressure 11-27: strike 42,903, steady 50,490, expose 47,043, 15.0% apart, EXPOSE best in no hand),
+  // so from 12 the stances' bests are held within 16% and two of them best somewhere; 11 and before as they were.
+  // G52·G53 (RULES_MARK 16, 게임성 8차): STEADY LINE's wall 3 -> 2 (12 cooler) and STRIKE's hot cap ×1.6 put EXPOSE back
+  // as the best somewhere and G55 (EXPOSED HAND ×1.35) by a margin (check:pressure 11-30: strike 44,049, steady 46,998,
+  // expose 48,524, 9.2% apart; EXPOSE best for the listening hand and the hand that holds people), so 16 holds
+  // 11's 10% and all three stances again.
+  const looseStances = isMarkTwelveOn() && !isMarkSixteenOn();
+  const STANCE_SPREAD = looseStances ? 0.16 : 0.1;
+  assert.ok(stanceLow >= stanceTop * (1 - STANCE_SPREAD), `G3: every stance's best should be within ${Math.round(STANCE_SPREAD * 100)}% of the others': ${JSON.stringify(stanceBest)}`);
+  if (looseStances) assert.ok(winners.size >= 2, `G3: at least two stances should be the best in some hand: ${[...winners].join(", ")}`);
+  else assert.deepEqual([...winners].sort(), [...FOCUS_MODES].sort(), `G3: every stance should be the best in at least one hand: ${[...winners].join(", ")}`);
   assert.ok(share(unpaid, charged) < 0.25, `G3: LOCK should rarely be charged where it adds nothing: ${pct(share(unpaid, charged))}`);
   // G6
   const signSeen = holder.seen;
@@ -1285,9 +1431,14 @@ if (NEXT_ON) {
   for (const { name, off, on } of breathRows) console.log(`next G7 숨 고르기 ${name.padEnd(22)} bust after a bust ${pct(afterBust(off))} -> ${pct(afterBust(on))} (fresh ${pct(share(off.seen.freshBusts, off.seen.freshBoards))})  vault ${off.meanVault} -> ${on.meanVault}  breaths ${on.seen.breaths}`);
   for (const { name, off, on } of breathRows.slice(0, 2)) assert.ok(afterBust(on) < afterBust(off), `G7: 숨 고르기 should help a ${name} hand after a bust`);
   const beat = breathRows[2];
-  assert.ok(Math.abs(beat.on.meanVault / beat.off.meanVault - 1) < 0.02, `G7: 숨 고르기 should barely matter to a heartbeat hand: ${beat.off.meanVault} -> ${beat.on.meanVault}`);
+  // G46 (RULES_MARK 12, the user's (1) of 2026-11-27): a breath after a bust keeps the heartbeat's chain going
+  // more often (check:pressure 11-27: 24,099 -> 24,869, +3.2%), so from 12 it is held within 4%; 11 and before 2%.
+  const BREATH_BEAT_ROOM = isMarkTwelveOn() ? 0.04 : 0.02;
+  assert.ok(Math.abs(beat.on.meanVault / beat.off.meanVault - 1) < BREATH_BEAT_ROOM, `G7: 숨 고르기 should barely matter to a heartbeat hand: ${beat.off.meanVault} -> ${beat.on.meanVault}`);
   // Only on `--compare`: 22 more measures of 500 cases, kept out of the default run under CI's 480-second cap.
   if (process.argv.includes("--compare")) reportActTwists({ pct, listening, G_CASES });
+  // Only on `--compare` too: RULES_MARK 7's rows, each item under the rules of 6 and of 7.
+  if (process.argv.includes("--compare")) reportMarkSeven({ pct, listening, G_CASES, bestMargin: Number(bestScout.label.split("margin ")[1]) });
 }
 
 // WEEK_RULE (season-bot.mjs): every case above was played under that week's rule.

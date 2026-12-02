@@ -34,7 +34,7 @@ export default {
       "place": "Trigger Lab, 4th-floor analyst room",
       "clock": "Mediation filing deadline · D-10",
       "question": "The 30 billion won plan comes with a condition: 'never sue again'. What do you do first?",
-      "lead": "2 weeks after the National Assembly audit, group notices keep coming out of the analyst room printer."
+      "lead": "The National Assembly audit is over and Chuseok is coming; group notices keep coming out of the analyst room printer."
     },
     "c12_mediation": {
       "title": "Why Didn’t You Stop It?",
@@ -462,7 +462,7 @@ export default {
     },
     "c12_start_toast": {
       "title": "A Plan for Those Who Shared a Table",
-      "text": "2 weeks later, the group announces the 30 billion won voluntary compensation plan. Anyone who takes it must sign that they will never sue again. All six point at the same line at once.",
+      "text": "With Chuseok coming, the group announces the 30 billion won voluntary compensation plan. Anyone who takes it must sign that they will never sue again. All six point at the same line at once.",
       "memo": [
         "Voluntary plan 30 billion won -- conditional on a no-suit agreement",
         "Victims’ group leader Moon Gaeul asks to meet",
@@ -492,7 +492,7 @@ export default {
     },
     "c12_start_record": {
       "title": "A Plan for the One Who Opened the Transcript",
-      "text": "The press release for the 30 billion won voluntary plan, announced 2 weeks later, quotes your National Assembly audit testimony as 'a sincere raising of the issue'. Do Yoonha writes in the corner of the notice. 'Victims’ group leader Moon Gaeul, Gaeul Rice Cake Shop, Mangwon Market. Wants to meet at the FSS briefing the day after tomorrow.'",
+      "text": "The press release for the 30 billion won voluntary plan, announced with Chuseok coming, quotes your National Assembly audit testimony as 'a sincere raising of the issue'. Do Yoonha writes in the corner of the notice. 'Victims’ group leader Moon Gaeul, Gaeul Rice Cake Shop, Mangwon Market. Wants to meet at the FSS briefing the day after tomorrow.'",
       "memo": [
         "Voluntary plan 30 billion won -- conditional on a no-suit agreement",
         "Your testimony quoted in the press release",

@@ -1,7 +1,9 @@
 import { drawStep, GAUGE_MAX, getMultiplier } from "./gauntletEngine.js";
+import { EDGE_CASH_BONUS, isMarkNineOn, readEdgeCash } from "./nextTableRules.js";
 import { tableReactions } from "../caseCopy.js";
 import { formatMoney } from "../gameConstants.js";
 import { getCaseRead } from "../seasonScore.js";
+import { BIG_CASH_MULTIPLIER } from "../scenePlate.js";
 import tableCopy from "../copy/table.js";
 import { fill } from "../locale.js";
 
@@ -53,7 +55,10 @@ export function describeAfterword(win) {
   // nothing to weigh "one more" against: no line (user, 2026-10-23 Q34 (1)).
   if (win?.status === "cashed" && !(Number(win.pushes) > 0)) return null;
   const next = readNextPush(win);
-  if (next) return fill(words().nextPush, { step: next.step, gauge: next.gauge, wall: next.wall, outcome: next.safe ? words().nextSafe : words().nextBust });
+  // G30 (RULES_MARK 9): a cash close under the wall was paid more, and the line says so first.
+  const gap = isMarkNineOn() ? readEdgeCash(win) : null;
+  const edge = gap === null ? "" : fill(words().edge, { bonus: EDGE_CASH_BONUS, gap });
+  if (next) return edge + fill(words().nextPush, { step: next.step, gauge: next.gauge, wall: next.wall, outcome: next.safe ? words().nextSafe : words().nextBust });
   const tell = readTellWall(win);
   return tell ? fill(words().tell, { heard: tell.heard, wall: tell.wall }) : null;
 }
@@ -146,7 +151,18 @@ export function getTableReaction(log = [], nodeId = "") {
   if (!lines) return null;
   let hash = 0;
   for (const char of String(nodeId)) hash = (hash * 31 + char.charCodeAt(0)) >>> 0;
-  return { recap: describeLastTable(threshold), line: lines[hash % lines.length] };
+  return { recap: describeLastTable(threshold), line: lines[hash % lines.length], mark: getTableMark(threshold) };
+}
+
+/**
+ * 10-d (A9·A11): what the last table leaves in the next scene's picture --
+ * "bust" (papers on the floor), "big" (a lamp left on, a cash at ×32 or more)
+ * or null for an ordinary cash. Display only, read off the log the reaction reads.
+ */
+export function getTableMark(threshold) {
+  if (!threshold) return null;
+  if (threshold.busted) return "bust";
+  return Number(threshold.potMultiplier) >= BIG_CASH_MULTIPLIER ? "big" : null;
 }
 
 /**

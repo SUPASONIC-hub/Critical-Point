@@ -50,7 +50,7 @@ what the copy actually says today.
 | 판단 DNA / 판단 유형 | Judgment DNA / judging type | 判断DNA / 判断タイプ | |
 | 결말 / 판결 | Ending / Verdict | 結末 / 判決 | |
 | 이번 주의 규칙 | Rule of the Week | 今週のルール | |
-| 번외 사건 | side case | 番外事件 | |
+| 사건 17-1 (사건 사이 이야기; 「번외 사건」은 12-01까지) | Case 17-1 (story between cases) | 事件17-1（事件のあいだの物語） | never "side case" / 番外 on screen |
 | 스토리 모드 / 테이블 시간 | Story Mode / Table Time | ストーリーモード / テーブル時間 | |
 | 명예의 전당 | Hall of Fame | 名誉の殿堂 | **held** (ja): not 殿堂 alone |
 | 도구 드래프트 / 도감 | Tool Draft / Tool Index | ツール / ツール図鑑 | |
@@ -65,9 +65,31 @@ what the copy actually says today.
 | 막 비틀기: 떠넘겨진 손실 / 뒤늦은 청구서 / 학습된 벽 / 진술 고정 / 실명 서명 | Passed Down / The Late Bill / The Trained Wall / On the Record / Signed by Name | 押しつけられた損失 / 遅れてきた請求書 / 学習された壁 / 供述の固定 / 実名の署名 | 판 규칙 6 (G5). 1·2·4·6·8막 |
 | 서명란: 이름만 쓴다 / 조건을 단다 | The signature line: Name only / With conditions | 署名欄: 名前だけ書く / 条件をつける | 판 규칙 6 (G5 8막). 고르지 않으면 조건을 단다 |
 | 조서에 남은 자세 | On record until the Case ends | 調書に残った構え | 판 규칙 6 (G5 6막). 자세 줄의 고정 표시 |
-| 지난 판 N에서 터짐 | Last BUST at N | 前回NでBUST | 판 규칙 6 (G15). 숨 고르기 옆, 60 이상이면 열기 −14 |
+| 지난 판 N에서 터짐 | Last BUST at N | 前回NでBUST | 판 규칙 6 (G15). 숨 고르기 옆, 60 이상이면 열기 −14(판 규칙 8부터 벽 +5, G22) |
 | 낮게 끊으면 감사 / 왜 | Low cash = audit / Why | 低く確定で監査 / なぜ | G17. 감사 한도 한 칸 앞에서 지금 확정하면 칸이 찰 때의 경고, 감사로 잃은 결과의 이유 줄 |
 | 다시 뽑기 / 하나 더 | Reroll / One more | 引き直し / もう一つ | 도구 드래프트 |
+| 판돈 배수는 합쳐 ×1.6까지 (도구 겹침) | pay ×1.6 at most together | 合わせて1.6倍まで | 판 규칙 7 (G11c). 드래프트 안내 줄. 혼자 더 큰 도구는 그 값 |
+| 이번 서명란 (「이름만」의 벽 값) | this signature line | 今回の署名欄 | 판 규칙 7 (G16). 사건마다 1~3, 사건 49는 3 |
+| 여는 판돈: 보통으로 연다 / 크게 연다 | Opening stake: Open normally / Open big | 開く賭け金: 普通に開く / 大きく開く | 판 규칙 8 (G23). 사건 08~42의 첫 판 전, 고르지 않으면 보통 |
+| 판에서 연 문 | The door you opened at the table | 勝負で開いた扉 | 판 규칙 8 (G26). 시즌 결말 리포트의 한 줄 |
+| 아슬아슬 | Close call | ギリギリ | 판 규칙 9 (G30). 벽까지 3 이하 확정, 판돈 ×1.25 |
+| 장부 매끈함 / 같은 자리면 감사 | Ledger too smooth / Same spot = audit | 帳簿のなめらかさ / 同じ位置で監査 | 판 규칙 9 (G35). 열기 ±1 안 확정 5번이면 감사 |
+| ○○가 건넨 것 | Handed over by … | …が渡したもの | 판 규칙 9 (G33). 드래프트 첫 칸 |
+| 보상금 / 덮은 기록 | Compensation / Covered record | 補償金 / 隠した記録 | 판 규칙 9 (G34). 결과 화면, 6개 이상이면 판 규칙 10 (G41)에서 결말이 기움 |
+| NEW GAME+ · 이번 시즌은 이 막에 선 규칙 | NEW GAME+ · this act’s rule this season | NEW GAME+ · 今シーズンこの幕に立つ規則 | 판 규칙 9 (G36). 자리를 옮겨 선 막 비틀기 |
+| 유지비 | upkeep | 維持費 | 판 규칙 11 (G38). 사건 파일의 「현금 100 → 93(유지비)」 |
+| 이 장면의 기록: ×N 이상 확정하면 열림 | This scene’s record: opens on a cash of ×N or more | このシーンの記録: ×N以上で確定すると開く | 판 규칙 11 (G39). N은 32 |
+| 심박 110 넘게 두 번 끊으면 오버클럭 | Commit twice at Heartbeat 110+ for Overclock | 心拍110以上で2回確定するとオーバークロック | 판 규칙 12 (G46). 판의 OVERCLOCK 줄(꺼짐). 이어짐 「한 번 더 심박 110+에서 확정하면 오버클럭」, 해금 안내 `introTwelve` |
+| 운영비 | running costs | 運営費 | 판 규칙 13 (G44). 사건 파일의 「현금 100 → 70(운영비)」, 11의 유지비를 대신함 |
+| ×32 이상 확정하면 사람 피해 절반 | Commit at ×32+ and human cost is halved | ×32以上で確定すると人的被害は半分 | 판 규칙 13 (G47). 사람 피해가 붙는 카드의 판 위 한 줄 |
+| STEADY LINE / EXPOSED HAND / ENCORE | as is | as is | 판 규칙 16 (G52 G55 G54). 충전한 STEADY·EXPOSE 확정이 다음 판에 남기는 카드(벽 +2·열기 −12·4초 / 칩 ×1.35)와 도구(판돈 +12%). 번역하지 않음 |
+| 받은 메시지 / 메신저 / 메일 | Messages / Message / Mail | 受信メッセージ / メッセンジャー / メール | 2026-11-30. 머리의 아이콘이 여는 목록, 안 읽은 수 표시. 「톡」이라 부르지 않음 |
+| 오늘의 1면 | Today's front page | 今日の一面 | 첫 화면 위쪽의 신문 지면 블록. 기사의 날짜는 작중 날짜(작중 날짜 / In-story date / 作中の日付) |
+| 이어하기 카드 | Where you left off | 戻ってきた場所 | 2026-11-30. 다시 온 사람의 첫 화면 맨 위, 어디서·몇 분/며칠 전·`Enter` |
+| {gap} 남음 / 밀면 넘을 수 있음 / 밀면 넘음 | {gap} to go / A push may cross it / A push crosses it | あと {gap} / 押せば越えうる / 押せば越える | 2026-12-01 #724 (9-f). 열기 막대 아래 다음 문턱 깃발, 표시만 |
+| 받은 톡 (돌아온 첫 화면의 요약) | Messages | 届いたトーク | #725. 판 도중의 목록은 「받은 메시지」이고, 돌아온 첫 화면의 요약 칸·버튼만 화면 말이 「받은 톡」이다 (`src/copy/returnHome.js`) |
+| 타이드마크 가제트 | The Tidemark Gazette | タイドマーク・ガゼット | 세계관 신문(옛 석간 원장 / The Evening Ledger / 夕刊元帳) #733 |
+| 사건 17-1 (앞 사건 번호 + -1) | Case 17-1 | 事件17-1 | 2026-12-01 #729. 본편에 끼운 옛 번외 11편. 저장 id `side01`…은 그대로 |
 
 ## People (prologue 01 to case 07)
 

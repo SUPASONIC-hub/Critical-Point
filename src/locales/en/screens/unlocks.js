@@ -10,13 +10,13 @@ export default {
       kicker: "FIRST TABLE · how this table works",
       intro: [
         "Push, and Heat and the multiplier go up. Commit before you hit the Wall. When the heartbeat speeds up, the Wall is close.",
-        "Hit the Wall and you lose this case’s whole stake and the next scene. What’s in the Vault stays.",
+        "Hit the Wall and you lose this case’s whole stake. What’s in the Vault stays.",
       ],
     },
     prologue02: {
       intro: [
         "Pick cards leaning the same way (People side or Position side) three times in a row to build a Logic Combo and grow the multiplier. If you closed the last hand hotter, the combo carries on even when you switch sides. The Shifting View score rises the more evenly you use the thinking types, so you can hold your side and still change types.",
-        "Hit the Wall and the next hand starts with the cards hidden and Heat already on.",
+        "Hit the Wall and the next hand starts with the cards hidden.",
       ],
     },
     prologue03: {
@@ -40,13 +40,23 @@ export default {
       ],
     },
     case01: {
+      introTwelve: ["Commit at Heartbeat 110 or more twice in a row and the next hand’s chips go 2×, and each Push adds more Heat."],
+      introTen: ["Commit at ×32 or more twice in a row and the next hand’s chips go 2×, and each Push adds more Heat."],
       intro: ["Commit at ×4 or more twice in a row and the next hand’s chips go 2×, and each Push adds more Heat."],
     },
     case02: {
+      introNine: ["From this case on, the Audit joins the table. If 5 of a case’s Commits, each pushed at least once, land at the same spot within ±1 Heat, you lose 1/4 of the share bound for the Vault when the case closes. Change where you cut to stay clear."],
       intro: ["From this case on, the Audit joins the table. Push at least once and Commit below Heat 40 and one box fills; Commit at 60 or more and 2 boxes clear. If 4 boxes are full when the case closes, you lose 1/4 of the share bound for the Vault."],
     },
     case03: {
+      introNine: ["From this case on, Links join the table. Commit with a card that burns 8 or more of one resource, and in one hand 2–4 hands later the far end of the Wall band comes 10 closer."],
       intro: ["From this case on, Links join the table. Commit with a card that burns 8 or more of one resource, and in one hand 2–4 hands later the Wall comes 6 closer."],
+    },
+    case04: {
+      intro: ["From this case on, hit the Wall and the next hand starts at Heat 22."],
+    },
+    case05: {
+      intro: ["From this case on, let the clock run out and lose the hand, and the next hand’s heartbeat won’t point at the Wall, with 30 seconds to decide."],
     },
   },
 };

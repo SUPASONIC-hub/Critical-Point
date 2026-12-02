@@ -57,7 +57,7 @@ export function PlayScreen({ view, renderers, sceneTitleRef: titleRef, actions }
         seed={gauntletSeed}
         run={gauntletRun}
         auditCount={tableRisk.audit}
-        narrowCount={tableRisk.narrows ?? 0}
+        narrowCount={tableRisk.narrows ?? 0} scoutCount={tableRisk.scouts ?? 0}
         links={tableRisk.links}
         cards={fixedChoices}
         reframeChoice={reframeChoice}
@@ -76,7 +76,8 @@ export function PlayScreen({ view, renderers, sceneTitleRef: titleRef, actions }
           speakerRole: speakerProfile.role,
           question: narrativeSpine.question, challenge: sceneChallenge.title,
           bridge: narrativeSpine.bridge, caseCast: narrativeSpine.caseCast, reaction: narrativeSpine.reaction,
-          opening: narrativeSpine.opening, echo: narrativeSpine.seasonOpening,
+          opening: narrativeSpine.opening, echo: narrativeSpine.seasonOpening, upkeep: narrativeSpine.upkeep ?? null, recordAt: narrativeSpine.recordAt ?? null,
+          finalePreview: narrativeSpine.finalePreview ?? null,
         }}
       />
       {__CP_DEBUG_BUILD__ && debugToolsEnabled && (

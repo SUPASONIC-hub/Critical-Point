@@ -10,12 +10,14 @@ import { fill } from "../locale.js";
 import revealCopy from "../copy/reveal.js";
 import { SceneMinutes } from "./SceneMinutes.jsx";
 import { BetweenHandsPulse } from "./BetweenHandsPulse.jsx";
+import { FirstHourAsk } from "./FirstHourAsk.jsx";
 import { noteRevealDetails } from "../state/readingTally.js";
 import { useSceneChoiceLine } from "../state/useSceneChoiceRates.js";
 // formatMultiplier is the table's: this file had a copy that rounded to nearest,
 // so a ×1.75 the table printed as "×1.7" was "×1.8" in the heat record a moment later.
 import { describeLogicMove, describeNextTable, describeVerdictCause, formatMultiplier } from "../gauntlet/tableReadout.js";
 import { isPenaltyMutation } from "../gauntlet/gauntletEngine.js";
+import { holdBackground } from "../gauntlet/modalBackground.js";
 
 function createConsequenceLines({ verdict, busted, nextMutations }) {
   if (!verdict) return [];
@@ -116,6 +118,13 @@ export function DecisionReveal({ view }) {
   useEffect(() => {
     if (decisionReveal) nextRef.current?.focus({ preventScroll: true });
   }, [decisionReveal]);
+  // The page behind is still while the sheet is up: the music pills and the
+  // account strip stood over its backdrop and took clicks (modalBackground.js).
+  const open = Boolean(decisionReveal);
+  useEffect(() => {
+    if (!open) return undefined;
+    return holdBackground(decisionRevealRef.current, () => nextRef.current?.focus({ preventScroll: true }));
+  }, [open, decisionRevealRef]);
   useEffect(() => {
     if (!decisionReveal) return;
     playDecisionRevealCue(busted ? "system-alert" : overclocked ? "chain-reaction" : decisionReveal.clue ? "clue-found" : "decision-locked");
@@ -173,6 +182,7 @@ export function DecisionReveal({ view }) {
               case against a hand that sees the wall (tableAfterword.js). Plain
               text in the sheet, nothing that moves and no voice of its own:
               the slam is the one announcement. */}
+          {decisionReveal.auto && <p data-testid="reveal-auto">{fill(revealCopy.autoCash, { gauge: Math.round(verdict?.gauge ?? 0) })}</p>}
           {decisionReveal.afterword && <p data-testid="reveal-afterword">{afterwordParts(decisionReveal.afterword)}</p>}
           {decisionReveal.caseRead && <p data-testid="reveal-case-read">{decisionReveal.caseRead}</p>}
         </div>
@@ -220,7 +230,7 @@ export function DecisionReveal({ view }) {
                   <Vault size={14} aria-hidden="true" />{revealCopy.pot.auditCaught}<b>{formatMoney(verdict.secured + verdict.audit.lost)}</b>{revealCopy.pot.auditOf}{" "}
                   <b>{formatMoney(verdict.audit.lost)}</b>{revealCopy.pot.auditTaken}<b>{formatMoney(decisionReveal.vault)}</b>
                   {/* G17: why the case lost it, in a line of its own. */}
-                  <small className="gx-reveal-why" data-testid="audit-why" style={{ display: "block" }}>{revealCopy.pot.auditWhy}</small>
+                  <small className="gx-reveal-why" data-testid="audit-why" style={{ display: "block" }}>{verdict.audit.level === undefined ? revealCopy.pot.auditWhy : revealCopy.pot.auditWhySmooth}</small>
                 </>
               ) : decisionReveal.caseClosed ? (
                 <>
@@ -334,6 +344,8 @@ export function DecisionReveal({ view }) {
 
         {/* N22: once a season, between two hands of 프롤로그 01·02 (state/betweenHandsPulse.js). */}
         <BetweenHandsPulse key={decisionReveal.nextNode} pulse={decisionReveal.pulse ?? null} onAnswer={answerPulse} />
+        {/* 첫 30분 자동 기록: 「무엇을 잃었나요?」 once, on a first BUST's sheet; never beside N22's question. */}
+        {busted && !decisionReveal.pulse && <FirstHourAsk key={decisionReveal.nextNode} kind="lost" />}
 
         <div className="decision-reveal-footer">
           <span>{fill(revealCopy.next, { title: decisionReveal.nextTitle })}</span>

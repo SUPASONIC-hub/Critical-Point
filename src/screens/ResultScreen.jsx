@@ -5,7 +5,7 @@ import { ScenePlate } from "../components/ScenePlate.jsx";
 import * as endingCopy from "../endingCopy.js";
 import resultCopy from "../copy/result.js";
 import { fill } from "../locale.js";
-import { SideOpenedPanel } from "../components/SideOpenedPanel.jsx";
+import { StoryLinkPanel } from "../components/StoryLinkPanel.jsx";
 
 export function ResultScreen({ view, renderers, sceneTitleRef: titleRef, shortcuts }) {
   const {
@@ -151,7 +151,7 @@ export function ResultScreen({ view, renderers, sceneTitleRef: titleRef, shortcu
                   onClick={() => setShowErrorLog(true)}
                 >
                   <TriangleExclamationPoint size={16} />
-                  에러 로그
+                  {resultCopy.errorLog}
                 </button>
               )}
               <button className="ghost" type="button" data-testid="export-play-log" onClick={() => exportPlaytestLog()}>
@@ -164,12 +164,12 @@ export function ResultScreen({ view, renderers, sceneTitleRef: titleRef, shortcu
                   type="button"
                   data-testid="export-diagnostic-log"
                   onClick={() => {
-                    if (typeof globalThis.confirm === "function" && !globalThis.confirm("진단 로그에는 원문 선택 로그, 피드백 원문, 에러 stack, DOM 스냅샷, 복구 슬롯이 포함됩니다. 내보낼까요?")) return;
+                    if (typeof globalThis.confirm === "function" && !globalThis.confirm(resultCopy.diagnosticConfirm)) return;
                     exportPlaytestLog({ includeDiagnostics: true });
                   }}
                 >
                   <Download size={16} />
-                  진단 로그
+                  {resultCopy.diagnosticLog}
                 </button>
               )}
               {/* 초기화, the name the play header gives the same season wipe; not
@@ -180,7 +180,7 @@ export function ResultScreen({ view, renderers, sceneTitleRef: titleRef, shortcu
                 {resultCopy.reset}
               </button>
             </div>
-          </div>
+          </div>{renderers.renderResultTop?.(currentCase)}{/* 첫 30분 자동 기록: 프롤로그 01's 「다음에 또 켤 것 같나요?」 here, the top, as the user asked (2026-11-27). */}
           <section className="outcome-panel" aria-label={resultCopy.outcomeLabel}>
             {caseOutcome.scene && <ScenePlate node={caseOutcome.scene.node} nodeId={caseOutcome.scene.nodeId} variant="result" outcome={caseOutcome.scene.tone} />}
             <div className="outcome-panel-mark">
@@ -191,7 +191,7 @@ export function ResultScreen({ view, renderers, sceneTitleRef: titleRef, shortcu
               {caseOutcome.past && <p data-testid="case-past">{caseOutcome.past}</p>}{caseOutcome.shock && <p data-testid="case-shock">{caseOutcome.shock}</p>}
               {seasonStanding.titleRise && <p data-testid="title-rise">{fill(resultCopy.titleRise, { title: seasonStanding.titleRise })}</p>}
               <p className={`season-standing ${seasonStanding.level}`} data-testid="season-standing"><b>{seasonStanding.mark} {seasonStanding.label}</b> {seasonStanding.text}{seasonStanding.held && <> <span data-testid="standing-held">{seasonStanding.held}</span></>}</p>
-            {renderers.renderActProgress?.(currentCase)}</div>
+            {renderers.renderCaseCover?.(currentCase)}{renderers.renderActProgress?.(currentCase)}</div>
           </section>
           {/* The pause. No bet, no clock, no choice -- six cases of crisis in one
               register is a hard read, and this is the one beat where the analyst
@@ -203,7 +203,8 @@ export function ResultScreen({ view, renderers, sceneTitleRef: titleRef, shortcu
               {[nextCaseSignal.interlude.text].flat().map((line) => <p key={line}>{line}</p>)}
             </section>
           )}
-          {nextCaseSignal && (
+          {/* 12-01: the story between this case and the next, when one is still to be played, in the next case's place (Q2 (1)). */}
+          {nextCaseSignal && (<StoryLinkPanel caseId={currentCase} setStarted={setStarted} shortcut={keys("N")} keyHint={letterKeys && <kbd className="shortcut-hint" aria-hidden="true">N</kbd>}>
             <section className="next-case-panel">
               <div>
                 <span>{nextCaseSignal.eyebrow} · <span lang="en">CONTAMINATED BY YOUR LAST STANDARD</span></span>
@@ -219,13 +220,12 @@ export function ResultScreen({ view, renderers, sceneTitleRef: titleRef, shortcu
                 {seasonRecordNotice && <p data-testid="season-record-notice">{seasonRecordNotice}</p>}
                 <small>{resultBridge}</small>
               </div>
-              <button type="button" onClick={() => startCase(nextCaseSignal.caseId)} aria-keyshortcuts={keys("N")}>
+              <button type="button" data-testid="next-case-button" onClick={() => startCase(nextCaseSignal.caseId)} aria-keyshortcuts={keys("N")}>
                 <ChevronRight size={18} />{letterKeys && <kbd className="shortcut-hint" aria-hidden="true">N</kbd>}
                 {nextCaseSignal.button}
               </button>
             </section>
-          )}
-          <SideOpenedPanel caseId={currentCase} caseResults={view.score.caseResults} setStarted={setStarted} />{/* 11-18: under the next case */}
+          </StoryLinkPanel>)}
           {currentCase === "final" && (
             <section className={`ending-variant-panel ${endingVariant.failure ? "failure" : ""}`} aria-label={resultCopy.endingVariantLabel}>
               <span>{endingVariant.label}</span>

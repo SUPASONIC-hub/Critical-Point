@@ -12,6 +12,7 @@ import { noteBriefing, noteRevealDetails, takeReadingTally } from "../src/state/
 import { createCaseClose, createRunSummary, normalizeCaseOpen, openCaseRun, RULES_MARK, RULES_MARK_KEY, RUN_INITIAL_STATE } from "../src/gauntlet/gauntletEngine.js";
 import { LINK_CARRY_MAX, LINK_SPAN_MAX } from "../src/gauntlet/cascadeRisk.js";
 import { RELIC_IDS } from "../src/gauntlet/relics.js";
+import { PAY_HARM_MOST, PAY_LADDER } from "../src/gauntlet/settlementPay.js";
 import { isoWeekKey, WEEK_RULE_CATALOGUE, WEEK_RULE_ID_MAX, WEEKLY_RULES } from "../src/gauntlet/weeklyRules.js";
 import { createSeasonTelemetryPayload } from "../src/viewModels/seasonViewModels.js";
 import { funnelQuery, readFunnel } from "./report-funnel.mjs";
@@ -138,9 +139,18 @@ const MARK3_RESET = readdirSync(MIGRATIONS).find((file) => file.endsWith("_rules
 // two drafts are one file, `*_ranking_reset_rules_mark4_relic_draft.sql` (promoted 11-12, the one wipe, with C9's
 // `relic-draft` checker mark): promoted, it is the RULES_MARK 4 reset.
 const MARK4_RESET = readdirSync(MIGRATIONS).find((file) => file.endsWith("_rules_mark4_ranking_reset.sql") || file.endsWith("_ranking_reset_rules_mark4_relic_draft.sql")) ?? null;
-const RANKING_RESET = MARK4_RESET ?? MARK3_RESET ?? DAY_TEN_RESET;
+// The resets after 11-12 are named by their day (`*_ranking_reset_<MMDD>.sql`, 11-30's
+// first, then the quarterly ones of docs/ops-mode.md): the newest of them, by name, is the one replayed here.
+const DATED_RESET = readdirSync(MIGRATIONS).filter((file) => /_ranking_reset_\d{4}\.sql$/.test(file)).sort().at(-1) ?? null;
+const RANKING_RESET = DATED_RESET ?? MARK4_RESET ?? MARK3_RESET ?? DAY_TEN_RESET;
+// A dated reset may raise the mark (11-30's to RULES_MARK 5, N26) or keep it, so its mark is read from
+// the file itself: the `>= N` its `ranking_check_run_marks` asks of `tableRules`.
+const datedMark = DATED_RESET
+  ? Number(readFileSync(path.join(MIGRATIONS, DATED_RESET), "utf8").match(/'tableRules'\)::numeric >= (\d+) end/)?.[1] ?? Number.NaN)
+  : null;
+if (DATED_RESET && !Number.isInteger(datedMark)) throw new Error(`supabase/migrations/${DATED_RESET}: no \`(dynamics->>'tableRules')::numeric >= N\` in ranking_check_run_marks to read the server's mark from.`);
 /** The table mark the replayed server asks of every case row of a ranked season. */
-const SERVER_MARK = MARK4_RESET ? 4 : MARK3_RESET ? 3 : 2;
+const SERVER_MARK = datedMark ?? (MARK4_RESET ? 4 : MARK3_RESET ? 3 : 2);
 const RESET_SEED = "grants-check-reset";
 /** Every row of every table in `public` but the ranking rows, as text: what the reset must leave as it found it. */
 async function readEverythingButRanking() {
@@ -201,6 +211,18 @@ async function seedBeforeRankingReset() {
       await db.query(`insert into public.hall_of_fame_boards (board, kind, checked_seasons, settled_at) values ('table-1', 'table', 12, now())`);
       await db.query(`insert into public.hall_of_fame (board, place, run_tag, score, rank, style) values ('table-1', 1, 'RESETSD1', 90, 'S', 'BOARD BREAKER')`);
     }
+    // The board admins' log (20261118000000) exists before the 11-30 reset: a reset leaves it as it found it.
+    if (await boardAdminLogExists()) {
+      await db.query(`insert into public.board_admin_log (admin_email, action, post_id) values ($1, 'hide', 0)`, [`${RESET_SEED}@check.invalid`]);
+    }
+    // The weekly reminder's subscriptions (20261129000000) exist before the 11-30 reset: a reset leaves them as it found them.
+    // The makers' notice (20261202010000) once a reset replays after it: a reset leaves it as it found it.
+    if (await boardNoticeExists()) {
+      await db.query(`insert into public.board_notice (body_ko, posted_by) values ('초기화 전에 올린 공지', $1)`, [`${RESET_SEED}@check.invalid`]);
+    }
+    if (await pushSubscriptionsExist()) {
+      await db.query(`insert into public.push_subscriptions (endpoint, p256dh, auth) values ($1, $2, 'QUJDREVGR0hJSktMTU5PUA')`, [`https://fcm.googleapis.com/fcm/send/${RESET_SEED}`, `B${"A".repeat(86)}`]);
+    }
   } finally {
     await db.exec(`set session_replication_role = origin`);
   }
@@ -224,7 +246,19 @@ async function removeRankingResetSeed() {
   if (RANKING_RESET !== DAY_TEN_RESET) await db.query(`delete from public.scene_bust_stats where case_id = $1`, [RESET_SEED]);
   if (RANKING_RESET !== DAY_TEN_RESET) await db.query(`delete from public.scene_choice_stats where case_id = $1`, [RESET_SEED]);
   if (await hallOfFameExists()) await db.query(`delete from public.hall_of_fame_boards where board = 'table-1'`);
+  if (await boardAdminLogExists()) await db.query(`delete from public.board_admin_log where admin_email = $1`, [`${RESET_SEED}@check.invalid`]);
+  if (await pushSubscriptionsExist()) await db.query(`delete from public.push_subscriptions where endpoint = $1`, [`https://fcm.googleapis.com/fcm/send/${RESET_SEED}`]);
+  if (await boardNoticeExists()) await db.query(`delete from public.board_notice where posted_by = $1`, [`${RESET_SEED}@check.invalid`]);
   return removed;
+}
+async function boardNoticeExists() {
+  return (await db.query(`select to_regclass('public.board_notice') is not null as here`)).rows[0].here;
+}
+async function pushSubscriptionsExist() {
+  return (await db.query(`select to_regclass('public.push_subscriptions') is not null as here`)).rows[0].here;
+}
+async function boardAdminLogExists() {
+  return (await db.query(`select to_regclass('public.board_admin_log') is not null as here`)).rows[0].here;
 }
 async function hallOfFameExists() {
   return (await db.query(`select to_regclass('public.hall_of_fame') is not null as here`)).rows[0].here;
@@ -296,6 +330,10 @@ const BOARD_ADMINS = files.some((file) => file.endsWith("_board_admins.sql"));
 const PUSH_SUBSCRIPTIONS = files.some((file) => file.endsWith("_push_subscriptions.sql"));
 // Its queue and log views (`*_board_admin_queue.sql`): three more RPCs for the same two.
 const BOARD_ADMIN_QUEUE = files.some((file) => file.endsWith("_board_admin_queue.sql"));
+// 「만든 사람 공지」 (`*_board_notice.sql`): one notice the same two write, anon reads while it lasts.
+const BOARD_NOTICE = files.some((file) => file.endsWith("_board_notice.sql"));
+// 첫 30분 자동 기록 (`*_first_hour_runs.sql`): one record per first-visit device, by RPC only.
+const FIRST_HOUR = files.some((file) => file.endsWith("_first_hour_runs.sql"));
 
 // What the ranking reset removed, and what it left (20261020010000).
 if (beforeReset && afterReset) {
@@ -439,6 +477,8 @@ const CLIENT_FUNCTIONS = {
     ...(SUSPICION_MARKS ? ["ranking_hides_marked"] : []),
     // 주 1회 알림 (N25): a device adds or removes its own push subscription, by its endpoint.
     ...(PUSH_SUBSCRIPTIONS ? ["push_subscribe", "push_unsubscribe"] : []),
+    // 첫 30분 자동 기록: a first-visit device writes its own record, by its id.
+    ...(FIRST_HOUR ? ["first_hour_record"] : []),
   ],
   // The board's two makers, signed in (20261118000000_board_admins.sql); each
   // refuses anyone `is_board_admin()` does not name.
@@ -446,6 +486,8 @@ const CLIENT_FUNCTIONS = {
     ...(BOARD_ADMINS ? ["admin_board_delete", "admin_board_me", "admin_board_same_writer", "admin_board_search", "admin_board_set_hidden"] : []),
     // The queue, its count and the log (20261118010000_board_admin_queue.sql), for the same two.
     ...(BOARD_ADMIN_QUEUE ? ["admin_board_log", "admin_board_queue", "admin_board_queue_count"] : []),
+    // The makers' notice (20261202010000_board_notice.sql), for the same two.
+    ...(BOARD_NOTICE ? ["admin_board_notice_clear", "admin_board_notice_get", "admin_board_notice_set"] : []),
   ],
 };
 {
@@ -1151,6 +1193,19 @@ withHeaders(null);
   await post("send a case row with 5 KB of dynamics", "playtest_sessions", withDynamics({ ...honest.dynamics, open: { ...honest.dynamics.open, note: "x".repeat(4400) } }));
   await post("send a case row from a build before the snapshot", "playtest_sessions", withDynamics({ ...createRunSummary(RUN_INITIAL_STATE), responseTimeSec: 7.4 }));
   await post("send a case row whose opening snapshot is null", "playtest_sessions", withDynamics({ ...honest.dynamics, open: null }));
+  // G34 보상금 (20261202000000): a payment the opening snapshot carries is one the ladder makes (settlementPay.js PAY_LADDER).
+  const paidOpen = (paid) => withDynamics({ ...honest.dynamics, open: { ...honest.dynamics.open, paid } });
+  for (const cost of [PAY_LADDER[0], PAY_LADDER.at(-1)]) await post(`send a case row whose opening paid the case before off at ${cost}`, "playtest_sessions", paidOpen({ caseId: "case08", cost, harm: 33 }));
+  await post("send a case row whose opening paid nothing (null)", "playtest_sessions", paidOpen(null));
+  for (const [what, paid] of [
+    ["a price off the ladder", { caseId: "case08", cost: PAY_LADDER[0] + 1, harm: 33 }],
+    ["no harm", { caseId: "case08", cost: PAY_LADDER[0], harm: 0 }],
+    ["more harm than a payment wipes", { caseId: "case08", cost: PAY_LADDER[0], harm: PAY_HARM_MOST + 1 }],
+    ["a harm that is not whole", { caseId: "case08", cost: PAY_LADDER[0], harm: 2.5 }],
+    ["a price as a string", { caseId: "case08", cost: String(PAY_LADDER[0]), harm: 33 }],
+    ["no case", { cost: PAY_LADDER[0], harm: 33 }],
+    ["an array", []],
+  ]) await postRefused(`send a case row whose opening paid ${what}`, "playtest_sessions", paidOpen(paid), /invalid settlement pay/);
   for (const [what, patch] of [
     ["an opening snapshot that is an array", { open: [] }],
     ["an opening snapshot with no case", { open: { vault: 0 } }],
@@ -1882,10 +1937,10 @@ if (!HALL_OF_FAME) {
   ]) {
     await raises(label, "service_role", settle([{ board, places }]), [], /^22023 /);
   }
-  // Below ten by the server's own count: a count in the call is not read.
+  // Below five by the server's own count: a count in the call is not read.
   // A call that says its own count, as the draft's did, is answered by the server's.
   const settleSaying = (boards) => `select public.hall_of_fame_settle('${JSON.stringify(boards)}'::jsonb) as settled;`;
-  await raises("post a place below ten checked seasons", "service_role", settleSaying([{ board: thisWeek, checked: 50, places: [place("CCCC0001", 70)] }]), [], /^22023 .*below ten checked seasons \(it has 1\)/);
+  await raises("post a place below five checked seasons", "service_role", settleSaying([{ board: thisWeek, checked: 50, places: [place("CCCC0001", 70)] }]), [], /^22023 .*below five checked seasons \(it has 1\)/);
   await raises("post four places", "service_role", settle([{ board: table, places: [place("AAAA0001", 91), place("AAAA0002", 85), place("AAAA0003", 80), place("AAAA0003", 80)] }]), [], /^22023 /);
   await raises("post a board that is not one", "service_role", settle([{ board: "table-x", places: [] }]), [], /^22023 /);
   await raises("post a style the ranking does not have", "service_role", settle([{ board: table, places: [{ ...place("AAAA0001", 91), style: "GOD MODE" }] }]), [], /23514/);
@@ -1894,30 +1949,34 @@ if (!HALL_OF_FAME) {
   check(JSON.stringify(await tags(table)) === JSON.stringify(["AAAA0001", "AAAA0002", "AAAA0003"]), `a refused call changed the table board: ${JSON.stringify(await tags(table))}.`);
   check((await view(oldWeek)).length === 0, "a refused call wrote the board beside the refused one.");
 
-  // Below ten: the board stays, with the server's count and no place (「표본 부족」).
+  // Below five: the board stays, with the server's count and no place (「표본 부족」).
   await allowed("write a week's board below the threshold", "service_role", settleSaying([{ board: thisWeek, checked: 50, places: [] }]));
   const sparse = await view(thisWeek);
-  check(sparse.length === 1 && sparse[0].place === null && sparse[0].checked_seasons === 1 && sparse[0].kind === "week" && sparse[0].settled_on === null, `a board below ten reads ${JSON.stringify(sparse)}; the count is the server's (1), not the call's (50).`);
-  // Nine more seasons on this week's board, none of them replayed: it reaches ten.
-  await fill("fwk", 9, { week: thisWeek });
-  check((await counted()).get(thisWeek) === 10, "nine more seasons with no mark did not bring this week's board to ten.");
+  check(sparse.length === 1 && sparse[0].place === null && sparse[0].checked_seasons === 1 && sparse[0].kind === "week" && sparse[0].settled_on === null, `a board below five reads ${JSON.stringify(sparse)}; the count is the server's (1), not the call's (50).`);
+  // Three more seasons on this week's board, none of them replayed: at four it
+  // is still refused; one more reaches five, the threshold itself.
+  await fill("fwk", 3, { week: thisWeek });
+  check((await counted()).get(thisWeek) === 4, "three more seasons with no mark did not bring this week's board to four.");
+  await raises("post a place at four checked seasons", "service_role", settle([{ board: thisWeek, places: [place("CCCC0001", 70)] }]), [], /^22023 .*below five checked seasons \(it has 4\)/);
+  await fill("fwl", 1, { week: thisWeek });
+  check((await counted()).get(thisWeek) === 5, "one more season with no mark did not bring this week's board to five.");
   await allowed("write this week's board, provisional", "service_role", settle([{ board: thisWeek, places: [place("CCCC0001", 70)] }]));
   const provisional = await view(thisWeek);
-  check(JSON.stringify(provisional.map((row) => row.run_tag)) === JSON.stringify(["CCCC0001"]) && provisional[0].settled_on === null && provisional[0].checked_seasons === 10, `this week's board reads ${JSON.stringify(provisional)}; expected one provisional place on a count of 10.`);
+  check(JSON.stringify(provisional.map((row) => row.run_tag)) === JSON.stringify(["CCCC0001"]) && provisional[0].settled_on === null && provisional[0].checked_seasons === 5, `this week's board reads ${JSON.stringify(provisional)}; expected one provisional place on a count of 5.`);
 
   // A week four weeks past its Monday settles on the day's write, and is kept from then on.
   const settled = (await allowed("settle a week four weeks old", "service_role", settle([{ board: oldWeek, places: [place("CCCC0002", 60)] }])))?.rows[0]?.settled;
   check(JSON.stringify(settled?.settled) === JSON.stringify([oldWeek]), `a week four weeks old was not settled: ${JSON.stringify(settled)}.`);
   // A settled board's candidates are no longer read.
   check(!(await listedRuns(3)).some((runId) => runId === "run-hall-cccc0002" || runId === "run-hall-cccc0003"), "the checker's read still lists a settled week's seasons.");
-  // A settled board is kept even when its count fell below ten since.
+  // A settled board is kept even when its count fell below five since.
   await db.exec(`set session_replication_role = replica`);
   try {
-    await db.query(`update public.playtest_sessions set suspicion = '{time-over-gap}' where run_id = 'run-hall-fow00001' and case_id = 'season-final'`);
+    await db.query(`update public.playtest_sessions set suspicion = '{time-over-gap}' where run_id between 'run-hall-fow00001' and 'run-hall-fow00006' and case_id = 'season-final'`);
   } finally {
     await db.exec(`set session_replication_role = origin`);
   }
-  check((await counted()).get(oldWeek) === 9, "a season marked since did not leave the settled week's count.");
+  check((await counted()).get(oldWeek) === 4, "the seasons marked since did not leave the settled week's count.");
   const kept = (await allowed("write a settled week again", "service_role", settle([{ board: oldWeek, places: [place("CCCC0003", 65)] }])))?.rows[0]?.settled;
   check(JSON.stringify(kept?.kept) === JSON.stringify([oldWeek]), `a settled week answered ${JSON.stringify(kept)}.`);
   const old = await view(oldWeek);
@@ -3045,6 +3104,8 @@ const UPDATE_PROBE = {
   weekly_rules: "rule_id = rule_id",
   ...(HALL_OF_FAME ? { hall_of_fame: "score = score", hall_of_fame_boards: "checked_seasons = checked_seasons" } : {}),
   ...(PUSH_SUBSCRIPTIONS ? { push_subscriptions: "language = language" } : {}),
+  ...(BOARD_NOTICE ? { board_notice: "body_ko = body_ko" } : {}),
+  ...(FIRST_HOUR ? { first_hour_runs: "updates = updates" } : {}),
 };
 // The list is typed out because each table needs an assignment of its own, and
 // the rules in part 1 only see table-wide privileges: a new table given a
@@ -3086,6 +3147,7 @@ await refused("rebuild the choice snapshot", "anon", `select public.refresh_scen
 // snapshot rebuilt again.
 {
   const LADDER_C4 = readdirSync(MIGRATIONS).some((file) => file.endsWith("_scene_bust_ladder_c4.sql"));
+  const LADDER_N18 = readdirSync(MIGRATIONS).some((file) => file.endsWith("_scene_bust_ladder_n18.sql"));
   const SCENE_SEED = "grants-check-scene";
   const NG_SCENE = "ngplus_scene";
   await db.exec(`set session_replication_role = replica`);
@@ -3097,6 +3159,7 @@ await refused("rebuild the choice snapshot", "anon", `select public.refresh_scen
       [4, "prologue05", { newGamePlus: true }],
       [5, "case01", { newGamePlus: true }],
       [6, "case03", { newGamePlus: true }],
+      [7, "case05", { newGamePlus: true }],
     ]) {
       await db.query(
         `insert into public.playtest_sessions (session_id, run_id, session_code, case_id, case_title, summary, decision_log)
@@ -3109,10 +3172,10 @@ await refused("rebuild the choice snapshot", "anon", `select public.refresh_scen
   }
   await db.query(`select public.refresh_scene_bust_stats()`);
   const counted = (await db.query(`select case_id, windows from public.scene_bust_stats where node_id = $1 order by case_id`, [NG_SCENE])).rows.map(({ case_id, windows }) => `${case_id}:${windows}`);
-  const expected = LADDER_C4 ? ["case03:1", "prologue01:1"] : ["case01:1", "case03:1", "prologue01:1", "prologue05:1"];
+  const expected = LADDER_N18 ? ["case05:1", "prologue01:1"] : LADDER_C4 ? ["case03:1", "case05:1", "prologue01:1"] : ["case01:1", "case03:1", "case05:1", "prologue01:1", "prologue05:1"];
   check(
     JSON.stringify(counted) === JSON.stringify(expected),
-    `the scene snapshot counted ${JSON.stringify(counted)}, expected ${JSON.stringify(expected)}; a NEW GAME+ season's ${LADDER_C4 ? "prologue 01 to case 02" : "prologue 01 to 04"} are left out, its later cases and an ordinary season's prologue 01 are not.`,
+    `the scene snapshot counted ${JSON.stringify(counted)}, expected ${JSON.stringify(expected)}; a NEW GAME+ season's ${LADDER_N18 ? "prologue 01 to case 04" : LADDER_C4 ? "prologue 01 to case 02" : "prologue 01 to 04"} are left out, its later cases and an ordinary season's prologue 01 are not.`,
   );
   // N44 (*_scene_bust_collecting): a scene under twenty windows and runs is
   // answered with its count and no percent, which the page prints as 「모으는 중」.
@@ -3703,6 +3766,35 @@ if (PUSH_SUBSCRIPTIONS) {
   await db.query(`delete from public.telemetry_rate_limits where actor_key like 'global:push-%' or actor_key like 'push-%'`);
 }
 
+// ---- 첫 30분 자동 기록 (*_first_hour_runs.sql)
+//
+// anon writes a record and replaces it by its id, and can neither read the
+// table nor write it any other way; a record with a field the client does not
+// send, a nested value, a long string or `first` not true is refused. The
+// daily report's one SELECT (scripts/report-first-hour.mjs) runs as the
+// service role and reads the latest copy.
+if (FIRST_HOUR) {
+  const id = "6f1c7a52-6f43-4b7e-9d0c-0d6c4b1e2a11";
+  const put = (record, key = id) => `select public.first_hour_record('${key}', '${JSON.stringify(record)}'::jsonb) as ok`;
+  const base = { v: 1, first: true, dev: "phone", lang: "ko", btn: "prologue", btnS: 4, t1: "p1_start", t1Push: 3 };
+  await allowed("write a first-hour record", "anon", put(base));
+  const again = await allowed("replace it with a newer copy", "anon", put({ ...base, lost: "stake", again: 7 }));
+  check(again?.rows[0]?.ok === true, "a second first_hour_record of one id did not update the row.");
+  const kept = (await db.query(`select record, updates from public.first_hour_runs`)).rows;
+  check(kept.length === 1 && kept[0].record.again === 7 && kept[0].updates === 2, `two writes of one record left ${JSON.stringify(kept)}; one row, the newer copy, two updates.`);
+  await raises("write a record with a field the client never sends", "anon", put({ ...base, ip: "1.2.3.4" }), [], /invalid first hour record/);
+  await raises("write a nested record", "anon", put({ ...base, t1: { a: 1 } }), [], /invalid first hour record/);
+  await raises("write a long string", "anon", put({ ...base, lastAt: "x".repeat(65) }), [], /invalid first hour record/);
+  await raises("write a record of a device that was not new", "anon", put({ ...base, first: false }), [], /invalid first hour record/);
+  await refused("read the first-hour records", "anon", `select * from public.first_hour_runs`);
+  await refused("insert a first-hour record directly", "anon", `insert into public.first_hour_runs (record_id, record) values (gen_random_uuid(), '{"first":true}')`);
+  const { QUERY: FIRST_HOUR_QUERY, readFirstHour } = await import("./report-first-hour.mjs");
+  const read = (await allowed("read the first-hour report", "service_role", FIRST_HOUR_QUERY))?.rows ?? [];
+  check(readFirstHour(read).records === 1, `the first-hour report read ${JSON.stringify(read)}; one record.`);
+  await db.query(`delete from public.first_hour_runs`);
+  await db.query(`delete from public.telemetry_rate_limits where actor_key = 'global:first-hour-new'`);
+}
+
 // ---- the makers' report queue and log (20261118010000_board_admin_queue.sql)
 //
 // The queue is the posts scripts/board-reports.mjs counts as waiting: on the
@@ -3781,6 +3873,81 @@ if (BOARD_ADMINS && BOARD_ADMIN_QUEUE) {
   await signIn("");
   await db.query(`delete from public.board_posts where id = any($1::bigint[])`, [seeded]);
   await db.query(`delete from public.board_admin_log`);
+}
+
+// ---- 「만든 사람 공지」 (20261202010000_board_notice.sql)
+//
+// Only the two makers write the notice, and only through its RPCs: anon and a
+// signed-in stranger are refused (the stranger with `board admin only`), and
+// nobody but the service role writes the table. anon reads its words and
+// times while it lasts, never the maker's address; an ended notice reads as
+// none. One notice at most: a second set replaces the first.
+if (BOARD_ADMINS && BOARD_NOTICE) {
+  const claims = (email, providers = ["google"]) => JSON.stringify({ role: "authenticated", email, app_metadata: { provider: providers[0], providers } });
+  const signIn = (value) => db.query(`select set_config('request.jwt.claims', $1, false)`, [value]);
+  const read = async () => (await allowed("read the board notice", "anon", `select body_ko, body_en, body_ja, posted_at, expires_at from public.board_notice`))?.rows ?? [];
+  const stored = async () => (await one(`select count(*)::int as n from public.board_notice`))?.n;
+  const setSql = (ko, en = null, ja = null, ends = null) => ({
+    sql: `select public.admin_board_notice_set($1, $2, $3, $4::timestamptz) as at`,
+    params: [ko, en, ja, ends],
+  });
+  const set = (label, args) => allowed(label, "authenticated", args.sql, args.params);
+  const setRaises = (label, args, pattern) => raises(label, "authenticated", args.sql, args.params, pattern);
+  const forged = `insert into public.board_notice (body_ko, posted_by) values ('가짜 공지', 'x@example.com')`;
+
+  check((await read()).length === 0, "anon reads a board notice nobody posted.");
+  await refused("post a board notice", "anon", `select public.admin_board_notice_set('공지')`);
+  await refused("take down the board notice", "anon", `select public.admin_board_notice_clear()`);
+  await refused("read the board notice whole", "anon", `select * from public.admin_board_notice_get()`);
+  await refused("write the board notice directly", "anon", forged);
+  await refused("read who posted the board notice", "anon", `select posted_by from public.board_notice`);
+
+  for (const [who, value] of [
+    ["a stranger", claims("someone@example.com")],
+    ["a maker's address from an e-mail account", claims("goeun.nam@gmail.com", ["email"])],
+  ]) {
+    await signIn(value);
+    await setRaises(`post a board notice as ${who}`, setSql("가짜 공지"), /^42501 .*board admin only/);
+    await raises(`take down the board notice as ${who}`, "authenticated", `select public.admin_board_notice_clear()`, [], /^42501 .*board admin only/);
+    await raises(`read the board notice whole as ${who}`, "authenticated", `select * from public.admin_board_notice_get()`, [], /^42501 .*board admin only/);
+    await refused(`write the board notice directly as ${who}`, "authenticated", forged);
+  }
+  check((await stored()) === 0, "a refused notice was stored.");
+
+  await signIn(claims("goeun.nam@gmail.com"));
+  await setRaises("post a board notice with no Korean", setSql("   ", "English only"), /^22023 .*Korean/);
+  await setRaises("post a board notice over 600 characters", setSql("가".repeat(601)), /^22023 .*600/);
+  await setRaises("post an English notice over 600 characters", setSql("공지", "a".repeat(601)), /^22023 .*600/);
+  await setRaises("post a board notice that has already ended", setSql("공지", null, null, "2000-01-01T00:00:00Z"), /^22023 .*ends/);
+  check((await stored()) === 0, "a notice the server refused was stored.");
+
+  await set("post a board notice as a maker", setSql("  우리가 알립니다.  ", "  ", "私たちからのお知らせ"));
+  let shown = await read();
+  check(
+    shown.length === 1 && shown[0].body_ko === "우리가 알립니다." && shown[0].body_en === null && shown[0].body_ja === "私たちからのお知らせ" && shown[0].posted_at && shown[0].expires_at === null,
+    `anon reads the notice as ${JSON.stringify(shown)}; trimmed Korean, no English (blank), the Japanese, its time, no end.`,
+  );
+  const whole = (await allowed("read the board notice whole as a maker", "authenticated", `select * from public.admin_board_notice_get()`))?.rows ?? [];
+  check(whole.length === 1 && whole[0].posted_by === "goeun.nam@gmail.com", `the makers' read of the notice is ${JSON.stringify(whole)}.`);
+
+  await signIn(claims("from.logic.to.magic@gmail.com"));
+  await set("replace the board notice as the other maker", setSql("새 공지", "New notice", null, new Date(Date.now() + 86_400_000).toISOString()));
+  shown = await read();
+  check(shown.length === 1 && shown[0].body_ko === "새 공지" && shown[0].body_en === "New notice" && shown[0].body_ja === null && shown[0].expires_at, `a second notice left ${JSON.stringify(shown)}; one notice, the second.`);
+  check((await stored()) === 1, "two notices are stored; the second has to replace the first.");
+
+  // Ended: the row stays for the makers' form, and anon reads none.
+  await db.query(`update public.board_notice set posted_at = now() - interval '2 days', expires_at = now() - interval '1 day'`);
+  check((await read()).length === 0, "anon still reads a notice that has ended.");
+  const ended = (await allowed("read an ended notice as a maker", "authenticated", `select body_ko from public.admin_board_notice_get()`))?.rows ?? [];
+  check(ended.length === 1, "the makers cannot read back a notice that has ended.");
+
+  const cleared = await allowed("take down the board notice as a maker", "authenticated", `select public.admin_board_notice_clear() as gone`);
+  check(cleared?.rows[0]?.gone === true && (await stored()) === 0, "taking the notice down left it stored.");
+  const again = await allowed("take down a notice that is not there", "authenticated", `select public.admin_board_notice_clear() as gone`);
+  check(again?.rows[0]?.gone === false, "taking down no notice reported one.");
+
+  await signIn("");
 }
 
 // ---- retention runs as the service role and reaches every table

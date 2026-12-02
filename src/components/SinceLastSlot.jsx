@@ -1,5 +1,5 @@
 import { useEffect, useState } from "react";
-import { releasedSides } from "../sideCases.js";
+import { SIDE_CASES } from "../sideCases.js";
 import { loadedChunk, quietImport } from "../state/chunkReload.js";
 import { takeVisit } from "../state/sinceLastVisit.js";
 
@@ -14,8 +14,8 @@ import { takeVisit } from "../state/sinceLastVisit.js";
 let card = null;
 let closed = false;
 
-export function SinceLastSlot({ view }) {
-  const [visit] = useState(() => takeVisit({ sides: releasedSides().map((sideCase) => sideCase.id) }));
+export function SinceLastSlot({ view, merged = false }) {
+  const [visit] = useState(() => takeVisit({ sides: SIDE_CASES.map((sideCase) => sideCase.id) }));
   const [loaded, setLoaded] = useState(card);
   const [shut, setShut] = useState(closed);
   const due = Boolean(visit?.due) && !shut;
@@ -39,6 +39,7 @@ export function SinceLastSlot({ view }) {
     <loaded.SinceLastCard
       visit={visit}
       view={view}
+      merged={merged}
       onClose={() => {
         closed = true;
         setShut(true);

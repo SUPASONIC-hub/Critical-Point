@@ -3,11 +3,13 @@ import AxeBuilder from "@axe-core/playwright";
 import { expect, test } from "./helpers/network.js";
 import { acceptConfirms, dismissConfirms } from "./helpers/dialogs.js";
 import { CASE_SEQUENCE, CASE_START_NODES, nodes, seasonCasesBase } from "../src/gameData.js";
+import { caseDisplayCode } from "../src/gameCases.js";
 import { ENDING_GATES } from "../src/gameConstants.js";
 import { SEASON_STANDING_NEAR } from "../src/seasonStanding.js";
 import { nextCaseSignals } from "../src/caseCopy.js";
-import { ACCESSIBILITY_SETTINGS_KEY, COLD_OPENING_SEEN_KEY, NEW_GAME_PLUS_KEY, NEW_GAME_PLUS_MEMORY_KEY, PAST_PICKS_KEY, SEASON_RECORD_KEY, SEEN_SCENES_KEY } from "../src/appConfig.js";
+import { ACCESSIBILITY_SETTINGS_KEY, SIDE_CASES_KEY, COLD_OPENING_SEEN_KEY, NEW_GAME_PLUS_KEY, NEW_GAME_PLUS_MEMORY_KEY, PAST_PICKS_KEY, SEASON_RECORD_KEY, SEEN_SCENES_KEY } from "../src/appConfig.js";
 import { encodeSeen } from "../src/state/seenScenes.js";
+import { SIDE_CASES } from "../src/nodes/sidePacks.js";
 import { encodePicks } from "../src/state/pastPicks.js";
 import { createCaseSummary } from "../src/gameLogic.js";
 import { getLogicDirection, getLogicType } from "../src/gauntlet/logicStreak.js";
@@ -199,6 +201,9 @@ test("the table shows the bet on every card and never a forecast of the next pus
  */
 async function walkSeason(page, from, to) {
   await page.goto("/?debug=1");
+  // 12-01: the stories between cases are played by tests/side-case.spec.js; here each is marked closed,
+  // so every report's next button leads to the next season case (sideCases.storyLinkAfter).
+  await page.evaluate(({ key, ids }) => localStorage.setItem(key, JSON.stringify(Object.fromEntries(ids.map((id) => [id, { closedAt: "2026-01-01T00:00:00.000Z", outcomeChoiceId: null, inProgress: null }])))), { key: SIDE_CASES_KEY, ids: SIDE_CASES.map((entry) => entry.id) });
   await page.getByTestId("unlock-all-cases").click();
   await startDebugNode(page, CASE_SEQUENCE[from], CASE_START_NODES[CASE_SEQUENCE[from]]);
 
@@ -933,7 +938,7 @@ test("the start button says play records are sent, for as long as they are", { t
   await page.goto("/");
   const line = page.locator(".intro-launch").getByTestId("consent-line");
   await expect(line).toBeVisible();
-  await expect(line).toContainText("익명 전송");
+  await expect(line).toContainText("익명으로 보냅니다");
   await expect(line).toContainText("데이터 저장 안내");
   // Said without opening anything.
   await expect(page.locator(".data-info-panel")).toBeHidden();
@@ -1358,15 +1363,16 @@ test.describe("a phone held upright", () => {
   test("a briefing that fits its screen keeps the whole picture", async ({ page }) => {
     // The shortest story in the season, on a window one pixel wider than a
     // phone: the room is drawn whole in its panel there (a phone draws it
-    // behind the title, D-13).
-    await page.setViewportSize({ width: 701, height: 1400 });
+    // behind the title, D-13). 1500 tall since RULES_MARK 8: G23's opening
+    // stake panel (사건 08~42) made 사건 08's page 65px longer than 1400.
+    await page.setViewportSize({ width: 701, height: 1500 });
     await openHeldBriefing(page, "case08", "c8_clerks_reaction");
     const fits = await measureBriefing(page);
     expect(fits.scrolls, "the page fits the screen").toBe(false);
     expect(fits.drawingHeight, "the drawing is in its panel").toBeGreaterThan(80);
     expect(fits.pictureHeight, "the drawing is shown whole").toBeGreaterThanOrEqual(fits.drawingHeight);
     expect(fits.backdrop.height, "and not behind the title as well").toBe(0);
-    expect(fits.openBottom, "판 열기 is on screen").toBeLessThanOrEqual(1400);
+    expect(fits.openBottom, "판 열기 is on screen").toBeLessThanOrEqual(1500);
   });
 
   // The band holds two things pinned in it: the room's name and clock in a
@@ -1725,7 +1731,8 @@ async function readClosedSave(page, caseId) {
 }
 
 for (const band of [
-  { level: "clear", low: 12, high: HARM_GATE * SEASON_STANDING_NEAR },
+  // 12 under the old gate of 20; it follows the gate (13 from RULES_MARK 13, G47) so the band is never empty.
+  { level: "clear", low: HARM_GATE * SEASON_STANDING_NEAR - 4, high: HARM_GATE * SEASON_STANDING_NEAR },
   { level: "near", low: HARM_GATE * SEASON_STANDING_NEAR + 1, high: HARM_GATE },
   { level: "over", low: HARM_GATE + 1, high: HARM_GATE + 10 },
 ]) {
@@ -1814,6 +1821,34 @@ function worstHarmCases(save) {
 const HARM_SEED = { case07: 60, case05: 90, case02: 40, case03: 90, case04: 10 };
 
 const harmSeededCases = () => Object.fromEntries(Object.entries(HARM_SEED).map(([caseId, harm]) => [caseId, closedOnHarm(caseId, harm)]));
+
+// 12-01 phone test: a season's record ran off the right edge of a phone (the
+// archive's one column grew to its widest panel), and CONSEQUENCE CHAIN was the
+// same sentence thirty times over.
+test("a full season's record fits a 360px phone, and its consequence chain names the last three cases", async ({ page }) => {
+  test.setTimeout(120_000);
+  await page.setViewportSize({ width: 360, height: 740 });
+  const closed = CASE_SEQUENCE.slice(0, 30).map((caseId) => [caseId, { ...closedOnHarm(caseId, 10), outcomeChoiceId: `${caseId}_kept` }]);
+  await openSeededFinaleArchive(page, { caseResults: Object.fromEntries(closed) });
+  const chain = page.locator(".delayed-consequence-strip");
+  await expect(chain.locator("li")).toHaveCount(3);
+  // The thirty seeded, and the finale if it kept a choice too: the last three by name, the rest counted.
+  const named = await chain.locator("li").allTextContents();
+  expect(named.some((line) => line.includes(`CASE ${caseDisplayCode(closed.at(-1)[0])}`)), named.join(" / ")).toBe(true);
+  await expect(chain.locator("p")).toHaveText(/\b2[78]\b/);
+  // A route map ten stops long: its track scrolls on its own, the archive stays the phone's width.
+  await page.evaluate(() => {
+    const track = document.querySelector(".route-atlas-track");
+    for (let copy = 0; copy < 9; copy += 1) track.append(track.firstElementChild.cloneNode(true));
+  });
+  const fit = await page.evaluate(() => {
+    const archive = document.querySelector(".report-archive").getBoundingClientRect();
+    const past = [...document.querySelectorAll(".report-archive-body > *")].map((child) => child.getBoundingClientRect().right - archive.right);
+    return { page: document.documentElement.scrollWidth - innerWidth, panel: Math.max(...past) };
+  });
+  expect(fit.page, "the page does not scroll sideways").toBeLessThanOrEqual(0);
+  expect(fit.panel, "no panel runs past the archive").toBeLessThanOrEqual(0);
+});
 
 for (const season of [
   // The finale closes on next to no harm: the three are other cases, and opening one of them throws nothing away.
@@ -2025,13 +2060,13 @@ test("시작 stamps the first case's opening snapshot, empty, on the hand the fi
 // code, and name nowhere to send one. It says where now (SUPPORT_CONTACT in
 // appConfig.js), or, while that is not decided, that it is still to come --
 // and the session code it needs is in the same panel, and on the report.
-test("the data notice says where a deletion request goes, beside the session code", { tag: "@prod" }, async ({ page }) => {
+test("the data notice says where a deletion request goes, beside the record code", { tag: "@prod" }, async ({ page }) => {
   await page.goto("/");
   await openIntroDrawer(page, ".data-info-panel");
   const panel = page.locator(".data-info-panel");
   const line = panel.getByTestId("deletion-request");
   await expect(line).toBeVisible();
-  await expect(line).toContainText("8자리 세션 코드");
+  await expect(line).toContainText("8자리 기록 코드");
   await expect(panel.getByTestId("session-code")).toHaveText(/^[A-Z0-9]{8}$/);
   const link = line.getByRole("link");
   if (await link.count()) {

@@ -1,11 +1,13 @@
 import assert from "node:assert/strict";
 import { CASE_SEQUENCE, nodes } from "../src/gameData.js";
 import { getEndingVariant, LOGIC_SLACK_STREAK, VAULT_SLACK_PER_CASE } from "../src/gameLogic.js";
-import { AUDIT_LIMIT } from "../src/gauntlet/auditRisk.js";
+import { AUDIT_LIMIT, SMOOTH_LIMIT } from "../src/gauntlet/auditRisk.js";
 import { FRACTURE_MIN_BURN, getCardBurn, HAND_CAP, resolveWindow } from "../src/gauntlet/gauntletEngine.js";
 import { DEFAULT_RELIC_POOL, getRelicPool, getRelicUnlocks, RELIC_IDS, RELIC_SLOTS, RELICS } from "../src/gauntlet/relics.js";
 import { SCOUT_NARROW_TRUST, SCOUT_TRUST } from "../src/gauntlet/tableRules.js";
 import { STAGED } from "../src/gauntlet/tableUnlocks.js";
+import { getQuietClueRate } from "../src/seasonStanding.js";
+import { isMarkFifteenOn, isMarkFourteenOn, isMarkNineOn, isMarkTenOn, isMarkThirteenOn } from "../src/gauntlet/nextTableRules.js";
 import { AUDIT_VALUES, AUDIT_ON, CASCADE_ON, CHIP_MARGIN, createSeasonBot, LINK_VALUES, newLinkTally, POPULATION, RELICS_HELD_AT, SCOUT_EXTRA_TIMINGS, SCOUT_TIMINGS, WEEK_RULE, WEEK_VALUES } from "./sim/season-bot.mjs";
 
 /**
@@ -81,7 +83,7 @@ const { random, pick, playSeason, archetypes: ARCHETYPES } = bot;
  * window made, so the two together say how often push N is the one that busts.
  */
 function watchSeason() {
-  const seen = { windows: 0, dealtWild: 0, stakedWild: 0, cashed: 0, busts: 0, moves: {}, wildMoves: {}, streakSum: 0, best: 0, bonusSum: 0, capped: 0, pot: 0, logicPot: 0, banked: 0, bustAt: {}, pushed: {}, fractureDealt: 0, fractureBurn: 0, fracturedBoards: 0 };
+  const seen = { windows: 0, dealtWild: 0, stakedWild: 0, cashed: 0, busts: 0, moves: {}, wildMoves: {}, streakSum: 0, best: 0, bonusSum: 0, capped: 0, pot: 0, logicPot: 0, banked: 0, bustAt: {}, pushed: {}, fractureDealt: 0, fractureBurn: 0, fracturedBoards: 0, overclocked: 0, overclockPot: 0 };
   const count = (map, key) => {
     map[key] = (map[key] ?? 0) + 1;
   };
@@ -111,6 +113,11 @@ function watchSeason() {
     if (Math.abs(getCardBurn(card, board)?.value ?? 0) >= FRACTURE_MIN_BURN) seen.fractureBurn += 1;
     if (verdict.nextMutations.some((mutation) => mutation.id === "fracture")) seen.fractureDealt += 1;
     if (board.fracturedAxis) seen.fracturedBoards += 1;
+    // G42: the boards played OVERCLOCKed, and the pot they paid.
+    if (board.mutations?.includes("overclock")) {
+      seen.overclocked += 1;
+      if (verdict.outcome === "cash") seen.overclockPot += verdict.pot;
+    }
   };
   return seen;
 }
@@ -143,11 +150,31 @@ const populationSeen = [];
 const populationBuilds = [];
 const populationHeldAt = [];
 let doorCouldMove = 0;
+// G38·G39 (RULES_MARK 11; measured, not asserted): decisions that raise 돈·믿음·공정함 and move none of them, and the record doors.
+const marginTally = { gains: 0, dead: 0, records: 0, quiet: 0 };
+// G47 (RULES_MARK 13): each archetype's seasons and collapses, by whether its hand listens to the heartbeat.
+const listenCollapse = {};
+const QUIET_DOOR = getQuietClueRate(0.5);
 // The ending funnel at the very end of the report: each row's seasons, kept in
 // report mode only (`funnelRow`). Filled by the population below and by the
 // wild-card hands; it reads the seasons and draws nothing.
 const funnelRows = [];
 const dump = [];
+// G33: which archetype each season above was, beside its tools (`populationBuilds`).
+const populationArchetypes = [];
+// G34: the prices each season above paid its covers at (season-bot.mjs `pays`: money only).
+const populationCovers = [];
+// G40: each standing season's ending under the finale's three answers (`answerEndings`), and its archetype.
+const lastAnswers = [];
+const ANSWERS = ["witness", "control", "burn"];
+/** The season's ending had its finale been answered each way, the rest of the season as played; null with no answer in the log. */
+function answerEndings(season) {
+  const log = season.final.log;
+  const at = log.findLastIndex((entry) => /^f_after_(witness|control|burn)$/.test(entry?.choiceId ?? ""));
+  if (at < 0) return null;
+  const answered = (answer) => log.map((entry, index) => (index === at ? { ...entry, choiceId: `f_after_${answer}` } : entry));
+  return ANSWERS.map((answer) => getEndingVariant({ resources: season.final.resources, discoveredClues: season.discoveredClues, log: answered(answer), ...season.strain }).id);
+}
 // the audit on (AUDIT=0 turns it off) (B3's test week, season-bot.mjs): the closes the audit took its part of, over the population.
 const auditTally = { seasons: 0, caught: 0, lost: 0, secured: 0 };
 // the links on (CASCADE=0 turns them off) (B2, season-bot.mjs): the population's links, and what its seasons banked and bust.
@@ -165,14 +192,29 @@ for (let index = 0; index < SEASONS; index += 1) {
   const season = playSeason(index, archetype, false, seen.watch);
   populationSeen.push(seen);
   populationBuilds.push(season.relics);
+  populationArchetypes.push(archetype);
+  populationCovers.push(season.covers ?? []);
   populationHeldAt.push(season.relicsAt ?? {});
   if (season.audits.caught > 0) auditTally.seasons += 1;
   for (const key of ["caught", "lost", "secured"]) auditTally[key] += season.audits[key];
   addLinks(linkTally, season);
   if (reportMode) funnelRow(archetype).push(funnelSeason(season));
+  for (const entry of Object.values(season.caseLogs).flat()) {
+    const keys = ["capital", "trust", "legitimacy"].filter((key) => Number(entry.effect?.[key]) > 0);
+    if (!keys.length || !entry.resourcesBefore || !entry.resourcesAfter) continue;
+    marginTally.gains += 1;
+    if (keys.every((key) => entry.resourcesAfter[key] === entry.resourcesBefore[key])) marginTally.dead += 1;
+  }
+  const clueShare = season.clues / CASE_SEQUENCE.length;
+  if (clueShare >= 0.9) marginTally.records += 1;
+  if (clueShare < QUIET_DOOR) marginTally.quiet += 1;
   const closesOn = (seasonBestLogic) => getEndingVariant({ resources: season.final.resources, discoveredClues: season.discoveredClues, log: season.final.log, ...season.strain, seasonBestLogic }).id;
   if (closesOn(0) !== closesOn(LOGIC_SLACK_STREAK)) doorCouldMove += 1;
+  if (season.ending.id !== "collapse") lastAnswers.push({ archetype, endings: answerEndings(season) });
   counts.set(season.ending.id, (counts.get(season.ending.id) ?? 0) + 1);
+  const listenRow = (listenCollapse[`${archetype}:${season.policy?.listens ? "listens" : "deaf"}`] ??= { seasons: 0, collapse: 0 });
+  listenRow.seasons += 1;
+  if (season.ending.id === "collapse") listenRow.collapse += 1;
   byArchetype[archetype] ??= new Map();
   byArchetype[archetype].set(season.ending.id, (byArchetype[archetype].get(season.ending.id) ?? 0) + 1);
   samples.busts.push(season.strain.seasonBusts);
@@ -254,6 +296,29 @@ if (reportMode) {
   }, null, 2));
 }
 console.log(`Ending checks passed (${SEASONS} replayed seasons: ${spread})`);
+console.log(`Margins (G38·G39, measured): decisions raising 돈·믿음·공정함 that moved none ${((100 * marginTally.dead) / Math.max(1, marginTally.gains)).toFixed(1)}% of ${marginTally.gains}; record door (records ≥0.9) ${((100 * marginTally.records) / SEASONS).toFixed(1)}%, quiet door (records <${QUIET_DOOR}) ${((100 * marginTally.quiet) / SEASONS).toFixed(1)}% of seasons`);
+// G44 (RULES_MARK 13, the user's (1) of 2026-11-27): 돈 opened at 70 and the softer gains took the raises that move nothing 22.6% -> 5.7% (target 12% or less).
+if (isMarkThirteenOn() && !process.env.ENDING_BASELINE) assert.ok(marginTally.dead <= marginTally.gains * 0.12, `G44: ${((100 * marginTally.dead) / Math.max(1, marginTally.gains)).toFixed(1)}% of the decisions raising 돈·믿음·공정함 moved none of them (target 12%)`);
+/**
+ * G33 (RULES_MARK 9): the side a case closed on hands one draft card over.
+ * Each archetype's most-held tool, at 사건 07's close and at the season's end,
+ * measured and not asserted: the bot takes a card at random from each draft,
+ * and by the season's end every archetype holds the same five, so the line
+ * does not split by play (4 ways at 사건 07, 1 at the end, with or without G33;
+ * cp-archive 메모-20261125 g4b g33-held2). What G33 is judged on here is the
+ * relic spread of check:pressure (x1.15 or more).
+ */
+{
+  const topOf = (lists) => [...new Set(POPULATION)].map((name) => {
+    const held = new Map();
+    lists.forEach((relics, index) => {
+      if (populationArchetypes[index] === name) for (const id of relics) held.set(id, (held.get(id) ?? 0) + 1);
+    });
+    return [name, ([...held.entries()].sort((a, b) => b[1] - a[1] || a[0].localeCompare(b[0]))[0] ?? ["(none)"])[0]];
+  });
+  const line = (tops) => `${tops.map(([name, top]) => `${name} ${top}`).join(", ")}; ${new Set(tops.map(([, top]) => top)).size} different`;
+  console.log(`Most-held tool by archetype (G33, measured): at case07's close ${line(topOf(populationHeldAt.map((at) => at.case07 ?? [])))}; at the end ${line(topOf(populationBuilds))}`);
+}
 // WEEK_RULE (season-bot.mjs): every season above and below was a season begun in that week.
 if (WEEK_RULE) console.log(`Week rule (measured): every season under ${WEEK_RULE}, values ${WEEK_VALUES}`);
 /**
@@ -325,6 +390,60 @@ if (AUDIT_ON) console.log(`Audit (measured, values ${AUDIT_VALUES}): ${auditTall
   const archetypeNames = [...new Set(POPULATION)];
   const collapseOf = (name) => `${name} ${(share(byArchetype[name], "collapse", archetypeTotal(name)) * 100).toFixed(1)}%`;
   console.log(`Collapse by archetype (measured, the ${SEASONS} seasons above, ${POPULATION.length} population slots, random in 2): ${archetypeNames.map(collapseOf).join(", ")}; all ${(share(counts, "collapse", SEASONS) * 100).toFixed(1)}%`);
+  // G34 보상금 (RULES_MARK 9): the archetypes that pay (season-bot.mjs `pays`), how often and at what share of their vault.
+  const payers = archetypeNames.filter((name) => ARCHETYPES[name]?.pays);
+  for (const name of payers) {
+    const seasons = populationCovers.filter((_, index) => populationArchetypes[index] === name);
+    const covers = seasons.map((list) => list.length);
+    const spent = seasons.map((list) => list.reduce((sum, cost) => sum + cost, 0));
+    console.log(`Covers (G34, measured) ${name}: ${fiveNumbers(covers)} a season (mean ${(covers.reduce((a, b) => a + b, 0) / Math.max(1, covers.length)).toFixed(1)}), paid ${fiveNumbers(spent)}; collapse ${(share(byArchetype[name], "collapse", archetypeTotal(name)) * 100).toFixed(1)}%, profitable-silence ${(share(byArchetype[name], "profitable-silence", archetypeTotal(name)) * 100).toFixed(1)}%`);
+    if (isMarkNineOn() && !process.env.ENDING_BASELINE) assert.ok(covers.some((count) => count > 0), `G34: ${name} paid no case off in ${seasons.length} seasons`);
+  }
+  // G40 마지막 답의 무게 (RULES_MARK 10): how often the finale's answer moves a standing season's ending.
+  const answered = lastAnswers.filter((row) => row.endings);
+  const moves = answered.filter((row) => new Set(row.endings).size > 1).length;
+  const apart = answered.filter((row) => row.endings[0] !== row.endings[1]).length;
+  const answerShare = moves / Math.max(1, answered.length);
+  console.log(`Last answer (G40, measured): of ${answered.length} standing seasons the ending moves with the answer in ${moves} (${(answerShare * 100).toFixed(1)}%), all three the same ${answered.length - moves} (${(((answered.length - moves) / Math.max(1, answered.length)) * 100).toFixed(1)}%), witness and control apart ${apart} (${((apart / Math.max(1, answered.length)) * 100).toFixed(1)}%)`);
+  if (isMarkTenOn() && !process.env.ENDING_BASELINE) assert.ok(answerShare >= 0.75, `G40: the finale's answer moves only ${(answerShare * 100).toFixed(1)}% of standing seasons' endings (target 75%)`);
+  // G41 (RULES_MARK 10): the endings the money paths reach, and the second one's share of their standing seasons.
+  for (const name of ["money", "spend-people"]) {
+    const map = byArchetype[name] ?? new Map();
+    const standing = [...map.entries()].filter(([id]) => id !== "collapse").sort((a, b) => b[1] - a[1]);
+    const total = standing.reduce((sum, [, count]) => sum + count, 0);
+    // G45 (RULES_MARK 13): a burned season of ten covers closes on QUIET COVER, so the people-spending path reaches three endings.
+    if (name === "spend-people" && isMarkThirteenOn() && !process.env.ENDING_BASELINE) assert.ok(map.size >= 3, `G45: spend-people reaches ${map.size} endings (target 3)`);
+    console.log(`Money path (G41, measured) ${name}: ${map.size} endings (${[...map.entries()].sort((a, b) => b[1] - a[1]).map(([id, count]) => `${id} ${count}`).join(", ")}); second of the standing ${standing[1] ? `${standing[1][0]} ${((standing[1][1] / Math.max(1, total)) * 100).toFixed(1)}%` : "none"}`);
+  }
+  // G47 (RULES_MARK 13): the collapse of the hands that listen and of those that do not, by archetype; the money hand's gap at least 18 points
+  // (the notes' 25 without G45 and G46). Measured 11-27 on 600 seasons, gate 15 / 14 / 13: collapse 15.8 / 17.0 / 20.0%, the finale's answer
+  // 73.7 / 74.1 / 76.0%, the money hand listening / deaf 48.4 / 65.9, 51.6 / 72.7, 67.7 / 86.4 (18.7 points at 13, the gate chosen).
+  const listenCollapseOf = (key) => listenCollapse[key] ? (100 * listenCollapse[key].collapse) / Math.max(1, listenCollapse[key].seasons) : NaN;
+  console.log(`Collapse by listening (G47, measured): ${["money", "spend-people", "min-risk"].map((name) => `${name} ${listenCollapseOf(`${name}:listens`).toFixed(1)} / ${listenCollapseOf(`${name}:deaf`).toFixed(1)}`).join(" · ")} (listens / deaf, %)`);
+  if (isMarkThirteenOn() && !isMarkFourteenOn() && !process.env.ENDING_BASELINE) assert.ok(listenCollapseOf("money:deaf") - listenCollapseOf("money:listens") >= 18, `G47: the money hand that listens collapses ${listenCollapseOf("money:listens").toFixed(1)}% against ${listenCollapseOf("money:deaf").toFixed(1)}% deaf (gap under 18 points)`);
+  // 게임성 7차 Q7 (RULES_MARK 14): the split above is the population's 75 money seasons drawn into listening and deaf at random, and it
+  // swung by more than ten points when the seed's stream moved (18.7 -> 47.9 -> -2.2 points). So the same season is played twice instead,
+  // once blind and once on the heartbeat (`board`), PAIR_SEASONS a hand, and the money hand's gap held at PAIR_GAP_LEAST points: G47's 18
+  // at 14 (paired, 11-27: 37.5 at 13 and at 14, G50·G51 moving no collapse), the notes' 40 once G48's ×64 quarter lands (48.8).
+  const PAIR_SEASONS = Number(process.env.ENDING_PAIR_SEASONS) || 80;
+  const PAIR_HANDS = ["money", "spend-people", "min-risk"];
+  const PAIR_GAP_LEAST = isMarkFifteenOn() ? 40 : 18;
+  const pairBot = createSeasonBot({ seed: 20260927, staged, archetypes: { ...ARCHETYPES, ...Object.fromEntries(PAIR_HANDS.flatMap((name) => ["blind", "listens"].map((board) => [`${name}@${board}`, { ...ARCHETYPES[name], board }]))) } });
+  const pairCollapse = Object.fromEntries(PAIR_HANDS.map((name, handIndex) => {
+    const row = { blind: 0, listens: 0 };
+    for (let index = 0; index < PAIR_SEASONS; index += 1) {
+      for (const board of ["blind", "listens"]) {
+        pairBot.reseed(((20260927 ^ (index * 2654435761)) >>> 0) + handIndex);
+        if (pairBot.playSeason(`pair:${name}:${index}`, `${name}@${board}`, false).ending.id === "collapse") row[board] += 1;
+      }
+    }
+    return [name, { blind: (100 * row.blind) / PAIR_SEASONS, listens: (100 * row.listens) / PAIR_SEASONS }];
+  }));
+  console.log(`Collapse by listening, paired (Q7, measured, ${PAIR_SEASONS} seasons a hand each played blind and on the heartbeat): ${PAIR_HANDS.map((name) => `${name} ${pairCollapse[name].blind.toFixed(1)} / ${pairCollapse[name].listens.toFixed(1)} (${(pairCollapse[name].blind - pairCollapse[name].listens).toFixed(1)} points)`).join(" · ")} (blind / listens, %)`);
+  if (isMarkFourteenOn() && !process.env.ENDING_BASELINE) assert.ok(pairCollapse.money.blind - pairCollapse.money.listens >= PAIR_GAP_LEAST, `Q7: the money hand collapses ${pairCollapse.money.listens.toFixed(1)}% listening against ${pairCollapse.money.blind.toFixed(1)}% blind on the same seasons (gap under ${PAIR_GAP_LEAST} points)`);
+  // G42 OVERCLOCK 문턱 (RULES_MARK 10): the population's boards played OVERCLOCKed, and the share of the pot they paid.
+  const watched = addSeen(populationSeen);
+  console.log(`OVERCLOCK (G42, measured): ${watched.overclocked} of ${watched.windows} boards (${((watched.overclocked / Math.max(1, watched.windows)) * 100).toFixed(1)}%), paying ${((watched.overclockPot / Math.max(1, watched.pot)) * 100).toFixed(1)}% of the pot`);
   const BOARD_PAIRS = Number(process.env.ENDING_BOARD_SEASONS) || POPULATION.length * 40;
   const boards = createSeasonBot({ seed: 20261022, staged, archetypes: Object.fromEntries(Object.entries(ARCHETYPES).flatMap(([name, base]) => [[`${name}+blind`, { ...base, board: "blind" }], [`${name}+listens`, { ...base, board: "listens" }]])) });
   const tally = () => ({ pairs: 0, moved: 0, collapseMoved: 0, blindCollapse: 0, listensCollapse: 0, blindBusts: 0, listensBusts: 0 });
@@ -452,7 +571,7 @@ if (AUDIT_ON) console.log(`Audit (measured, values ${AUDIT_VALUES}): ${auditTall
  * reads of the story: the wall stands at 88 and up, so a season has next to no
  * busts and a vault several times the table's, and no bust plays a scene
  * without the player. The endings are judged by the same function on the same
- * thresholds (a decision: story mode does not get endings of its own), so two
+ * thresholds but two (G37, below; story mode gets no endings of its own), so two
  * things have to stay true under that strain. Every ending a season can close
  * on by choosing is still reachable -- a full vault and a clean record must
  * not fold them into one. And SYSTEM COLLAPSE still answers for the people a
@@ -461,32 +580,42 @@ if (AUDIT_ON) console.log(`Audit (measured, values ${AUDIT_VALUES}): ${auditTall
  * Collapse by overreach (harm together with a bust rate) needs busts a story
  * season does not have. It is counted and printed, not required.
  *
- * Two of the endings are thin here, and that is measured, not asserted away:
- * with no bust to take trust and legitimacy down together, COLD JUSTICE closes
- * one or two story seasons in a hundred (14 of 600 and 59 of 4,800, against 34
- * of 600 at the table) and is asked to be reachable, which is what was decided.
+ * Two of the endings were thin here: with no bust to take trust and legitimacy
+ * down together, COLD JUSTICE closed 3.0% of 600 story seasons and the open
+ * question none (it is the fallback, and a story season finds every clue).
+ * G37 (2026-11-25, the user's 「전부 1」) moved two gates for story seasons
+ * only (`storySeason`, gameLogic.js): the cold gap 12 -> 10, and a burned
+ * season whose trust is storyOpenTrust (83; 85 until G31·G33 moved the drafts) or more leaves the question open. Every
+ * ending, the collapse and the open question with them, now closes at least
+ * STORY_ENDING_FLOOR of story seasons (1,200 on another seed before the
+ * change: cold 1.3 -> 3.3%, open question 0.0 -> 2.7%, quiet cover 7.0 -> 3.1%).
  *
- * The open question is counted and printed, not required. It is the fallback,
- * and a story season that finds its clues rarely falls through to it: 6 of
- * 4,800 replayed seasons, so none in 600 is the usual count. It read as four of
- * 600 while this script handed the clue roll a field the reader does not
- * return (`finalRiskDelta`), which left every card's risk change at zero and
- * the twelve-second rule as the only way to a clue.
+ * G43 (2026-11-26, Q7 (1)): a story season plays by hand only each case's
+ * 결재 판 and its held last decision (#686, the user's (1)); its other tables are cashed at heat 70 as the page cashes them
+ * (storyAutoCash.js). `by hand` is how many tables a season played itself;
+ * STORY_PLAY_ALL=1 plays them all by hand, as 「판 모두 직접 치기」 does.
+ * Cashed at 70 the tables raise a season's trust (mean 71.7 -> 75.4 on 600),
+ * so G37's two gates moved again: the cold gap 10 -> 9 and storyOpenTrust
+ * 83 -> 87 (quiet cover 0.5% -> 3.0%, cold 2.7% -> 3.2% on the sim's 600).
+ * RULES_MARK 11 (G38 (1), 유지비 on the season's means) reads them after 유지비: 9 -> 6 (a gap over 80 counts
+ * two thirds) and 87 -> 85: on 9/87 cold 0.5% and open question 1.7% of the 600 story seasons, on 6/85 2.3% / 3.0% (11-27).
  *
  * Played after everything above, on the same seeded stream, so the seasons
  * above are the ones they always were.
  */
 const STORY_SEASONS = Number(process.env.ENDING_STORY_SEASONS) || SEASONS;
+const STORY_ENDING_FLOOR = 0.02;
 if (!process.env.ENDING_BASELINE) {
   const storyCounts = new Map();
   const collapseCauses = new Map();
-  const storySamples = { busts: [], windows: [], skipped: [], vaultPerCase: [] };
+  const storySamples = { busts: [], windows: [], hands: [], skipped: [], vaultPerCase: [] };
   for (let index = 0; index < STORY_SEASONS; index += 1) {
     const season = playSeason(`story:${index}`, POPULATION[index % POPULATION.length], true);
     storyCounts.set(season.ending.id, (storyCounts.get(season.ending.id) ?? 0) + 1);
     if (season.ending.cause) collapseCauses.set(season.ending.cause.id, (collapseCauses.get(season.ending.cause.id) ?? 0) + 1);
     storySamples.busts.push(season.strain.seasonBusts);
     storySamples.windows.push(season.windows);
+    storySamples.hands.push(season.handWindows);
     storySamples.skipped.push(season.skipped);
     storySamples.vaultPerCase.push(Math.round(season.strain.seasonVaultPerCase));
     const unmarked = CASE_SEQUENCE.filter((caseId) => season.caseResults[caseId]?.assistStory !== true);
@@ -498,10 +627,32 @@ if (!process.env.ENDING_BASELINE) {
   const storyUnexpected = [...storyCounts.keys()].filter((id) => !EXPECTED.includes(id));
   assert.deepEqual(storyUnexpected, [], `unlisted ending ids reached in story mode: ${storyUnexpected.join(", ")}`);
   assert.ok((collapseCauses.get("harm") ?? 0) > 0, `no story season collapsed on the people it spent in ${STORY_SEASONS} replayed seasons`);
+  const storyThin = EXPECTED.filter((id) => share(storyCounts, id, STORY_SEASONS) < STORY_ENDING_FLOOR);
+  if (STORY_SEASONS >= SEASONS) assert.deepEqual(storyThin, [], `G37: story-mode endings under ${STORY_ENDING_FLOOR * 100}% of ${STORY_SEASONS} seasons: ${storyThin.join(", ")}`);
   const storySpread = EXPECTED.map((id) => `${id} ${(share(storyCounts, id, STORY_SEASONS) * 100).toFixed(1)}%`).join(", ");
   console.log(
-    `Story-mode ending checks passed (${STORY_SEASONS} replayed seasons: ${storySpread}; collapse by harm ${collapseCauses.get("harm") ?? 0}, by overreach ${collapseCauses.get("overreach") ?? 0}; busts ${band(storySamples.busts)}, windows ${band(storySamples.windows)}, vault a case ${band(storySamples.vaultPerCase)})`,
+    `Story-mode ending checks passed (${STORY_SEASONS} replayed seasons: ${storySpread}; collapse by harm ${collapseCauses.get("harm") ?? 0}, by overreach ${collapseCauses.get("overreach") ?? 0}; busts ${band(storySamples.busts)}, windows ${band(storySamples.windows)}, by hand ${band(storySamples.hands)}, vault a case ${band(storySamples.vaultPerCase)})`,
   );
+}
+
+/**
+ * G36 (RULES_MARK 9): seasons begun with NEW GAME+, every rule from the first
+ * case and the act twists placed by each season's seed (actTwists.js
+ * `getTwistShuffle`; RULES_MARK9=0 plays them where the first season has
+ * them). A stream of their own, so every season above is the one it was.
+ * Printed for the notes' target (collapse 20~25%), not asserted.
+ */
+// 80 so the run stays inside verify:static's eight minutes beside the other checks; 160 measured collapse 21.9% (11-25).
+const VETERAN_SEASONS = Number(process.env.ENDING_VETERAN_SEASONS) || 80;
+if (!process.env.ENDING_BASELINE && VETERAN_SEASONS > 0) {
+  const veteranBot = createSeasonBot({ seed: 20261125, staged, veteran: true });
+  const veteranCounts = new Map();
+  for (let index = 0; index < VETERAN_SEASONS; index += 1) {
+    const season = veteranBot.playSeason(`veteran:${index}`, POPULATION[index % POPULATION.length]);
+    veteranCounts.set(season.ending.id, (veteranCounts.get(season.ending.id) ?? 0) + 1);
+  }
+  const veteranSpread = EXPECTED.map((id) => `${id} ${(share(veteranCounts, id, VETERAN_SEASONS) * 100).toFixed(1)}%`).join(", ");
+  console.log(`NEW GAME+ seasons (G36, ${VETERAN_SEASONS} replayed, act twists ${isMarkNineOn() ? "placed by each season's seed" : "in the first season's places"}): ${veteranSpread}`);
 }
 
 /**
@@ -674,7 +825,8 @@ function toolTable({ codex = [], learns = false, hand = false, slots = Infinity,
     if (verdict.logic.move === "bust") count(table.need, "tool:encore");
     if (verdict.logic.move === "break") count(table.need, "tool:metronome");
     if (verdict.logic.move === "build" && verdict.logic.held > 1) count(table.need, "tool:fieldNote");
-    if ((verdict.audit?.count ?? 0) >= AUDIT_LIMIT - 1) count(table.need, "tool:auditContact");
+    // G35 (RULES_MARK 9): the level is the ledger's smoothness against SMOOTH_LIMIT.
+    if ((verdict.audit?.level ?? verdict.audit?.count ?? 0) >= (verdict.audit?.level === undefined ? AUDIT_LIMIT : SMOOTH_LIMIT) - 1) count(table.need, "tool:auditContact");
     if (verdict.cause === "creep" || verdict.cause === "timeout") count(table.need, "tool:testimony");
   };
   const needOf = (id) => table.need[RELICS[id].softens?.mutation ?? `tool:${id}`] ?? 0;

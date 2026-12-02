@@ -1,10 +1,11 @@
-import { canBreathe, getCaseTwist, getPaidChips, LOCK_CAP } from "./gauntletEngine.js";
-import { isNextOn, narrowTrustAt, STRIKE_HOT_CAP, STRIKE_HOT_GAUGE } from "./nextTableRules.js";
+import { canBreathe, getCaseTwist, getLockPressSeconds, getPaidChips, LOCK_CAP } from "./gauntletEngine.js";
+import { getStrikeHotCap, isMarkSevenOn, isNextOn, narrowTrustAt, scoutTrustAt, STRIKE_HOT_GAUGE } from "./nextTableRules.js";
 import { getTableRules } from "./tableUnlocks.js";
 import { decisionWindowSeconds, GAUGE_MAX, getFocusBonus, getFocusModeProfile, getHeartbeatBpm, getMultiplier, getRemainingSeconds, getWindowBand, getWindowSeconds } from "./gauntletEngine.js";
 import { AUDIT_HEAT, readAudit } from "./auditRisk.js";
 import { HEAT_DEBT_GAUGE, SCOUT_NARROW_TRUST, SCOUT_TRUST } from "./tableRules.js";
 import { readSafeLine } from "./tableAfterword.js";
+import { getStoryTilt } from "./storyTilt.js";
 import { fill } from "../locale.js";
 import tableCopy from "../copy/table.js";
 
@@ -98,21 +99,24 @@ export const CLOCK_CUT_MS = 800;
  * what a cash now would make it (B3: the heat and the pushes, never the
  * wall), and is null on every other table.
  */
-export function readTableMeters({ win, schema, selectedCard, run = null, audit, resources = null, caseId = null, narrowCount = 0 }) {
+export function readTableMeters({ win, schema, selectedCard, run = null, audit, resources = null, caseId = null, narrowCount = 0, scoutCount = 0 }) {
   // G1~G7 (nextTableRules.js): whether the case plays the next rules, and what they change on this table.
   const next = isNextOn(getTableRules(caseId, run));
   const narrowPrice = next ? narrowTrustAt(narrowCount) : SCOUT_NARROW_TRUST;
+  // G13 (RULES_MARK 7): the first look's price climbs with the case's first looks (`scoutTrustAt`).
+  const scoutPrice = isMarkSevenOn(getTableRules(caseId, run)) ? scoutTrustAt(scoutCount) : SCOUT_TRUST;
   const lockShut = next && schema.lockShut === true;
   const nextLow = Math.min(GAUGE_MAX, win.gauge + schema.stepMin);
   const nextHigh = Math.min(GAUGE_MAX, win.gauge + schema.stepMax);
   const band = getWindowBand(win);
-  const reading = readAudit(run, audit, win);
+  // G31 (RULES_MARK 9): the case's 정당성 moves the audit's limit (storyTilt.js).
+  const reading = readAudit(run, audit, win, getStoryTilt(run, getTableRules(caseId, run))?.audit ?? 0);
   return {
     // G5 2막: the chips a cash at this heat pays (getPaidChips), which the case's twist may thin at 60 and over.
-    selectedChips: selectedCard ? getPaidChips(selectedCard, schema, win.gauge, getCaseTwist(run, getTableRules(caseId, run))) : 0,
+    selectedChips: selectedCard ? getPaidChips(selectedCard, schema, win.gauge, getCaseTwist(run, getTableRules(caseId, run)), getTableRules(caseId, run)) : 0,
     multiplier: getMultiplier(win.gauge),
     // `note` is what the LOCK button's description adds under the next rules (G3): the reason when shut, STRIKE's hotter cap otherwise.
-    focusBonus: { ...getFocusBonus(win.focus, win.focusMode, next), note: !next ? "" : lockShut ? ` ${fill(tableCopy.stage.lockShutReason, { cap: LOCK_CAP })}` : fill(tableCopy.stage.lockStrikeHot, { heat: STRIKE_HOT_GAUGE, cap: STRIKE_HOT_CAP }) },
+    focusBonus: { ...getFocusBonus(win.focus, win.focusMode, next), note: !next ? "" : lockShut ? ` ${fill(tableCopy.stage.lockShutReason, { cap: LOCK_CAP })}` : fill(tableCopy.stage.lockStrikeHot, { heat: STRIKE_HOT_GAUGE, cap: getStrikeHotCap(getTableRules(caseId, run)) }) },
     remaining: getRemainingSeconds(win),
     // A bust stops the heart (A2): the pulse reads "—" and the tick light is dark (fxVariables.js).
     // The urgency is read against the clock the stake leaves (`getWindowSeconds`), the one `remaining` counts down.
@@ -125,12 +129,15 @@ export function readTableMeters({ win, schema, selectedCard, run = null, audit, 
     belowRelief: win.gauge < getFocusModeProfile(win.focusMode, next).relief,
     band,
     // B1: whether the run can pay for the look (SCOUT_TRUST of 믿음); the stage opens SCOUT on it, as the bots do.
-    canPayScout: (Number(resources?.trust) || 0) >= SCOUT_TRUST,
+    canPayScout: (Number(resources?.trust) || 0) >= scoutPrice,
     // The second look (11-18): both looks' 믿음, since both are billed when the window settles.
     // G2 (the next rules): the price climbs with the case's second looks (`narrowPrice`, nextTableRules.js narrowTrustAt).
-    canPayNarrow: (Number(resources?.trust) || 0) >= SCOUT_TRUST + narrowPrice,
+    canPayNarrow: (Number(resources?.trust) || 0) >= scoutPrice + narrowPrice,
     next,
     narrowPrice,
+    scoutPrice,
+    // G18 (RULES_MARK 7): what a LOCK press takes of this board's clock, as the button says it (one decimal).
+    lockSeconds: Math.round(getLockPressSeconds(win, getTableRules(caseId, run)) * 10) / 10,
     // G3: LOCK shut on this board (its carried streak fills LOCK's cap). G7: whether 숨 고르기 can still be pressed.
     lockShut,
     breathable: canBreathe(win, next ? undefined : getTableRules(caseId, run)),
@@ -139,6 +146,7 @@ export function readTableMeters({ win, schema, selectedCard, run = null, audit, 
     safe: readSafeLine(win, band.wallMin),
     // C-9: on a table that counts the audit, its line (40) and the band a cash
     // moves it neither way in, up to HEAT DEBT's 60.
-    auditBand: reading ? [AUDIT_HEAT, HEAT_DEBT_GAUGE] : null,
+    // G35 (RULES_MARK 9): the heats where a cash would make the ledger smoother instead.
+    auditBand: reading ? (reading.smooth === undefined ? [AUDIT_HEAT, HEAT_DEBT_GAUGE] : reading.band) : null,
   };
 }

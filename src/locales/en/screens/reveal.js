@@ -21,6 +21,7 @@ export default {
     bust: "Heat {gauge} — the Wall was at {wall}.",
     cashed: "Committed at Heat {gauge}. The Wall was at {wall}.",
   },
+  autoCash: "Auto-cashed at Heat {gauge}. You play only the Sign-off hand.",
   details: "Details",
   ledgerLabel: "Fallout",
   pot: {
@@ -31,6 +32,7 @@ export default {
     auditOf: " headed for the Vault,",
     auditTaken: " was clawed back · Vault ",
     auditWhy: "Why: commits cashed under the audit line filled the audit to its limit. Push once more and cash above the line, and it goes down.",
+    auditWhySmooth: "Why: enough commits landed at the same spot (±1 Heat) that the ledger looked too smooth. Change where you cut to stay clear.",
     toVault: " To the Vault ",
     vault: " · Vault",
     staked: "Stake on the line ",
@@ -65,5 +67,14 @@ export default {
     question: "How is it going so far?",
     answers: { fun: "Fun", hard: "Hard", long: "Too long" },
     thanks: "Thank you. On to the next hand.",
+  },
+  firstHour: {
+    lost: "What did you lose?",
+    lostAnswers: { stake: "The stake", next: "The next scene", unknown: "Not sure" },
+    again: "Will you open this again?",
+    againEnds: "0 not at all · 10 for sure",
+    againScore: "{n} out of 10",
+    skip: "Skip",
+    thanks: "Thank you.",
   },
 };

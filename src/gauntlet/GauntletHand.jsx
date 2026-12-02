@@ -2,9 +2,11 @@ import { Link2, Lock, Zap } from "lucide-react";
 import { GuardedButton } from "../components/GuardedButton.jsx";
 import { getCardBurn, getCardChips, REFRAME_CARD_ID } from "./gauntletEngine.js";
 import { getLogicDirection } from "./logicStreak.js";
+import { isMarkThirteenOn, quartersSkilledHarm, SKILL_HARM_MULTIPLIER, SKILL_HARM_QUARTER } from "./nextTableRules.js";
 import { describeCardMove, getDirectionParts, getMoveMark, REFRAME_CARD_NAME } from "./tableReadout.js";
 import { useShortcutHints } from "../state/accessibilitySettings.js";
 import { pastPick } from "./WeekRulePanel.jsx";
+import { FinaleCardLine } from "./FinalePreview.jsx";
 import tableCopy from "../copy/table.js";
 import { fill } from "../locale.js";
 
@@ -82,6 +84,8 @@ export function GauntletHand({
   linkBurn = null,
   moveOf,
   past = null,
+  story = false,
+  finalePreview = null,
   onSelect,
 }) {
   // The digit on a card is its key. With the single-key shortcuts off it is
@@ -124,6 +128,7 @@ export function GauntletHand({
               </span>
             )}
             <span className="gx-card-label" data-testid="card-label">{card.label}</span>
+            <FinaleCardLine preview={finalePreview} cardId={card.id} />
             {schema.faceDown ? (
               <span className="gx-card-stats">
                 <b className="gx-card-chips" aria-hidden="true">▒▒</b>
@@ -181,6 +186,10 @@ export function GauntletHand({
                   </i>
                 ))}
                 {hiddenEffectCount > 0 && <i>{fill(say.more, { count: hiddenEffectCount })}</i>}
+                {/* G47 (RULES_MARK 13): a card that brings 사람 피해 says a big cash halves it. */}
+                {isMarkThirteenOn() && Number(card.effect?.humanCost) > 0 && (
+                  <i className="gx-card-half-harm" data-testid="half-harm">{fill(quartersSkilledHarm(undefined, story) ? say.quarterHarm : say.halfHarm, { at: SKILL_HARM_MULTIPLIER, quarter: SKILL_HARM_QUARTER })}</i>
+                )}
               </span>
             )}
             {sealed && (

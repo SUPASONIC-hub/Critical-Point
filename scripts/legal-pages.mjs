@@ -61,9 +61,9 @@ const EFFECTIVE_DATE = { ko: "2026년 10월 25일", en: "October 25, 2026", ja: 
 /** Each item the policy lists, by key, in each language. */
 export const DATA_ITEMS = {
   deviceId: {
-    ko: "이 기기에서 만든 무작위 식별 번호(세션 번호)와 그 끝 8자리인 세션 코드",
-    en: "a random ID created on this device (session ID) and its last 8 characters, the session code",
-    ja: "この端末で作成したランダムな識別番号(セッション番号)と、その末尾8桁であるセッションコード",
+    ko: "이 기기에서 만든 무작위 식별 번호(기록 번호)와 그 끝 8자리인 기록 코드",
+    en: "a random ID created on this device (record ID) and its last 8 characters, the record code",
+    ja: "この端末で作成したランダムな識別番号(記録番号)と、その末尾8桁である記録コード",
   },
   runId: {
     ko: "판마다 새로 만드는 무작위 기록 번호",
@@ -111,9 +111,9 @@ export const DATA_ITEMS = {
     ja: "ニックネーム、投稿内容(300文字以内)、投稿時刻",
   },
   boardWriterId: {
-    ko: "게시판 전용 무작위 작성자 번호(플레이테스트 데이터의 식별 번호와 다름)",
-    en: "a random writer ID used only by the board (not the playtest session ID)",
-    ja: "掲示板専用のランダムな投稿者番号(プレイテストデータの識別番号とは別のもの)",
+    ko: "게시판 전용 무작위 작성자 번호(플레이 데이터의 식별 번호와 다름)",
+    en: "a random writer ID used only by the board (not the play data record ID)",
+    ja: "掲示板専用のランダムな投稿者番号(プレイデータの識別番号とは別のもの)",
   },
   boardReport: {
     ko: "신고한 글의 번호와 고른 신고 사유(직접 적는 칸 없음)",
@@ -262,7 +262,7 @@ ${ANALYTICS_NOTICE.ko}
 </ul>
 
 <h2>2. 처리하는 개인정보의 항목, 목적, 보유 기간</h2>
-<h3>(1) 플레이테스트 데이터 — 첫 화면 「데이터 저장 안내」의 「플레이테스트 데이터 제공 동의」</h3>
+<h3>(1) 플레이 데이터 — 첫 화면 「데이터 저장 안내」의 「플레이 데이터 제공 동의」</h3>
 <ul>
 <li>동의 방식: 처음 실행할 때 동의 상자가 <strong>켜진 상태로 시작</strong>합니다. 첫 화면에 그 사실과 끄는 곳을 알리며, 상자를 끄면 그때부터 보내지 않습니다. 끈 기기는 꺼진 채로 남고, 게임을 초기화하면 다시 켜진 상태가 됩니다.</li>
 <li>화면의 안내: “${escapeHtml(PLAYTEST_DATA_NOTICE)}”</li>
@@ -303,17 +303,17 @@ ${ANALYTICS_NOTICE.ko}
 
 <h2>6. 처리 위탁과 국외 이전</h2>
 <p>Supabase Inc.(미국): 2번 (1)~(4)의 정보를 저장하는 데이터베이스 운영을 맡기며, 기능을 쓸 때 네트워크로 전송되어 미국 회사의 서버에 2번의 보유 기간 동안 저장됩니다.</p>
-<p>국외 이전을 원하지 않으면 플레이테스트 데이터 제공 동의를 끄고 온라인 저장과 게시판을 쓰지 않으면 됩니다. 게임의 이야기와 판은 이 기능 없이 끝까지 할 수 있습니다.</p>
+<p>국외 이전을 원하지 않으면 플레이 데이터 제공 동의를 끄고 온라인 저장과 게시판을 쓰지 않으면 됩니다. 게임의 이야기와 판은 이 기능 없이 끝까지 할 수 있습니다.</p>
 
 <h2>7. 이용자의 권리와 행사 방법</h2>
 <ul>
 <li>이용자는 언제든 자신의 개인정보 열람, 정정, 삭제, 처리 정지를 요청하고 동의를 철회할 수 있습니다. 법정대리인이나 위임받은 사람을 통해서도 요청할 수 있습니다.</li>
 <li>동의 철회와 처리 정지: 「데이터 저장 안내」의 동의 상자를 끄면 됩니다. 온라인 저장은 패널에서 끄고 서버 사본을 지울 수 있습니다.</li>
-<li>열람·삭제 요청: 게임은 이름을 받지 않으므로 「데이터 저장 안내」와 결과 화면에 보이는 <strong>8자리 세션 코드</strong>를 ${mail}로 보내 주세요(온라인 저장은 이어하기 코드, 게시판 글은 닉네임과 작성 시각). 해당 기록을 찾아 처리하고 10일 안에 결과를 알려 드립니다.</li>
+<li>열람·삭제 요청: 게임은 이름을 받지 않으므로 「데이터 저장 안내」와 결과 화면에 보이는 <strong>8자리 기록 코드</strong>를 ${mail}로 보내 주세요(온라인 저장은 이어하기 코드, 게시판 글은 닉네임과 작성 시각). 해당 기록을 찾아 처리하고 10일 안에 결과를 알려 드립니다.</li>
 </ul>
 
 <h2>8. 만 14세 미만 아동</h2>
-<p>게임은 만 14세 미만 아동을 대상으로 하지 않습니다. 만 14세 미만이라면 플레이테스트 데이터 제공 동의를 끄고 온라인 저장과 게시판을 쓰지 마세요. 만 14세 미만 아동의 정보가 저장된 것을 알게 되면 지체 없이 삭제합니다.</p>
+<p>게임은 만 14세 미만 아동을 대상으로 하지 않습니다. 만 14세 미만이라면 플레이 데이터 제공 동의를 끄고 온라인 저장과 게시판을 쓰지 마세요. 만 14세 미만 아동의 정보가 저장된 것을 알게 되면 지체 없이 삭제합니다.</p>
 
 <h2>9. 안전성 확보 조치</h2>
 <p>전송 구간 암호화(HTTPS), 데이터베이스 접근 권한 최소화(익명 사용자는 정해진 기능으로만 쓰고 다른 사람의 기록을 읽을 수 없음), 요청 횟수 제한, 이어하기 코드와 접속 주소의 변환 저장.</p>
@@ -346,7 +346,7 @@ ${ANALYTICS_NOTICE.en}
 </ul>
 
 <h2>2. What we process, why, and for how long</h2>
-<h3>(a) Playtest data — “Playtest data sharing” (플레이테스트 데이터 제공 동의) in “Data storage” (데이터 저장 안내) on the start screen</h3>
+<h3>(a) Play data — “Play data sharing” (플레이 데이터 제공 동의) in “Data storage” (데이터 저장 안내) on the start screen</h3>
 <ul>
 <li>How consent works: the box is <strong>ticked by default</strong> on first launch. The start screen says so and where to turn it off; untick it and nothing more is sent. A device that turned it off stays off; resetting the game turns it back on.</li>
 <li>What we collect: ${items(PLAYTEST_ITEMS, "en")}</li>
@@ -386,18 +386,18 @@ ${ANALYTICS_NOTICE.en}
 
 <h2>6. Service provider and international transfer</h2>
 <p>Supabase Inc. (USA) runs the database that stores the data in section 2 (a)–(d); it is sent over the network when you use those features and kept on that company's servers for the periods in section 2.</p>
-<p>To avoid the transfer, turn playtest data sharing off and do not use online save or the board. The whole story and every table remain playable without them.</p>
+<p>To avoid the transfer, turn play data sharing off and do not use online save or the board. The whole story and every table remain playable without them.</p>
 
 <h2>7. Your rights</h2>
 <ul>
 <li>You can ask to access, correct or delete your data, or to stop its processing, and withdraw consent at any time, yourself or through a legal representative.</li>
 <li>To withdraw consent: untick the box in “Data storage”. Online save can be turned off and its server copy deleted from its panel.</li>
-<li>To access or delete records: because we do not know your name, send the <strong>8-character session code</strong> shown in “Data storage” and on the result screen to ${mail} (for online save, your continue code; for a board post, its nickname and time). We will find the records and reply within 10 days.</li>
+<li>To access or delete records: because we do not know your name, send the <strong>8-character record code</strong> shown in “Data storage” and on the result screen to ${mail} (for online save, your continue code; for a board post, its nickname and time). We will find the records and reply within 10 days.</li>
 <li>If you are in the EEA or the UK, you may also complain to your local data protection authority.</li>
 </ul>
 
 <h2>8. Children</h2>
-<p>The game is not directed to children under 14. If you are under 14, turn playtest data sharing off and do not use online save or the board. If we learn that a child's data has been stored, we delete it without delay.</p>
+<p>The game is not directed to children under 14. If you are under 14, turn play data sharing off and do not use online save or the board. If we learn that a child's data has been stored, we delete it without delay.</p>
 
 <h2>9. Security</h2>
 <p>HTTPS in transit, least-privilege database access (anonymous users reach only the game's own functions and cannot read anyone else's records), rate limiting, and hashed continue codes and addresses.</p>
@@ -429,7 +429,7 @@ ${ANALYTICS_NOTICE.ja}
 </ul>
 
 <h2>2. 取り扱う個人情報の項目、目的、保有期間</h2>
-<h3>(1) プレイテストデータ — 最初の画面「データ保存の案内」の「プレイテストデータの提供に同意」</h3>
+<h3>(1) プレイデータ — 最初の画面「データ保存の案内」の「プレイデータの提供に同意」</h3>
 <ul>
 <li>同意の方式: 初回起動時、同意のチェックボックスは<strong>オンの状態で始まります</strong>。最初の画面でそのことと、オフにする場所をお知らせしており、チェックを外すとその時点から送信しません。オフにした端末はオフのままとなり、ゲームをリセットすると再びオンの状態になります。</li>
 <li>項目: ${items(PLAYTEST_ITEMS, "ja")}</li>
@@ -469,17 +469,17 @@ ${ANALYTICS_NOTICE.ja}
 
 <h2>6. 処理の委託と国外移転</h2>
 <p>Supabase Inc.(米国): 2の(1)~(4)の情報を保存するデータベースの運営を委託しています。これらの情報は、機能を使用する際にネットワークを通じて送信され、米国の同社のサーバーに2の保有期間のあいだ保存されます。</p>
-<p>国外移転を望まない場合は、プレイテストデータの提供への同意をオフにし、オンライン保存と掲示板を使用しないでください。本ゲームのストーリーと勝負は、これらの機能がなくても最後まで遊べます。</p>
+<p>国外移転を望まない場合は、プレイデータの提供への同意をオフにし、オンライン保存と掲示板を使用しないでください。本ゲームのストーリーと勝負は、これらの機能がなくても最後まで遊べます。</p>
 
 <h2>7. 利用者の権利とその行使方法</h2>
 <ul>
 <li>利用者はいつでも、自身の個人情報の閲覧、訂正、削除、処理の停止を請求し、同意を撤回できます。法定代理人や委任を受けた人を通じて請求することもできます。</li>
 <li>同意の撤回と処理の停止: 「データ保存の案内」の同意のチェックを外してください。オンライン保存はパネルでオフにし、サーバー上のコピーを削除できます。</li>
-<li>閲覧・削除の請求: 本ゲームは名前を取得しないため、「データ保存の案内」と結果画面に表示される<strong>8桁のセッションコード</strong>を${mail}までお送りください(オンライン保存は続行コード、掲示板の投稿はニックネームと投稿時刻)。該当する記録を探して対応し、10日以内に結果をお知らせします。</li>
+<li>閲覧・削除の請求: 本ゲームは名前を取得しないため、「データ保存の案内」と結果画面に表示される<strong>8桁の記録コード</strong>を${mail}までお送りください(オンライン保存は続行コード、掲示板の投稿はニックネームと投稿時刻)。該当する記録を探して対応し、10日以内に結果をお知らせします。</li>
 </ul>
 
 <h2>8. 満14歳未満の児童</h2>
-<p>本ゲームは満14歳未満の児童を対象としていません。満14歳未満の方は、プレイテストデータの提供への同意をオフにし、オンライン保存と掲示板を使用しないでください。満14歳未満の児童の情報が保存されていることがわかった場合は、遅滞なく削除します。</p>
+<p>本ゲームは満14歳未満の児童を対象としていません。満14歳未満の方は、プレイデータの提供への同意をオフにし、オンライン保存と掲示板を使用しないでください。満14歳未満の児童の情報が保存されていることがわかった場合は、遅滞なく削除します。</p>
 
 <h2>9. 安全性確保のための措置</h2>
 <p>通信経路の暗号化(HTTPS)、データベースへのアクセス権限の最小化(匿名ユーザーは定められた機能でのみ書き込みができ、他人の記録を読むことはできません)、リクエスト回数の制限、続行コードと接続元アドレスの変換保存。</p>
@@ -525,10 +525,10 @@ export const ANALYTICS_POLICY = {
       `<h3>(5) 방문 통계 — Google 애널리틱스, 게임과 안내 페이지를 열 때 자동으로</h3>
 <ul>
 <li>항목: 방문한 페이지(주소와 제목), 들어온 경로(이전 페이지나 검색·링크 출처), 방문 시각과 머문 시간, 기기·운영체제·브라우저 종류와 화면 크기·언어, 접속 IP 주소로 추정한 대략적 위치(국가·도시 수준), Google 애널리틱스 쿠키(_ga, _ga_로 시작하는 이름)에 담긴 무작위 방문자 번호</li>
-<li>목적: 방문자 수, 많이 본 페이지, 유입 경로 같은 방문 통계로 게임과 안내 페이지를 고치기. 개인을 알아보는 데 쓰지 않고, 플레이테스트 데이터의 세션 코드나 게임 진행과 잇지 않습니다.</li>
+<li>목적: 방문자 수, 많이 본 페이지, 유입 경로 같은 방문 통계로 게임과 안내 페이지를 고치기. 개인을 알아보는 데 쓰지 않고, 플레이 데이터의 기록 코드나 게임 진행과 잇지 않습니다.</li>
 <li>정보를 받는 곳: Google LLC(미국). 페이지를 열 때 네트워크로 Google의 서버에 전송됩니다(국외 이전, 6번). Google 애널리틱스는 IP 주소 자체를 저장하지 않으며, Google 신호와 광고 개인화는 꺼 두어 광고에 쓰지 않습니다.</li>
 <li>보유 기간: Google 애널리틱스에서 수집한 날부터 2개월 뒤 자동 삭제. 쿠키는 브라우저에 최대 2년 남고 언제든 지울 수 있습니다.</li>
-<li>거부 방법: 브라우저 설정에서 쿠키를 막거나, Google 애널리틱스 차단 부가기능(${GA_OPT_OUT})을 설치하면 됩니다. 플레이테스트 데이터 제공 동의를 꺼도 방문 통계는 멈추지 않으므로 이 방법을 쓰세요. 거부해도 게임은 그대로 할 수 있습니다.</li>
+<li>거부 방법: 브라우저 설정에서 쿠키를 막거나, Google 애널리틱스 차단 부가기능(${GA_OPT_OUT})을 설치하면 됩니다. 플레이 데이터 제공 동의를 꺼도 방문 통계는 멈추지 않으므로 이 방법을 쓰세요. 거부해도 게임은 그대로 할 수 있습니다.</li>
 </ul>
 
 <h2>3. 이 기기에 저장하는 정보`,
@@ -555,10 +555,10 @@ export const ANALYTICS_POLICY = {
       `<h3>(e) Visit statistics — Google Analytics, automatically when you open the game or one of its pages</h3>
 <ul>
 <li>What is collected: the pages you visit (address and title), how you arrived (the previous page, or the search or link you came from), when you visited and for how long, your device, operating system, browser, screen size and language, your approximate location (country and city level) estimated from your IP address, and a random visitor ID in the Google Analytics cookies (_ga and names starting with _ga_)</li>
-<li>Why: visit statistics such as the number of visitors, the most viewed pages and where visitors come from, to improve the game and its pages. They are not used to identify anyone and are not linked to your playtest session code or your progress.</li>
+<li>Why: visit statistics such as the number of visitors, the most viewed pages and where visitors come from, to improve the game and its pages. They are not used to identify anyone and are not linked to your play data record code or your progress.</li>
 <li>Who receives it: Google LLC (USA). It is sent over the network to Google's servers when a page opens (an international transfer; see section 6). Google Analytics does not store IP addresses, and Google signals and ad personalization are turned off, so the data is not used for ads.</li>
 <li>How long: deleted automatically by Google Analytics 2 months after collection. The cookies stay in your browser for up to 2 years and can be deleted at any time.</li>
-<li>How to opt out: block cookies in your browser settings, or install the Google Analytics Opt-out Browser Add-on (${GA_OPT_OUT}). Turning off playtest data sharing does not stop visit statistics, so use one of these. The game plays the same either way.</li>
+<li>How to opt out: block cookies in your browser settings, or install the Google Analytics Opt-out Browser Add-on (${GA_OPT_OUT}). Turning off play data sharing does not stop visit statistics, so use one of these. The game plays the same either way.</li>
 </ul>
 
 <h2>3. What is stored on your device`,
@@ -585,10 +585,10 @@ export const ANALYTICS_POLICY = {
       `<h3>(5) 訪問統計 — Googleアナリティクス、ゲームや案内ページを開いたときに自動的に</h3>
 <ul>
 <li>項目: 訪問したページ(アドレスとタイトル)、訪問経路(直前のページ、または検索・リンク元)、訪問時刻と滞在時間、端末・OS・ブラウザの種類と画面サイズ・言語、接続元のIPアドレスから推定したおおよその位置(国・都市の単位)、GoogleアナリティクスのCookie(_ga、_ga_で始まる名前)に記録されるランダムな訪問者番号</li>
-<li>目的: 訪問者数、よく見られたページ、訪問経路などの訪問統計により、ゲームと案内ページを改善すること。個人の識別には使用せず、プレイテストデータのセッションコードやゲームの進行とは結び付けません。</li>
+<li>目的: 訪問者数、よく見られたページ、訪問経路などの訪問統計により、ゲームと案内ページを改善すること。個人の識別には使用せず、プレイデータの記録コードやゲームの進行とは結び付けません。</li>
 <li>情報を受け取る者: Google LLC(米国)。ページを開く際にネットワークを通じてGoogleのサーバーに送信されます(国外移転、6を参照)。GoogleアナリティクスはIPアドレスそのものを保存せず、Googleシグナルと広告のパーソナライズはオフにしているため、広告には使われません。</li>
 <li>保有期間: Googleアナリティクスにおいて収集日から2か月後に自動削除。Cookieはブラウザに最長2年残り、いつでも削除できます。</li>
-<li>拒否する方法: ブラウザの設定でCookieをブロックするか、Googleアナリティクス オプトアウト アドオン(${GA_OPT_OUT})をインストールしてください。プレイテストデータの提供への同意をオフにしても訪問統計は止まらないため、これらの方法をお使いください。拒否してもゲームはそのまま遊べます。</li>
+<li>拒否する方法: ブラウザの設定でCookieをブロックするか、Googleアナリティクス オプトアウト アドオン(${GA_OPT_OUT})をインストールしてください。プレイデータの提供への同意をオフにしても訪問統計は止まらないため、これらの方法をお使いください。拒否してもゲームはそのまま遊べます。</li>
 </ul>
 
 <h2>3. この端末に保存する情報`,
@@ -923,7 +923,7 @@ export const OG_LOCALE = { ko: "ko_KR", en: "en_US", ja: "ja_JP" };
  * the build makes og:url, og:image and twitter:image absolute
  * (`withAbsoluteSiteLinks`, site-pages.mjs), as a crawler needs them.
  */
-export function shareMetaLines({ language, url, title, description }) {
+function shareMetaLines({ language, url, title, description }) {
   const meta = (key, name, value) => `<meta ${key}="${name}" content="${escapeHtml(value)}" />`;
   return [
     meta("property", "og:type", "website"),
@@ -965,7 +965,12 @@ export { escapeHtml };
  * the foot sat inside <main>, so the page had no banner or contentinfo, and
  * nothing let a keyboard pass the menu's thirteen links.
  */
-export function renderDocumentPage({ kind, language, body, description, effective = null, analytics = null, heading = null, style = "", structuredData = "", hero = null, languages = PAGE_LANGUAGES }) {
+/**
+ * `back`: `{ href, label }` for a page a player opens out of the game and has
+ * no browser bar to leave by (the installed app): a link back above the
+ * heading. A link and not a script: a plain page runs none.
+ */
+export function renderDocumentPage({ kind, language, body, description, effective = null, analytics = null, heading = null, style = "", structuredData = "", hero = null, languages = PAGE_LANGUAGES, back = null }) {
   const copy = COPY[language];
   const name = heading ?? copy[kind];
   const title = `${name}${TITLE_TAIL[language]}`;
@@ -998,7 +1003,8 @@ ${tags}</head>
 ${siteHeaderNav({ kind, language })}
 </header>
 <main id="main" tabindex="-1">
-${hero ? hero({ name }) : heroBlock({ kind, language, name })}${dated}${body.trim()}
+${back ? `<p class="page-back"><a href="${back.href}">← ${escapeHtml(back.label)}</a></p>
+` : ""}${hero ? hero({ name }) : heroBlock({ kind, language, name })}${dated}${body.trim()}
 </main>
 <footer>
 ${siteFooterNav({ kind, language })}
@@ -1317,7 +1323,7 @@ export function renderLegalPages({ analytics = null, ads = false } = {}) {
  * title again (「개인정보처리방침」); each line names the sections the page
  * has, in the order it has them.
  */
-export const LEGAL_DESCRIPTION = {
+const LEGAL_DESCRIPTION = {
   privacy: {
     ko: `「임계점: CRITICAL POINT」가 처리하는 개인정보의 항목과 목적, 보유 기간(${days}일), 이 기기에 저장하는 정보, 열람·삭제를 요청하는 방법을 안내합니다.`,
     en: `What Critical Point processes and why, how long it is kept (${days} days), what is stored on your device, and how to ask to see or delete your data.`,

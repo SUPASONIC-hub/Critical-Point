@@ -1,0 +1,102 @@
+/* 9-f 「다음 문턱」 (NextThreshold.jsx): one tick at the nearest threshold the
+   table's rules read, amber; dashed red once the next push may reach it,
+   solid red once it surely does. The flag hangs in a row of its own under
+   the track, never past its ends. */
+.gx-th-tick {
+  position: absolute;
+  inset: 0 auto 0 0;
+  z-index: 4;
+  margin-left: -1px;
+  border-left: 2px dashed var(--c-amber);
+  pointer-events: none;
+}
+
+.gx-th-tick.is-maybe {
+  border-left-color: var(--c-danger-81);
+}
+
+.gx-th-tick.is-reach {
+  margin-left: -2px;
+  border-left: 3px solid var(--c-danger-81);
+}
+
+.gx-th-row {
+  position: relative;
+  height: 17px;
+  margin-top: -3px;
+}
+
+.gx-th-flag {
+  position: absolute;
+  top: 0;
+  padding: 1px 6px;
+  border: 1px solid var(--c-amber);
+  border-radius: 3px;
+  background: var(--ledger-white);
+  color: var(--ui-text);
+  font: 700 0.6875rem/1.25 var(--font-sans);
+  white-space: nowrap;
+}
+
+.gx-th-flag b {
+  font-weight: 900;
+  font-variant-numeric: tabular-nums;
+}
+
+.gx-th-flag.is-maybe {
+  border-color: var(--c-danger-81);
+  color: var(--c-danger-81);
+}
+
+.gx-th-flag.is-reach {
+  border-color: var(--c-danger-81);
+  background: var(--c-danger-81);
+  color: var(--c-paper);
+}
+
+.gx-focus-signal > i.gx-th-bar {
+  position: relative;
+  overflow: visible;
+}
+
+.gx-th-charge {
+  position: absolute;
+  inset: -2px auto -2px 0;
+  width: 2px;
+  margin-left: -1px;
+  background: var(--ui-text);
+}
+
+/* 「/110」 after the pulse (the chain's heartbeat, RULES_MARK 12): drawn after
+   the number, so the reading's text and the row's items stay as they were. */
+.gx-bpm[data-beat]::after {
+  content: "/" attr(data-beat);
+  font-size: 0.6875rem;
+  opacity: 0.7;
+}
+
+.gx-bpm[data-beat-hot]::after {
+  color: var(--c-acid);
+  opacity: 1;
+}
+
+/* A phone on its side (short, under 500px): the flag's row would cost the
+   table the height it fits in (season-flow, 667x375 and 640x360), and the
+   pulse's 「/110」 would wrap the reading row. The ticks stay on the bars. */
+@media (max-height: 500px) {
+  .gx-th-row {
+    display: none;
+  }
+
+  .gx-bpm[data-beat]::after {
+    content: none;
+  }
+}
+
+/* A phone upright: the reading row is one line at the widest it reads (a pulse
+   of 190, heat 100, the clock ten pushes in), with no room for 「/110」. */
+@media (max-width: 479px) {
+  .gx-bpm[data-beat]::after {
+    content: none;
+  }
+}

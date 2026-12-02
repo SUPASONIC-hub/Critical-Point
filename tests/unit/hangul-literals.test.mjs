@@ -32,6 +32,7 @@ const KOREAN_MODULES = {
   "src/advancedSystems.js": "OPERATOR_PROFILES and ORIGIN_PROLOGUES, laid over through src/copy/intro.js",
   "src/appConfig.js": "DELETION_REQUEST_COPY (src/copy/cloudSaveBody.js) and the default names a row keeps in Korean (ranking.js shows them in the page's words)",
   "src/appCopy.js": "the shell's tables, laid over before the first paint",
+  "src/awayMessages.js": "the away messages (자리 비운 사이 온 톡), laid over from src/locales/<lang>/late/ as they load",
   "src/boardBlockedTerms.js": "the board's blocked words: a filter, never printed",
   "src/boardReport.js": "the report reasons and refusals, laid over through src/copy/board.js",
   "src/caseCopy.js": "the runtime's case tables, laid over as they load (localizeTables)",
@@ -48,8 +49,8 @@ const KOREAN_MODULES = {
   "src/hallOfFame.js": "the docs' Korean hall of fame (scripts/verify-ranking-rows.mjs), not a screen",
   "src/hallOfFameBadges.js": "hallOfFameBoardLabel, read only by the docs' hall of fame",
   "src/playerLanguage.js": "the shell's plain labels, laid over before the first paint",
-  "src/news/newsPaper.js": "석간 원장's name and fiction line, Korean like its articles (src/news/newsIndex.js)",
-  "src/news/newsIndex.js": "석간 원장, the world's newspaper: its articles' titles, summaries and pages, Korean only like the notes (owner's decision 2026-11-20 「1」), shown as Korean (lang=ko) on every start screen",
+  "src/news/newsPaper.js": "타이드마크 가제트's name and fiction line, Korean like its articles (src/news/newsIndex.js)",
+  "src/news/newsIndex.js": "타이드마크 가제트, the world's newspaper: its articles' titles, summaries and pages, Korean only like the notes (owner's decision 2026-11-20 「1」), shown as Korean (lang=ko) on every start screen",
   "src/notes/noteIndex.js": "the notes' titles, summaries and dates: the notes are written in Korean only (owner's decision 2026-11-20, Q3), and every language's start screen lists them as Korean (lang=ko)",
   "src/privacyText.js": "patterns for Korean names and the labels src/copy/report.js lays over",
   "src/scenePlate.js": "Korean places and clocks a scene's plate is picked by (sourcePlace, sourceClock)",
@@ -66,6 +67,7 @@ const KEPT_WORDS = {
   "src/components/GameWordmark.jsx": { "\"임계점\"": "the title's Korean reading, as every page's wordmark carries it" },
   "src/components/LanguagePicker.jsx": { "\"언어 · Language\"": "the picker is named in both languages" },
   "src/credits.js": { "\"찹쌀떡\"": "the studio's Korean name, on the Korean page only" },
+  "src/gauntlet/relics.js": Object.fromEntries(["\"도윤하\"", "\"오진우\"", "\"이민서\""].map((word) => [word, "G33 HANDED_BY: speaker names as keys, printed through speakerName()"])),
   "src/locale.js": { "\"한국어\"": "the Korean page's name in the picker" },
   "src/state/errorRecovery.js": { "} 에러 로그`": "a queued error row's own label; src/screens/ReportArchive.jsx prints the page's (report.session.errorRow)" },
   "src/state/useChoiceCommit.js": { "\"익명 분석관\"": "the name a sent row carries (the server sets it too)" },
@@ -74,7 +76,6 @@ const KEPT_WORDS = {
   "src/screens/IntroScreen.jsx": Object.fromEntries(["에러 로그", "테스트용 전체 사건 열기", "\"개발용 장면 바로 시작\"", "특정 장면 바로 시작", "\"디버그 사건 선택\"", "\"디버그 장면 선택\"", "장면 시작"].map((word) => [word, "debug build only"])),
   "src/screens/PlayScreen.jsx": { "\"개발자 진행 추적\"": "debug build only" },
   "src/screens/ReportArchive.jsx": Object.fromEntries(["\"운영 진단\"", "\"플레이테스트 상태\"", "완료 사건", "재전송 대기", "로컬 오류", "분리된 런"].map((word) => [word, "debug build only"])),
-  "src/screens/ResultScreen.jsx": Object.fromEntries(["에러 로그", "\"진단 로그에는 원문 선택 로그, 피드백 원문, 에러 stack, DOM 스냅샷, 복구 슬롯이 포함됩니다. 내보낼까요?\"", "진단 로그"].map((word) => [word, "debug build only"])),
 };
 
 function sourceFiles(dir) {

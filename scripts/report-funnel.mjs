@@ -37,6 +37,11 @@
  *     sent by Korean-only builds, save for the English pages of 10-26 before
  *     the field reached production, which the summary counts apart.
  *
+ *   - 재방문 (2026-11-30): the returns the case rows carry (`summary.returnFlow`,
+ *     src/returnVisit.js): start screens a return opened, 이어하기 pressed on
+ *     them and how long after (median, P90), and the message list opened from
+ *     the start screen.
+ *
  * Aggregates only: no run id, session, nickname or row leaves this script. The
  * query itself sends neither id out of the database, only a device's rank, and
  * the workflow writes what it fetched to a file it never prints.
@@ -87,10 +92,14 @@ export const STOPS = [
 
 /**
  * When the last ranking reset deleted the `season-final` rows: the merge of
- * #466 (20261112000000_ranking_reset_rules_mark4_relic_draft.sql, applied on
- * merge) at 17:25 KST, plus a minute. Move it on with the next reset.
+ * bundle R (20261130000000_ranking_reset_1130.sql, applied on merge) plus a
+ * minute. [FILL on 11-25] (moved up from 11-30 on 11-25) The time below is the
+ * planned one: set it to the real merge time + 1 minute in the bundle before
+ * it merges (the 11-30, now 11-25, checklist in docs/work-status.md). The reset before it was #466's
+ * (20261112000000_ranking_reset_rules_mark4_relic_draft.sql) at 2026-11-12
+ * 17:25 KST. Move it on with the next reset.
  */
-export const LAST_RANKING_RESET = "2026-11-12T17:26:00+09:00";
+export const LAST_RANKING_RESET = "2026-11-25T14:05:00+09:00";
 
 const FINAL_INDEX = CASE_SEQUENCE.indexOf("final");
 const indexOf = (caseId) => CASE_SEQUENCE.indexOf(caseId);
@@ -110,7 +119,7 @@ export function funnelQuery(since = SINCE) {
          min(s.completed_at) as began,
          coalesce(bool_or(s.summary->'newGamePlus' is not null), false) as marked,
          coalesce(bool_or(s.summary->>'newGamePlus' = 'true'), false) as new_game_plus,
-         jsonb_agg(jsonb_build_array(s.case_id, extract(epoch from s.completed_at), s.summary->>'locale') order by s.completed_at, s.id) as cases
+         jsonb_agg(jsonb_build_array(s.case_id, extract(epoch from s.completed_at), s.summary->>'locale', s.summary->'returnFlow') order by s.completed_at, s.id) as cases
     from public.playtest_sessions s
    where s.run_id is not null
    group by s.run_id${window}
@@ -137,7 +146,7 @@ export function readRun(row) {
   const listed = typeof row.cases === "string" ? JSON.parse(row.cases) : row.cases;
   const cases = (Array.isArray(listed) ? listed : [])
     .filter((entry) => Array.isArray(entry) && typeof entry[0] === "string" && Number.isFinite(Number(entry[1])))
-    .map(([caseId, at, locale]) => ({ caseId, at: Number(at), locale: LOCALES.includes(locale) ? locale : null }))
+    .map(([caseId, at, locale, returnFlow]) => ({ caseId, at: Number(at), locale: LOCALES.includes(locale) ? locale : null, returnFlow: readReturnFlow(returnFlow) }))
     .sort((a, b) => a.at - b.at);
   const plays = cases.filter((entry) => indexOf(entry.caseId) >= 0);
   const finalRow = cases.find((entry) => entry.caseId === "season-final");
@@ -158,6 +167,36 @@ export function readRun(row) {
     ranked: finalRow !== undefined,
     times: plays.map((entry) => entry.at),
     gaps,
+    // Case rows only: a season-final row from a build that copied the finale's summary would count its returns twice.
+    returns: plays.map((entry) => entry.returnFlow).filter(Boolean),
+  };
+}
+
+const tally = (value) => (Number.isInteger(value) && value > 0 ? value : 0);
+
+/** A row's `summary.returnFlow` (src/returnVisit.js takeReturnTally), or null for none that reads. */
+export function readReturnFlow(value) {
+  const flow = typeof value === "string" ? (() => { try { return JSON.parse(value); } catch { return null; } })() : value;
+  if (!flow || typeof flow !== "object" || Array.isArray(flow)) return null;
+  return {
+    home: tally(flow.home),
+    resume: tally(flow.resume),
+    resumeMs: Array.isArray(flow.resumeMs) ? flow.resumeMs.filter((ms) => Number.isInteger(ms) && ms >= 0) : [],
+    inbox: tally(flow.inbox),
+  };
+}
+
+/** 재방문: the returns every row carried, summed, with the press times' median and P90 in ms. */
+function returnsOf(runs) {
+  const flows = runs.flatMap((run) => run.returns);
+  const pressMs = flows.flatMap((flow) => flow.resumeMs);
+  return {
+    runs: runs.filter((run) => run.returns.length > 0).length,
+    home: flows.reduce((sum, flow) => sum + flow.home, 0),
+    resume: flows.reduce((sum, flow) => sum + flow.resume, 0),
+    inbox: flows.reduce((sum, flow) => sum + flow.inbox, 0),
+    resumeMsMedian: quantile(pressMs, 0.5),
+    resumeMsP90: quantile(pressMs, 0.9),
   };
 }
 
@@ -216,6 +255,7 @@ export function readFunnel(rows, now = Date.now() / 1000) {
     unnamed: unnamed.length,
     unnamedSinceEnglish: unnamed.filter((run) => (run.firstAt ?? run.finishedAt) >= opened).length,
     english: funnelOf(runs.filter((run) => run.locale === "en"), EN_MILESTONES),
+    returns: returnsOf(runs),
   };
 }
 
@@ -364,7 +404,7 @@ export function describeFunnel(f, { since = SINCE, at = new Date() } = {}) {
     `| 끝낸 뒤 같은 기기에서 새 런을 연 비율 | ${pct(f.restarted, f.finished)} (${f.restarted}/${f.finished}) |`,
     "",
   ];
-  lines.push(...describeEnglish(f), "", "### NEW GAME+", "");
+  lines.push(...describeReturns(f), "", ...describeEnglish(f), "", "### NEW GAME+", "");
   if (f.markedRuns === 0) {
     lines.push("아직 없음: 사건 행 `summary`에 `newGamePlus` 표시가 실린 행이 없습니다(NEW GAME+ 이어받기 설계안 3절 5의 표시가 들어가면 여기 퍼널이 나옵니다).");
   } else {
@@ -378,6 +418,28 @@ export function describeFunnel(f, { since = SINCE, at = new Date() } = {}) {
     );
   }
   return lines.join("\n");
+}
+
+/** 재방문: a return's start screen, its 이어하기 and the message list (src/returnVisit.js). */
+function describeReturns(f) {
+  const r = f.returns ?? { runs: 0 };
+  const lines = ["### 재방문 (돌아옴 → 메인 → 이어하기·톡 목록)", ""];
+  if (!r.runs) {
+    lines.push("아직 없음: 사건 행 `summary`에 `returnFlow`가 실린 행이 없습니다(30분 넘게 쉬거나 날짜가 바뀐 뒤 돌아와 메인을 본 런이 다음 사건을 끝내면 실립니다).");
+    return lines;
+  }
+  const seconds = (ms) => (ms === null ? "—" : `${Math.round(ms / 100) / 10}초`);
+  lines.push(
+    `돌아온 기록이 실린 런 ${r.runs}개. 메인을 본 뒤 다음 사건을 끝내 행을 보낸 런만 셉니다(돌아와서 끝내지 않고 떠난 런은 아직 오지 않음).`,
+    "",
+    "| 지표 | 값 |",
+    "|---|---|",
+    `| 돌아와 본 메인 | ${r.home} |`,
+    `| 그 메인에서 누른 이어하기 | ${r.resume} (${pct(r.resume, r.home)}) |`,
+    `| 메인 → 이어하기까지: 중앙값 / P90 | ${seconds(r.resumeMsMedian)} / ${seconds(r.resumeMsP90)} |`,
+    `| 메인에서 연 톡 목록 | ${r.inbox} |`,
+  );
+  return lines;
 }
 
 /** The runs by language and the English preview's funnel. */

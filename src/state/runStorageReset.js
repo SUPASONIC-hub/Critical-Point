@@ -1,6 +1,7 @@
 import {
   appendStoredErrorLog,
   ERROR_LOG_STORAGE_KEY,
+  MESSAGE_INBOX_KEY,
   NEXT_PARTICIPANT_MESSAGE_KEY,
   removeStoredValue,
   SAVE_BACKUP_STORAGE_KEY,
@@ -12,6 +13,7 @@ import {
 import { SEEN_GLOSSES_KEY } from "../components/seenGlosses.js";
 import { clearTraceEvents } from "./trace.js";
 import { clearReadingTally } from "./readingTally.js";
+import { RETURN_TALLY_KEY } from "../returnVisit.js";
 import { LOCAL_RANKING_STORAGE_KEY } from "./useLocalRanking.js";
 
 /**
@@ -51,6 +53,10 @@ export const RESET_STORAGE_KEYS = [
   SESSION_ID_STORAGE_KEY,
   // The words this save has seen explained (B-7): a new run explains them again.
   SEEN_GLOSSES_KEY,
+  // 받은 메시지 (src/messageInbox.js): a new run's table writes its own.
+  MESSAGE_INBOX_KEY,
+  // 재방문 funnel tally (src/returnVisit.js): a return to the old run is not the new run's.
+  RETURN_TALLY_KEY,
 ];
 
 /**

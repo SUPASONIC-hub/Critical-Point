@@ -13,6 +13,10 @@ const resultCopy = {
   seasonRoadmap: "시즌 로드맵",
   replayLink: "리플레이 링크",
   shareSummary: "공유 요약",
+  // The debug build's two tools on the toolbar (PC probe 11-30: Korean on the English page).
+  errorLog: "에러 로그",
+  diagnosticLog: "진단 로그",
+  diagnosticConfirm: "진단 로그에는 원문 선택 로그, 피드백 원문, 에러 stack, DOM 스냅샷, 복구 슬롯이 포함됩니다. 내보낼까요?",
   reset: "초기화",
   outcomeLabel: "내가 만든 결말",
   interludeLabel: "막간",
@@ -39,6 +43,14 @@ const resultCopy = {
   // C1-1 (2026-11-12): the line under the outcome when this case raised the record
   // title (analystTitle.js getAnalystTitleRise). Every title ends in 관, so 이.
   titleRise: "기록 칭호가 {title}이 되었습니다.",
+  // G34 보상금 (RULES_MARK 9, src/components/CaseCover.jsx).
+  cover: {
+    offer: "보상금 {cost} · 이 사건의 사람 피해 {harm} 지움",
+    pay: "보상금 내기",
+    short: "계좌 부족",
+    record: "덮은 기록 +1 · 공정함 −1 · 다음 보상금은 1.5배",
+    paid: "보상금 {cost} 냄 · 사람 피해 {harm} 지움 · 덮은 기록 {covers}",
+  },
   // N23: where the report of 사건 01~17 stands in its act, and how far the next 중간 결산 is (actProgress.js).
   actProgress: "{act}막 · {pos}/{size} · 중간 결산까지 {left}사건",
   actProgressHere: "{act}막 · {pos}/{size} · 중간 결산은 아래에",
@@ -46,14 +58,6 @@ const resultCopy = {
   leaveLine: {
     label: "쉬어 가기",
     text: "쉬어도 저장됩니다 · 다음: {next} (약 {minutes}분)",
-  },
-  // E-11, 11-18: the line on the report of the case a side case follows in the
-  // story (sideCases.sideCasesOpenedBy), and its button into the start screen's slot.
-  sideOpened: {
-    label: "번외 사건",
-    text: "번외 사건이 열렸습니다: {names}. 시작 화면의 번외 사건 칸에서 열 수 있고, 랭킹 밖입니다.",
-    name: "{label} 「{title}」",
-    open: "{name} 열기",
   },
   why: {
     title: "왜 이렇게 됐나",

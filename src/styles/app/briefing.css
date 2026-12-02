@@ -244,6 +244,12 @@
   font-weight: 800;
 }
 
+/* 10-d: the last table's prop, stamped in the caption -- on a phone only, where
+   the room is drawn faint behind the title. A wide panel draws it in the room. */
+.gx-after-stamp {
+  display: none;
+}
+
 /* The sound is lettered where it comes from (2026-11-02, D): ScenePlate.jsx
    places its centre in the drawing's own 320x132 units (`--sfx-x`, `--sfx-y`)
    and its size (`--sfx-em`), and these turn the units into the panel's. The
@@ -754,6 +760,44 @@
     transform: none;
   }
 
+  /* The stamp is the caption's second column, in the flow: the word, then
+     the picture, beside the place and the clock and inside the box. */
+  .gx-caption-place.has-after {
+    grid-template-columns: minmax(0, 1fr) auto;
+    column-gap: 8px;
+    align-items: center;
+  }
+
+  .gx-caption-place.has-after > b,
+  .gx-caption-place.has-after > span {
+    grid-column: 1;
+  }
+
+  .gx-after-stamp {
+    display: flex;
+    grid-row: 1 / span 2;
+    grid-column: 2;
+    gap: 4px;
+    align-items: center;
+  }
+
+  .gx-after-stamp svg {
+    width: 64px;
+    height: 45px;
+    border: 2px solid var(--ledger-ink);
+  }
+
+  .gx-after-stamp b {
+    color: var(--c-gx-heat);
+    font: italic 900 1.125rem / 1 var(--font-sans);
+    letter-spacing: -0.04em;
+    text-shadow:
+      2px 2px 0 var(--c-black),
+      -1px -1px 0 var(--c-black),
+      1px -1px 0 var(--c-black),
+      -1px 1px 0 var(--c-black);
+  }
+
   /* A face a reader can recognise, and a name that reads as one. */
   .gx-panel-speaker {
     grid-template-columns: 124px 1fr;
@@ -809,6 +853,25 @@
     bottom: 8px;
     z-index: 2;
   }
+}
+
+/* A page that asks something before the table -- how to open (case08) or how
+   to sign (case44) -- does the same on a desk: the docked footer covered the
+   ask's buttons on the first screen at 1920x1080 (PC probe 11-30), and the
+   question is the page's to answer first. */
+.gx-comic-page:has([data-testid="opening-ask"], [data-testid="sign-ask"]) .gx-comic-actions {
+  display: contents;
+}
+
+.gx-comic-page:has([data-testid="opening-ask"], [data-testid="sign-ask"]) .gx-comic-actions > * {
+  grid-area: auto;
+}
+
+.gx-comic-page:has([data-testid="opening-ask"], [data-testid="sign-ask"]) .gx-open-table {
+  position: sticky;
+  bottom: 8px;
+  justify-self: end;
+  z-index: 2;
 }
 
 /* The act title card (B-11(1), ActCard.jsx) ----------------------------------- */
@@ -1010,5 +1073,25 @@
 @keyframes gx-comic-throb {
   to {
     transform: rotate(2deg) scale(1.06);
+  }
+}
+
+/* 9-c·9-d (12-01): the act card's collapse line (ActTally.jsx), in the heat colour like a failing ending. */
+.gx-tally-line-near dd b,
+.gx-tally-line-over dd b {
+  color: var(--c-gx-heat);
+}
+
+/* 9-c·9-d (12-01): with the fourth row the tally pushed 계속 under a 1280x800
+   desk's fold (main kept it on screen). On a desk the tallied card is wider and
+   its rows sit two by two, so 계속 is on the first screen again. */
+@media (min-width: 900px) {
+  .gx-act-tallied .gx-act-page {
+    width: min(680px, 100%);
+  }
+
+  .gx-act-tallied .gx-tally dl {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    column-gap: 16px;
   }
 }

@@ -84,7 +84,6 @@ const { side10 } = await import("../../src/nodes/side10.js");
 const { side11 } = await import("../../src/nodes/side11.js");
 const { SIDE_CASES } = await import("../../src/nodes/sidePacks.js");
 const sideCases = await import("../../src/sideCases.js");
-const { sideCasesOpenedBy } = await import("../../src/sideOpened.js");
 const sideMarks = await import("../../src/state/sideMarks.js");
 const sideRun = await import("../../src/state/sideRun.js");
 const { checkSidePack } = await import("../../src/state/sidePackCheck.js");
@@ -128,7 +127,9 @@ test("ids: sideNN, never caseNN -- the server's season pattern refuses it", () =
 
 test("2: the case helpers name a side case's scenes, code and aftershock", () => {
   assert.equal(gameCases.caseNodePrefix("side01"), "s1");
-  assert.equal(gameCases.caseDisplayCode("side01"), "번외 1");
+  assert.equal(gameCases.caseDisplayCode("side01"), "17-1");
+  assert.equal(gameCases.caseDisplayCode("side10"), "05-1");
+  assert.equal(gameCases.caseDisplayCode("side00"), "00-1");
   assert.equal(gameCases.caseAftermathNodeId("side01"), "s1_aftershock");
   assert.equal(gameCases.caseNodePrefix("side12"), "s12");
   assert.equal(sideRun.sideResultNodeId("side01"), "s1_result");
@@ -136,23 +137,6 @@ test("2: the case helpers name a side case's scenes, code and aftershock", () =>
   assert.equal(gameCases.caseNodePrefix("case07"), "c7");
   assert.equal(gameCases.caseDisplayCode("case07"), "07");
   assert.equal(gameCases.caseDisplayCode("prologue02"), "P2");
-});
-
-test("3: a closed finale (NEW GAME+ or caseResults.final) opens every written case, a placeholder with no story place included", () => {
-  const cases = [{ id: "side00", label: "번외 0", title: side00.title }];
-  assert.equal(sideCases.isSideSlotOpen({}), false);
-  assert.equal(sideCases.isSideSlotOpen({ newGamePlusUnlocked: false, caseResults: { case49: {} } }), false);
-  assert.equal(sideCases.isSideSlotOpen({ newGamePlusUnlocked: true }), true);
-  assert.equal(sideCases.isSideSlotOpen({ caseResults: { final: { endingVariant: "open-question" } } }), true);
-  assert.equal(sideCases.getSideSlot({ cases, record: {} }), null);
-  assert.equal(sideCases.getSideSlot({ newGamePlusUnlocked: true, cases: [], record: {} }), null);
-  assert.deepEqual(sideCases.getSideSlot({ newGamePlusUnlocked: true, cases, record: {} }), {
-    cases: [{ id: "side00", label: "번외 0", title: side00.title, closed: false, resumable: false }],
-    book: "번외 0/1",
-  });
-  const closed = sideCases.getSideSlot({ caseResults: { final: {} }, cases, record: { side00: { closedAt: "2026-12-01T00:00:00.000Z", outcomeChoiceId: "s0_after_warm", inProgress: null } } });
-  assert.equal(closed.book, "번외 1/1");
-  assert.equal(closed.cases[0].closed, true);
 });
 
 // 11-18 「현재 준비된 번외 스토리 전부 공개해줘. 스토리 흐름 순서에 맞게 곳곳에.」
@@ -186,43 +170,37 @@ test("11-18: each side case opens after the season case it follows in the story,
   }
 });
 
-test("11-18: a new player has no side slot; closing each case opens exactly its side cases", () => {
-  assert.equal(sideCases.getSideSlot({ cases: SIDE_CASES, caseResults: {}, record: {} }), null);
-  assert.equal(sideCases.getSideSlot({ cases: SIDE_CASES, caseResults: { prologue01: {} }, record: {} }), null);
-  const closedUpTo = (caseId) => Object.fromEntries(gameCases.CASE_SEQUENCE.slice(0, gameCases.CASE_SEQUENCE.indexOf(caseId) + 1).map((id) => [id, {}]));
+// 12-01 「번외로 두지 말고 전체 이야기에 넣어줘」 (plan Q1-Q4 all (1)): each is a link of the story.
+test("12-01: the report of each season case leads into the story that follows it, and that story's ending leads on to the next case", () => {
   for (const caseId of gameCases.CASE_SEQUENCE) {
-    const before = closedUpTo(caseId);
-    delete before[caseId];
-    const expected = SIDE_CASES.filter(({ unlockAfter }) => unlockAfter === caseId).map(({ id }) => id);
-    const opened = sideCasesOpenedBy(caseId, { cases: SIDE_CASES, newGamePlusUnlocked: false, caseResults: closedUpTo(caseId), record: {} }).map(({ id }) => id);
-    if (caseId === "final") {
-      // The finale opens everything at once and says nothing case by case.
-      assert.deepEqual(opened, []);
-      continue;
-    }
-    assert.deepEqual(opened, expected, `${caseId} opens ${expected.join(", ") || "none"}`);
-    const slotBefore = sideCases.getSideSlot({ cases: SIDE_CASES, caseResults: before, record: {} })?.cases.map(({ id }) => id) ?? [];
-    const slotAfter = sideCases.getSideSlot({ cases: SIDE_CASES, caseResults: closedUpTo(caseId), record: {} })?.cases.map(({ id }) => id) ?? [];
-    assert.deepEqual(slotAfter.filter((id) => !slotBefore.includes(id)), expected);
+    const expected = SIDE_CASES.find(({ unlockAfter }) => unlockAfter === caseId) ?? null;
+    const link = sideCases.storyLinkAfter(caseId, { cases: SIDE_CASES, record: {} });
+    assert.equal(link?.id ?? null, expected?.id ?? null, `${caseId} leads into ${expected?.id ?? "no story"}`);
+    if (!link) continue;
+    assert.equal(link.resumable, false);
+    const next = sideCases.caseAfterStoryLink(link);
+    assert.equal(next, gameCases.CASE_SEQUENCE[gameCases.CASE_SEQUENCE.indexOf(caseId) + 1]);
+    assert.notEqual(next, null);
   }
-  // 사건 14 closed: 번외 10 (after 사건 05) and 번외 3, and the book counts every written case.
-  const slot = sideCases.getSideSlot({ cases: SIDE_CASES, caseResults: closedUpTo("case14"), record: {} });
-  assert.deepEqual(slot.cases.map(({ id }) => id), ["side03", "side10"]);
-  assert.equal(slot.book, `번외 0/${SIDE_CASES.length}`);
-  // Up to 사건 42: every one (the Season's held back by opensAt is another test's).
-  assert.equal(sideCases.getSideSlot({ cases: SIDE_CASES, caseResults: closedUpTo("case42"), record: {} }).cases.length, SIDE_CASES.length);
+  assert.equal(sideCases.storyLinkAfter("", { cases: SIDE_CASES, record: {} }), null);
+  assert.equal(sideCases.caseAfterStoryLink({ id: "side00" }), null);
+  assert.equal(sideCases.caseAfterStoryLink({ id: "side99", unlockAfter: "case99" }), null);
+  // 사건 17-1 after 사건 17, then 사건 18.
+  assert.equal(sideCases.storyLinkAfter("case17", { cases: SIDE_CASES, record: {} }).label, "사건 17-1");
+  assert.equal(sideCases.caseAfterStoryLink(SIDE_CASES.find(({ id }) => id === "side01")), "case18");
 });
 
-test("11-18: a side case stays open once played (record) or once a finale is closed, and then says nothing on a report", () => {
-  const played = { side09: { closedAt: "2026-11-18T00:00:00.000Z", outcomeChoiceId: "s9_after_warm", inProgress: null } };
-  // A new run after an earlier one that played 번외 9: still listed.
-  assert.deepEqual(sideCases.getSideSlot({ cases: SIDE_CASES, caseResults: {}, record: played }).cases.map(({ id }) => id), ["side09"]);
-  assert.equal(sideCases.getSideSlot({ cases: SIDE_CASES, caseResults: {}, record: played }).book, `번외 1/${SIDE_CASES.length}`);
-  assert.deepEqual(sideCasesOpenedBy("case40", { cases: SIDE_CASES, newGamePlusUnlocked: false, caseResults: { case40: {} }, record: played }), []);
-  // NEW GAME+ or a closed finale: every case open, and no line on a report.
-  assert.equal(sideCases.getSideSlot({ cases: SIDE_CASES, newGamePlusUnlocked: true, caseResults: {}, record: {} }).cases.length, SIDE_CASES.length);
-  assert.deepEqual(sideCasesOpenedBy("case14", { cases: SIDE_CASES, newGamePlusUnlocked: true, caseResults: { case14: {} }, record: {} }), []);
-  assert.equal(sideCases.isSideCaseOpen(null), false);
+test("12-01: a story closed on this device is passed over (Q4 (1)); one under way is picked up; a record from before 12-01 reads as it did", () => {
+  // The record kept under the same key since E-11, as a device that played 번외 9 and started 번외 3 holds it.
+  const before = {
+    side09: { closedAt: "2026-11-18T00:00:00.000Z", outcomeChoiceId: "s9_after_warm", inProgress: null },
+    side03: { closedAt: null, outcomeChoiceId: null, inProgress: { nodeId: "s3_floor" } },
+  };
+  assert.equal(sideCases.storyLinkAfter("case40", { cases: SIDE_CASES, record: before }), null);
+  assert.equal(sideCases.storyLinkAfter("case14", { cases: SIDE_CASES, record: before }).resumable, true);
+  assert.equal(sideCases.storyLinkAfter("case17", { cases: SIDE_CASES, record: before }).resumable, false);
+  // Read from the device's own record when none is handed in.
+  assert.equal(sideCases.storyLinkAfter("case05")?.id, "side10");
 });
 
 test("11-18: a report hands the start screen one side case to open, once", () => {
@@ -234,22 +212,22 @@ test("11-18: a report hands the start screen one side case to open, once", () =>
   assert.equal(sideCases.peekRequestedSideCase(), null);
 });
 
-test("the registry lists 번외 1 to 11 in a release; the placeholder stays behind the debug build", async () => {
+test("the registry lists the eleven stories between cases in a release; the placeholder stays behind the debug build", async () => {
   // Node has no __CP_DEBUG_BUILD__, as a release has it false.
   assert.deepEqual(
     SIDE_CASES.map(({ id, label, title }) => ({ id, label, title })),
     [
-      { id: "side01", label: "번외 1", title: "아직 찾아가지 못한 일곱 명" },
-      { id: "side02", label: "번외 2", title: "돌려줄 것" },
-      { id: "side03", label: "번외 3", title: "보통의 밤" },
-      { id: "side04", label: "번외 4", title: "연말 정산" },
-      { id: "side05", label: "번외 5", title: "상장 전야" },
-      { id: "side06", label: "번외 6", title: "보증금" },
-      { id: "side07", label: "번외 7", title: "금요일 17시 58분" },
-      { id: "side08", label: "번외 8", title: "정상화" },
-      { id: "side09", label: "번외 9", title: "92일" },
-      { id: "side10", label: "번외 10", title: "인사 없이" },
-      { id: "side11", label: "번외 11", title: "부표까지" },
+      { id: "side01", label: "사건 17-1", title: "아직 찾아가지 못한 일곱 명" },
+      { id: "side02", label: "사건 18-1", title: "돌려줄 것" },
+      { id: "side03", label: "사건 14-1", title: "보통의 밤" },
+      { id: "side04", label: "사건 16-1", title: "연말 정산" },
+      { id: "side05", label: "사건 21-1", title: "상장 전야" },
+      { id: "side06", label: "사건 27-1", title: "보증금" },
+      { id: "side07", label: "사건 31-1", title: "금요일 17시 58분" },
+      { id: "side08", label: "사건 34-1", title: "정상화" },
+      { id: "side09", label: "사건 40-1", title: "92일" },
+      { id: "side10", label: "사건 05-1", title: "인사 없이" },
+      { id: "side11", label: "사건 42-1", title: "부표까지" },
     ],
   );
   assert.equal(side00.fixture, true);
@@ -911,7 +889,7 @@ test("번외 9 plays to each of its three endings, on every route through its br
   assert.equal(ENGINE_CONSTANTS(), seasonNumbersBefore.engine, "the engine's constants moved");
 });
 
-// Season 12-14 (owner's answer 11-20): 번외 10 after 사건 05, 번외 11 after 사건 42.
+// 번외 10 after 사건 05, 번외 11 after 사건 42 (written for a December Season, opened 11-25).
 for (const [pack, label, aftershock, endingIds] of [
   [side10, "번외 10", "s10_aftershock", ["s10_after_column", "s10_after_names", "s10_after_none"]],
   [side11, "번외 11", "s11_aftershock", ["s11_after_nobody", "s11_after_none", "s11_after_record"]],
@@ -931,7 +909,7 @@ for (const [pack, label, aftershock, endingIds] of [
     for (const id of [...sceneIds, ...Object.values(pack.nodes).flatMap((scene) => scene.choices.map((choice) => choice.id))]) assert.equal(others.has(id), false, id);
   });
 
-  test(`${label}'s copy keeps the season's lengths and opens with the Season (opensAt), in story order`, () => {
+  test(`${label}'s copy keeps the season's lengths and opens as soon as it ships, in story order`, () => {
     for (const [nodeId, scene] of Object.entries(pack.nodes)) {
       assert.ok([...scene.text].length <= 420, `${nodeId}: ${[...scene.text].length} characters`);
       assert.ok(Array.isArray(scene.memo) && scene.memo.length > 0, `${nodeId}: no memo`);
@@ -943,7 +921,7 @@ for (const [pack, label, aftershock, endingIds] of [
     }
     for (const [id, { text }] of Object.entries(pack.outcomes)) assert.ok([...text].length <= 420, `${id}: ${[...text].length} characters`);
     const entry = SIDE_CASES.find(({ id }) => id === pack.id);
-    assert.equal(entry.opensAt, sideCases.NEXT_SEASON.opensAt);
+    assert.equal("opensAt" in entry, false, "a side case opens in the release that carries it (2026-11-25)");
     assert.equal(JSON.stringify(pack).includes("$"), false, "the board's money sign is not the story's");
   });
 
@@ -1066,8 +1044,8 @@ test("4: a whole side run leaves every season key as it was, to the byte, and wr
     assert.deepEqual(sideCases.readSideRecord(), {
       side00: { closedAt: "2026-12-05T10:00:00.000Z", outcomeChoiceId: "s0_after_record", inProgress: null },
     });
-    // What the start screen reads back.
-    assert.equal(sideCases.getSideSlot({ newGamePlusUnlocked: true, cases: [{ id: "side00", label: "번외 0", title: side00.title }] }).book, "번외 1/1");
+    // What the report reads back: a closed story is passed over.
+    assert.equal(sideCases.storyLinkAfter("case01", { cases: [{ id: "side00", label: "사건 00-1", title: side00.title, unlockAfter: "case01" }] }), null);
   } finally {
     globalThis.localStorage = previous;
   }
@@ -1241,7 +1219,7 @@ test("the pack check names each thing a side pack can get wrong", () => {
   pack.nodes.c1_borrowed = { ...side00.nodes.s0_desk, choices: [{ id: "x1", effect: {}, next: "s0_aftershock" }, { id: "x2", effect: {}, next: "s0_aftershock" }] };
   const problems = checkSidePack(pack).join("\n");
   for (const expected of [
-    /label should be 「번외 0」/,
+    /label should be 「사건 NN-1」/,
     /no title/,
     /startNode s0_nowhere is not a scene/,
     /startState\.resources names every resource/,
@@ -1276,28 +1254,12 @@ test("the runtime hands the side screen the side run and the scene readers", asy
   assert.equal(typeof sideCaseKit.getSpeakerRole(side00.nodes.s0_start), "string");
 });
 
-test("Season 12-14: a side case with opensAt stays shut until then, and the start screen says so a week before", () => {
-  const { NEXT_SEASON, releasedSides, seasonNoticeAt, getSideSlot } = sideCases;
-  assert.equal(NEXT_SEASON.opensAt, Date.parse("2026-12-14T00:00:00+09:00"));
-  const day = 24 * 60 * 60 * 1000;
-  const old = { id: "side01", label: "번외 1", title: "a", unlockAfter: "case17" };
-  const fresh = { id: "side10", label: "번외 10", title: "b", unlockAfter: "case05", opensAt: NEXT_SEASON.opensAt };
-  const cases = [old, fresh];
-  // This release holds back 번외 10 and 11 until the Season, and the line counts them.
-  assert.deepEqual(releasedSides(sideCases.SIDE_CASES, NEXT_SEASON.opensAt - 1).map(({ id }) => id), sideCases.SIDE_CASES.map(({ id }) => id).filter((id) => id !== "side10" && id !== "side11"));
-  assert.deepEqual(releasedSides(sideCases.SIDE_CASES, NEXT_SEASON.opensAt), sideCases.SIDE_CASES);
-  assert.deepEqual(seasonNoticeAt(NEXT_SEASON.opensAt), { count: 2, today: true });
-  // The gate, on the weekly clock.
-  assert.deepEqual(releasedSides(cases, NEXT_SEASON.opensAt - 1), [old]);
-  assert.deepEqual(releasedSides(cases, NEXT_SEASON.opensAt), cases);
-  const closed = { case05: { score: 1 }, case17: { score: 1 } };
-  assert.deepEqual(getSideSlot({ caseResults: closed, cases: releasedSides(cases, NEXT_SEASON.opensAt - 1), record: {} }).cases.map(({ id }) => id), ["side01"]);
-  assert.deepEqual(sideCasesOpenedBy("case05", { caseResults: { case05: { score: 1 } }, cases: releasedSides(cases, NEXT_SEASON.opensAt - 1), record: {} }), []);
-  // The line: from noticeDays before to the end of the first day.
-  const at = (ms) => seasonNoticeAt(ms, { cases });
-  assert.equal(at(NEXT_SEASON.opensAt - NEXT_SEASON.noticeDays * day - 1), null);
-  assert.deepEqual(at(NEXT_SEASON.opensAt - NEXT_SEASON.noticeDays * day), { count: 1, today: false });
-  assert.deepEqual(at(NEXT_SEASON.opensAt + day - 1), { count: 1, today: true });
-  assert.equal(at(NEXT_SEASON.opensAt + day), null);
-  assert.equal(at(Number.NaN), null);
+test("11-25: a side case opens in the release that carries it -- no Season date, no notice line", async () => {
+  assert.equal("NEXT_SEASON" in sideCases, false);
+  assert.equal("releasedSides" in sideCases, false);
+  assert.equal("seasonNoticeAt" in sideCases, false);
+  for (const entry of sideCases.SIDE_CASES) assert.equal("opensAt" in entry, false, entry.id);
+  const intro = (await import("../../src/copy/intro.js")).default;
+  assert.equal("seasonNotice" in intro, false);
+  assert.equal(sideCases.storyLinkAfter("case05", { record: {} }).id, "side10");
 });

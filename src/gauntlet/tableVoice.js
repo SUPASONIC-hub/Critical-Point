@@ -8,10 +8,13 @@ import { formatChange } from "./moneyFeedback.js";
 import { ACT_START_CASES } from "./actCardGate.js";
 import { SCOUT_NARROW_TRUST, SCOUT_TRUST } from "./tableRules.js";
 import { decisionWindowSeconds } from "./stakeClock.js";
-import { getBoardMark, LOCK_CAP } from "./gauntletEngine.js";
-import { BREATH_GAUGE, BREATH_WALL, SIGN_CHIPS, SIGN_MARK } from "./nextTableRules.js";
+import { getBoardMark, getBreathWall, LOCK_CAP } from "./gauntletEngine.js";
+import { BREATH_GAUGE, SIGN_CHIPS, SIGN_MARK } from "./nextTableRules.js";
 import tableCopy from "../copy/table.js";
 import { fill } from "../locale.js";
+
+/** G15·G22: the line beside 숨 고르기: where the last BUST went, and on a hot one how far the wall moves. */
+export const readBreathBust = (board) => fill(tableCopy.stage.breathBust, { heat: board.bustHeat }) + (board.breathHot ? fill(tableCopy.stage.breathHotWall, { wall: getBreathWall(board) }) : "");
 
 /**
  * What the table says aloud, in one polite region (E3, table-voice).
@@ -98,16 +101,16 @@ export const describeWall = ({ gauge, dangerLine }) => fill(voice().wall, { gaug
 
 export const describeStanceCarry = ({ focus, carry }) => fill(voice().stance, { focus: Math.round(focus), label: carry.label, title: carry.title });
 
-/** What a look bought (`getWindowBand`) and cost (B1): the band it narrowed to, never the wall inside it, and the 믿음 it took. */
-export const describeScout = ({ wallMin, wallMax, narrowed }) =>
-  fill(narrowed ? voice().scoutNarrow : voice().scout, { min: wallMin, max: wallMax, trust: narrowed ? SCOUT_NARROW_TRUST : SCOUT_TRUST });
+/** What a look bought (`getWindowBand`) and cost (B1): the band it narrowed to, never the wall inside it, and the 믿음 it took (`trust`: the first look's price, G13). */
+export const describeScout = ({ wallMin, wallMax, narrowed }, trust = SCOUT_TRUST) =>
+  fill(narrowed ? voice().scoutNarrow : voice().scout, { min: wallMin, max: wallMax, trust: narrowed ? SCOUT_NARROW_TRUST : trust });
 
 /**
  * The stake clock's move (B5): the heat that moved it, the seconds the
  * window's clock lost (`cut` > 0) or got back (`cut` < 0), and the seconds it
  * now shows. Only what the HUD's clock already shows, in words.
  */
-export const describeStakeClock = ({ gauge, cut, remaining }) =>
+const describeStakeClock = ({ gauge, cut, remaining }) =>
   fill(cut > 0 ? voice().stakeClockCut : voice().stakeClockBack, { gauge: Math.round(gauge), cut: Math.abs(cut), seconds: Math.max(0, Math.ceil(remaining)) });
 
 /**
@@ -168,7 +171,7 @@ export const findStanceCarry = (cashMutations = []) => cashMutations.find((mutat
  * built from. `clock` is called as if the table were running, so a pause and
  * a resume do not count as the clock reaching ten seconds again.
  */
-export function readTableFacts({ win, live, dangerLine, cashMutations, clock, hold = "idle", band = null, asked = 0, runPot = 0, pulse = "", exposure = "", lockRefused = 0, lockReason = "", breathLine = "" }) {
+export function readTableFacts({ win, live, dangerLine, cashMutations, clock, hold = "idle", band = null, scoutTrust = SCOUT_TRUST, asked = 0, runPot = 0, pulse = "", exposure = "", lockRefused = 0, lockReason = "", breathLine = "", leakLine = "" }) {
   const carry = findStanceCarry(cashMutations);
   return {
     asked,
@@ -179,6 +182,8 @@ export function readTableFacts({ win, live, dangerLine, cashMutations, clock, ho
     lockReason,
     breathed: win.breathed === true,
     breathLine,
+    // G27 (trial only): said once when a full charge starts to leak.
+    leakLine,
     live,
     pushes: win.pushes,
     push: describePush({ gauge: win.gauge, dangerLine }),
@@ -188,7 +193,7 @@ export function readTableFacts({ win, live, dangerLine, cashMutations, clock, ho
     stance: carry ? describeStanceCarry({ focus: win.focus, carry }) : "",
     clock: getClockCall({ ...clock, live, paused: false }),
     hold: getHoldCall(hold),
-    scout: band?.scouted ? describeScout(band) : "",
+    scout: band?.scouted ? describeScout(band, scoutTrust) : "",
     gauge: win.gauge,
     remaining: clock.remaining,
     windowSeconds: readWindowSeconds(win),
@@ -200,18 +205,19 @@ export function readTableFacts({ win, live, dangerLine, cashMutations, clock, ho
  * card leaves it, LOCK's reason when a shut LOCK is pressed (`lockRefused`
  * counts the presses), and what 숨 고르기 did once pressed.
  */
-export function readNextLines({ win, logic = null, lockRefused = 0 }) {
+function readNextLines({ win, logic = null, lockRefused = 0 }) {
   const stage = tableCopy.stage;
   return {
     exposure: logic?.exposure?.spoken ?? "",
     lockRefused,
     lockReason: fill(stage.lockShutReason, { cap: LOCK_CAP }),
-    breathLine: win?.breathed ? fill(stage.breathDone, { gauge: BREATH_GAUGE, to: Math.round(win.gauge), wall: BREATH_WALL }) : "",
+    breathLine: win?.breathed ? fill(stage.breathDone, { gauge: BREATH_GAUGE, to: Math.round(win.gauge), wall: getBreathWall(win.schema) }) : "",
+    leakLine: win?.schema?.chargeLeak === true && win.leakFocus < win.chargedFocus ? stage.chargeLeak : "",
   };
 }
 
 /** G6: the 결재 판's line, said once as its table opens: the stake and the cell it shows. */
-export function readSignOpening(win, band) {
+function readSignOpening(win, band) {
   return getBoardMark(win?.schema) === SIGN_MARK && band?.shown !== undefined ? fill(tableCopy.stage.signOpen, { chips: SIGN_CHIPS, cell: band.shown }) : "";
 }
 
@@ -227,6 +233,7 @@ export function listTableCalls(before, after) {
   // G3: a LOCK refused says why, every time it is pressed; G7: 숨 고르기 says what it did; G1: 눈에 띔 moving.
   if (after.lockRefused > (before.lockRefused ?? 0) && after.lockReason) calls.push({ kind: "lock", text: after.lockReason });
   if (after.breathed && !before.breathed && after.breathLine) calls.push({ kind: "breath", text: after.breathLine });
+  if (after.leakLine && !before.leakLine) calls.push({ kind: "leak", text: after.leakLine });
   if (after.exposure && after.exposure !== before.exposure) calls.push({ kind: "exposure", text: after.exposure });
   if (after.clock && after.clock !== before.clock) calls.push({ kind: "clock", text: after.clock });
   if (after.carry && after.carry !== before.carry) calls.push({ kind: "stance", text: after.stance });

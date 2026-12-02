@@ -12,6 +12,8 @@ const briefingCopy = {
   // The panel's sound: drawn by position from the scene id (`pickSfx`).
   sfxCalm: ["째깍", "두근", "지이잉", "툭", "스윽", "딸깍"],
   sfxBroken: ["쾅!", "쩌억!", "콰직!"],
+  // 10-d: the sound a BUST leaves on the next scene, lettered beside the papers it dropped.
+  afterBust: "툭",
   timer: {
     label: "읽는 시간 멈춤",
     held: "멈춤 · 누르면 다시 흐른다",
@@ -22,6 +24,21 @@ const briefingCopy = {
   yourCall: "당신의 판단",
   caseFile: "사건 파일",
   carried: "이월 · 이번 판에 이어지는 규칙",
+  // G31 (RULES_MARK 9): what the case opened on does to its tables (storyTilt.js), one line on its first page.
+  tilt: {
+    fatigueHigh: "피로 {value} — 심박이 흐려졌다 (오차 ±{error})",
+    fatigueLow: "피로 {value} — 심박이 또렷하다 (오차 ±{error})",
+    timeLow: "남은 시간 {value} — 판 시계 {seconds}초 짧게",
+    timeHigh: "남은 시간 {value} — 판 시계 {seconds}초 길게",
+    legitimacyLow: "공정함 {value} — 감사 한도 −{limit}",
+    legitimacyHigh: "공정함 {value} — 감사 한도 +{limit}",
+  },
+  // G38 (RULES_MARK 11): 유지비 as the case opened, one line in the case file.
+  upkeep: "{name} {from} → {to}(유지비)",
+  // G44 (RULES_MARK 13): 돈 opened at 70 or less, the same line.
+  operating: "{name} {from} → {to}(운영비)",
+  // G39 (RULES_MARK 11): while the case's record is still shut.
+  recordAt: "이 장면의 기록: ×{at} 이상 확정하면 열림",
   // After the English PROTOCOL BREACH.
   breach: " · 이번 판의 규칙이 바뀌었다",
   hint: "카드를 고르면 그 카드를 건 채로 판이 열린다",

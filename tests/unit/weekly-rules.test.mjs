@@ -46,7 +46,7 @@ const {
 const { NEW_GAME_PLUS_KEY, NEW_GAME_PLUS_MEMORY_KEY } = await import("../../src/appConfig.js");
 const { getBriefingIntro, getBriefingWeekRuleId } = await import("../../src/gauntlet/tableStaging.js");
 const { localRowRule } = await import("../../src/state/useLeaderboard.js");
-const { rankingResetNoticeAt, weekHasNews } = await import("../../src/gauntlet/weeklyCalendar.js");
+const { weekHasNews } = await import("../../src/gauntlet/weeklyCalendar.js");
 const { weeklyRuleLine } = await import("../../src/gauntlet/weeklyRuleLine.js");
 const { CASE_START_NODES } = await import("../../src/gameCases.js");
 const { E2E_WEEKLY_RULE_CLOCK, pinnedWeeklyClock, weeklyRuleNow } = await import("../../src/state/weeklyClock.js");
@@ -596,13 +596,4 @@ test("the ranking keeps last week's board for the week after it: W47 on 11-23, b
   assert.equal(weekHasNews(Date.parse(E2E_WEEKLY_RULE_CLOCK), undefined, -7), false);
   assert.deepEqual(weekBoardsAt(kst("2026-10-28T12:00:00")), []);
   assert.deepEqual(weekBoardsAt(Number.NaN), []);
-});
-
-test("the start screen tells of the 11-30 ranking wipe from 11-16 to the end of 11-30 (N10)", () => {
-  assert.equal(rankingResetNoticeAt(kst("2026-11-15T23:59:59")), false);
-  assert.equal(rankingResetNoticeAt(kst("2026-11-16T00:00:00")), true);
-  assert.equal(rankingResetNoticeAt(kst("2026-11-30T23:59:59")), true);
-  assert.equal(rankingResetNoticeAt(kst("2026-12-01T00:00:00")), false);
-  assert.equal(rankingResetNoticeAt(Date.parse(E2E_WEEKLY_RULE_CLOCK)), false, "a test build never shows it");
-  assert.equal(rankingResetNoticeAt(Number.NaN), false);
 });

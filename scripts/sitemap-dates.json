@@ -14,52 +14,52 @@
       "date": "2026-11-11"
     },
     "/about.html": {
-      "hash": "6dbc31052fcd9b5d",
-      "date": "2026-11-18"
+      "hash": "a6f518d3334b88a1",
+      "date": "2026-12-01"
     },
     "/en/about.html": {
-      "hash": "d64fbcdd47c1cec7",
-      "date": "2026-11-18"
+      "hash": "db5c4ae2297ed6bd",
+      "date": "2026-12-01"
     },
     "/ja/about.html": {
-      "hash": "46cae51beeac3268",
-      "date": "2026-11-18"
+      "hash": "ee0ce306caba94af",
+      "date": "2026-12-01"
     },
     "/faq.html": {
-      "hash": "43a625c190cb880c",
-      "date": "2026-11-16"
+      "hash": "a18e4bd3795112d6",
+      "date": "2026-12-01"
     },
     "/en/faq.html": {
-      "hash": "43cf0b5a476cb09e",
-      "date": "2026-11-16"
+      "hash": "4d41c03fe4900238",
+      "date": "2026-12-01"
     },
     "/ja/faq.html": {
-      "hash": "78ff39044f7ac049",
-      "date": "2026-11-16"
+      "hash": "61058e6875b73ad1",
+      "date": "2026-12-01"
     },
     "/contact.html": {
-      "hash": "fecd885c2fd00d39",
-      "date": "2026-11-16"
+      "hash": "3b446431612cef89",
+      "date": "2026-12-01"
     },
     "/en/contact.html": {
-      "hash": "00172daceca0fd3e",
-      "date": "2026-11-16"
+      "hash": "09f4a3cafff0896c",
+      "date": "2026-12-01"
     },
     "/ja/contact.html": {
-      "hash": "9c6371ce213f3517",
-      "date": "2026-11-16"
+      "hash": "14d6943acf067883",
+      "date": "2026-12-01"
     },
     "/privacy.html": {
-      "hash": "8809fd6089683ff8",
-      "date": "2026-11-19"
+      "hash": "06e5a006b08d52e0",
+      "date": "2026-12-01"
     },
     "/en/privacy.html": {
-      "hash": "60a184f5cf503722",
-      "date": "2026-11-19"
+      "hash": "85458cb936d85a0f",
+      "date": "2026-12-01"
     },
     "/ja/privacy.html": {
-      "hash": "d96f9c4a5a4f2f3d",
-      "date": "2026-11-19"
+      "hash": "85ae980b16c665f3",
+      "date": "2026-12-01"
     },
     "/terms.html": {
       "hash": "293ec289476665c6",
@@ -74,16 +74,16 @@
       "date": "2026-11-16"
     },
     "/guide.html": {
-      "hash": "9b6ef4c098217008",
-      "date": "2026-11-23"
+      "hash": "c94834a6df73f6b7",
+      "date": "2026-11-30"
     },
     "/en/guide.html": {
-      "hash": "515177e9786c804f",
-      "date": "2026-11-23"
+      "hash": "39dcd20c44ab5ac2",
+      "date": "2026-11-30"
     },
     "/ja/guide.html": {
-      "hash": "d607ee82c1a727e2",
-      "date": "2026-11-23"
+      "hash": "ead4f3458abe09bb",
+      "date": "2026-11-30"
     },
     "/cases/index.html": {
       "hash": "c2b26802cb1d2339",
@@ -782,260 +782,344 @@
       "date": "2026-11-16"
     },
     "/weekly.html": {
-      "hash": "7be9660cc6eb88d8",
-      "date": "2026-11-16"
+      "hash": "0e0e12889d6a2d92",
+      "date": "2026-11-23"
     },
     "/en/weekly.html": {
-      "hash": "cbad21385714ce94",
-      "date": "2026-11-16"
+      "hash": "bcb8c625f2881a0e",
+      "date": "2026-11-23"
     },
     "/ja/weekly.html": {
-      "hash": "e322e5c6c9026c60",
-      "date": "2026-11-16"
+      "hash": "52ed482b857d464f",
+      "date": "2026-11-23"
     },
     "/news/index.html": {
-      "hash": "3d5b1fd0a4a646cc",
-      "date": "2026-11-20"
+      "hash": "9aa67f7c2fc2ea96",
+      "date": "2026-12-01"
+    },
+    "/news/timeline-2023-0412.html": {
+      "hash": "7b48d8216ddf35d4",
+      "date": "2026-12-01"
+    },
+    "/news/column-blank-boxes.html": {
+      "hash": "9d82686feb16f923",
+      "date": "2026-12-01"
     },
     "/news/chuseok-market-steamers.html": {
-      "hash": "f9cec0450df1a7d5",
-      "date": "2026-11-20"
+      "hash": "7679b8f02f058652",
+      "date": "2026-12-01"
     },
     "/news/loopnow-investment.html": {
-      "hash": "44ba840196f8e153",
-      "date": "2026-11-20"
+      "hash": "a5d089fb2d235180",
+      "date": "2026-12-01"
+    },
+    "/news/trigger-lab-servers.html": {
+      "hash": "426412b2c9d3d4f7",
+      "date": "2026-12-01"
+    },
+    "/news/obituary-lim-gyeongsu.html": {
+      "hash": "ce123045d7a17740",
+      "date": "2026-12-01"
     },
     "/news/verdict-eve-haeon-fees.html": {
-      "hash": "9bb410112470f808",
-      "date": "2026-11-20"
+      "hash": "1f4d3baf3d8bf81e",
+      "date": "2026-12-01"
     },
     "/news/board-dismissal-agenda.html": {
-      "hash": "620e2efc36d54005",
-      "date": "2026-11-20"
+      "hash": "841324331b68e324",
+      "date": "2026-12-01"
+    },
+    "/news/gyeongpo-buoy-keeper.html": {
+      "hash": "aeb96f26647c8910",
+      "date": "2026-12-01"
     },
     "/news/gyeongpo-fireworks.html": {
-      "hash": "e037a95bf119c44e",
-      "date": "2026-11-20"
+      "hash": "8a772e5939539270",
+      "date": "2026-12-01"
     },
     "/news/hearing-witness-will-attend.html": {
-      "hash": "5c6a3e980dc8a0f0",
-      "date": "2026-11-20"
+      "hash": "00aeae2a68c0aeb6",
+      "date": "2026-12-01"
     },
     "/news/fit-score-41-points.html": {
-      "hash": "f36588aefbb2aebb",
-      "date": "2026-11-20"
+      "hash": "32bce20be6059562",
+      "date": "2026-12-01"
+    },
+    "/news/money-clinic-inherited-debt.html": {
+      "hash": "9e4d73b659f4b907",
+      "date": "2026-12-01"
     },
     "/news/reader-courtroom-hallway.html": {
-      "hash": "1a84581c4ba36cf8",
-      "date": "2026-11-20"
+      "hash": "2bf0cf6b8db06975",
+      "date": "2026-12-01"
     },
     "/news/documentary-ads-pulled.html": {
-      "hash": "8d4828383041299c",
-      "date": "2026-11-20"
+      "hash": "2085cb2fe351e76c",
+      "date": "2026-12-01"
     },
     "/news/class-action-first-hearing.html": {
-      "hash": "b5a142ef215bef47",
-      "date": "2026-11-20"
+      "hash": "75267c018eca4ed4",
+      "date": "2026-12-01"
     },
     "/news/reaction-log-leak.html": {
-      "hash": "6448b5ba797fd012",
-      "date": "2026-11-20"
+      "hash": "20d952e626dda902",
+      "date": "2026-12-01"
+    },
+    "/news/second-summons-sunday.html": {
+      "hash": "7e55e51021914f20",
+      "date": "2026-12-01"
     },
     "/news/monsoon-flood-loans.html": {
-      "hash": "57b633e343cd3d7b",
-      "date": "2026-11-20"
+      "hash": "8cd85b95e3e69a92",
+      "date": "2026-12-01"
+    },
+    "/news/unpaid-retirement-pension.html": {
+      "hash": "b5b4cdde2f68bab2",
+      "date": "2026-12-01"
+    },
+    "/news/explainer-family-records.html": {
+      "hash": "f2c42a07bfcc4de3",
+      "date": "2026-12-01"
     },
     "/news/whistleblower-three-lines.html": {
-      "hash": "53fff32b23af9c6f",
-      "date": "2026-11-20"
+      "hash": "a310ef3ca7298962",
+      "date": "2026-12-01"
     },
     "/news/prosecutors-raid.html": {
-      "hash": "794ba9ad9294e7ae",
-      "date": "2026-11-20"
+      "hash": "c70954620d0048ae",
+      "date": "2026-12-01"
+    },
+    "/news/leavers-payment-rights.html": {
+      "hash": "a597f62e7a172f84",
+      "date": "2026-12-01"
     },
     "/news/bulk-sale-singapore.html": {
-      "hash": "c48c441c15b7b55a",
-      "date": "2026-11-20"
+      "hash": "3148ed93e37c2539",
+      "date": "2026-12-01"
     },
     "/news/fine-print-6-5-points.html": {
-      "hash": "eda3c081715303d7",
-      "date": "2026-11-20"
+      "hash": "3996d2f833f1f1a7",
+      "date": "2026-12-01"
     },
     "/news/column-every-decade.html": {
-      "hash": "b537c262217ce55f",
-      "date": "2026-11-20"
+      "hash": "99e884dcdbbd956a",
+      "date": "2026-12-01"
+    },
+    "/news/gangseo-lane-deposits.html": {
+      "hash": "abdc8cc80cc4fc3c",
+      "date": "2026-12-01"
     },
     "/news/gunsan-credit-union-line.html": {
-      "hash": "e3607ae3542bf55c",
-      "date": "2026-11-20"
+      "hash": "64f4234cbd05f3e2",
+      "date": "2026-12-01"
     },
     "/news/pyeongtaek-crane.html": {
-      "hash": "336c2e9e46b82dae",
-      "date": "2026-11-20"
+      "hash": "a14d33256754e83d",
+      "date": "2026-12-01"
     },
     "/news/yeouido-cherry-blossoms.html": {
-      "hash": "68e19030af27557c",
-      "date": "2026-11-20"
+      "hash": "98e968140006eb7c",
+      "date": "2026-12-01"
     },
     "/news/personnel-notice-april.html": {
-      "hash": "b5abf8feddfe0fa4",
-      "date": "2026-11-20"
+      "hash": "2702b09834476c72",
+      "date": "2026-12-01"
     },
     "/news/reporters-note-no-results.html": {
-      "hash": "e542a0e5d8c1d9a6",
-      "date": "2026-11-20"
+      "hash": "570f25c3e944806c",
+      "date": "2026-12-01"
     },
     "/news/one-share-shareholders.html": {
-      "hash": "ddefbe7e0acdeae0",
-      "date": "2026-11-20"
+      "hash": "2f1f7c3fdb224d5e",
+      "date": "2026-12-01"
     },
     "/news/rejected-in-0-8-seconds.html": {
-      "hash": "453d5b626fc0c364",
-      "date": "2026-11-20"
+      "hash": "ce0184e4d4510cc5",
+      "date": "2026-12-01"
+    },
+    "/news/canova-12-percent-banner.html": {
+      "hash": "d56762a885cb2c2b",
+      "date": "2026-12-01"
     },
     "/news/consent-forms-registered-mail.html": {
-      "hash": "482c3f5190ff5e16",
-      "date": "2026-11-20"
+      "hash": "29b25ba07c5f3387",
+      "date": "2026-12-01"
     },
     "/news/noah-replaces-echo.html": {
-      "hash": "d2a3abe16f6ee2f2",
-      "date": "2026-11-20"
+      "hash": "a094ec8a3cbe9fe8",
+      "date": "2026-12-01"
     },
     "/news/hoegi-bookshop-72-hours.html": {
-      "hash": "cba1b519755624c6",
-      "date": "2026-11-20"
+      "hash": "c1dd736b2e4b646d",
+      "date": "2026-12-01"
+    },
+    "/news/dongdaemun-night-market.html": {
+      "hash": "602083b825bde71f",
+      "date": "2026-12-01"
     },
     "/news/editorial-new-year-blank-boxes.html": {
-      "hash": "fb233cb207582d26",
-      "date": "2026-11-20"
+      "hash": "fec6a12add0df634",
+      "date": "2026-12-01"
     },
     "/news/year-in-numbers-2025.html": {
-      "hash": "06e73b1319006350",
-      "date": "2026-11-20"
+      "hash": "e9f6974c007d7a59",
+      "date": "2026-12-01"
     },
     "/news/kd-bank-npl-sale-1860.html": {
-      "hash": "f583f6304bc34e15",
-      "date": "2026-11-20"
+      "hash": "7574556739f14c45",
+      "date": "2026-12-01"
+    },
+    "/news/suyu-laundry-year-end.html": {
+      "hash": "027fd1d95366f408",
+      "date": "2026-12-01"
+    },
+    "/news/sangam-tteokkochi-truck.html": {
+      "hash": "f2f9218b6dadc063",
+      "date": "2026-12-01"
+    },
+    "/news/year-end-extension-calls.html": {
+      "hash": "9ab190d3e6b55e7c",
+      "date": "2026-12-01"
     },
     "/news/robots-night-shift.html": {
-      "hash": "fd368d2241d60217",
-      "date": "2026-11-20"
+      "hash": "1fa7be346762923e",
+      "date": "2026-12-01"
     },
     "/news/reader-contract-worker.html": {
-      "hash": "c4bd7e68a2cf0b9d",
-      "date": "2026-11-20"
+      "hash": "192aee94fb98bb1f",
+      "date": "2026-12-01"
+    },
+    "/news/picks-per-hour-ranking.html": {
+      "hash": "a189c52b40b923a6",
+      "date": "2026-12-01"
     },
     "/news/senior-finance-class.html": {
-      "hash": "ea2b5d4f1d6341a4",
-      "date": "2026-11-20"
+      "hash": "607b2f120fce54f4",
+      "date": "2026-12-01"
     },
     "/news/sangsaeng-esg-fund.html": {
-      "hash": "25b63f698e21ab7b",
-      "date": "2026-11-20"
+      "hash": "e9cf009af89100c9",
+      "date": "2026-12-01"
     },
     "/news/innovation-committee-launch.html": {
-      "hash": "26d756796adf365c",
-      "date": "2026-11-20"
+      "hash": "21530667fb678c55",
+      "date": "2026-12-01"
     },
     "/news/gaeul-tteokbang-interview.html": {
-      "hash": "d27696f38bafe10e",
-      "date": "2026-11-20"
+      "hash": "4ccbac280d297522",
+      "date": "2026-12-01"
     },
     "/news/money-clinic-no-suit-agreement.html": {
-      "hash": "26ff5dc5a256f457",
-      "date": "2026-11-20"
+      "hash": "c3acecb27118d9f5",
+      "date": "2026-12-01"
     },
     "/news/voluntary-compensation.html": {
-      "hash": "a01fd73d150352a0",
-      "date": "2026-11-20"
+      "hash": "47ddc898551b908e",
+      "date": "2026-12-01"
     },
     "/news/missing-dissent-hearing.html": {
-      "hash": "c666649845ec2b97",
-      "date": "2026-11-20"
+      "hash": "547cb75fc0a74eb0",
+      "date": "2026-12-01"
+    },
+    "/news/field-worker-off-the-books.html": {
+      "hash": "cd41a63c51433239",
+      "date": "2026-12-01"
     },
     "/news/flowon-creditors-liquidation-vote.html": {
-      "hash": "f466ef2e4fde3518",
-      "date": "2026-11-20"
+      "hash": "c2057cb93a898eac",
+      "date": "2026-12-01"
+    },
+    "/news/onsae-last-reviewer.html": {
+      "hash": "9e70eafb5e3aa023",
+      "date": "2026-12-01"
     },
     "/news/haeon-partners-liquidation.html": {
-      "hash": "927cb8f3d2924be8",
-      "date": "2026-11-20"
+      "hash": "bc377fef86a3e5ab",
+      "date": "2026-12-01"
+    },
+    "/news/onsae-weekend-hand-dispatch.html": {
+      "hash": "063f6e6249c0f0c5",
+      "date": "2026-12-01"
     },
     "/news/editorial-no-name-at-the-top.html": {
-      "hash": "6a4312de4e82a3bf",
-      "date": "2026-11-20"
+      "hash": "208185a7789d0e91",
+      "date": "2026-12-01"
     },
     "/news/onsae-312-homes.html": {
-      "hash": "6772389ebf6f3c26",
-      "date": "2026-11-20"
+      "hash": "331bec5967cfe332",
+      "date": "2026-12-01"
     },
     "/news/novaworks-tender-2025.html": {
-      "hash": "10b6336a5c19ff53",
-      "date": "2026-11-20"
+      "hash": "a448b2a682f8fa23",
+      "date": "2026-12-01"
+    },
+    "/news/explainer-leak-audit-logs.html": {
+      "hash": "eccf2f375a2509c0",
+      "date": "2026-12-01"
     },
     "/news/flowon-72-hours.html": {
-      "hash": "06a6dab5c79489d4",
-      "date": "2026-11-20"
+      "hash": "668fcbd45e03311b",
+      "date": "2026-12-01"
     },
     "/news/onsae-care-selected-2024.html": {
-      "hash": "87f2ad6f2952e9e5",
-      "date": "2026-11-20"
+      "hash": "809237d0e79fc1f2",
+      "date": "2026-12-01"
     },
     "/news/explainer-ai-lending-2024.html": {
-      "hash": "f74625fb701ddf22",
-      "date": "2026-11-20"
+      "hash": "07e45442dbbbb994",
+      "date": "2026-12-01"
     },
     "/news/editorial-sales-stickers.html": {
-      "hash": "3aff8705e31b35b3",
-      "date": "2026-11-20"
+      "hash": "24fd497c0778435e",
+      "date": "2026-12-01"
     },
     "/news/briefs-2023-08.html": {
-      "hash": "76d76d223e2b902d",
-      "date": "2026-11-20"
+      "hash": "42cb6a0a3f6b5656",
+      "date": "2026-12-01"
     },
     "/news/smart-logistics-3.html": {
-      "hash": "da406871e2be8481",
-      "date": "2026-11-20"
+      "hash": "aff0887bb86f0b2b",
+      "date": "2026-12-01"
     },
     "/news/flowon-loan-secured-2023.html": {
-      "hash": "3f47d21aa78c82ee",
-      "date": "2026-11-20"
+      "hash": "ac9e5dd08ce1a889",
+      "date": "2026-12-01"
     },
     "/news/flowon-founder-interview.html": {
-      "hash": "34191a884e1280ed",
-      "date": "2026-11-20"
+      "hash": "022ae2ae7cb791c9",
+      "date": "2026-12-01"
     },
     "/news/debt-ratio-clauses.html": {
-      "hash": "2fd4a827d6e8dcff",
-      "date": "2026-11-20"
+      "hash": "3f646c056e6b5a06",
+      "date": "2026-12-01"
     },
     "/news/small-factories-rates-2022.html": {
-      "hash": "329b7e1c67830fb1",
-      "date": "2026-11-20"
+      "hash": "64330a5c82cb6398",
+      "date": "2026-12-01"
     },
     "/news/flowon-series-funding-2021.html": {
-      "hash": "9d68a8997ae8c6a6",
-      "date": "2026-11-20"
+      "hash": "d8a11fc3eec489d6",
+      "date": "2026-12-01"
     },
     "/news/kingsdale-stake-sale-2014.html": {
-      "hash": "0294dc7e4629b627",
-      "date": "2026-11-20"
+      "hash": "7f05dbced99fd303",
+      "date": "2026-12-01"
     },
     "/news/kd-group-launch.html": {
-      "hash": "68cdd2cd8f764c62",
-      "date": "2026-11-20"
+      "hash": "767f145b1bd473a6",
+      "date": "2026-12-01"
     },
     "/news/small-loans-cleared-1998.html": {
-      "hash": "3ac3f541eaca8edf",
-      "date": "2026-11-20"
+      "hash": "95952dd1beb581f1",
+      "date": "2026-12-01"
     },
     "/news/kyungdong-bank-sold.html": {
-      "hash": "2efa53cbbf74b5a0",
-      "date": "2026-11-20"
+      "hash": "fa83a221e60259aa",
+      "date": "2026-12-01"
     },
     "/news/lending-doors-narrow-1997.html": {
-      "hash": "5320bbb3d2c8558a",
-      "date": "2026-11-20"
+      "hash": "4aa2a37feb4d41a8",
+      "date": "2026-12-01"
     }
   }
 }

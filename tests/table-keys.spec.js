@@ -5,6 +5,7 @@ import { CASE_START_NODES } from "../src/gameCases.js";
 import { nodes } from "../src/gameData.js";
 import { getReadingSeconds } from "../src/gauntlet/gauntletEngine.js";
 import { MUTATION_RULES, UNLOCK_LADDER } from "../src/gauntlet/tableUnlocks.js";
+import { DRAFT_SETTLE_MS } from "../src/gauntlet/useTableKeys.js";
 import { easyResourceLabels } from "../src/playerLanguage.js";
 import {
   cashStakedCard,
@@ -140,7 +141,7 @@ test("R scouts the wall: the band narrows to 20, then to 14, the clock pays 3 se
   await page.keyboard.press("1");
   const scout = page.getByTestId("commit-scout");
   // The name starts with what the pill shows (axe 4.14 label-in-name) and adds the price (B1: 믿음 1 and the clock).
-  await expect(scout).toHaveAccessibleName(/^벽 \d+–\d+ · 조회, 믿음 1과 시간 3초$/);
+  await expect(scout).toHaveAccessibleName(/^벽 \d+–\d+ · 조회, 믿음 1 · 시간 3초$/);
   await expect(scout).toHaveAttribute("aria-disabled", "false");
   const bandOf = async () => (await scout.textContent()).match(/벽 (\d+)–(\d+)/).slice(1).map(Number);
   const [low, high] = await bandOf();
@@ -440,8 +441,9 @@ test("a save that holds a locked card as its bet still settles", { tag: "@once" 
 
 test("an untouched window that runs out cannot be replayed by reloading under the slam", { tag: "@once" }, async ({ page }) => {
   test.setTimeout(120_000);
-  // The shortest clock a board can carry, so the test waits twelve seconds, not forty-five.
-  await openBrokenBoard(page, "case01", "start", { schema: { seconds: 12 } });
+  // The shortest clock a board can carry, so the test waits twelve seconds, not
+  // forty-five. 사건 05 is where SILENCE opens (N18), which the end reads.
+  await openBrokenBoard(page, "case05", CASE_START_NODES.case05, { schema: { seconds: 12 } });
   const fresh = await readJsonStorage(page, TEST_STORAGE_KEYS.save);
   expect(fresh.dynamics?.openSeed ?? null, "reading alone is not a touch").toBeNull();
 
@@ -566,6 +568,10 @@ test("the relic draft keeps focus inside it, and Enter takes the focused relic",
   const options = draft.getByTestId("relic-option");
   await options.nth(1).focus();
   const focused = await options.nth(1).getAttribute("data-relic");
+  // Past the draft's settle (useTableKeys DRAFT_SETTLE_MS): an Enter inside it is a
+  // press meant for the screen before and is nobody's, and the walk above can finish
+  // inside it on a fast machine (seen at 380~400ms, 2026-11-30).
+  await page.waitForTimeout(DRAFT_SETTLE_MS);
   await page.keyboard.press("Enter");
   await expect(draft).toHaveCount(0);
   expect((await readJsonStorage(page, TEST_STORAGE_KEYS.save)).dynamics.relics).toEqual([focused]);
@@ -638,7 +644,10 @@ const STAGED_STEPS = [
   { caseId: "case01", on: WHOLE, lines: 1, kicker: NEW_PROTOCOL },
   { caseId: "case02", on: WHOLE, lines: 1, kicker: NEW_PROTOCOL },
   { caseId: "case03", on: WHOLE, lines: 1, kicker: NEW_PROTOCOL },
-  { caseId: "case04", on: WHOLE, lines: 0 },
+  // AFTERSHOCK and SILENCE (N18), a line each; 사건 06 is the first with nothing new.
+  { caseId: "case04", on: WHOLE, lines: 1, kicker: NEW_PROTOCOL },
+  { caseId: "case05", on: WHOLE, lines: 1, kicker: NEW_PROTOCOL },
+  { caseId: "case06", on: WHOLE, lines: 0 },
 ];
 
 /** A scene's briefing page, with the table behind it still shut. */
@@ -1212,6 +1221,26 @@ test.describe("the big decisions' 확정 is held", () => {
     await expectHolding(page);
     await expect(stageOf(page)).toHaveAttribute("data-status", "cashed", { timeout: 3_000 });
     await page.mouse.up();
+  });
+
+  // 2026-11-26 (Galaxy A32): a held label was selected as text, the copy menu
+  // and the assistant opened, the browser cancelled the press and the clock
+  // ran out. Every button of the action row refuses selection and the
+  // long-press callout, so a hold stays a hold.
+  test("the held buttons cannot be selected as text or open the long-press menu", async ({ page }) => {
+    await stakeClosing(page);
+    const styles = await page.locator(".gx-actions button").evaluateAll((buttons) =>
+      buttons.map((button) => {
+        const style = getComputedStyle(button);
+        return { id: button.dataset.testid ?? button.className, held: "hold" in button.dataset, select: style.userSelect || style.webkitUserSelect, touch: style.touchAction };
+      }),
+    );
+    expect(styles.length).toBeGreaterThan(1);
+    for (const style of styles) {
+      expect(style.select, `${style.id}: no text selection`).toBe("none");
+      // The held 확정 takes no pan either (#699, Galaxy A32): a drifting finger must not cancel the hold.
+      expect(style.touch, `${style.id}: ${style.held ? "no pan or zoom under a hold" : "no double-tap zoom"}`).toBe(style.held ? "none" : "manipulation");
+    }
   });
 
   test("a hold confirms before it is let go; one slid off confirms nothing", async ({ page }) => {

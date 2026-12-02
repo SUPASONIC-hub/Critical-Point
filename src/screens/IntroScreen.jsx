@@ -6,18 +6,16 @@ import { AccessibilityPanel } from "../components/AccessibilityPanel.jsx";
 import { CloudSavePanel } from "../components/CloudSavePanel.jsx";
 import { InstallHintSlot } from "../components/InstallHintSlot.jsx";
 import { GameWordmark } from "../components/GameWordmark.jsx";
-import { HomeReading } from "../components/HomeReading.jsx";
+import { HomeReading, TodayFront } from "../components/HomeReading.jsx";
 import { LanguagePicker } from "../components/LanguagePicker.jsx";
 import { StudioCredit } from "../components/StudioCredit.jsx";
 import { WeeklyRuleNotice } from "../components/WeeklyRuleNotice.jsx";
 import { SinceLastSlot } from "../components/SinceLastSlot.jsx";
-import { rankingResetNoticeAt } from "../gauntlet/weeklyCalendar.js";
-import { castAliasLine, castNoticeAt } from "../castAliases.js";
-import { weeklyRuleNow } from "../state/weeklyClock.js";
+import { ReturnHomeSlot } from "../components/ReturnHomeSlot.jsx";
 import { getArtSources, PHONE_ART_MEDIA } from "../responsiveArt.js";
 import { getAnalystTitle } from "../analystTitle.js";
 import { caseDisplayCode } from "../gameCases.js";
-import { getSideSlot, peekRequestedSideCase, requestSideCase, seasonNoticeAt } from "../sideCases.js";
+import { caseAfterStoryLink, peekRequestedSideCase, requestSideCase, SIDE_CASES } from "../sideCases.js";
 import { LazyScreen } from "../components/LazyScreen.jsx";
 import { loadedChunk } from "../state/chunkReload.js";
 import { retryableLazy } from "../state/retryableLazy.js";
@@ -30,6 +28,8 @@ import { decideCaseCardPress } from "../viewModels/seasonViewModels.js";
 import { legalPagePath, PRIVACY_PAGE_PATH, TERMS_PAGE_PATH } from "../privacyText.js";
 import { fill, LANG } from "../locale.js";
 import introCopy, { newGamePlusLabel } from "../copy/intro.js";
+import returnHomeCopy from "../copy/returnHome.js";
+import { awayText } from "../returnVisit.js";
 import { coldOpeningForced, playsColdOpening } from "../state/coldOpening.js";
 import { GAME_EVENTS, sendGameEventOnce } from "../gameEvents.js";
 import { readSharedHabitId, readSharedScore, sharedHabitTitle } from "../shareLink.js";
@@ -171,12 +171,32 @@ function FriendResultLine() {
   );
 }
 
+// What Tab would reach next from `field`, in the page's order.
+const TABBABLE = "button:not([disabled]), summary, a[href], input:not([disabled]), select:not([disabled]), textarea:not([disabled]), [tabindex]:not([tabindex='-1'])";
+function focusNextField(field) {
+  const all = [...document.querySelectorAll(TABBABLE)].filter((node) => node.getClientRects().length > 0 && !node.closest("[inert]"));
+  const next = all[all.indexOf(field) + 1];
+  // A radio group is one stop: the checked one, as Tab would land.
+  const checked = next?.type === "radio" && next.name ? document.querySelector(`input[type="radio"][name="${next.name}"]:checked`) : null;
+  (checked ?? next)?.focus();
+}
+
+// A debug build (the dev server) opens a story between cases straight from the
+// address, `?side=side03` (or `?side-fixture=1` for the placeholder side00): the
+// e2e specs play each one that way. A release folds `__CP_DEBUG_BUILD__` to false.
+function debugSideCaseFromAddress() {
+  if (!__CP_DEBUG_BUILD__) return null;
+  const search = new URLSearchParams(globalThis.location?.search ?? "");
+  const id = search.get("side-fixture") === "1" ? "side00" : search.get("side");
+  return SIDE_CASES.some((entry) => entry.id === id) ? id : null;
+}
+
 export function IntroScreen({ view, renderers = {} }) {
   // The case the burst is opening, or null when there is none.
   const [openingBurst, setOpeningBurst] = useState(null);
   // E-11: the side case open in this screen's place, or null.
   // A side case asked for from a case report opens as the start screen mounts (sideCases.requestSideCase).
-  const [sideCaseId, setSideCaseId] = useState(peekRequestedSideCase);
+  const [sideCaseId, setSideCaseId] = useState(() => peekRequestedSideCase() ?? debugSideCaseFromAddress());
   useEffect(() => requestSideCase(null), []);
   const openingBurstRef = useRef(false);
   const openingTimerRef = useRef(null);
@@ -345,6 +365,14 @@ export function IntroScreen({ view, renderers = {} }) {
           {fill(introCopy.resume.savedAt, { time: formatSaveTime(lastSavedAt), count: savedStory.decisions })}
           {progress === null ? "" : fill(introCopy.resume.progress, { progress })}
         </small>
+        {/* 재방문 Q4: on a return, the case's title, how long ago and that Enter continues (AppContent). */}
+        {savedStory.returnVisit && (
+          <small id="resume-away" data-testid="resume-away">
+            {[activeCaseMeta?.title, awayText(returnHomeCopy.away, lastSavedAt)].filter(Boolean).join(" · ")}
+            {/* A touch screen has no Enter to press (messages.css hides it there). */}
+            <span className="resume-enter-hint"> · {returnHomeCopy.enter}</span>
+          </small>
+        )}
         {/* 지난 이야기: the last case's ending and what this one is about, or
             the line the last decision left (introViewModel's getStoryRecap).
             A div, so the card's own grid rule lays it out and no style is added. */}
@@ -358,6 +386,7 @@ export function IntroScreen({ view, renderers = {} }) {
       <button
         type="button"
         data-testid="resume-save"
+        aria-describedby={savedStory.returnVisit ? "resume-away" : undefined}
         onClick={resumeSavedGame}
         onPointerEnter={prefetchGameRuntime}
         onFocus={prefetchGameRuntime}
@@ -367,16 +396,23 @@ export function IntroScreen({ view, renderers = {} }) {
       </button>
     </div>
   );
-  // E-11 번외 사건: hidden until a side case is open on this device (11-18: at
-  // its place in the story) and written (sideCases.getSideSlot). Read on each draw, so a case
-  // closed in the side screen is counted when the start screen comes back.
-  const sideSlot = getSideSlot({ newGamePlusUnlocked, caseResults });
-  // The next Season's line (seasonNoticeAt): a week before it opens and its first day.
-  const seasonNotice = seasonNoticeAt();
+  // A story between cases (사건 17-1), opened from the report of the case it
+  // follows; its ending leads on to the next season case (12-01, Q2 (1)).
   if (sideCaseId) {
+    const nextCaseId = caseAfterStoryLink(SIDE_CASES.find((entry) => entry.id === sideCaseId));
+    const nextCase = seasonCasesBase.find((caseItem) => caseItem.id === nextCaseId) ?? null;
     return (
       <LazyScreen>
-        <SideCaseScreen caseId={sideCaseId} Music={Music} onClose={() => setSideCaseId(null)} />
+        <SideCaseScreen
+          caseId={sideCaseId}
+          Music={Music}
+          nextCase={nextCase}
+          onClose={() => setSideCaseId(null)}
+          onContinue={() => {
+            setSideCaseId(null);
+            if (nextCase) startCase(nextCase.id);
+          }}
+        />
       </LazyScreen>
     );
   }
@@ -448,7 +484,8 @@ export function IntroScreen({ view, renderers = {} }) {
               {/* The premise reads directly under the wordmark. It also keeps
                   `.intro p` -- one of build-critical-css.mjs's probes --
                   pointing at a rendered element. */}
-              <p>{introCopy.premise}</p>
+              {/* A return (재방문 Q4) knows the premise: without it 이어하기 is on a 360x740 phone's first screen. */}
+              {!savedStory.returnVisit && <p>{introCopy.premise}</p>}
               {hasResumableSave ? (
                 resumePanel
               ) : (
@@ -472,9 +509,13 @@ export function IntroScreen({ view, renderers = {} }) {
                   {consentLine}
                 </div>
               )}
+              {/* 재방문 Q4: on a return, under the card, 오늘의 1면 of the case in play, then
+                  the messages and 「지난번 이후」 (ReturnHome.jsx), before the rest. */}
+              {savedStory.returnVisit && <TodayFront copy={introCopy.reading} language={LANG} caseId={currentCase} />}
+              {savedStory.returnVisit && <ReturnHomeSlot view={view} />}
               <FriendResultLine />
               <CloudSavePanel />
-              <SinceLastSlot view={view} />
+              {!savedStory.returnVisit && <SinceLastSlot view={view} />}
               {/* The resume card has no row for it, so with a save it reads
                   under the fold that follows the card. */}
               {hasResumableSave && consentLine}
@@ -498,6 +539,8 @@ export function IntroScreen({ view, renderers = {} }) {
               </dl>
               <StudioCredit />
             </div>
+            {/* 오늘의 1면 (HomeReading.jsx): the stage's right column on a laptop, under the start row on a phone. */}
+            {!savedStory.returnVisit && <TodayFront copy={introCopy.reading} language={LANG} caseId={hasResumableSave ? currentCase : null} />}
           </div>
           {/* The protocol line runs as a hairline marquee under the stage. The
               painted copies are duplicated for a seamless loop and hidden from
@@ -511,15 +554,6 @@ export function IntroScreen({ view, renderers = {} }) {
           </div>
           {nextParticipantMessage && (
             <p className="previous-participant-message">{fill(introCopy.previousMessage, { message: nextParticipantMessage })}</p>
-          )}
-          {rankingResetNoticeAt(weeklyRuleNow()) && (
-            <p className="previous-participant-message" data-testid="ranking-reset-notice">{introCopy.rankingReset}</p>
-          )}
-          {castNoticeAt(weeklyRuleNow()) && (
-            <p className="previous-participant-message" data-testid="cast-rename-notice">{fill(introCopy.castRenamed, { names: castAliasLine(LANG) })}</p>
-          )}
-          {seasonNotice && (
-            <p className="previous-participant-message" data-testid="season-notice">{fill(seasonNotice.today ? introCopy.seasonNotice.today : introCopy.seasonNotice.soon, { count: seasonNotice.count })}</p>
           )}
           <WeeklyRuleNotice />
           <section id="case-access-setup" className="start-priority" aria-label={introCopy.setup.label} tabIndex={-1}>
@@ -545,11 +579,13 @@ export function IntroScreen({ view, renderers = {} }) {
                 onChange={(event) => setPlayerName(limitText(event.target.value, PLAYER_NAME_MAX_LENGTH))}
                 onKeyDown={(event) => {
                   // Enter also confirms a Hangul syllable in the IME; that press
-                  // is the name being typed, not a request to start. And with a
-                  // save on the device Enter starts nothing: overwriting a run
-                  // takes the button, not a key pressed while typing a name.
+                  // is the name being typed, not a request to start. Past it,
+                  // Enter ends the name and walks on to the next setting: it
+                  // used to start a new run, past the play style and the data
+                  // drawer, and with a save it would have overwritten the run.
                   if (event.key !== "Enter" || event.nativeEvent.isComposing || event.keyCode === 229) return;
-                  if (!hasResumableSave) startNewRun();
+                  event.preventDefault();
+                  focusNextField(event.currentTarget);
                 }}
                 placeholder={introCopy.setup.namePlaceholder}
               />
@@ -568,27 +604,6 @@ export function IntroScreen({ view, renderers = {} }) {
                 <Sparkles size={16} />
                 <span>{newGamePlusLabel()[0]}<span lang="en">NEW GAME+</span>{newGamePlusLabel()[1]}</span>
               </button>
-            )}
-            {sideSlot && (
-              <div className="resume-panel" data-testid="side-case-slot" role="group" aria-label={introCopy.sideSlot.label}>
-                <div>
-                  <span>{fill(introCopy.sideSlot.heading, { book: sideSlot.book })}</span>
-                  <small>{introCopy.sideSlot.text}</small>
-                </div>
-                {sideSlot.cases.map((sideCase) => (
-                  <button
-                    key={sideCase.id}
-                    type="button"
-                    data-testid={`side-case-open-${sideCase.id}`}
-                    onClick={() => setSideCaseId(sideCase.id)}
-                    disabled={Boolean(openingBurst)}
-                  >
-                    <ChevronRight size={18} />
-                    {sideCase.label} {sideCase.title}
-                    {sideCase.resumable ? introCopy.sideSlot.resumable : sideCase.closed ? introCopy.sideSlot.closed : ""}
-                  </button>
-                ))}
-              </div>
             )}
             {__CP_DEBUG_BUILD__ && debugToolsEnabled && (
               <button type="button" data-testid="unlock-all-cases" className="test-unlock" onClick={unlockAllCasesForTest}>

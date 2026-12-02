@@ -120,7 +120,7 @@ test("every language's sounds line up with the kinds that place them", () => {
   // The briefing asks by the same index it drew the word with.
   const briefing = source("gauntlet/SceneBriefing.jsx");
   assert.match(briefing, /const index = hashSeed\(`sfx:\$\{nodeId\}`\) % pool\.length;\s*return \{ label: pool\[index\], kind: getSoundKind\(index, broken\) \};/);
-  assert.match(briefing, /<ScenePlate node=\{node\} nodeId=\{nodeId\} sound=\{sfx\.label\} soundKind=\{sfx\.kind\} \/>/);
+  assert.match(briefing, /<ScenePlate node=\{node\} nodeId=\{nodeId\} sound=\{sfx\.label\} soundKind=\{sfx\.kind\} aftermath=\{aftermath\} \/>/);
   assert.doesNotMatch(briefing, /<strong className="gx-sfx"/, "the word is lettered by the plate now, not pinned to a corner");
 });
 

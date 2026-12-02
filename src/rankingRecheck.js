@@ -48,8 +48,10 @@ import { getGameplayStats, getRiskPressure } from "./gameLogic.js";
 import { drawRelicOffer, drawStep, getMultiplier, getRelicDraftCost, getRerollSeed, getSealedCardId, normalizeRelicDraft, normalizeSchema, RULES_MARK, RULES_MARK_KEY } from "./gauntlet/gauntletEngine.js";
 import { RELIC_IDS } from "./gauntlet/relics.js";
 import { getTableRules } from "./gauntlet/tableUnlocks.js";
-import { isNextOn, RULES_NEXT_MARK, withNextRules } from "./gauntlet/nextTableRules.js";
+import { isMarkNineOn, isNextOn, RULES_EIGHT_MARK, RULES_NEXT_MARK, RULES_NINE_MARK, RULES_SEVEN_MARK, RULES_TEN_MARK, withMarkEight, withMarkNine, withMarkSeven, withMarkTen, withNextRules } from "./gauntlet/nextTableRules.js";
+import { isMarkFifteenOn, RULES_ELEVEN_MARK, RULES_FIFTEEN_MARK, RULES_FOURTEEN_MARK, RULES_SIXTEEN_MARK, RULES_THIRTEEN_MARK, RULES_TWELVE_MARK, withMarkEleven, withMarkFifteen, withMarkFourteen, withMarkSixteen, withMarkThirteen, withMarkTwelve } from "./gauntlet/nextTableRules.js";
 import { recheckWindow } from "./gauntlet/windowReplay.js";
+import { riskHarmWeightFor, withRiskHarmWeight } from "./riskLogic.js";
 import { getSeasonScore } from "./seasonScore.js";
 
 /** What createCaseSummary copies from getGameplayStats, and so what is compared. */
@@ -82,7 +84,9 @@ export function recheckCaseScore(row) {
   const log = Array.isArray(row?.decision_log) ? row.decision_log : null;
   const summary = row?.summary;
   if (!log || !summary || typeof summary !== "object") return { status: "unreadable", differs: [] };
-  const stats = getGameplayStats(log, getRiskPressure(row.resources ?? summary.finalResources ?? {}));
+  // G49 (RULES_MARK 15): the pressure weighs 사람 피해 as the row's rules did (a story case as before).
+  const weight = riskHarmWeightFor(isMarkFifteenOn(getRowRules(row?.case_id, summary, row?.dynamics?.[RULES_MARK_KEY])), summary.assistStory === true);
+  const stats = withRiskHarmWeight(weight, () => getGameplayStats(log, getRiskPressure(row.resources ?? summary.finalResources ?? {})));
   const differs = SCORE_FIELDS.filter((field) => field in summary && summary[field] !== stats[field]);
   return { status: differs.length ? "mismatch" : "match", differs, expected: stats };
 }
@@ -91,12 +95,25 @@ export function recheckCaseScore(row) {
  * The rules a stored case was played under, from what its summary says of the
  * run and the RULES_MARK its row carries (`mark`): a row marked
  * RULES_NEXT_MARK or later was played under the next rules (G1~G7,
- * nextTableRules.js), an earlier one under the rules before them. With no
- * mark, the rules this engine plays now.
+ * nextTableRules.js), an earlier one under the rules before them; one marked
+ * RULES_SEVEN_MARK or later under RULES_MARK 7's too (G11b·c, G13, G16, G18),
+ * an earlier one without them. With no mark, the rules this engine plays now.
  */
 export function getRowRules(caseId, summary, mark = undefined) {
   const rules = getTableRules(caseId, { veteran: summary?.newGamePlus === true, story: summary?.assistStory === true });
-  return mark === undefined || mark === null ? rules : withNextRules(rules, Number(mark) >= RULES_NEXT_MARK);
+  if (mark === undefined || mark === null) return rules;
+  // RULES_MARK 8 (G19~G26): a row of 5 to 7 is played again without them (`before8`); RULES_MARK 9 (G29~G37) likewise for a row of 8 (`before9`),
+  // and RULES_MARK 10 (G40~G42) for a row of 9 (`before10`).
+  const eight = withMarkEight(withMarkSeven(withNextRules(rules, Number(mark) >= RULES_NEXT_MARK), Number(mark) >= RULES_SEVEN_MARK), Number(mark) >= RULES_EIGHT_MARK);
+  const ten = withMarkTen(withMarkNine(eight, Number(mark) >= RULES_NINE_MARK), Number(mark) >= RULES_TEN_MARK);
+  // RULES_MARK 11 (G38·G39): a row of 10 or before is played again without them (`before11`),
+  // and RULES_MARK 12 (G46) for a row of 11 or before (`before12`).
+  const twelve = withMarkTwelve(withMarkEleven(ten, Number(mark) >= RULES_ELEVEN_MARK), Number(mark) >= RULES_TWELVE_MARK);
+  // RULES_MARK 13 (G44·G45·G47): a row of 12 or before is played again without them (`before13`),
+  // and RULES_MARK 14 (G50·G51) for a row of 13 or before (`before14`), RULES_MARK 15 (G48·G49) for one of 14 or before (`before15`).
+  const fourteen = withMarkFourteen(withMarkThirteen(twelve, Number(mark) >= RULES_THIRTEEN_MARK), Number(mark) >= RULES_FOURTEEN_MARK);
+  // RULES_MARK 16 (G52·G53·G54·G55): a row of 15 or before is played again without them (`before16`).
+  return withMarkSixteen(withMarkFifteen(fourteen, Number(mark) >= RULES_FIFTEEN_MARK), Number(mark) >= RULES_SIXTEEN_MARK);
 }
 
 /**
@@ -266,10 +283,16 @@ export function recheckRelicDraft(row, before = null) {
     else {
       const known = (list) => Array.isArray(list) && list.every((id) => RELIC_IDS.includes(id));
       if (!known(raw.pool) || !known(raw.owned) || !known(raw.offer) || !known(raw.picked) || (raw.reroll && !known(raw.reroll.offer))) differs.push("ids");
-      if (!sameIds(draft.offer, drawRelicOffer(draft.seed, draft.pool, draft.owned))) differs.push("offer");
-      if (draft.reroll && !sameIds(draft.reroll.offer, drawRelicOffer(getRerollSeed(draft.seed), draft.pool, draft.owned))) differs.push("reroll");
+      // G33 (RULES_MARK 9): the side that handed a card over draws the offer with it; a row of 8 or less has none.
+      const side = draft.side ?? null;
+      const nine = Number(row?.dynamics?.[RULES_MARK_KEY]) >= RULES_NINE_MARK;
+      if (side !== null ? !isMarkNineOn(rowRules(row)) : nine) differs.push("side");
+      if (!sameIds(draft.offer, drawRelicOffer(draft.seed, draft.pool, draft.owned, side))) differs.push("offer");
+      if (draft.reroll && !sameIds(draft.reroll.offer, drawRelicOffer(getRerollSeed(draft.seed), draft.pool, draft.owned, side))) differs.push("reroll");
       const last = draft.reroll?.offer ?? draft.offer;
       if (draft.picked.some((id) => !last.includes(id)) || draft.picked.length > (draft.extra ? 2 : 1)) differs.push("picked");
+      // G25: a refined tool is one the draft held.
+      if (draft.refine && !draft.owned.includes(draft.refine)) differs.push("refine");
       if (numberOf(raw.cost) !== getRelicDraftCost(draft, rowRules(row))) differs.push("cost");
       if (draft.cost > 0 && (open?.story === true || open?.practice === true || entry.assistStory)) differs.push("spent");
       if (draft.cost > 0 && numberOf(open?.vault) !== null && draft.cost > open.vault) differs.push("vault");

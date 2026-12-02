@@ -8,7 +8,7 @@ import { DATA_RETENTION_DAYS } from "../src/privacyText.js";
 import { withSwaps } from "./analytics-config.mjs";
 import { localizeStaticShell } from "./static-shell.mjs";
 import { SILENCE_SECONDS } from "../src/gauntlet/tableRules.js";
-import { CONTENT_KINDS, renderContentPages } from "./content-pages/pages.mjs";
+import { CONTENT_KINDS, dateLineOptions, pageDateLine, recordedDates, renderContentPages } from "./content-pages/pages.mjs";
 import { MENU_LABELS } from "./content-pages/site-nav.mjs";
 import { noteKinds, noteLastmod, notesDay, renderNotePages } from "./content-pages/notes.mjs";
 import { NEWS_KINDS, renderNewsPages } from "./content-pages/news.mjs";
@@ -103,7 +103,7 @@ const ABOUT_KO = `
 <h3>3. 밀어붙이거나 확정한다</h3>
 <p>「밀어붙인다」를 누를 때마다 열기가 오르고 판돈의 배율이 커집니다. 열기 게이지에는 벽이 있을 수 있는 구간이 그려져 있지만, 벽의 정확한 위치는 끝까지 나오지 않습니다. 벽이 얼마나 가까운지 알려 주는 것은 심박 하나뿐이고, 그마저 오차가 있습니다. 벽에 닿으면 BUST가 되어 이번 사건에 걸린 판돈이 0이 되고, 카드는 이득 없이 비용만 치릅니다. 「확정」을 누르면 그때까지 쌓은 판돈을 지킵니다. 사건이 닫힐 때 판돈은 금고로 옮겨지고, 금고는 벽이 가져가지 못합니다. 판에는 제한 시간(기본 45초)이 있어서 가만히 있어도 시계가 열기를 올립니다.</p>
 <h3>4. 판단은 다음 판의 규칙을 바꾼다</h3>
-<p>모든 결정은 다음 판에 흔적을 남깁니다. BUST 뒤에는 카드가 뒤집히고 벽이 가까워집니다(BLACKOUT, AFTERSHOCK). 한 번도 밀지 않고 확정하면 가장 좋은 카드가 봉인되고(COLD FEET), 너무 높은 배율로 확정하면 열기와 시간을 빚집니다(HEAT DEBT). 방금 가장 크게 태운 자원은 다음 판에서 1.5배로 청구됩니다(FRACTURE). 시간이 다 돼 BUST하면 다음 판은 심박이 벽을 가리키지 않고 시간이 ${SILENCE_SECONDS}초가 됩니다(SILENCE). 이런 규칙은 처음부터 한꺼번에 켜지지 않고 프롤로그 다섯 사건에 걸쳐 한 단계씩 열립니다. 본편에서도 사건 01에 OVERCLOCK, 사건 02에 감사(AUDIT), 사건 03에 연결(CASCADE)이 더해지고, 사건 03부터 모든 규칙이 켜집니다.</p>
+<p>모든 결정은 다음 판에 흔적을 남깁니다. BUST 뒤에는 카드가 뒤집히고 벽이 가까워집니다(BLACKOUT, AFTERSHOCK). 한 번도 밀지 않고 확정하면 가장 좋은 카드가 봉인되고(COLD FEET), 너무 높은 배율로 확정하면 열기와 시간을 빚집니다(HEAT DEBT). 방금 가장 크게 태운 자원은 다음 판에서 1.5배로 청구됩니다(FRACTURE). 시간이 다 돼 BUST하면 다음 판은 심박이 벽을 가리키지 않고 시간이 ${SILENCE_SECONDS}초가 됩니다(SILENCE). 이런 규칙은 처음부터 한꺼번에 켜지지 않고 프롤로그 다섯 사건에 걸쳐 한 단계씩 열립니다. 본편에서도 사건 01에 OVERCLOCK, 사건 02에 감사(AUDIT), 사건 03에 연결(CASCADE), 사건 04에 AFTERSHOCK, 사건 05에 SILENCE가 더해지고, 사건 05부터 모든 규칙이 켜집니다.</p>
 <h3>5. 논리 콤보와 도구</h3>
 <p>카드는 장면 속 사람 쪽이나 지키는 자리 쪽, 두 방향 가운데 하나로 기웁니다. 프롤로그 02부터 같은 방향을 이어 고르면 논리 콤보가 쌓여 판돈이 커지고(콤보 10에서 ×1.6), 열기가 오르지 않았는데 방향을 바꾸거나 BUST하면 콤보가 0이 됩니다. 카드마다 붙은 생각 유형(위험 다루기, 꼼꼼히 확인하기, 끝까지 버티기, 판 바꾸기)은 콤보가 아니라 리포트의 관점 전환에 쓰이므로, 방향은 지키고 유형은 바꾸는 편이 둘 다 올립니다. 콤보는 벽을 옮기지 않으므로 콤보가 길다고 한 번 더 미는 것은 함정이 될 수 있습니다. 프롤로그 후반부터는 사건이 닫힐 때마다 다음 사건의 첫 테이블에서 도구 세 개 가운데 하나를 고르며, 도구는 다섯 개까지 들 수 있습니다. 도구는 든 동안 판의 규칙 하나를 바꿉니다.</p>
 
@@ -139,7 +139,7 @@ const ABOUT_EN = `
 <h3>3. Push or commit</h3>
 <p>Each time you press “Push”, the Heat rises and the stake's multiplier grows. The Heat gauge marks the stretch where the Wall may be, but its exact place is never shown. Only the heartbeat tells you how close it is, and even the heartbeat is not exact. Hit the Wall and you BUST: the stake on this case drops to zero, and the card costs you without paying anything. Press “Commit” to keep the stake you have built. When a case closes, its stake moves to the Vault, and the Wall can never take the Vault. Each hand has a time limit (45 seconds by default), and even while you wait the clock raises the Heat.</p>
 <h3>4. Your call changes the next hand</h3>
-<p>Every decision leaves a mark on the next hand. After a BUST, the cards turn face down and the Wall moves closer (BLACKOUT, AFTERSHOCK). Commit without a single push and your best card is sealed (COLD FEET); commit at too high a multiplier and you owe Heat and time (HEAT DEBT). The resource you just burned the most is charged at 1.5 times on the next hand (FRACTURE). Run out of time and BUST, and on the next hand the heartbeat stops pointing at the Wall and the clock gives you ${SILENCE_SECONDS} seconds (SILENCE). These rules don't all switch on at once: they open one step at a time over the five cases of the prologue, and the main story adds OVERCLOCK in Case 01, AUDIT in Case 02 and CASCADE in Case 03; from Case 03 on, every rule is in play.</p>
+<p>Every decision leaves a mark on the next hand. After a BUST, the cards turn face down and the Wall moves closer (BLACKOUT, AFTERSHOCK). Commit without a single push and your best card is sealed (COLD FEET); commit at too high a multiplier and you owe Heat and time (HEAT DEBT). The resource you just burned the most is charged at 1.5 times on the next hand (FRACTURE). Run out of time and BUST, and on the next hand the heartbeat stops pointing at the Wall and the clock gives you ${SILENCE_SECONDS} seconds (SILENCE). These rules don't all switch on at once: they open one step at a time over the five cases of the prologue, and the main story adds OVERCLOCK in Case 01, AUDIT in Case 02, CASCADE in Case 03, AFTERSHOCK in Case 04 and SILENCE in Case 05; from Case 05 on, every rule is in play.</p>
 <h3>5. Logic Combo and tools</h3>
 <p>Every card leans one of two ways: toward the people in the scene or toward the position being held. From Prologue 02, keep picking the same side and your Logic Combo builds, raising the stake (×1.6 at a combo of 10); change side without the Heat rising, or BUST, and it drops to 0. Each card's way of thinking (Handle Risk, Double-Check, Hold Out or Change the Game) feeds the report's Perspective shifts, not the combo, so holding your side while varying the way you think raises both. The combo never moves the Wall, so “one more push because the combo is long” can be a trap. From late in the prologue, each time a case closes you pick one of three tools at the first table of the next case, and you can hold up to five. While you hold a tool, it changes one rule of the table.</p>
 
@@ -175,7 +175,7 @@ const ABOUT_JA = `
 <h3>3. 押し切るか、確定する</h3>
 <p>「押し切る」を押すたびに熱が上がり、賭け金の倍率が大きくなります。熱ゲージには壁がありうる区間が描かれていますが、壁の正確な位置は最後まで示されません。壁がどれだけ近いかを教えてくれるのは心拍だけで、それにも誤差があります。壁に当たるとBUSTとなり、この事件に賭けた賭け金がゼロになって、カードは利益なしにコストだけを払います。「確定」を押すと、それまでに積んだ賭け金を守れます。事件が閉じると賭け金は金庫に移され、金庫は壁に奪われません。勝負には制限時間(標準で45秒)があり、じっとしていても時計が熱を上げます。</p>
 <h3>4. 判断は次の勝負のルールを変える</h3>
-<p>すべての決定は、次の勝負に跡を残します。BUSTのあとはカードが裏返り、壁が近づきます(BLACKOUT、AFTERSHOCK)。一度も押さずに確定すると最も良いカードが封印され(COLD FEET)、高すぎる倍率で確定すると熱と時間を借りることになります(HEAT DEBT)。直前にいちばん大きく消費した資源は、次の勝負で1.5倍請求されます(FRACTURE)。時間切れでBUSTすると、次の勝負は心拍が壁を指さず、時間が${SILENCE_SECONDS}秒になります(SILENCE)。こうしたルールは最初から一度にすべてオンになるのではなく、プロローグの五つの事件を通して一段階ずつ開きます。本編でも事件01でOVERCLOCK、事件02で監査(AUDIT)、事件03で連結(CASCADE)が加わり、事件03からすべてのルールがオンになります。</p>
+<p>すべての決定は、次の勝負に跡を残します。BUSTのあとはカードが裏返り、壁が近づきます(BLACKOUT、AFTERSHOCK)。一度も押さずに確定すると最も良いカードが封印され(COLD FEET)、高すぎる倍率で確定すると熱と時間を借りることになります(HEAT DEBT)。直前にいちばん大きく消費した資源は、次の勝負で1.5倍請求されます(FRACTURE)。時間切れでBUSTすると、次の勝負は心拍が壁を指さず、時間が${SILENCE_SECONDS}秒になります(SILENCE)。こうしたルールは最初から一度にすべてオンになるのではなく、プロローグの五つの事件を通して一段階ずつ開きます。本編でも事件01でOVERCLOCK、事件02で監査(AUDIT)、事件03で連結(CASCADE)、事件04でAFTERSHOCK、事件05でSILENCEが加わり、事件05からすべてのルールがオンになります。</p>
 <h3>5. ロジックコンボとツール</h3>
 <p>カードは、シーンの中の人の側か、守っている立場の側か、二つの方向のどちらかに傾きます。プロローグ02から同じ方向を続けて選ぶとロジックコンボが積み上がって賭け金が大きくなり(コンボ10で×1.6)、熱が上がっていないのに方向を変えるか、BUSTするとコンボは0になります。カードごとの思考のタイプ(リスクを扱う、念入りに確かめる、最後まで粘る、卓を変える)はコンボではなくレポートの視点の転換に使われるので、方向は守り、タイプは変えると両方が上がります。コンボは壁を動かさないので、コンボが長いからもう一度押す、というのは罠になりえます。プロローグの後半からは、事件が閉じるたびに次の事件の最初のテーブルでツール三つのうち一つを選び、ツールは五つまで持てます。ツールは持っているあいだ、勝負のルールを一つ変えます。</p>
 
@@ -223,15 +223,15 @@ const FAQ_KO = `
 
 <h2>랭킹과 언어</h2>
 <h3>랭킹은 무엇으로 정해지나요?</h3>
-<p>완료한 사건의 버스트 점수(0~100)로 순위를 매깁니다. 동점이면 랭크, 구조 재설계, 압박 대응, 관점 전환 순으로 가립니다. 한 런(처음부터 시작한 한 번의 시즌)은 가장 좋은 기록 하나만 오르고, 시즌을 끝낸 기록이 중간 기록보다 늘 앞섭니다. 공개 랭킹에는 이름 대신 「익명 분석관」과 기록 번호 끝 8자리만 표시됩니다. 공개 랭킹은 플레이테스트 데이터 제공 동의가 켜진 기기의 기록으로 만들고, 동의를 끈 기기의 기록은 이 기기의 로컬 랭킹에만 남습니다. 공개 랭킹은 플레이테스트 순위라서 판의 규칙이 바뀌면 비울 수 있습니다.</p>
+<p>완료한 사건의 버스트 점수(0~100)로 순위를 매깁니다. 동점이면 랭크, 구조 재설계, 압박 대응, 관점 전환 순으로 가립니다. 한 런(처음부터 시작한 한 번의 시즌)은 가장 좋은 기록 하나만 오르고, 시즌을 끝낸 기록이 중간 기록보다 늘 앞섭니다. 공개 랭킹에는 이름 대신 「익명 분석관」과 기록 번호 끝 8자리만 표시됩니다. 공개 랭킹은 플레이 데이터 제공 동의가 켜진 기기의 기록으로 만들고, 동의를 끈 기기의 기록은 이 기기의 로컬 랭킹에만 남습니다. 공개 랭킹은 플레이테스트 순위라서 판의 규칙이 바뀌면 비울 수 있습니다.</p>
 <h3>언어는 어떻게 바꾸나요?</h3>
 <p>시작 화면 머리의 「한국어 · English · 日本語」에서 고르면 됩니다. 고른 언어는 이 기기에 저장되고, 게임이 그 언어로 다시 열립니다. 아직 언어를 고른 적이 없는 기기라면 영어판 주소 <a href="/en/">/en/</a>이나 일본어판 주소 <a href="/ja/">/ja/</a>로 열어도 그 언어로 시작합니다. 영어판과 일본어판도 프롤로그부터 마지막 사건까지 모든 장면과 화면 문구가 그 언어로 나옵니다. 판의 규칙, 점수, 랭킹은 언어와 관계없이 같습니다.</p>
 
 <h2>데이터와 개인정보</h2>
 <h3>어떤 데이터가 서버로 가나요?</h3>
-<p>시작 화면 「데이터 저장 안내」의 「플레이테스트 데이터 제공 동의」가 켜져 있으면 사건 결과, 선택 기록과 응답 시간, 화면 언어, 보낸 피드백, 오류 보고가 이 기기의 무작위 식별 번호와 함께 연구용으로 저장되고 ${days}일 뒤 지워집니다. 이 상자는 처음 실행할 때 켜진 상태로 시작하며, 끄면 그때부터 보내지 않습니다. 게임은 쿠키와 광고·분석용 추적 도구를 쓰지 않습니다. 자세한 내용은 ${link("privacy", "ko", "개인정보처리방침")}에 있습니다.</p>
+<p>시작 화면 「데이터 저장 안내」의 「플레이 데이터 제공 동의」가 켜져 있으면 사건 결과, 선택 기록과 응답 시간, 화면 언어, 보낸 피드백, 오류 보고가 이 기기의 무작위 식별 번호와 함께 연구용으로 저장되고 ${days}일 뒤 지워집니다. 이 상자는 처음 실행할 때 켜진 상태로 시작하며, 끄면 그때부터 보내지 않습니다. 게임은 쿠키와 광고·분석용 추적 도구를 쓰지 않습니다. 자세한 내용은 ${link("privacy", "ko", "개인정보처리방침")}에 있습니다.</p>
 <h3>데이터를 지우려면 어떻게 하나요?</h3>
-<p>이 기기의 진행은 게임의 「초기화」로 지울 수 있습니다. 저장된 진행, 순위 기록, 복구 지점, 오류 기록이 지워지고 화면과 소리 설정, 도구 도감, NEW GAME+ 기록은 남으므로, 모두 지우려면 브라우저 설정에서 이 사이트의 데이터를 삭제하세요. 동의 상자를 끄면 아직 보내지 못한 기록도 이 기기에서 지웁니다. 이미 서버로 보낸 기록은 「데이터 저장 안내」와 결과 화면에 보이는 8자리 세션 코드를 ${mail}로 보내 주시면 찾아서 지우고 10일 안에 결과를 알려 드립니다. 온라인 저장 사본은 「다른 기기에서 이어하기」 패널에서 바로 지울 수 있습니다. 서버의 기록은 따로 요청하지 않아도 ${days}일 뒤 자동으로 삭제됩니다.</p>
+<p>이 기기의 진행은 게임의 「초기화」로 지울 수 있습니다. 저장된 진행, 순위 기록, 복구 지점, 오류 기록이 지워지고 화면과 소리 설정, 도구 도감, NEW GAME+ 기록은 남으므로, 모두 지우려면 브라우저 설정에서 이 사이트의 데이터를 삭제하세요. 동의 상자를 끄면 아직 보내지 못한 기록도 이 기기에서 지웁니다. 이미 서버로 보낸 기록은 「데이터 저장 안내」와 결과 화면에 보이는 8자리 기록 코드를 ${mail}로 보내 주시면 찾아서 지우고 10일 안에 결과를 알려 드립니다. 온라인 저장 사본은 「다른 기기에서 이어하기」 패널에서 바로 지울 수 있습니다. 서버의 기록은 따로 요청하지 않아도 ${days}일 뒤 자동으로 삭제됩니다.</p>
 `;
 
 const FAQ_EN = `
@@ -265,15 +265,15 @@ const FAQ_EN = `
 
 <h2>Ranking and language</h2>
 <h3>What does the ranking count?</h3>
-<p>Completed cases are ranked by Burst Score (0 to 100). Ties are broken by rank, then Redesign, then Pressure Recovery, then Shifting View. A run (one season played from the start) puts up only its best record, and a record that finished the season always comes ahead of one partway through. The public ranking shows no names, only “Anonymous Analyst” and the last 8 characters of a run ID. It is built from the records of devices with playtest data sharing on; a device that turned it off keeps its records only on its local ranking. The public ranking is a playtest ranking, so it may be cleared when the rules of the table change.</p>
+<p>Completed cases are ranked by Burst Score (0 to 100). Ties are broken by rank, then Redesign, then Pressure Recovery, then Shifting View. A run (one season played from the start) puts up only its best record, and a record that finished the season always comes ahead of one partway through. The public ranking shows no names, only “Anonymous Analyst” and the last 8 characters of a run ID. It is built from the records of devices with play data sharing on; a device that turned it off keeps its records only on its local ranking. The public ranking is a playtest ranking, so it may be cleared when the rules of the table change.</p>
 <h3>How do I change the language?</h3>
 <p>Choose from “한국어 · English · 日本語” at the top of the start screen. Your choice is saved on this device, and the game opens again in that language. On a device that has never chosen a language, you can also open the English address <a href="/en/">/en/</a> or the Japanese address <a href="/ja/">/ja/</a> to start the game in that language. In English and Japanese too, every scene and every line on screen, from the prologue to the last case, is in that language. The rules of the table, scores and rankings are the same in every language.</p>
 
 <h2>Data and privacy</h2>
 <h3>What data is sent to the server?</h3>
-<p>When “Playtest data sharing” in “Data storage” on the start screen is on, case results, choices and response times, the screen language, feedback you send and error reports are stored for research with a random ID created on this device, and deleted after ${days} days. The box is ticked when you first launch the game, and once you untick it nothing more is sent. The game uses no cookies and no advertising or analytics trackers. The details are in the ${link("privacy", "en", "Privacy Policy")}.</p>
+<p>When “Play data sharing” in “Data storage” on the start screen is on, case results, choices and response times, the screen language, feedback you send and error reports are stored for research with a random ID created on this device, and deleted after ${days} days. The box is ticked when you first launch the game, and once you untick it nothing more is sent. The game uses no cookies and no advertising or analytics trackers. The details are in the ${link("privacy", "en", "Privacy Policy")}.</p>
 <h3>How do I delete my data?</h3>
-<p>“Reset” in the game clears the progress on this device: your saved progress, rankings, recovery points and error log are erased, while your display and sound settings, Tool Index and NEW GAME+ record are kept, so to remove everything, delete this site's data in your browser settings. Unticking the consent box also clears any records still waiting to be sent from this device. For records already sent to the server, send the 8-character session code shown in “Data storage” and on the result screen to ${mail}; we will find and delete them and reply within 10 days. You can delete the online save copy right away from the “Continue on another device” panel. Records on the server are deleted automatically after ${days} days even if you don't ask.</p>
+<p>“Reset” in the game clears the progress on this device: your saved progress, rankings, recovery points and error log are erased, while your display and sound settings, Tool Index and NEW GAME+ record are kept, so to remove everything, delete this site's data in your browser settings. Unticking the consent box also clears any records still waiting to be sent from this device. For records already sent to the server, send the 8-character record code shown in “Data storage” and on the result screen to ${mail}; we will find and delete them and reply within 10 days. You can delete the online save copy right away from the “Continue on another device” panel. Records on the server are deleted automatically after ${days} days even if you don't ask.</p>
 `;
 
 const FAQ_JA = `
@@ -307,15 +307,15 @@ const FAQ_JA = `
 
 <h2>ランキングと言語</h2>
 <h3>ランキングは何で決まりますか？</h3>
-<p>完了した事件のバーストスコア(0~100)で順位を付けます。同点の場合は、ランク、構造の再設計、圧力への対応、視点の転換の順で決めます。一つのラン(最初から始めた一回のシーズン)からは最も良い記録一つだけが載り、シーズンを終えた記録が途中の記録より常に上に来ます。公開ランキングには名前の代わりに「匿名分析官」と記録番号の末尾8桁だけが表示されます。公開ランキングはプレイテストデータの提供に同意した端末の記録で作られ、同意をオフにした端末の記録は、この端末のローカルランキングにだけ残ります。公開ランキングはプレイテストの順位のため、勝負のルールが変わった場合はリセットすることがあります。</p>
+<p>完了した事件のバーストスコア(0~100)で順位を付けます。同点の場合は、ランク、構造の再設計、圧力への対応、視点の転換の順で決めます。一つのラン(最初から始めた一回のシーズン)からは最も良い記録一つだけが載り、シーズンを終えた記録が途中の記録より常に上に来ます。公開ランキングには名前の代わりに「匿名分析官」と記録番号の末尾8桁だけが表示されます。公開ランキングはプレイデータの提供に同意した端末の記録で作られ、同意をオフにした端末の記録は、この端末のローカルランキングにだけ残ります。公開ランキングはプレイテストの順位のため、勝負のルールが変わった場合はリセットすることがあります。</p>
 <h3>言語はどう切り替えますか？</h3>
 <p>最初の画面の上にある「한국어 · English · 日本語」から選んでください。選んだ言語はこの端末に保存され、ゲームがその言語で開き直します。まだ言語を選んだことのない端末なら、英語版のアドレス <a href="/en/">/en/</a> や日本語版のアドレス <a href="/ja/">/ja/</a> を開いても、その言語で始まります。英語版と日本語版も、プロローグから最後の事件まで、すべてのシーンと画面の文言がその言語で表示されます。勝負のルール、スコア、ランキングは言語に関係なく同じです。</p>
 
 <h2>データと個人情報</h2>
 <h3>どんなデータがサーバーに送られますか？</h3>
-<p>最初の画面の「データ保存の案内」にある「プレイテストデータの提供に同意」がオンのときは、事件の結果、選択の記録と応答時間、画面の言語、送信したフィードバック、エラー報告が、この端末のランダムな識別番号とともに研究用に保存され、${days}日後に削除されます。このチェックボックスは初回起動時にオンの状態で始まり、オフにするとその時点から送信しません。本ゲームはCookieや、広告・分析用のトラッキングツールを使用しません。詳しくは${link("privacy", "ja", "プライバシーポリシー")}をご覧ください。</p>
+<p>最初の画面の「データ保存の案内」にある「プレイデータの提供に同意」がオンのときは、事件の結果、選択の記録と応答時間、画面の言語、送信したフィードバック、エラー報告が、この端末のランダムな識別番号とともに研究用に保存され、${days}日後に削除されます。このチェックボックスは初回起動時にオンの状態で始まり、オフにするとその時点から送信しません。本ゲームはCookieや、広告・分析用のトラッキングツールを使用しません。詳しくは${link("privacy", "ja", "プライバシーポリシー")}をご覧ください。</p>
 <h3>データを削除するには？</h3>
-<p>この端末の進行は、ゲームの「リセット」で消せます。保存された進行、ランキング記録、復旧地点、エラー記録が消え、画面と音の設定、ツール図鑑、NEW GAME+の記録は残るので、すべて消すにはブラウザの設定でこのサイトのデータを削除してください。同意のチェックを外すと、まだ送信されていない記録もこの端末から削除します。すでにサーバーに送信された記録は、「データ保存の案内」と結果画面に表示される8桁のセッションコードを${mail}までお送りいただければ、探して削除し、10日以内に結果をお知らせします。オンライン保存のコピーは、「別の端末で続ける」パネルからすぐに削除できます。サーバーの記録は、特に請求がなくても${days}日後に自動で削除されます。</p>
+<p>この端末の進行は、ゲームの「リセット」で消せます。保存された進行、ランキング記録、復旧地点、エラー記録が消え、画面と音の設定、ツール図鑑、NEW GAME+の記録は残るので、すべて消すにはブラウザの設定でこのサイトのデータを削除してください。同意のチェックを外すと、まだ送信されていない記録もこの端末から削除します。すでにサーバーに送信された記録は、「データ保存の案内」と結果画面に表示される8桁の記録コードを${mail}までお送りいただければ、探して削除し、10日以内に結果をお知らせします。オンライン保存のコピーは、「別の端末で続ける」パネルからすぐに削除できます。サーバーの記録は、特に請求がなくても${days}日後に自動で削除されます。</p>
 `;
 
 /* -------------------------------------------------------------- contact */
@@ -340,12 +340,12 @@ const CONTACT_KO = `
 <li>화면 방향(세로·가로)과 대략의 화면 크기</li>
 <li>사건과 장면(브리핑 위에 보이는 사건 이름과 장소)</li>
 <li>무엇을 눌렀고 무엇이 일어났는지, 그리고 기대한 것</li>
-<li>「데이터 저장 안내」와 결과 화면에 보이는 8자리 세션 코드(있으면)</li>
+<li>「데이터 저장 안내」와 결과 화면에 보이는 8자리 기록 코드(있으면)</li>
 </ul>
-<p>플레이테스트 데이터 제공 동의가 켜져 있으면, 오류가 났을 때 오류 이름과 코드 위치, 글자 없이 요소 이름만 적은 화면 구조, 화면 크기, 오류가 난 사건과 장면이 오류 보고로 함께 저장됩니다. 세션 코드를 알려 주시면 그 보고를 찾아 함께 봅니다. 화면을 찍은 사진을 붙이면 더 좋지만, 사진에 실명이나 연락처가 보이지 않게 해 주세요. 연결이 끊긴 채로 아직 받지 못한 화면을 열면 「다시 시도」 안내가 나오는데, 이것은 오류가 아니므로 연결한 뒤 다시 시도해 주세요.</p>
+<p>플레이 데이터 제공 동의가 켜져 있으면, 오류가 났을 때 오류 이름과 코드 위치, 글자 없이 요소 이름만 적은 화면 구조, 화면 크기, 오류가 난 사건과 장면이 오류 보고로 함께 저장됩니다. 기록 코드를 알려 주시면 그 보고를 찾아 함께 봅니다. 화면을 찍은 사진을 붙이면 더 좋지만, 사진에 실명이나 연락처가 보이지 않게 해 주세요. 연결이 끊긴 채로 아직 받지 못한 화면을 열면 「다시 시도」 안내가 나오는데, 이것은 오류가 아니므로 연결한 뒤 다시 시도해 주세요.</p>
 
 <h2>게임 안에서 의견 보내기</h2>
-<p>이메일 말고도, 사건이 끝난 뒤 리포트 화면의 「플레이테스트 피드백」에서 이해도와 고민 강도를 고르고 짧은 의견을 남길 수 있습니다. 플레이테스트 데이터 제공 동의가 켜져 있으면 이 피드백이 저장되어 게임의 난이도와 이야기를 고치는 데 쓰입니다. 피드백에는 답장을 보낼 수 없으므로 답이 필요한 문의는 이메일로 보내 주세요. 피드백에도 이메일에도 실명, 연락처, 회사명, 다른 사람의 개인정보는 적지 마세요.</p>
+<p>이메일 말고도, 사건이 끝난 뒤 리포트 화면의 「의견 보내기」에서 이해도와 고민 강도를 고르고 짧은 의견을 남길 수 있습니다. 플레이 데이터 제공 동의가 켜져 있으면 이 피드백이 저장되어 게임의 난이도와 이야기를 고치는 데 쓰입니다. 피드백에는 답장을 보낼 수 없으므로 답이 필요한 문의는 이메일로 보내 주세요. 피드백에도 이메일에도 실명, 연락처, 회사명, 다른 사람의 개인정보는 적지 마세요.</p>
 
 <h2>게시판 글 신고</h2>
 <p>참가자 게시판의 글이 괴롭힘, 개인정보 노출, 광고나 도배 같은 문제를 담고 있다면 글마다 있는 「신고」 버튼을 눌러 주세요. 사유 넷(광고·도배, 욕설·괴롭힘, 개인정보 노출, 그 밖의 문제) 가운데 하나를 고르면 글 번호와 사유만 전달됩니다. 적는 칸은 없고, 신고한 사람은 글쓴이에게 알려지지 않습니다. 신고 수로 글이 저절로 내려가지는 않으며, 사람이 읽고 판단해 운영 원칙에 어긋나는 글을 숨깁니다. 자신의 개인정보가 드러난 글처럼 서둘러 내려야 하는 글은 그 글의 닉네임과 작성 시각을 적어 이메일로도 알려 주세요. 링크, 전화번호, 이메일 주소가 든 글은 처음부터 등록되지 않습니다. 게시판 글은 작성일로부터 ${days}일 뒤 자동으로 지워집니다.</p>
@@ -353,7 +353,7 @@ const CONTACT_KO = `
 <h2>개인정보 열람·삭제 요청</h2>
 <p>이용자는 언제든 자신의 기록을 열람, 정정, 삭제하거나 처리를 멈추도록 요청할 수 있습니다. 게임은 이름을 받지 않으므로 다음 중 해당하는 것을 함께 보내 주세요.</p>
 <ul>
-<li>플레이테스트 데이터: 「데이터 저장 안내」와 결과 화면에 보이는 8자리 세션 코드</li>
+<li>플레이 데이터: 「데이터 저장 안내」와 결과 화면에 보이는 8자리 기록 코드</li>
 <li>온라인 저장: 이어하기 코드(사본은 「다른 기기에서 이어하기」 패널에서 직접 지울 수도 있습니다)</li>
 <li>게시판 글: 그 글의 닉네임과 작성 시각</li>
 </ul>
@@ -383,12 +383,12 @@ const CONTACT_EN = `
 <li>The screen orientation (upright or sideways) and roughly how large the screen is</li>
 <li>The case and scene (the case name and place shown above the briefing)</li>
 <li>What you pressed, what happened, and what you expected</li>
-<li>The 8-character session code shown in “Data storage” and on the result screen, if you have one</li>
+<li>The 8-character record code shown in “Data storage” and on the result screen, if you have one</li>
 </ul>
-<p>When playtest data sharing is on, an error also stores an error report: the error's name and code location, the screen's structure as element names without any text, the screen size, and the case and scene where it happened. Send us your session code and we will look at that report too. A screenshot helps, but please make sure no real name or contact detail shows in it. If you open a screen not yet fetched while the connection is down, you will see a “try again” notice; that is not a bug, so connect and try again.</p>
+<p>When play data sharing is on, an error also stores an error report: the error's name and code location, the screen's structure as element names without any text, the screen size, and the case and scene where it happened. Send us your record code and we will look at that report too. A screenshot helps, but please make sure no real name or contact detail shows in it. If you open a screen not yet fetched while the connection is down, you will see a “try again” notice; that is not a bug, so connect and try again.</p>
 
 <h2>Sending feedback in the game</h2>
-<p>Besides email, you can rate how clear the case was and how hard you had to think, and leave a short comment, in “Playtest feedback” on the report screen after a case ends. When playtest data sharing is on, this feedback is stored and used to improve the game's difficulty and story. We cannot reply to feedback, so send anything that needs an answer by email. In feedback and in email alike, please don't write real names, contact details, company names or anyone else's personal information.</p>
+<p>Besides email, you can rate how clear the case was and how hard you had to think, and leave a short comment, in “Send feedback” on the report screen after a case ends. When play data sharing is on, this feedback is stored and used to improve the game's difficulty and story. We cannot reply to feedback, so send anything that needs an answer by email. In feedback and in email alike, please don't write real names, contact details, company names or anyone else's personal information.</p>
 
 <h2>Reporting a board post</h2>
 <p>If a post on the player board contains harassment, someone's personal information, ads, spam or another problem, press the “Report” button on the post. Pick one of four reasons (Ads · spam, Abuse · bullying, Personal info, Other problem), and only the post's number and the reason are sent. There is no free text, and the writer is never told who reported. Posts are never taken down automatically by the number of reports; a person reads them and hides posts that break the board's rules. For a post that needs to come down quickly, such as one revealing your own personal information, also email us the post's nickname and the time it was posted. Posts with links, phone numbers or email addresses are rejected from the start. Board posts are deleted automatically ${days} days after posting.</p>
@@ -396,7 +396,7 @@ const CONTACT_EN = `
 <h2>Requests to access or delete your data</h2>
 <p>You can ask at any time to access, correct or delete your records, or to stop their processing. Because the game never asks for your name, please include whichever of these applies.</p>
 <ul>
-<li>Playtest data: the 8-character session code shown in “Data storage” and on the result screen</li>
+<li>Play data: the 8-character record code shown in “Data storage” and on the result screen</li>
 <li>Online save: your continue code (you can also delete the copy yourself from the “Continue on another device” panel)</li>
 <li>A board post: the post's nickname and the time it was posted</li>
 </ul>
@@ -426,12 +426,12 @@ const CONTACT_JA = `
 <li>画面の向き(縦・横)と、おおよその画面サイズ</li>
 <li>事件とシーン(ブリーフィングの上に表示される事件名と場所)</li>
 <li>何を押して何が起きたか、そして本来どうなるはずだったか</li>
-<li>「データ保存の案内」と結果画面に表示される8桁のセッションコード(あれば)</li>
+<li>「データ保存の案内」と結果画面に表示される8桁の記録コード(あれば)</li>
 </ul>
-<p>プレイテストデータの提供への同意がオンになっていると、エラーが起きたときに、エラーの名前とコードの位置、文字を含まず要素名だけを記した画面構造、画面サイズ、エラーが起きた事件とシーンが、エラー報告として一緒に保存されます。セッションコードをお知らせいただければ、その報告も探して確認します。画面のスクリーンショットがあるとさらに助かりますが、実名や連絡先が写らないようにしてください。接続が切れた状態でまだ受け取っていない画面を開くと再試行の案内が出ますが、これは不具合ではないので、接続してからもう一度お試しください。</p>
+<p>プレイデータの提供への同意がオンになっていると、エラーが起きたときに、エラーの名前とコードの位置、文字を含まず要素名だけを記した画面構造、画面サイズ、エラーが起きた事件とシーンが、エラー報告として一緒に保存されます。記録コードをお知らせいただければ、その報告も探して確認します。画面のスクリーンショットがあるとさらに助かりますが、実名や連絡先が写らないようにしてください。接続が切れた状態でまだ受け取っていない画面を開くと再試行の案内が出ますが、これは不具合ではないので、接続してからもう一度お試しください。</p>
 
 <h2>ゲーム内で意見を送る</h2>
-<p>メールのほかに、事件が終わったあとのレポート画面にある「プレイテストのフィードバック」で、わかりやすさと悩んだ度合いを選び、短い意見を残すこともできます。プレイテストデータの提供への同意がオンのときは、このフィードバックが保存され、ゲームの難易度やストーリーの改善に使われます。フィードバックには返信できないため、回答が必要なお問い合わせはメールでお送りください。フィードバックにもメールにも、実名、連絡先、会社名、他人の個人情報は書かないでください。</p>
+<p>メールのほかに、事件が終わったあとのレポート画面にある「ご意見を送る」で、わかりやすさと悩んだ度合いを選び、短い意見を残すこともできます。プレイデータの提供への同意がオンのときは、このフィードバックが保存され、ゲームの難易度やストーリーの改善に使われます。フィードバックには返信できないため、回答が必要なお問い合わせはメールでお送りください。フィードバックにもメールにも、実名、連絡先、会社名、他人の個人情報は書かないでください。</p>
 
 <h2>掲示板の投稿の通報</h2>
 <p>参加者掲示板の投稿に、嫌がらせ、個人情報の露出、広告や連投などの問題がある場合は、投稿ごとにある「通報」ボタンを押してください。四つの理由(広告・連投、暴言・嫌がらせ、個人情報の露出、そのほかの問題)から一つを選ぶと、投稿の番号と理由だけが伝わります。自由記入欄はなく、通報した人が投稿者に知られることはありません。通報の数で投稿が自動的に削除されることはなく、運営者が読んで判断し、運営方針に反する投稿を非表示にします。ご自身の個人情報が出ている投稿のように急いで削除すべきものは、その投稿のニックネームと投稿時刻を書いて、メールでもお知らせください。リンク、電話番号、メールアドレスを含む投稿は、最初から登録されません。掲示板の投稿は、投稿日から${days}日後に自動で削除されます。</p>
@@ -439,7 +439,7 @@ const CONTACT_JA = `
 <h2>個人情報の閲覧・削除の請求</h2>
 <p>利用者はいつでも、自身の記録の閲覧、訂正、削除、処理の停止を請求できます。本ゲームは名前を取得しないため、次のうち該当するものを一緒にお送りください。</p>
 <ul>
-<li>プレイテストデータ: 「データ保存の案内」と結果画面に表示される8桁のセッションコード</li>
+<li>プレイデータ: 「データ保存の案内」と結果画面に表示される8桁の記録コード</li>
 <li>オンライン保存: 続行コード(コピーは「別の端末で続ける」パネルから自分で削除することもできます)</li>
 <li>掲示板の投稿: その投稿のニックネームと投稿時刻</li>
 </ul>
@@ -456,7 +456,7 @@ const BODIES = {
 };
 
 /** The kinds this file writes, in the order of the header. */
-export const SITE_PAGE_KINDS = Object.keys(BODIES);
+const SITE_PAGE_KINDS = Object.keys(BODIES);
 
 /**
  * What the pages say once the web has ads (ADSENSE_ADS=on, docs/web-ads.md),
@@ -506,7 +506,7 @@ export const SITE_AD_EDITS = {
  * (scripts/analytics-config.mjs; the policy's own section is
  * ANALYTICS_POLICY in legal-pages.mjs). Without it the FAQ is as written above.
  */
-export const ANALYTICS_FAQ = {
+const ANALYTICS_FAQ = {
   ko: [["게임은 쿠키와 광고·분석용 추적 도구를 쓰지 않습니다.", "게임은 광고를 싣지 않고, 쿠키는 방문 통계용 Google 애널리틱스 쿠키만 씁니다(거부하는 법은 개인정보처리방침 2번 (5))."]],
   en: [["The game uses no cookies and no advertising or analytics trackers.", "The game has no ads, and its only cookies are the Google Analytics ones for visit statistics (how to opt out is in section 2 (e) of the Privacy Policy)."]],
   ja: [["本ゲームはCookieや、広告・分析用のトラッキングツールを使用しません。", "本ゲームに広告はなく、Cookieは訪問統計用のGoogleアナリティクスのCookieだけを使用します(拒否する方法はプライバシーポリシーの2の(5)をご覧ください)。"]],
@@ -557,19 +557,23 @@ function siteBody(kind, language, { analytics, ads }) {
  * The three pages about the game in the three languages: `{ "about.html": "<!doctype html>...", "en/faq.html": ... }`.
  * With `analytics` each carries Google's tag, and the FAQ says so. `ads` (a build with ADSENSE_ADS=on) then applies
  * SITE_AD_EDITS, or ANALYTICS_SITE_AD_EDITS on the FAQ that already says Google Analytics; without `ads` the pages are
- * main's, byte for byte, either way.
+ * main's, byte for byte, either way, but for the date line.
+ * `pageDates` dates each page as `renderContentPages` does; `null` leaves the line out, for `pageFingerprints`.
  */
-export function renderSitePages({ analytics = null, ads = false } = {}) {
+export function renderSitePages({ analytics = null, ads = false, pageDates = recordedDates() } = {}) {
   const pages = {};
   for (const kind of SITE_PAGE_KINDS) {
     for (const language of PAGE_LANGUAGES) {
       // The about page opens on the README's first screen over the key visual (scripts/content-pages/about-showcase.mjs), its text whole below.
       const showcase = kind === "about" ? aboutShowcase(language) : null;
       const body = siteBody(kind, language, { analytics, ads });
-      pages[pagePath(kind, language).slice(1)] = renderDocumentPage({
+      const loc = pagePath(kind, language);
+      const line = pageDates ? pageDateLine(language, pageDates[loc]?.date, dateLineOptions(kind)) : "";
+      pages[loc.slice(1)] = renderDocumentPage({
         kind,
         language,
-        body: showcase ? withShowcase(body, showcase) : body,
+        // On the about page the line heads its text, under 「자세히 보기」, not the showcase above it.
+        body: showcase ? withShowcase(body, { ...showcase, body: `${showcase.body}${line}` }) : `${line}${body.trimStart()}`,
         hero: showcase?.hero ?? null,
         style: showcase?.style ?? "",
         description: DESCRIPTION[kind][language],
@@ -877,7 +881,7 @@ export function renderStaticPages(origin = "", { analytics = null, ads = false, 
   // The FAQ says nothing of the ads until they are on: during the notice there are none yet.
   const pages = {
     ...renderLegalPages({ analytics, ads }),
-    ...renderSitePages({ analytics, ads: adStage(ads).stage === "on" }),
+    ...renderSitePages({ analytics, ads: adStage(ads).stage === "on", pageDates }),
     ...renderContentPages({ analytics, day, pageDates }),
     ...renderNotePages({ analytics, day }),
     ...renderNewsPages({ analytics }),
@@ -902,7 +906,7 @@ export function robotsTxt(origin = "") {
  * Until 11-03 the start page was one entry, its English and Japanese
  * `/?lang=` addresses named only as its alternates. Last, the notes out by
  * `day`, in Korean only: each names itself as its one language and x-default.
- * Then the world's newspaper, 석간 원장, Korean only the same way.
+ * Then the world's newspaper, 타이드마크 가제트, Korean only the same way.
  */
 export function sitemapEntries(day = notesDay()) {
   const entries = (pathOf) =>

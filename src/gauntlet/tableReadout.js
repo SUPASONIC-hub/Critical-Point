@@ -1,11 +1,12 @@
 import { useMemo } from "react";
 
 import { formatMoney, isResourceGain } from "../gameConstants.js";
-import { BASE_SCHEMA, buildNextSchema, describeMutations, FRACTURE_MIN_BURN, getCardBurn, getCaseTwist, getClockHeatRate, getEscalationWindow, HOT_CASH_MULTIPLIER, isPenaltyMutation, STANCE_CHARGE } from "./gauntletEngine.js";
+import { BASE_SCHEMA, buildNextSchema, describeMutations, FRACTURE_MIN_BURN, getCardBurn, getCaseTwist, getClockHeatRate, getEscalationWindow, getHeartbeatBpm, isPenaltyMutation, STANCE_CHARGE } from "./gauntletEngine.js";
 import { advanceLogic, getLogicBonus, getLogicDirection, LOGIC_EVEN } from "./logicStreak.js";
-import { EXPOSURE_HEAT, EXPOSURE_STEPS, getExposure, isNextOn } from "./nextTableRules.js";
+import { EXPOSURE_HEAT, EXPOSURE_STEPS, getExposure, getHotCashMultiplier, HOT_CASH_BPM, isHotCash, isMarkThirteenOn, isMarkTwelveOn, isNextOn, SOFT_KEYS, softGain } from "./nextTableRules.js";
 import { hasRelic } from "./relics.js";
-import { HEAT_DEBT_GAUGE, INSURANCE_SHARE, LOGIC_HOLD } from "./tableRules.js";
+import { twistHasDevice } from "./actTwists.js";
+import { HEAT_DEBT_GAUGE, INSURANCE_SHARE, LOGIC_HOLD, TESTIMONY_SHARE } from "./tableRules.js";
 import { directionParticle, easyCognitionLabels, objectParticle, topicParticle } from "../playerLanguage.js";
 import { getTableRules } from "./tableUnlocks.js";
 import tableCopy from "../copy/table.js";
@@ -81,7 +82,7 @@ export const getTypeName = (type) => easyCognitionLabels[type] ?? "";
  * leans neither way is called. A verdict logged before C-3 holds a thinking
  * type where the direction now is, and is read by the type's name.
  */
-export const DIRECTION_NAMES = say.directions;
+const DIRECTION_NAMES = say.directions;
 export const getDirectionName = (direction) => DIRECTION_NAMES[direction] ?? getTypeName(direction);
 
 /**
@@ -244,6 +245,21 @@ export function getTabNotices({ locked, awaitingClaim, live }) {
   return { lost: Boolean(locked && (live || awaitingClaim)), held: Boolean(awaitingClaim && !locked) };
 }
 
+/**
+ * G44 (RULES_MARK 13): a card's gains to 돈·믿음·공정함 as they would land on
+ * `resources` now (softGain: half over 70, a third over 85), so the card says
+ * 「+4」 where 믿음 stands at 78 and the card's own number is 8. Without
+ * `resources`, or before 13, the card's numbers.
+ */
+export function readSoftGains(effect = {}, resources = null) {
+  if (!resources || !isMarkThirteenOn()) return effect;
+  return Object.fromEntries(Object.entries(effect ?? {}).map(([key, value]) => {
+    if (!SOFT_KEYS.includes(key) || !(Number(value) > 0)) return [key, value];
+    const from = Number(resources[key]) || 0;
+    return [key, softGain(from, Number(value)) - from];
+  }));
+}
+
 export function describeEffect(effect = {}, resourceMeta = {}) {
   return Object.entries(effect)
     .filter(([, value]) => Number(value) !== 0)
@@ -264,9 +280,9 @@ export function describeEffect(effect = {}, resourceMeta = {}) {
  * the burn billed (믿음 -15), the detail not (믿음 -10). Three at most; the
  * rest is 외 N, and all of it is in the reveal.
  */
-export function describeStakedDetail(card, schema, resourceMeta) {
+export function describeStakedDetail(card, schema, resourceMeta, resources = null) {
   const burnKey = card ? getCardBurn(card, schema)?.key : null;
-  const effects = card ? describeEffect(card.effect, resourceMeta).filter((effect) => effect.key !== burnKey) : [];
+  const effects = card ? describeEffect(readSoftGains(card.effect, resources), resourceMeta).filter((effect) => effect.key !== burnKey) : [];
   return { visibleEffects: effects.slice(0, 3), hiddenEffectCount: Math.max(0, effects.length - 3) };
 }
 
@@ -347,14 +363,17 @@ function getRuleObjective(mutations) {
   return fill(say.rulesLift, { rules: labels });
 }
 
-function getOverdriveCopy({ streak, hot, cashMutations }) {
+function getOverdriveCopy({ streak, hot, cashMutations, hotCash, hotBpm }) {
   const willOverdrive = cashMutations.some((mutation) => mutation.id === "overclock");
-  const { overdrive } = say;
-  if (willOverdrive) return { id: "ready", ...overdrive.ready, progress: 100 };
-  if (streak > 0 && hot) return { id: "live", ...overdrive.live, progress: 75 };
-  if (streak > 0) return { id: "held", ...overdrive.held, progress: 50 };
-  if (hot) return { id: "ignition", ...overdrive.ignition, progress: 35 };
-  return { id: "dormant", ...overdrive.dormant, progress: 12 };
+  // G42 (RULES_MARK 10): the chain's multiplier is the rules' (×32, ×4 before).
+  // G46 (RULES_MARK 12): the chain's heartbeat (HOT_CASH_BPM) instead, in its own lines.
+  const pick = (id) => (hotBpm && say.overdriveBpm[id]) || say.overdrive[id];
+  const line = (id, progress) => ({ id, label: pick(id).label, text: fill(pick(id).text, { multiplier: hotCash, bpm: hotBpm }), progress });
+  if (willOverdrive) return line("ready", 100);
+  if (streak > 0 && hot) return line("live", 75);
+  if (streak > 0) return line("held", 50);
+  if (hot) return line("ignition", 35);
+  return line("dormant", 12);
 }
 
 /**
@@ -390,7 +409,9 @@ export function useTableForecast({ schema, run, win, selectedCard, multiplier, c
   );
   const selectedBurn = useMemo(() => (selectedCard ? getCardBurn(selectedCard, schema) : null), [schema, selectedCard]);
   const fractureAxis = selectedBurn && Math.abs(selectedBurn.value) >= FRACTURE_MIN_BURN ? selectedBurn.key : null;
-  const hot = multiplier >= HOT_CASH_MULTIPLIER;
+  const hotCash = getHotCashMultiplier(rules);
+  const hotBpm = isMarkTwelveOn(rules) ? HOT_CASH_BPM : null;
+  const hot = isHotCash({ multiplier, gauge: win.gauge, window: win, rules, bpmOf: getHeartbeatBpm });
   const streak = run?.streak ?? 0;
   const { focusMode } = win;
   const indebted = win.gauge >= HEAT_DEBT_GAUGE;
@@ -466,11 +487,17 @@ export function useTableForecast({ schema, run, win, selectedCard, multiplier, c
       fractureAxis,
       cashMutations,
       bustMutations,
-      overdrive: getOverdriveCopy({ streak, hot, cashMutations }),
-      // What a bust would leave of the case pot: nothing, or a third with INSURANCE unspent.
-      bustKeeps: hasRelic(relics ?? [], "insurance") && !run?.insuranceSpent ? Math.floor((run?.runPot ?? 0) / INSURANCE_SHARE) : 0,
+      overdrive: getOverdriveCopy({ streak, hot, cashMutations, hotCash, hotBpm }),
+      // What a bust leaves of the case pot, as `resolveWindow` settles it: half
+      // on a clock bust with TESTIMONY; a third with INSURANCE or 1막's
+      // 떠넘겨진 손실 while the case's one keep is unspent; otherwise nothing.
+      bustKeeps: win.status === "bust" && win.cause === "timeout" && hasRelic(relics ?? [], "testimony")
+        ? Math.floor((run?.runPot ?? 0) / TESTIMONY_SHARE)
+        : !run?.insuranceSpent && (hasRelic(relics ?? [], "insurance") || twistHasDevice(twist, "passedDown"))
+          ? Math.floor((run?.runPot ?? 0) / INSURANCE_SHARE)
+          : 0,
       clockHeat: describeClockHeat(pushes),
       runTension: Math.min(100, (run?.busts ?? 0) * 24 + streak * 16 + Math.min(40, Math.log10(Math.max(1, run?.runPot ?? 0)) * 11)),
     };
-  }, [bustMutations, cashMutations, fractureAxis, hot, logic, mutations, pushes, relics, rules, run?.busts, run?.insuranceSpent, run?.runPot, schema, streak]);
+  }, [bustMutations, cashMutations, fractureAxis, hot, hotBpm, hotCash, logic, mutations, pushes, relics, rules, run?.busts, run?.insuranceSpent, run?.runPot, schema, streak, twist, win.cause, win.status]);
 }

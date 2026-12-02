@@ -26,12 +26,12 @@ import { HoldGauge } from "./HoldGauge.jsx";
 import { useHoldConfirm } from "./useHoldConfirm.js";
 import { describeStakedDetail, formatMultiplier, formatMoney, joinRules, useTableForecast } from "./tableReadout.js";
 import { dangerZoneOf, readTableMeters } from "./tableMeters.js";
-import { useClockCut } from "./tableVoice.js";
+import { readBreathBust, useClockCut } from "./tableVoice.js";
 import { BankPurse } from "./MoneyBurst.jsx";
 import { useTableKeys } from "./useTableKeys.js";
 import { useTableTabTitle } from "./tableTabTitle.js";
 import { listOfferedDirections } from "./logicStreak.js";
-import { GAUGE_MARKS, LOCK_PRESS_SECONDS } from "./tableRules.js";
+import { GAUGE_MARKS } from "./tableRules.js";
 import { GauntletFx } from "./GauntletFx.jsx";
 import { GauntletHand } from "./GauntletHand.jsx";
 import { LogicLine, RelicChips, ScoutBand, TableGlossary, TableNotices } from "./TableNotices.jsx";
@@ -58,12 +58,17 @@ import { noteBriefing } from "../state/readingTally.js";
 import tableCopy from "../copy/table.js";
 import { fill } from "../locale.js";
 import { SignAsk } from "./WeekRulePanel.jsx";
+import { HandKeyLine } from "./HandKeyLine.jsx";
+import { readThresholds } from "./nextThreshold.js";
+import * as Threshold from "./NextThreshold.jsx";
+import { isAutoCashTable, planAutoCash } from "./storyAutoCash.js";
+import { getAccessibility } from "../state/accessibilitySettings.js";
 
 const RESOLVE_DELAY_MS = { cashed: 760, bust: 1350 };
 // C-9: the audit's 40 to HEAT DEBT's 60, where the audit counts: the wall band's box in green (no sheet had room for a rule).
 const AUDIT_BAND_LOOK = { background: "rgb(22 96 62 / 0.1)", borderLeftColor: "var(--c-green-70)", boxShadow: "none" };
 // The table's words (src/copy/table.js); the tab's are in src/copy/tabTitles.js (tableTabTitle.js).
-const { stage: say, keys: keyWords } = tableCopy;
+const { stage: say } = tableCopy;
 /** The label over the pot on a marked board (`getBoardMark`): 「고점 판」, C-10, and 「숨 고르기」, C-7. */
 const BOARD_MARK_LABELS = { peak: say.markPeak, breather: say.markBreather, sign: say.markSign };
 
@@ -78,7 +83,7 @@ const BOARD_MARK_LABELS = { peak: say.markPeak, breather: say.markBreather, sign
 export function GauntletStage({
   seed,
   run,
-  auditCount = 0, narrowCount = 0,
+  auditCount = 0, narrowCount = 0, scoutCount = 0,
   links = null,
   cards,
   reframeChoice,
@@ -172,6 +177,7 @@ export function GauntletStage({
   const resolvedRef = useRef(false);
   const touchedRef = useRef(undefined);
   const closedRef = useRef(false);
+  const autoRef = useRef(false); // G43: this window was cashed for the player (`stake`).
 
   const { sealedId, forcedCard } = useMemo(() => readRoomCards(cards, schema), [cards, schema]);
   const sealBroken = win.gauge >= schema.sealBreak;
@@ -183,14 +189,14 @@ export function GauntletStage({
   // with it selected.
   const heldCard = cards.find((card) => card.id === win.selectedId) ?? null;
   const selectedCard = reframeSelected ? reframeChoice : heldCard && isCardOpen(heldCard) ? heldCard : null;
-  const {
-    selectedChips, multiplier, focusBonus, remaining, bpm, nextLow, nextHigh, nextMultiplierLow, nextMultiplierHigh, dangerLine, belowRelief, band, audit, safe, auditBand, canPayScout, canPayNarrow, nextClock, next, narrowPrice, lockShut, breathable,
-  } = readTableMeters({ win, schema, selectedCard, run, audit: auditCount, resources, caseId: scene.node.caseId, narrowCount }); // G1~G7: the next rules' readings (tableMeters.js).
+  const { selectedChips, multiplier, focusBonus, remaining, bpm, nextLow, nextHigh, nextMultiplierLow, nextMultiplierHigh, dangerLine, belowRelief, band, audit, safe, auditBand,
+    canPayScout, canPayNarrow, nextClock, next, narrowPrice, scoutPrice, lockSeconds, lockShut, breathable,
+  } = readTableMeters({ win, schema, selectedCard, run, audit: auditCount, resources, caseId: scene.node.caseId, narrowCount, scoutCount }); // G1~G7, MARK 7 (tableMeters.js).
   const stanceMastery = useMemo(() => getStanceMasteryProfile(run?.stanceMastery), [run?.stanceMastery]);
   const live = win.status === "live";
   // G17: one cash under the audit's line from its limit, the token's label says so in words (in place of 감사: E1g, a phrase beside it overflowed).
   const auditWarned = audit?.atRisk && audit.ifCash > 0;
-  const auditLabel = auditWarned ? <small data-testid="audit-warn" style={{ whiteSpace: "nowrap" }}>{say.auditWarn}</small> : <small>{say.audit}</small>;
+  const auditLabel = auditWarned ? <small data-testid="audit-warn" style={{ whiteSpace: "nowrap" }}>{audit.warn || say.auditWarn}</small> : <small>{say.audit}</small>;
   // B5 seen (N43): the stake clock's cut, a push's or the creep's, beside the clock for a moment.
   const clockCut = useClockCut(win, seed);
   const settleImpact = useMemo(
@@ -203,7 +209,7 @@ export function GauntletStage({
   const canPush = live && !paused && win.gauge < GAUGE_MAX;
   // A stance cannot be changed on a closed or stopped table, and says so.
   const stanceBlocked = !live || locked;
-  const { visibleEffects, hiddenEffectCount } = describeStakedDetail(selectedCard, schema, resourceMeta);
+  const { visibleEffects, hiddenEffectCount } = describeStakedDetail(selectedCard, schema, resourceMeta, resources); // G44: the gains as they would land now
   // The types on the table, as the settlement will be handed them (useChoiceCommit).
   const standing = `${clueCount}:${resources.trust}:${resources.legitimacy}:${casesOpened}`;
   // eslint-disable-next-line react-hooks/exhaustive-deps
@@ -215,8 +221,8 @@ export function GauntletStage({
   // What the hand adds to the pot: the logic streak as the staked card would
   // leave it (`logic`, nothing before the case has the rule), then LOCK on top
   // under the cap they share. The settlement pays the same two numbers.
-  const earnedBonus = logic ? getHandBonus(win.groove, 0, win.focusMode, logic.after, { next, gauge: win.gauge }) : 1;
-  const handBonus = getHandBonus(logic ? win.groove : 0, win.focus, win.focusMode, logic?.after, { next, gauge: win.gauge });
+  const earnedBonus = logic ? getHandBonus(win.groove, 0, win.focusMode, logic.after, { next, gauge: win.gauge, rules }) : 1;
+  const handBonus = getHandBonus(logic ? win.groove : 0, win.focus, win.focusMode, logic?.after, { next, gauge: win.gauge, rules });
   const lockPot = handBonus / earnedBonus;
   // At the cap a press adds nothing more to this hand's multiplier; what a
   // charge still pays is the resources and, with a stance, the next board.
@@ -235,6 +241,9 @@ export function GauntletStage({
   const canScout = scoutOn && live && !paused && !locked && (win.scouted ? !win.narrowed && win.schema?.trained !== true && canPayNarrow : canPayScout);
   // A press of STEADY on a cold board cools nothing (`belowRelief`); the LOCK button says so.
   const steadyCold = lockOn && win.focusMode === "steady" && belowRelief;
+  // 9-f 「다음 문턱」 (nextThreshold.js): the nearest threshold this table's rules read, on each meter. Display only.
+  const ahead = readThresholds({ live, lockOn, sedated: schema.sedated, gauge: win.gauge, nextLow, nextHigh, rules, run, win, audit, card: selectedCard, bpm,
+    auto: isAutoCashTable({ run, caseId: scene.node.caseId, node: scene.node, playAll: getAccessibility().playAllTables }) });
   const handSize = cards.length + (reframeChoice ? 1 : 0);
   const handBlocked = !live || isAdvancing || !tableOpen;
   // The folded briefing on the table draws its own copy of the plate; nothing
@@ -244,6 +253,10 @@ export function GauntletStage({
   // The report's chunk, asked for while a table is up and the browser is idle, so the case does not end on
   // an empty page (state/retryableLazy.js); and N16·N39, 프롤로그 01 ~ 사건 07's written scene as it comes on screen (gameEvents.js).
   useEffect(() => (firstHour.noteSceneShown(scene.node.caseId, scene.nodeId), prefetchScreenWhenIdle("result")), []); // eslint-disable-line react-hooks/exhaustive-deps
+
+  // When the draft came up, for the keys that wait it out (useTableKeys DRAFT_SETTLE_MS).
+  const draftOpenedAt = useRef(0);
+  useLayoutEffect(() => void (draftOpenedAt.current = draftOpen ? draftOpenedAt.current || globalThis.performance.now() : 0), [draftOpen]);
 
   useEffect(() => {
     if (draftOpen) playRelicDealCue(relicOffer.length);
@@ -339,7 +352,7 @@ export function GauntletStage({
       if (resolvedRef.current) return;
       resolvedRef.current = true;
       onSuspendable?.(null);
-      onResolve({ card, window: win, forced: !staked });
+      onResolve({ card, window: win, forced: !staked, auto: autoRef.current });
     }, RESOLVE_DELAY_MS[win.status] ?? 900);
     return () => globalThis.clearTimeout(timer);
     // The window closing (or being claimed from another tab) is the only trigger;
@@ -388,11 +401,20 @@ export function GauntletStage({
     readingRef.current = null;
     setOpenedSeed(seed);
     if (byClock) setClockOpenedSeed(seed);
-    firstHour.noteTableOpened(scene.node.caseId); // N2: 프롤로그 01's first table, once per page (gameEvents.js).
+    firstHour.noteTableOpened(scene.node.caseId, globalThis, scene.nodeId); // N2: 프롤로그 01's first table, once per page; the first table of 첫 30분 자동 기록 (gameEvents.js).
     if (card || (cardId === REFRAME_CARD_ID && reframeChoice)) {
       playTargetLockCue();
-      dispatch({ type: "SELECT", id: cardId });
+      stake(cardId);
     }
+  }
+
+  // G43: a story table other than the case's 결재 판 is cashed at heat 70 once its card is picked, through the reducer (storyAutoCash.js).
+  function stake(id) {
+    const auto = id && live && !abandoned && isAutoCashTable({ run, caseId: scene.node.caseId, node: scene.node, playAll: getAccessibility().playAllTables });
+    const plan = auto ? planAutoCash(win, id, { rules, sealedId }) : null;
+    if (plan?.window.status !== "cashed") return dispatch({ type: "SELECT", id });
+    autoRef.current = true;
+    plan.events.forEach(dispatch);
   }
 
   // One gate for the click and the key. The card's button checked the run's
@@ -403,7 +425,7 @@ export function GauntletStage({
     const card = cards.find((item) => item.id === id);
     if (card ? !isCardOpen(card) : !(id === REFRAME_CARD_ID && reframeChoice)) return;
     playTargetLockCue();
-    dispatch({ type: "SELECT", id: win.selectedId === id ? null : id });
+    stake(win.selectedId === id ? null : id);
   }
 
   function setFocusMode(mode) {
@@ -465,7 +487,7 @@ export function GauntletStage({
   const { letterKeys, keys, drawn } = useTableKeys({
     select, focus: lockOn ? focus : null, push, safe: pushToSafe, cash, cashHold: holdsCash && canCash ? cashHold : null,
     cycleFocusMode: stanceOn ? cycleFocusMode : null, scout: scoutOn ? scout : null, status: live ? askStatus : null,
-    cards, reframeChoice, draftOpen, relicOffer, pickRelic, swapFor, relics, cancelSwap: () => setSwapFor(null), spendAtDraft: onSpendAtDraft,
+    cards, reframeChoice, draftOpen, relicOffer, pickRelic, swapFor, relics, cancelSwap: () => setSwapFor(null), spendAtDraft: onSpendAtDraft, draftOpenedAt,
     briefingOpen, tableOpen, openTable,
   });
 
@@ -559,7 +581,7 @@ export function GauntletStage({
               <Crosshair size={13} aria-hidden="true" />
               <b lang="en">{focusBonus.label} {Math.round(win.focus)}</b>
               <small>{lockCapped ? say.lockCap : say.lockMultiplier} {formatMultiplier(lockPot)} · {say.lockResource} {formatMultiplier(focusBonus.resource)}</small>
-              <i aria-hidden="true"><em style={{ width: `${Math.round(win.focus)}%` }} /></i>
+              <i aria-hidden="true" className={ahead.charge ? "gx-th-bar" : undefined}><em style={{ width: `${Math.round(win.focus)}%` }} /><Threshold.ChargeTick charge={ahead.charge} /></i>
             </span>
             )}
             {logic && <LogicLine logic={logic} />}
@@ -629,17 +651,19 @@ export function GauntletStage({
               <span className="gx-gauge-wall" style={{ left: `${win.wall}%` }} />
             )}
             <span className="gx-gauge-seal" style={{ left: `${schema.sealBreak}%` }} hidden={!sealedId} />
+            <Threshold.ThresholdTick threshold={ahead.heat} />
           </div>
+          <Threshold.ThresholdFlag threshold={ahead.heat} />
           <div className="gx-gauge-read">
             {/* The meter says the first two. The pulse is named text and no live region: read when asked for. */}
             <span aria-hidden="true">
               {say.heat} <b data-testid="gauntlet-gauge">{Math.round(win.gauge)}</b>
             </span>
-            <ScoutBand band={band} canScout={canScout} onScout={scout} shortcut={canScout ? keys("R") : undefined} narrowTrust={narrowPrice}
+            <ScoutBand band={band} canScout={canScout} onScout={scout} shortcut={canScout ? keys("R") : undefined} narrowTrust={narrowPrice} scoutTrust={scoutPrice}
               board={win.schema} onBreathe={!paused && !locked && breathable ? () => dispatch({ type: "BREATHE" }) : null} />
             {/* G15: where the BUST before this board went, an item of the row (it wraps with the row, #644): under it, it pushed the hand under the action bar (E1g, en 390x844). */}
             {breathable && win.schema.bustHeat > 0 && (
-              <span className="gx-breath-bust" data-testid="breath-bust" style={{ color: "var(--c-danger-81)", whiteSpace: "nowrap" }}>{fill(say.breathBust, { heat: win.schema.bustHeat })}</span>
+              <span className="gx-breath-bust" data-testid="breath-bust" style={{ color: "var(--c-danger-81)", whiteSpace: "nowrap" }}>{readBreathBust(win.schema)}</span>
             )}
             {canPush && !win.pushes && safe.pushes > 0 && <button type="button" className="gx-scout" data-testid="commit-safe" onClick={pushToSafe} aria-keyshortcuts={keys("S")}
               aria-label={fill(say.safeLabel, { count: safe.pushes, gauge: Math.round(safe.gauge) })}>{fill(say.safe, { count: safe.pushes })}</button>}
@@ -652,7 +676,7 @@ export function GauntletStage({
                 <span aria-hidden="true">{say.clockHeat} <b>{clockHeat.text}</b></span>
               </span>
             )}
-            <span className="gx-bpm" data-testid="gauntlet-bpm">
+            <span className="gx-bpm" data-testid="gauntlet-bpm" data-beat={ahead.beat?.at} data-beat-hot={ahead.beat?.gap === 0 ? "" : undefined}>
               {/* The heart is the button that asks the voice for the table (key I): an icon already in the row, so no row grows. */}
               <button type="button" className="gx-listen" data-testid="table-listen" onClick={live ? askStatus : undefined} aria-disabled={!live}
                 aria-label={say.listen} title={say.listen} aria-keyshortcuts={keys("I")}><HeartPulse size={14} aria-hidden="true" /></button>
@@ -729,15 +753,8 @@ export function GauntletStage({
         <div className="gx-hand-head" aria-hidden="true">
           <span lang="en">HAND</span>
           <b>{fill(say.handCount, { count: handSize })}</b>
-          {/* A key's piece ends on its separator, so the whole line is cut into the text it always was. A touch screen wide enough to show the line has no key to name, and gets none. */}
-          <small>
-            {letterKeys ? (
-              <><kbd>1</kbd>–<kbd>{handSize}</kbd> {keyWords.stake} · <kbd>Space</kbd>/<kbd>W</kbd> {keyWords.push} · {lockOn && <><kbd>E</kbd> LOCK · </>}
-                {stanceOn && <><kbd>Q</kbd> {keyWords.stance} · </>}{scoutOn && <><kbd>R</kbd> {keyWords.scout} · </>}<kbd>Enter</kbd> {keyWords.commit} · <kbd>P</kbd> {keyWords.save}</>
-            ) : drawn && (
-              <><kbd>Space</kbd> {keyWords.push} · <kbd>Enter</kbd> {keyWords.commit}</>
-            )}
-          </small>
+          <HandKeyLine letterKeys={letterKeys} drawn={drawn} handSize={handSize} lockOn={lockOn} stanceOn={stanceOn} scoutOn={scoutOn}
+            statusOn={live} safeOn={canPush && !win.pushes && safe.pushes > 0} holdsCash={holdsCash} />
         </div>
 
         <GauntletHand
@@ -755,7 +772,8 @@ export function GauntletStage({
           hiddenEffectCount={hiddenEffectCount}
           fractureAxis={fractureAxis}
           linkBurn={schema.mutations.includes("blackout") ? null : links?.burn}
-          moveOf={logic?.moveOf} past={scene.echo?.picked}
+          moveOf={logic?.moveOf} past={scene.echo?.picked} story={run?.story === true}
+          finalePreview={scene.finalePreview ?? null}
           onSelect={select}
         />
       </div>
@@ -794,7 +812,7 @@ export function GauntletStage({
           aria-keyshortcuts={keys("E")}
           // The name is what the button shows, charge and price included (WCAG
           // 2.5.3): it changes when a press changes the charge, not on a clock.
-          aria-label={lockShut ? `LOCK · ${say.lockShut}` : `LOCK ${lockCapped ? say.lockCapped : Math.round(win.focus)} · ${fill(say.lockPrice, { seconds: LOCK_PRESS_SECONDS })}`}
+          aria-label={lockShut ? `LOCK · ${say.lockShut}` : `LOCK ${lockCapped ? say.lockCapped : Math.round(win.focus)} · ${fill(say.lockPrice, { seconds: lockSeconds })}`}
           aria-describedby={steadyCold ? "gx-focus-detail gx-steady-cold" : "gx-focus-detail"}
         >
           {steadyCold && <span id="gx-steady-cold" className="sr-only">{say.steadyCold}</span>}
@@ -807,9 +825,9 @@ export function GauntletStage({
               prints it with the same charge, and with it the line was 94 to
               112px in a button with 82px of room at 390px (74px at 360px). */}
           {/* At the cap the press still charges the resources, the stance and STEADY's cooling, so it still costs the clock (C-6): the price stays in the name. */}
-          <small>{lockShut ? say.lockShut : lockCapped ? say.lockCapped : <>{Math.round(win.focus)} · {fill(say.lockPrice, { seconds: LOCK_PRESS_SECONDS })}</>}</small>
+          <small>{lockShut ? say.lockShut : lockCapped ? say.lockCapped : <>{Math.round(win.focus)} · {fill(say.lockPrice, { seconds: lockSeconds })}</>}</small>
           <span id="gx-focus-detail" className="sr-only">
-            {fill(say.lockDetail, { charge: Math.round(win.focus), seconds: LOCK_PRESS_SECONDS })} {fill(lockCapped ? say.lockAtCap : say.lockUnderCap, { cap: LOCK_CAP })}
+            {fill(say.lockDetail, { charge: Math.round(win.focus), seconds: lockSeconds })} {fill(lockCapped ? say.lockAtCap : say.lockUnderCap, { cap: LOCK_CAP })}
             {stanceOn && fill(say.lockStance, { charge: STANCE_CHARGE })}{focusBonus.note}
           </span>
         </button>
@@ -844,7 +862,7 @@ export function GauntletStage({
           nodeId={scene.nodeId}
           portrait={scene.speakerPortrait}
           speakerRole={scene.speakerRole}
-          question={scene.question} bridge={scene.bridge} reaction={scene.reaction} opening={scene.opening} echo={scene.echo}
+          question={scene.question} bridge={scene.bridge} reaction={scene.reaction} opening={scene.opening} echo={scene.echo} upkeep={scene.upkeep} recordAt={scene.recordAt}
           run={run}
           tableSeconds={schema.seconds}
           cards={cards}
@@ -870,7 +888,7 @@ export function GauntletStage({
         tab={{ locked, awaitingClaim, live }}
         caseId={scene.node.caseId}
         // What the table says aloud, in one polite region (tableVoice.js), the held 확정's hint included.
-        voice={{ win, live, speaking: live && !paused, asked, pulse: schema.sedated ? say.sedated : bpm, dangerLine, cashMutations, run, band, audit, links, logic, lockRefused,
+        voice={{ win, live, speaking: live && !paused, asked, pulse: schema.sedated ? say.sedated : bpm, dangerLine, cashMutations, run, band, scoutTrust: scoutPrice, audit, links, logic, lockRefused,
           hold: holdsCash ? cashHold.phase : "idle", clock: { remaining, elapsed: win.elapsed, openedByClock: clockOpenedSeed === seed } }}
         slam={win.status !== "live" && claimed ? { window: win, multiplier, livePot, streak: earnedBonus > 1 ? logic.after : 0, runPot: run.runPot, bustKeeps, target: purseRef } : null}
         onReload={onReload}

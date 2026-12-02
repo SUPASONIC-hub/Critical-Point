@@ -19,7 +19,7 @@ export default {
     restartCase: "Start this case over from the beginning? The choices of this hand will be cleared.",
   },
   consentLine: {
-    before: "Play records are sent anonymously for the playtest. You can turn this off in ",
+    before: "Play records are sent anonymously to help us improve the game. You can turn this off in ",
     link: "Data storage",
     after: " below.",
   },
@@ -35,12 +35,6 @@ export default {
   round: " · Season {round}",
   stats: { cases: "Cases", oneCase: "Per case", minutes: " min or so", answers: "Right answers" },
   previousMessage: "Left by the last player: “{message}”",
-  rankingReset: "Ranking notice: on Monday, November 30, the public ranking is cleared once as the rules change. The Hall of Fame stays as it is.",
-  castRenamed: "Cast notice: a few people now have new names and faces. Old names in earlier records show as the new ones ({names}).",
-  seasonNotice: {
-    soon: "New Season: on Monday, December 14, at midnight, {count} side cases are added. Each opens in the side case slot once the story passes its place.",
-    today: "New Season: {count} side cases were added today. Each opens in the side case slot once the story passes its place.",
-  },
   setup: {
     label: "Get ready to start",
     title: "Record access setup",
@@ -94,13 +88,13 @@ export default {
   guide: { title: "First-time guide", heading: "What to look for on your first run" },
   data: {
     title: "Data storage",
-    consent: "I agree to share playtest data",
-    noRemote: "Remote storage isn’t set up on this deployment.",
+    consent: "I agree to share play data",
+    noRemote: "Records are saved on this device only.",
     offline: "Offline",
-    ready: "Remote storage ready",
+    ready: "Record sending ready",
     local: "Saved on this device",
     status: "Storage status",
-    sessionCode: "Session code ",
+    sessionCode: "Record code ",
     notice: "About your data",
     privacy:
       "Your name is never stored remotely. Don’t put anything in feedback that could identify a person or organization, such as real names, contact details or company names. Online save, for continuing on another device, is separate from this consent: it uploads your progress only when you turn it on, and never your name or feedback. ",
@@ -114,8 +108,8 @@ export default {
       cloud: " Online save can be deleted yourself in the “Continue on another device” panel.",
       before: "To delete your records, email ",
       beforeUnset: "The contact for deletion requests will be added here before launch (not decided yet). ",
-      after: " with your 8-character session code, and we will find and delete them.",
-      afterUnset: "A request needs your 8-character session code, so keep it with “Copy code” on the result screen.",
+      after: " with your 8-character record code, and we will find and delete them.",
+      afterUnset: "A request needs your 8-character record code, so keep it with “Copy code” on the result screen.",
     },
   },
   consent: {
@@ -159,9 +153,11 @@ export default {
     notesTitle: "Latest notes (in Korean)",
     notesAll: "All notes",
     notesEmpty: "Our first note is on its way.",
-    frontTitle: "Today's front page (in Korean)",
+    frontTitle: "Today's front page",
     frontNote: "A made-up article from the game's world, not about any real event, person or company",
     frontAll: "All in-world articles",
+    frontDated: "In-story date",
+    frontOriginal: "Korean original",
   },
   legal: { about: "About", faq: "FAQ", contact: "Contact", privacy: "Privacy Policy", terms: "Terms of Use" },
   opening: {
@@ -169,13 +165,5 @@ export default {
     entering: "Entering {case}",
     first: "Syncing first judgment conditions",
     syncing: "Syncing {case} judgment conditions",
-  },
-  sideSlot: {
-    label: "Side cases",
-    heading: "Side cases · off the rankings · {book}",
-    text: "Short cases played apart from the season. Your season save and the rankings stay as they are.",
-    book: "Side {closed}/{total}",
-    resumable: " · Continue",
-    closed: " · Done",
   },
 };

@@ -4,7 +4,7 @@ export default {
   heading: "前回から · {days}日ぶりです",
   resume: "続きから: {case}",
   rule: "今週のルール: {title}",
-  sides: "新しい番外事件: {names}",
+  sides: "新しく続く物語: {names}",
   posts: "掲示板の新しい投稿 {count}件",
   postsMany: "掲示板の新しい投稿 {count}件以上",
   board: "掲示板を見る",

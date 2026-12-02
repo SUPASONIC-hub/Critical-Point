@@ -100,12 +100,25 @@
   min-width: 0;
   margin: 0;
 }
-/* The lead row: the consequence beside the door it opens. */
+/* The lead row: the consequence beside the door it opens, two equal halves
+   of the page's grid. With 막간 between them in the markup, the interlude
+   broke the row: the consequence stood alone at 5/12, the interlude ran the
+   full width and the next case sat at 7/12 under it (PC 11-29). The interlude
+   and the next case stack in the right half and the consequence spans both
+   rows, so the lead row is one block with even edges, and every row under it
+   runs the page's full width. */
 .result-page:has(> .next-case-panel) > .outcome-panel:not(.judgment-profile-panel) {
-  grid-column: span 5;
+  grid-column: span 6;
 }
 .result-page > .next-case-panel {
-  grid-column: span 7;
+  grid-column: span 6;
+}
+.result-page:has(> .next-case-panel):has(> .interlude-panel) > .outcome-panel:not(.judgment-profile-panel) {
+  grid-row: span 2;
+}
+.result-page:has(> .next-case-panel) > .interlude-panel,
+.result-page:has(> .interlude-panel) > .next-case-panel {
+  grid-column: 7 / -1;
 }
 
 /* Topbar: the wordmark on the music row, the tools on a dock under it. */
@@ -774,9 +787,19 @@
 }
 .report-archive-body {
   display: grid;
+  /* One column no wider than the archive (12-01 phone test): an auto column
+     grew to its widest panel's min-content (the route map's track of 170px
+     stops), and every panel, the ledger's grid and chips with it, ran off the
+     right edge of a phone. */
+  grid-template-columns: minmax(0, 1fr);
   gap: 12px;
   padding: 4px 16px 16px;
   color: var(--ui-text);
+}
+.report-archive-body > *,
+.report-archive-body :where(section, .pressure-ledger-grid) > * {
+  min-width: 0;
+  overflow-wrap: break-word;
 }
 /* Every panel in the archive is the same inner surface. */
 .report-archive-body > :is(section, p, details, .result-grid),
@@ -1680,7 +1703,13 @@
   border-radius: var(--ui-radius-sm);
 }
 .result-page .season-goal-strip {
-  grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 180px), 1fr));
+}
+.result-page .delayed-consequence-strip ul {
+  display: grid;
+  gap: 4px;
+  margin: 0;
+  padding-left: 1.1em;
 }
 .result-page :is(.ranking-comparison i, .ending-axis-grid i) {
   background: rgb(22 24 26 / 0.06);
@@ -1738,8 +1767,13 @@
 
 @media (max-width: 1024px) {
   .result-page:has(> .next-case-panel) > .outcome-panel:not(.judgment-profile-panel),
-  .result-page > .next-case-panel {
+  .result-page > .next-case-panel,
+  .result-page:has(> .next-case-panel) > .interlude-panel,
+  .result-page:has(> .interlude-panel) > .next-case-panel {
     grid-column: 1 / -1;
+  }
+  .result-page:has(> .next-case-panel):has(> .interlude-panel) > .outcome-panel:not(.judgment-profile-panel) {
+    grid-row: auto;
   }
   .pressure-ledger-grid {
     grid-template-columns: repeat(3, minmax(0, 1fr));
@@ -1985,6 +2019,13 @@
   gap: 16px;
   text-align: left;
 }
+/* Under the music pills' corner, not beside it: its right end ran ~127px
+   under them at 1366-1920 (PC probe 11-30). A phone stacks it on the left. */
+@media (min-width: 481px) {
+  .ending-sequence-header {
+    top: 64px;
+  }
+}
 .ending-shell .ending-beat {
   align-content: center;
   gap: 26px;
@@ -2182,7 +2223,7 @@
 }
 .ranking-comparison > div {
   display: grid;
-  grid-template-columns: 5.25rem 1fr 2rem;
+  grid-template-columns: 5.25rem minmax(0, 1fr) 2rem;
   gap: 8px;
   align-items: center;
 }
@@ -2610,7 +2651,9 @@
   font-size: 0.875rem;
   line-height: 1.55;
 }
-.leave-line button {
+/* G34's 보상금 button (CaseCover.jsx) is a `.ghost`, 38px: a finger's 44 here. */
+.leave-line button,
+.case-cover button {
   min-height: 44px;
 }
 .leave-line small {

@@ -2,6 +2,7 @@
 export default {
   sfxCalm: ["カチッ", "ドクン", "ジジッ", "トン", "スッ", "カチャ"],
   sfxBroken: ["ドン！", "バキッ！", "ガシャン！"],
+  afterBust: "ドサッ",
   timer: {
     label: "読む時間を止める",
     held: "停止中 · 押すと再び流れる",
@@ -12,6 +13,17 @@ export default {
   yourCall: "あなたの判断",
   caseFile: "事件ファイル",
   carried: "持ち越し · この勝負に続くルール",
+  tilt: {
+    fatigueHigh: "疲労 {value} — 鼓動がぼやける(誤差±{error})",
+    fatigueLow: "疲労 {value} — 鼓動がはっきりする(誤差±{error})",
+    timeLow: "残り時間 {value} — 時計が{seconds}秒短い",
+    timeHigh: "残り時間 {value} — 時計が{seconds}秒長い",
+    legitimacyLow: "公正さ {value} — 監査上限 −{limit}",
+    legitimacyHigh: "公正さ {value} — 監査上限 +{limit}",
+  },
+  upkeep: "{name} {from} → {to}(維持費)",
+  operating: "{name} {from} → {to}(運営費)",
+  recordAt: "このシーンの記録: ×{at}以上で確定すると開く",
   breach: " · この勝負のルールが変わった",
   hint: "カードを選ぶと、そのカードを賭けた状態で卓が開く",
   cardsLabel: "すぐ賭けるカード",

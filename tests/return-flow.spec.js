@@ -1,0 +1,108 @@
+import { expect, test } from "./helpers/network.js";
+import { dismissProtocolBreach, startDebugNode, TRANSITION_TIMEOUT_MS } from "./helpers/gameFlow.js";
+import { savedRunAt, seedSave } from "./helpers/seededSave.js";
+import { readJsonStorage, TEST_STORAGE_KEYS } from "./helpers/storage.js";
+
+/**
+ * 재방문 동선 Q1 (2026-11-30 「전부 1」, src/returnVisit.js): a run left 30
+ * minutes ago or more opens on the start screen as a paused save, 이어하기 (or
+ * Enter) takes it back in one press, and a live table comes back as it stood.
+ * A reload inside 30 minutes still goes straight back into the scene.
+ */
+
+const HOUR = 60 * 60 * 1000;
+const startedRun = (savedAt) => savedRunAt("case02", "c2_logs", { started: true, paused: false, savedAt: new Date(savedAt).toISOString() });
+
+for (const viewport of [{ width: 390, height: 844 }, { width: 360, height: 740 }, { width: 412, height: 839 }, { width: 1366, height: 768 }]) {
+  test(`a run left two hours ago opens on the start screen with 이어하기 on the first screen (${viewport.width}x${viewport.height})`, async ({ page }) => {
+    await page.setViewportSize(viewport);
+    await seedSave(page, startedRun(Date.now() - 2 * HOUR));
+    await page.goto("/");
+    const resume = page.getByTestId("resume-save");
+    await expect(resume).toBeVisible();
+    await expect(resume).toBeInViewport({ ratio: 1 });
+    await expect(page.locator(".game-shell")).toHaveCount(0);
+    // Written back as 「저장하고 나가기」 leaves it.
+    await expect.poll(async () => (await readJsonStorage(page, TEST_STORAGE_KEYS.save))?.paused).toBe(true);
+    expect((await readJsonStorage(page, TEST_STORAGE_KEYS.save)).started).toBe(false);
+    await resume.click();
+    await expect(page.locator(".game-shell")).toBeVisible({ timeout: TRANSITION_TIMEOUT_MS });
+    const resumed = await readJsonStorage(page, TEST_STORAGE_KEYS.save);
+    expect(resumed.started).toBe(true);
+    expect(resumed.nodeId).toBe("c2_logs");
+  });
+}
+
+test("Enter on a return's start screen is 이어하기, and the funnel counts the screen and the press", { tag: "@once" }, async ({ page }) => {
+  await seedSave(page, startedRun(Date.now() - 26 * HOUR));
+  await page.goto("/");
+  await expect(page.getByTestId("resume-save")).toBeVisible();
+  await expect.poll(async () => (await readJsonStorage(page, "critical-point-return-tally-v1"))?.home).toBe(1);
+  await page.locator("body").press("Enter");
+  await expect(page.locator(".game-shell")).toBeVisible({ timeout: TRANSITION_TIMEOUT_MS });
+  const tally = await readJsonStorage(page, "critical-point-return-tally-v1");
+  expect(tally.resume).toBe(1);
+  expect(tally.resumeMs).toHaveLength(1);
+});
+
+test("a return puts the case's person in the message list unread once, and the front page is the case's article", { tag: "@once" }, async ({ page }) => {
+  await seedSave(page, savedRunAt("case05", "c5_voice", { started: true, paused: false, savedAt: new Date(Date.now() - 3 * HOUR).toISOString() }));
+  await page.goto("/");
+  const block = page.getByTestId("return-home");
+  await expect(block).toBeVisible();
+  await expect(page.getByTestId("return-home-bubble")).toHaveCount(2);
+  await expect(page.getByTestId("return-home-unread")).toHaveText("안 읽은 톡 2개");
+  await expect(page.getByTestId("today-front-story")).toHaveAttribute("data-case", "case05");
+  // The order of Q4: the card, then the paper, then the messages.
+  const top = async (testId) => (await page.getByTestId(testId).boundingBox()).y;
+  expect(await top("resume-save")).toBeLessThan(await top("today-front"));
+  expect(await top("today-front")).toBeLessThan(await top("return-home-messages"));
+  // A reload adds nothing: the lines are in the list already.
+  await page.reload();
+  await expect(page.getByTestId("return-home-bubble")).toHaveCount(2);
+  await expect(page.getByTestId("return-home-unread")).toHaveText("안 읽은 톡 2개");
+  expect((await readJsonStorage(page, "critical-point-inbox-v1")).list).toHaveLength(2);
+  await page.getByTestId("return-home-messages").click();
+  await expect(page.getByTestId("message-inbox")).toBeVisible();
+  await expect(page.getByTestId("message-inbox-item")).toHaveCount(2);
+  await page.getByTestId("message-inbox-close").click();
+  await expect(page.getByTestId("return-home-unread")).toHaveText("새 톡 없음");
+  await expect.poll(async () => (await readJsonStorage(page, "critical-point-return-tally-v1"))?.inbox).toBe(1);
+});
+
+test("a reload five minutes after the last play goes straight back into the scene", async ({ page }) => {
+  await seedSave(page, startedRun(Date.now() - 5 * 60 * 1000));
+  await page.goto("/");
+  await expect(page.locator(".game-shell")).toBeVisible({ timeout: TRANSITION_TIMEOUT_MS });
+  await expect(page.getByTestId("resume-save")).toHaveCount(0);
+});
+
+test("a live table left for two hours comes back as it stood, through the start screen", { tag: "@once" }, async ({ page }) => {
+  await startDebugNode(page, "case02", "c2_logs");
+  await dismissProtocolBreach(page);
+  await page.locator(".choices .choice:not([aria-disabled='true'])").first().click();
+  await page.getByTestId("commit-push").click();
+  const stage = page.getByTestId("gauntlet-stage");
+  await expect(stage).toHaveAttribute("data-status", "live");
+  // The tab is closed (pagehide writes the window as suspended), and a new one
+  // opens two hours later: its save is aged before the app reads it.
+  const later = await page.context().newPage();
+  await later.addInitScript((key) => {
+    const save = JSON.parse(localStorage.getItem(key) || "null");
+    if (!save || save.started !== true) return;
+    save.savedAt = new Date(Date.now() - 2 * 60 * 60 * 1000).toISOString();
+    localStorage.setItem(key, JSON.stringify(save));
+  }, TEST_STORAGE_KEYS.save);
+  await page.close({ runBeforeUnload: true });
+  await later.goto("/");
+  const resume = later.getByTestId("resume-save");
+  await expect(resume).toBeVisible();
+  const paused = await readJsonStorage(later, TEST_STORAGE_KEYS.save);
+  expect(paused.started).toBe(false);
+  expect(paused.dynamics.suspended?.window?.pushes, "the live window is kept in the run").toBe(1);
+  await resume.click();
+  await expect(later.locator(".game-shell")).toBeVisible({ timeout: TRANSITION_TIMEOUT_MS });
+  await dismissProtocolBreach(later);
+  await expect(later.getByTestId("gauntlet-stage")).toHaveAttribute("data-status", "live");
+  await expect(later.locator(".gx-card.selected")).toHaveCount(1);
+});

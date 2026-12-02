@@ -37,6 +37,8 @@ const tableCopy = {
     breath: "숨 고르기",
     // G15: beside 숨 고르기, where the BUST before this board went.
     breathBust: "지난 판 {heat}에서 터짐",
+    breathHotWall: " · 이번 판 벽 +{wall}",
+    chargeLeak: "충전이 새기 시작했다. 지금 확정하거나 다시 눌러라.",
     breathLabel: "숨 고르기: 시계 {seconds}초를 쓰고 열기를 {gauge} 내리고 벽을 {wall} 뒤로. 첫 밀기 전 한 번.",
     breathDone: "숨을 골랐다. 열기 {gauge} 내려 {to}, 벽이 {wall} 뒤로 갔다.",
     combo: "콤보",
@@ -118,6 +120,11 @@ const tableCopy = {
     scout: "조회",
     commit: "확정",
     save: "저장",
+    // The rest of the table's keys (PC audit 11-30): the read-out, the safe pushes, save and leave, and 확정 held on the closing scene.
+    status: "상황",
+    safe: "안전선",
+    leave: "나가기",
+    held: "길게",
   },
   notices: {
     lostKicker: "이 판은 다른 탭에서 잡혔다",
@@ -133,6 +140,8 @@ const tableCopy = {
     slamPot: "판돈",
     slamStill: "심장이 멈춘 자리에서 벽이 드러났다.",
     slamCombo: " · 논리 콤보 {streak}",
+    // G30 (RULES_MARK 9): a cash this close under the real wall, paid ×{bonus}.
+    slamEdge: "아슬아슬 ×{bonus} · 벽까지 {gap}",
     equipped: "장착",
     dropped: "· {name} 내려놓음",
     logicWord: "논리 ",
@@ -141,7 +150,8 @@ const tableCopy = {
     relicsLabel: "장착한 도구",
     scout: "조회",
     scouted: "조회함",
-    scoutLabel: "벽 {min}–{max} · 조회, 믿음 {trust}과 시간 {seconds}초",
+    // G13: {trust} climbs within a case (2, 3, ...), so no particle rides on the number.
+    scoutLabel: "벽 {min}–{max} · 조회, 믿음 {trust} · 시간 {seconds}초",
     narrow: "좁히기",
     narrowLabel: "벽 {min}–{max} · 좁히기, {width}칸으로 · 믿음 {trust} · 시간 {seconds}초",
     glossaryCard: "카드 {number}: {label} ({type})",
@@ -159,8 +169,20 @@ const tableCopy = {
     preview: "선택한 카드의 상세 영향: ",
     crack: "균열 후보",
     more: "외 {count}",
+    // G47 (RULES_MARK 13): on a staked card that brings 사람 피해 (nextTableRules.js SKILL_HARM_MULTIPLIER).
+    halfHarm: "×{at} 이상 확정하면 사람 피해 절반",
+    // G48 (RULES_MARK 15): the same, with the quarter at ×{quarter} (nextTableRules.js SKILL_HARM_QUARTER); story mode keeps halfHarm.
+    quarterHarm: "×{at} 이상 확정하면 사람 피해 절반, ×{quarter} 이상이면 1/4",
     seal: "최고 칩 봉인",
     locked: "잠김 · {reason}",
+  },
+  // 9-b 마지막 답 미리보기 (게임성 9차, 3안; src/finalePreview.js): the line on each last answer's card.
+  finalePreview: {
+    weight: { witness: "{label} +{weight}", control: "{label} +{weight}", burn: "기록 봉인" },
+    toward: "이 답이면 → {ending} 쪽",
+    towardShaky: "이 답이면 → {ending} 쪽 · 판에 따라 바뀔 수 있음",
+    // What a screen reader is told first.
+    srLabel: "이 답의 결말 미리보기: ",
   },
   stance: {
     // The engine's profiles are written for the engine; the row prints these.
@@ -254,10 +276,16 @@ const tableCopy = {
     rulesLift: "{rules} 해제 조건: 사건 결과까지 살아남아 판돈을 금고로 넘겨라.",
     overdrive: {
       ready: { label: "오버클럭 준비", text: "지금 확정하면 다음 판은 칩 2배, 밀기 폭 증가" },
-      live: { label: "이어짐", text: "한 번 더 ×4+ 확정하면 오버클럭" },
-      held: { label: "유지", text: "이번 판도 ×4 이상으로 확정해야 이어진다" },
+      live: { label: "이어짐", text: "한 번 더 ×{multiplier}+ 확정하면 오버클럭" },
+      held: { label: "유지", text: "이번 판도 ×{multiplier} 이상으로 확정해야 이어진다" },
       ignition: { label: "점화", text: "확정하면 오버클럭 연속 1단계" },
-      dormant: { label: "꺼짐", text: "×4 이상 확정부터 연속이 켜진다" },
+      dormant: { label: "꺼짐", text: "×{multiplier} 이상 확정부터 연속이 켜진다" },
+    },
+    // G46 (RULES_MARK 12): the chain counts cashes made with the heartbeat at {bpm} or over (nextTableRules.js HOT_CASH_BPM).
+    overdriveBpm: {
+      live: { label: "이어짐", text: "한 번 더 심박 {bpm}+에서 확정하면 오버클럭" },
+      held: { label: "유지", text: "이번 판도 심박 {bpm} 이상에서 확정해야 이어진다" },
+      dormant: { label: "꺼짐", text: "심박 {bpm} 넘게 두 번 끊으면 오버클럭" },
     },
     rulesOn: "{rules} 적용 중",
     rulesHidden: "숨은 규칙 적용 중",
@@ -270,7 +298,7 @@ const tableCopy = {
     push: "열기 {gauge} · {danger}",
     wall: "지금 열기 {gauge} · {danger}",
     stance: "충전 {focus} · 확정하면 다음 판 {label} · {title}",
-    scout: "조회했다. 믿음 {trust}을 썼다. 벽은 {min}에서 {max} 사이 어딘가",
+    scout: "조회했다(믿음 −{trust}). 벽은 {min}에서 {max} 사이 어딘가",
     scoutNarrow: "더 좁혔다(믿음 −{trust}). 벽은 {min}에서 {max} 사이 어딘가",
     // {hand} is the last hand's ±N, signed by the code (formatChange).
     bank: "이번 판 {hand} · 판돈 {pot} · 금고 {vault}",
@@ -284,6 +312,8 @@ const tableCopy = {
   // tableAfterword.js: what a closed window still says about itself, and the
   // recap over the next scene's reaction.
   afterword: {
+    // G30: put before nextPush on a cash close under the wall.
+    edge: "아슬아슬 ×{bonus} · 벽까지 {gap}. ",
     nextPush: "한 번 더 밀었다면 +{step} → {gauge}, 벽 {wall}: {outcome}.",
     nextSafe: "갈 수 있었다",
     nextBust: "BUST였다",
@@ -296,6 +326,15 @@ const tableCopy = {
     cashed: "직전 판 · {pushes}번 밀고 열기 {gauge}에서 확정{tail}",
     cashedNoPush: "직전 판 · 밀지 않고 확정{tail}",
     vaultPerCase: "사건당 금고 {vault}",
+  },
+  // 9-f 「다음 문턱」 (nextThreshold.js, NextThreshold.jsx): the flag under the heat bar's tick, and the pulse's line.
+  threshold: {
+    short: { chain: "연쇄", record: "기록", harmHalf: "피해 1/2", harmQuarter: "피해 1/4", audit: "감사" },
+    long: { chain: "OVERCLOCK 연쇄", record: "기록 열림", harmHalf: "사람 피해 1/2", harmQuarter: "사람 피해 1/4", audit: "감사 1건", strike: "STRIKE 상한 올라감" },
+    gap: "{gap} 남음",
+    reach: "밀면 넘음",
+    reachMaybe: "밀면 넘을 수 있음",
+    spoken: "다음 문턱 열기 {heat}: {what}, {gap} 남음",
   },
 };
 export default tableCopy;

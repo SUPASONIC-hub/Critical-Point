@@ -3,8 +3,8 @@ import { useCallback, useRef, useState } from "react";
 import { recordSettledWindowSeed, SAVE_SCHEMA_VERSION, UNNAMED_ROW_NAME } from "../appConfig.js";
 import { CASE_SEQUENCE, RESULT_NODE_IDS } from "../gameCases.js";
 import { noteCaseClosed } from "../gameEvents.js";
+import { noteHandClosed } from "../firstHourLog.js";
 import {
-  applyEffect,
   buildSceneBeat,
   createCaseSummary,
   getAuthorityGate,
@@ -20,6 +20,7 @@ import {
   getSuspenseEvent,
   getWindowResponseTime,
 } from "../gameLogic.js";
+import { applySceneEffect } from "../sceneEffect.js";
 import { nodes } from "../gameData.js";
 import { chapterRules } from "../caseCopy.js";
 import { createCaseClose, getBustEffect, createRunSummary, getTableClockScale } from "../gauntlet/gauntletEngine.js";
@@ -45,6 +46,7 @@ import { appendTraceEvent } from "./trace.js";
 import { createTelemetryEventId } from "./telemetryEventId.js";
 import { fitCaseDynamics, validateTelemetryItem } from "./payloadSchemas.js";
 import { takeBriefingRead, takeReadingTally } from "./readingTally.js";
+import { takeReturnTally } from "../returnVisit.js";
 import { markPulseAsked, pulseSceneNo, sendPulseAnswer, shouldAskPulse } from "./betweenHandsPulse.js";
 
 // Uploads stop on a conflict, and the panel that explains it is on the intro.
@@ -124,7 +126,10 @@ export function useChoiceCommit(context) {
     if (currentCase === "final") onSeasonFinal({ ...caseResults, [currentCase]: caseSummary }, { finalChoiceId: findFinalChoiceEntry(nextLog)?.choiceId ?? null, log: nextLog });
     // Taken whether or not the row is sent, so the next case starts its own count.
     const reading = takeReadingTally();
-    const rowSummary = toRowSummary(caseSummary);
+    // 재방문 funnel (returnVisit.js): the returns since the last row, on the row only.
+    const returnFlow = takeReturnTally();
+    const caseRowSummary = toRowSummary(caseSummary);
+    const rowSummary = { ...caseRowSummary, ...(returnFlow ? { returnFlow } : {}) };
     // Whether the case row is in the queue, and so whether a ranking row may follow it.
     let caseRowQueued = false;
     const { saved: localRankingSaved } = appendLocalRankingRow({
@@ -198,7 +203,8 @@ export function useChoiceCommit(context) {
     // and the local ranking row carry nothing new, and nothing ranks on it.
     const seasonStanding = readSeasonStandingMark({ caseResults: seasonResults, resources: finalResources, closing: getSeasonStrain(seasonResults).seasonResources });
     const seasonTelemetryPayload = createSeasonTelemetryPayload({
-      caseSummary: { ...rowSummary, ...seasonScore, seasonStanding },
+      // The case row alone carries the returns (`returnFlow`): the season row would count them twice.
+      caseSummary: { ...caseRowSummary, ...seasonScore, seasonStanding },
       title: seasonTitle,
       completedCaseCount: nextCompletedCases.length,
       cognition: nextCognition,
@@ -247,7 +253,7 @@ export function useChoiceCommit(context) {
     }
   }
 
-  function commit(choice, closedWindow, forced) {
+  function commit(choice, closedWindow, forced, auto = false) {
     const {
       currentCase, fallbackCaseId, resolvedNodeId, node, resources, triggers, cognition, log,
       caseResults, completedCases, discoveredClues, gauntletRun, relicTable, riskPressure,
@@ -273,12 +279,12 @@ export function useChoiceCommit(context) {
     } = settled;
     const { challengeMatch, tacticalRead, riskDelta } = readers.getEffectiveChoiceRead(choice, baseEffect, cognitiveEffect);
 
-    const clue = busted ? null : readers.getClueReveal(challengeMatch, riskDelta, responseTimeSec, reframeOpenedRoute);
+    const clue = busted ? null : readers.getClueReveal(challengeMatch, riskDelta, responseTimeSec, reframeOpenedRoute, verdict?.multiplier ?? 1); // G39: the table's cash
     const clueReward = clue
       ? { label: "EVIDENCE BONUS", text: runLines.commit.evidenceBonus, effect: { legitimacy: 2, fatigue: -1 } }
       : null;
-    const finalEffect = readers.mergeEffects(gauntletEffect, clueReward?.effect ?? {}, busted ? getBustEffect(verdict) : {});
-    const finalResources = applyEffect(resources, finalEffect);
+    // G44·G47 (RULES_MARK 13): softer gains near the top, and half the 사람 피해 on a table cashed at ×32 or more (G48: a quarter at ×64, not in story mode).
+    const { effect: finalEffect, resources: finalResources } = applySceneEffect(resources, readers.mergeEffects(gauntletEffect, clueReward?.effect ?? {}, busted ? getBustEffect(verdict) : {}), busted ? 0 : verdict?.multiplier ?? null, undefined, assistStory);
     const nextDiscoveredClues = clue ? [...discoveredClues, clue] : discoveredClues;
     const suspenseEvent = getSuspenseEvent({
       riskBefore: riskPressure,
@@ -349,6 +355,8 @@ export function useChoiceCommit(context) {
         // G1~G7 (the next rules), each only when it happened: the second look's price, a charged EXPOSE cash
         // (no audit mark), 숨 고르기, the 결재 판 and 눈에 띔.
         ...(verdict.narrowTrust !== undefined ? { narrowTrust: verdict.narrowTrust } : {}),
+        // G13 (RULES_MARK 7): the first look's price, the case's nth.
+        ...(verdict.scoutTrust !== undefined ? { scoutTrust: verdict.scoutTrust } : {}),
         ...(verdict.auditShield ? { auditShield: true } : {}),
         // G5 1막 떠넘겨진 손실: the case's twist kept part of this BUST's pot, and 사람 피해 paid (getBustEffect).
         ...(verdict.passedDown ? { passedDown: true } : {}),
@@ -522,6 +530,8 @@ export function useChoiceCommit(context) {
         // heartbeat heard (C-11), and on the close the case against a hand that
         // sees the wall (C-12).
         afterword: describeAfterword(windowState),
+        // G43: a story table cashed at heat 70 for the player (storyAutoCash.js), said under the verdict. Display only: the log entry is a hand's.
+        ...(auto ? { auto: true } : {}),
         caseRead: caseClosed ? describeCaseRead(nextLog) : null,
         // E-6: the card the player chose here, for the share of others who chose it; none for the room's.
         scene: forced ? null : { caseId: currentCase, nodeId: resolvedNodeId, choiceId: choice.id },
@@ -544,7 +554,7 @@ export function useChoiceCommit(context) {
     }
   }
 
-  function choose(choice, closedWindow = null, forced = false) {
+  function choose(choice, closedWindow = null, forced = false, auto = false) {
     const { staleSave, clueCount, casesOpened, resources, resolvedNodeId, setSaveStatus } = context;
     if (committingRef.current || isAdvancing || staleSave) return;
     const authorityGate = getAuthorityGate(choice, {
@@ -561,10 +571,12 @@ export function useChoiceCommit(context) {
       reportSilentFailure("bad-next", { from: resolvedNodeId, choiceId: choice.id, next: choice.next });
       return;
     }
+    // 첫 30분 자동 기록: the hand as it closed -- pushes, a timeout, scouting, the first BUST (firstHourLog.js).
+    if (closedWindow) noteHandClosed(resolvedNodeId, closedWindow);
     committingRef.current = true;
     setIsAdvancing(true);
     try {
-      commit(choice, closedWindow, forced);
+      commit(choice, closedWindow, forced, auto);
     } catch (error) {
       releaseAdvance();
       throw error;

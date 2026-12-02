@@ -1,4 +1,4 @@
-import { countNarrows } from "../gauntlet/nextTableRules.js";
+import { countNarrows, countScouts, isMarkNineOn } from "../gauntlet/nextTableRules.js";
 import { useEffect, useMemo } from "react";
 
 import { readSettledWindowSeeds } from "../appConfig.js";
@@ -17,6 +17,9 @@ import {
   getRiskPressure,
   getSuspenseState,
 } from "../gameLogic.js";
+import { getRecordCashBar } from "../seasonStanding.js";
+import { FINALE_PREVIEW_NODE, previewFinaleAnswers } from "../finalePreview.js";
+import { holdRiskStory } from "../riskLogic.js";
 import { getJudgementHabit, habitCardLine } from "../judgementHabit.js";
 import { countAudit, isAuditOn } from "../gauntlet/auditRisk.js";
 import { readLinks } from "../gauntlet/cascadeRisk.js";
@@ -49,10 +52,26 @@ function dealGauntletSeed(baseSeed, settledSeeds = readSettledWindowSeeds()) {
  * ones a live table causes -- while the log they read had not moved. The table
  * seed parsed up to 400 settled seeds out of storage on each of those renders.
  */
+/**
+ * G39 (RULES_MARK 11): the cash the case's record opens at while it is still
+ * shut, from the case's second scene (the first opens none); null once open,
+ * and before 11.
+ */
+function readRecordCashBar(currentCase, discoveredClues, log) {
+  if (!log.length) return null;
+  const own = getDiscoveryClue({ currentCase, challengeMatch: true, riskDelta: 2, logLength: 1 });
+  return own && !discoveredClues.some((found) => (found?.id ?? found) === own.id) ? getRecordCashBar() : null;
+}
+
 export function useRunReadout({ log, resources, triggers, cognition, caseResults, node, currentCase, clueCount, discoveredClues = [], gauntletRun, runId, seedBase, debugTools, echo = "", secondSeason = null, nodeId = null }) {
   // A case's report counts the doors of that case (D-10); the finale's, the season's.
   const caseScoped = currentCase !== "final";
-  const riskPressure = useMemo(() => getRiskPressure(resources), [resources]);
+  // G49 (RULES_MARK 15): a story run's pressure weighs 사람 피해 0.25, the table's 0.35 (riskLogic.js); the commit and the case summary read the same.
+  const story = gauntletRun?.story === true;
+  const riskPressure = useMemo(() => {
+    holdRiskStory(story);
+    return getRiskPressure(resources);
+  }, [resources, story]);
   const riskTier = riskPressure >= 60 ? "CRITICAL" : riskPressure >= 35 ? "UNSTABLE" : "CONTROLLED";
   // `opening` is the run's line under the scene (`run.echo`): the case's opening
   // voice until the first card is played (caseIntroEchoes). It rides on the
@@ -93,8 +112,14 @@ export function useRunReadout({ log, resources, triggers, cognition, caseResults
       reaction: getTableReaction(log, node?.title),
       opening: echo,
       seasonOpening,
+      // G39 (RULES_MARK 11): the cash this case's record opens at, while it is still shut (the case file's line).
+      recordAt: readRecordCashBar(currentCase, discoveredClues, log),
+      // 9-b (게임성 9차, 3안): on the finale's last scene, the ending each answer closes the season on (by card id).
+      finalePreview: nodeId === FINALE_PREVIEW_NODE
+        ? previewFinaleAnswers({ nodeId, cards: node?.choices ?? [], caseResults, resources, discoveredClues, log })
+        : null,
     };
-  }, [caseResults, currentCase, echo, log, node, riskPressure, riskTier, seasonOpening]);
+  }, [caseResults, currentCase, discoveredClues, echo, log, node, nodeId, resources, riskPressure, riskTier, seasonOpening]);
   const logReadout = useMemo(() => {
     const visitedNodeIds = new Set(log.map((entry) => entry.nodeId));
     const unopenedBranchCount = getCaseBranchNodes().filter((branch) => !caseScoped || branch.caseId === currentCase).reduce(
@@ -143,13 +168,15 @@ export function useRunReadout({ log, resources, triggers, cognition, caseResults
   // The case's rules (tableUnlocks.js): the audit is on from 사건 02 and the links from 사건 03 (RULES_MARK 4, C-4; 프롤로그 04 at RULES_MARK 3).
   const caseRules = getTableRules(currentCase, gauntletRun);
   // The case's audit (B3), off the same log the settlement counts; null in a case whose rules do not count it.
-  const auditCount = useMemo(() => (isAuditOn(gauntletRun, caseRules) ? countAudit(log) : null), [caseRules, gauntletRun, log]);
+  const auditCount = useMemo(() => (isAuditOn(gauntletRun, caseRules) ? countAudit(log, isMarkNineOn(caseRules)) : null), [caseRules, gauntletRun, log]);
   // B2's links off the case's log (cascadeRisk.js): null in a case whose rules do not have them.
-  const linkReading = useMemo(() => readLinks(gauntletRun, log, runId, caseRules), [caseRules, gauntletRun, log, runId]);
+  const linkReading = useMemo(() => readLinks(gauntletRun, log, runId, caseRules, isMarkNineOn(caseRules)), [caseRules, gauntletRun, log, runId]);
   // The two as one field of the play view, which has room for one (check:runtime-budget).
   // G2: the second looks the case has bought, which price the next one (nextTableRules.js).
   const narrowCount = useMemo(() => countNarrows(log), [log]);
-  const tableRisk = useMemo(() => ({ audit: auditCount, links: linkReading, narrows: narrowCount }), [auditCount, linkReading, narrowCount]);
+  // G13 (RULES_MARK 7): the first looks, which price the next one the same way.
+  const scoutCount = useMemo(() => countScouts(log), [log]);
+  const tableRisk = useMemo(() => ({ audit: auditCount, links: linkReading, narrows: narrowCount, scouts: scoutCount }), [auditCount, linkReading, narrowCount, scoutCount]);
   // The trace is session storage, not state, and only the debug overlay prints
   // it, so only a debug build reads it on render.
   const silentFailureCount = debugTools

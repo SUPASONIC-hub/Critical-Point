@@ -425,10 +425,10 @@ export function getDiscoveryClue({
   responseTimeSec = 45,
   logLength = 0,
   reframeOpenedRoute = false,
-  discoveredClueIds = [],
+  discoveredClueIds = [], cashMultiplier = null, // G39 (RULES_MARK 11): the table's cash, ×32 or more; none given (a preview) reads as before
 } = {}) {
   const qualifies =
-    logLength >= 1 &&
+    logLength >= 1 && seasonStanding.clueCashed(cashMultiplier) &&
     ((challengeMatch && (riskDelta >= 2 || responseTimeSec <= 12 || riskDelta <= -2)) ||
       (reframeOpenedRoute && challengeMatch) ||
       (reframeOpenedRoute && riskDelta <= -2));
@@ -538,8 +538,10 @@ const HUMAN_RECORD_REFRAME_RATE = 0.7; // a reframed route in seven cases of ten
 // harm and people-first decisions could not tell them from a balanced season.
 // With it (2026-10-15) that hand closes 67.5% as HUMAN RECORD, all 13.7% (14.0%).
 const HUMAN_RECORD_CLUE_RATE = 1;
-const [OVERSIGHT_LEGITIMACY, REFORM_LEGITIMACY, RECORD_TRUST, SILENCE_CAPITAL, SILENCE_TRUST, COLD_LEGITIMACY] = [82, 86, 75, 97, 45, 88];
+const [OVERSIGHT_LEGITIMACY, REFORM_LEGITIMACY, RECORD_TRUST, SILENCE_CAPITAL, SILENCE_TRUST, COLD_LEGITIMACY] = seasonStanding.withUpkeepGates([82, 86, 75, 97, 45, 88], { 3: 91, 5: 85 });
 const COLD_GAP = 12; // legitimacy this far ahead of trust left its people behind;
+// G37: a story season has no bust, so COLD JUSTICE and OPEN QUESTION were thin (check:endings); G43 10/83 -> 9/87; RULES_MARK 11 after 유지비: 6/85.
+const [STORY_COLD_GAP, STORY_OPEN_TRUST] = seasonStanding.withUpkeepGates([9, 87], { 0: 6, 1: 85 }); // and a burned story season this trusted leaves the question open (G37)
 const PACT_GAP = 15; // trust this far ahead of legitimacy made a pact outside it
 const [HELD_LINE_MULTIPLIER, VAULT_SLACK_PER_CASE] = [16, 19500];
 // Read by check:endings' draft rows (C9): what a season that pays at its drafts has left of the slack.
@@ -551,10 +553,10 @@ export { VAULT_SLACK_PER_CASE };
 export const LOGIC_SLACK_STREAK = 24;
 // The gates above as numbers, read by nearestEnding.js for the finale's 「가장 가까웠던 다른 결말」 line (C2, display only).
 export const ENDING_THRESHOLDS = Object.freeze({
-  clueRate: CLUE_RATE_BAR, clueRateSlack: CLUE_RATE_SLACK_BAR, oversightTrust: OVERSIGHT_TRUST, oversightLegitimacy: OVERSIGHT_LEGITIMACY,
-  reformLegitimacy: REFORM_LEGITIMACY, recordTrust: RECORD_TRUST, recordReframeRate: HUMAN_RECORD_REFRAME_RATE, recordClueRate: HUMAN_RECORD_CLUE_RATE,
-  silenceCapital: SILENCE_CAPITAL, silenceTrust: SILENCE_TRUST, coldLegitimacy: COLD_LEGITIMACY, coldGap: COLD_GAP, pactGap: PACT_GAP,
-  heldLineMultiplier: HELD_LINE_MULTIPLIER, vaultSlackPerCase: VAULT_SLACK_PER_CASE, logicSlackStreak: LOGIC_SLACK_STREAK,
+  clueRate: CLUE_RATE_BAR, clueRateSlack: CLUE_RATE_SLACK_BAR, oversightTrust: OVERSIGHT_TRUST, oversightLegitimacy: OVERSIGHT_LEGITIMACY, reformLegitimacy: REFORM_LEGITIMACY,
+  recordTrust: RECORD_TRUST, recordReframeRate: HUMAN_RECORD_REFRAME_RATE, get recordClueRate() { return seasonStanding.getRecordClueRate(HUMAN_RECORD_CLUE_RATE); }, // G39
+  silenceCapital: SILENCE_CAPITAL, silenceTrust: SILENCE_TRUST, coldLegitimacy: COLD_LEGITIMACY, coldGap: COLD_GAP, storyColdGap: STORY_COLD_GAP, pactGap: PACT_GAP,
+  heldLineMultiplier: HELD_LINE_MULTIPLIER, vaultSlackPerCase: VAULT_SLACK_PER_CASE, logicSlackStreak: LOGIC_SLACK_STREAK, storyOpenTrust: STORY_OPEN_TRUST,
 });
 
 const RESOURCE_KEYS = ["time", "capital", "trust", "legitimacy", "humanCost", "fatigue"];
@@ -593,8 +595,9 @@ export function getSeasonStrain(caseResults = {}, pending = null) {
   const collapse = seasonStanding.readCollapseTally(summaries);
   const peaks = summaries.map((summary) => Number(summary.peakRiskPressure)).filter(Number.isFinite);
   const closings = summaries.map((summary) => summary.finalResources).filter((value) => value && typeof value === "object");
+  const covered = (key) => (key === "legitimacy" ? collapse.seasonCovers * seasonStanding.COVER_LEGITIMACY : 0); // G34: a cover takes 공정함
   const seasonResources = closings.length
-    ? Object.fromEntries(RESOURCE_KEYS.map((key) => [key, Math.round(mean(closings.map((closing) => Number(closing[key]) || 0)))]))
+    ? Object.fromEntries(RESOURCE_KEYS.map((key) => [key, Math.round(mean(closings.map((closing) => Number(closing[key]) || 0))) - covered(key)]))
     : null;
   return {
     casesPlayed: collapse.casesPlayed,
@@ -605,7 +608,7 @@ export function getSeasonStrain(caseResults = {}, pending = null) {
       0,
     ),
     seasonResources,
-    seasonHumanCost: collapse.seasonHumanCost,
+    seasonHumanCost: collapse.seasonHumanCost, seasonCovers: collapse.seasonCovers,
     peakRiskPressure: summaries.reduce((peak, summary) => Math.max(peak, Number(summary.peakRiskPressure) || 0), 0),
     seasonBusts: collapse.seasonBusts,
     seasonBestMultiplier: summaries.reduce((best, summary) => Math.max(best, Number(summary.pushRecord?.bestMultiplier) || 1), 1),
@@ -621,6 +624,7 @@ export function getSeasonStrain(caseResults = {}, pending = null) {
       ) / summaries.length
       : 0,
     seasonBestLogic: summaries.reduce((best, summary) => Math.max(best, Number(summary.logicRecord?.best) || 0, Number(summary.gauntlet?.bestLogic) || 0), 0),
+    storySeason: summaries.some((summary) => summary?.assistStory === true), // G37: ruled on story mode's gates
   };
 }
 
@@ -662,12 +666,14 @@ export function getEndingVariant({
   sustainedPressure,
   seasonReframeRoutes,
   seasonResources = null,
+  seasonCovers = 0, storySeason = false,
 } = {}) {
   // A caller that still passes only the old six fields (a report built before
   // `getSeasonStrain` moved here) reads as a whole season with the last case
   // standing in for its closing values. The collapse gate is `readCollapseGate`'s.
   const { cases, harm, bustRate, cause } = seasonStanding.readCollapseGate({ seasonHumanCost, resources, casesPlayed, seasonBusts, seasonWindows });
-  const standing = seasonResources ?? resources;
+  const finale = getFinaleOutcome(log);
+  const standing = seasonResources ? seasonStanding.weighFinale(seasonResources, finale) : resources; // G40: the last answer weighs on the mean
   const trust = Number(standing.trust) || 0;
   const legitimacy = Number(standing.legitimacy) || 0;
   const capital = Number(standing.capital) || 0;
@@ -677,38 +683,38 @@ export function getEndingVariant({
     : log.filter((entry) => entry?.reframeOpenedRoute).length;
   const reframeRate = reframeRoutes / cases;
   const clueRate = discoveredClues.length / cases;
-  const finale = getFinaleOutcome(log);
 
   // The collapse says which door it came through, so the report's advice can
   // quote the gate that closed rather than a number of its own.
   if (cause) return { ...ENDINGS.collapse, cause: { id: cause, harmPerCase: Math.round(harm), bustRate: Math.round(bustRate * 100) / 100 } };
 
-  const cold = legitimacy >= COLD_LEGITIMACY && legitimacy - trust >= COLD_GAP;
-  const silent = capital >= SILENCE_CAPITAL && trust < SILENCE_TRUST;
+  const cold = legitimacy >= COLD_LEGITIMACY && legitimacy - trust >= (storySeason ? STORY_COLD_GAP : COLD_GAP);
+  const silent = capital >= SILENCE_CAPITAL && trust < SILENCE_TRUST + seasonCovers * seasonStanding.COVER_SILENCE_TRUST;
   const pact = trust - legitimacy >= PACT_GAP;
-  // Burning every record closes the endings made of records. What is left is
-  // what the season valued, or a quiet it bought by burning.
+  // Burning every record closes the endings made of records. What is left is what the season valued, or a quiet it bought by burning.
   if (finale === "burn") {
-    if (silent) return ENDINGS["profitable-silence"];
+    if (silent) return ENDINGS[seasonStanding.coversBurnedSilence(seasonCovers) ? "quiet-cover" : "profitable-silence"]; // G45
     if (cold) return ENDINGS["cold-justice"];
     if (pact) return ENDINGS["field-pact"];
+    if (storySeason && trust >= STORY_OPEN_TRUST) return getOpenQuestionEnding({ trust, legitimacy, capital, humanCost: Math.round(harm) });
     return ENDINGS["quiet-cover"];
   }
 
   const heldTheLine = seasonBusts === 0 && seasonBestMultiplier >= HELD_LINE_MULTIPLIER;
   const slack = heldTheLine || seasonBestLogic >= LOGIC_SLACK_STREAK || seasonVaultPerCase >= VAULT_SLACK_PER_CASE;
-  const recordsOpen = clueRate >= (slack ? CLUE_RATE_SLACK_BAR : CLUE_RATE_BAR);
+  const slackGates = seasonStanding.getSlackGates(CLUE_RATE_SLACK_BAR);
+  const recordsOpen = clueRate >= (slack ? slackGates.clueRate : CLUE_RATE_BAR);
   const reform = recordsOpen && legitimacy >= REFORM_LEGITIMACY;
-  if (reframeRate >= HUMAN_RECORD_REFRAME_RATE && clueRate >= HUMAN_RECORD_CLUE_RATE && trust >= RECORD_TRUST) return ENDINGS["human-record"];
+  if (reframeRate >= HUMAN_RECORD_REFRAME_RATE && clueRate >= seasonStanding.getRecordClueRate(HUMAN_RECORD_CLUE_RATE) && trust >= RECORD_TRUST) return ENDINGS["human-record"];
   // As burning closes the record endings, answering 개혁 opens the one named for it: EVIDENCE REFORM before
   // OPEN OVERSIGHT, which took nearly every reform season (5.3% of 600, 2026-11-05, note C2). The gates are the same.
   if (finale === "control" && reform) return ENDINGS["evidence-reform"];
-  if (recordsOpen && legitimacy >= OVERSIGHT_LEGITIMACY && trust >= OVERSIGHT_TRUST) return ENDINGS["open-oversight"];
+  if (recordsOpen && legitimacy >= OVERSIGHT_LEGITIMACY - (slack ? slackGates.oversight : 0) && trust >= OVERSIGHT_TRUST - (slack ? slackGates.trust : 0)) return ENDINGS["open-oversight"];
   if (cold) return ENDINGS["cold-justice"];
   if (reform) return ENDINGS["evidence-reform"];
-  if (silent) return ENDINGS["profitable-silence"];
+  if (silent) return ENDINGS[seasonStanding.coversBeforeSilence(seasonCovers) ? "quiet-cover" : "profitable-silence"]; // G41
   if (pact) return ENDINGS["field-pact"];
-  if (sustained <= QUIET_SUSTAINED_PRESSURE || clueRate < QUIET_CLUE_RATE) return ENDINGS["quiet-cover"];
+  if (sustained <= QUIET_SUSTAINED_PRESSURE || clueRate < seasonStanding.getQuietClueRate(QUIET_CLUE_RATE) || seasonCovers >= seasonStanding.COVER_QUIET) return ENDINGS["quiet-cover"];
   return getOpenQuestionEnding({ trust, legitimacy, capital, humanCost: Math.round(harm) });
 }
 
@@ -767,7 +773,7 @@ export function getContinuityChallenge({ caseId = CASE_SEQUENCE[0], choiceId = "
 export function getDecisionLedger(entries = [], resources = {}) {
   const totals = {};
   entries.forEach((entry) => {
-    Object.entries(entry.effect ?? {}).forEach(([key, value]) => {
+    Object.entries(seasonStanding.readPaidEffect(entry)).forEach(([key, value]) => {
       totals[key] = (totals[key] ?? 0) + value;
     });
   });
@@ -1045,7 +1051,7 @@ export function createCaseSummary(
     // Decisions by the way of thinking each leaned on: the season's 관점 전환 is
     // read off them all (getSeasonScore), and a replay keeps its first close's.
     cognitionMix: scoring.getCognitionMix(entries),
-    ...(replayOf ? { firstCognitionMix: replayOf.firstCognitionMix ?? replayOf.cognitionMix ?? null } : {}),
+    ...(replayOf ? { firstCognitionMix: replayOf.firstCognitionMix ?? replayOf.cognitionMix ?? null } : {}), ...(replayOf?.covered ? { covered: replayOf.covered } : {}),
     // The slowest table clock any decision of the case was played on, when the
     // comfort setting slowed it; absent on a case played at the table's pace.
     ...(assistTime > 1 ? { assistTime } : {}),
