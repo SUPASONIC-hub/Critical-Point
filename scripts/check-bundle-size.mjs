@@ -441,7 +441,12 @@ const budgets = [
   // -> 49,645 / 20,849 bundle-1201b (#733 #741 #731 #742 #739) over main 2eb5a572: main's budget plus each PR's own delta; CI re-measures (+4) (main 44,115 / 18,144 + #742 +266 / +116, #739 +5,264 / +2,589).
   // 2026-12-01 side-into-story over main 2eb5a572 (vite 8.4.0): CI verify-quick measured gzip 18,170, the plus 4.
   // -> 49,645 / 20,879 merging main 5df38e18 (#729) into bundle-1201b: this bundle's budget plus #729's delta (gzip +30).
-  { pattern: /^RelicDraft-.*\.js$/, maxBytes: 49_645, maxGzip: 20_879 },
+  // gameplay-g9 (RULES_MARK 17·18·19: 9-a·9-e 3안 + #735 9-g + #740 10-b) over main c42f9c9a: Windows build measured 46,786 / 19,086, the plus 4; CI re-measures.
+  // -> 46,790 / 19,095 merging main 2eb5a572 (#738 bundle-1201) into gameplay-g9: both sides' deltas over 446a5f95 (#738 +0 / +5, this branch +2,675 / +951); CI re-measures (+4).
+  // -> 46,802 / 19,108: CI verify-quick (4b93c9e3, over main 2eb5a572) measured 46,798 / 19,104, the plus 4.
+  // -> 46,802 / 19,138 merging main 5df38e18 (#729 side-into-story) into gameplay-g9: this branch's budget plus #729's delta over ec07e4ec (+0 / +30); CI re-measures.
+  // -> 52,332 / 21,843 bundle-1202 (#722 gameplay-g9) over main 5eb16b82: main's budget plus gameplay-g9's delta over 5df38e18 (+2,687 / +964); CI re-measures (+4).
+  { pattern: /^RelicDraft-.*\.js$/, maxBytes: 52_332, maxGzip: 21_843 },
   // The season's store as the app build reads it (src/runtime/gameData.app.js
   // and virtual:season, scripts/vite-season-data.mjs), split out of the
   // runtime's chunk by Rolldown on 2026-10-24 (see GameRuntime above). It is
@@ -881,7 +886,9 @@ const budgets = [
   // -> 234,095 / 85,652 merging main 93a047da (#718) into news-i18n-wire: both sides' deltas over c42f9c9a (#718 +10 / +10, this branch +307 / +99); CI re-measures (+4).
   // -> 234,139 / 85,668: CI verify-quick (f5203cde over main 93a047da) measured 234,135 / 85,664, the plus 4.
   // -> 234,314 / 85,761 merging main 446a5f95 (#726) into bundle-1201: #726's CI measure plus the bundle's CI-measured delta over c42f9c9a (+175 / +93), the plus 4; CI re-measures.
-  { pattern: /^index-.*\.js$/, maxBytes: 234_314, maxGzip: 85_761 },
+  // -> 234,167 / 85,685: gameplay-g9 (#722): CI verify-quick (7eb9249c) measured 85,670 gzip, plus the landscape start-heat class (Windows +11 gzip, about +24 raw), the plus 4; CI re-measures.
+  // -> 234,342 / 85,778 merging main 2eb5a572 (#738 bundle-1201) into gameplay-g9: both sides' deltas over 446a5f95 (#738 +175 / +93, this branch +28 / +17); CI re-measures (+4).
+  { pattern: /^index-.*\.js$/, maxBytes: 234_342, maxGzip: 85_778 },
   // 첫 30분 자동 기록 (first-hour-1127, 2026-11-27): the record itself, fetched after the first paint only on a first-visit device (or one holding its record). Measured 4,001 / 1,917 in the e2e build, the plus 4.
   { pattern: /^firstHourLog-.*\.js$/, maxBytes: 4_005, maxGzip: 1_921 },
   // The 홈 화면에 추가 hint (components/InstallHint.jsx), fetched only on a
@@ -1465,7 +1472,12 @@ const budgets = [
   // -> 231,583 / 44,887: g10d (10-d 1안: the briefing's plate story) over main 446a5f95: CI verify-quick (08059d2b over 93a047da) measured 231,259 / 44,815, i.e. +592 / +105 over that main's budget, on #726's; CI re-measures (+4).
   // -> 232,579 / 45,072 bundle-1201b (#733 #741 #731 #742 #739) over main 2eb5a572: main's budget plus each PR's own delta; CI re-measures (+4) (main 230,991 / 44,782 + #733 +280 / +57, #731 +238 / +48, #742 +478 / +80, #739 +592 / +105).
   // -> 231,509 / 44,887 merging main 42b38010 (#731) into mobile-fix-1201: main's budget plus mobile-fix's CI delta over 230,671 / 44,714 (+280 / +57); CI re-measures (+4).
-  { pattern: /^index-.*\.css$/, maxBytes: 232_579, maxGzip: 45_072 },
+  // gameplay-g9 (RULES_MARK 17·18·19: 9-a·9-e 3안 + #735 9-g + #740 10-b) over main 446a5f95: Windows build measured 234,145 / 45,279, the plus 4; CI re-measures.
+  // -> 234,192 / 45,290: plus the landscape rule hiding 시작 열기 +N (Windows build measured 234,188 / 45,286), the plus 4; CI re-measures.
+  // -> 234,430 / 45,338 merging main 42b38010 (#731 g9cd) into gameplay-g9: both sides' deltas over 2eb5a572 (#731 +238 / +48, this branch +3,201 / +508); CI re-measures (+4).
+  // -> 234,710 / 45,395 merging main ec07e4ec (#733 mobile-fix-1201) into gameplay-g9: this branch's 234,430 / 45,338 plus #733's delta (+280 / +57); CI re-measures.
+  // -> 235,780 / 45,580 bundle-1202 (#722 gameplay-g9) over main 5eb16b82: main's budget plus gameplay-g9's delta over 5df38e18 (+3,201 / +508); CI re-measures (+4).
+  { pattern: /^index-.*\.css$/, maxBytes: 235_780, maxGzip: 45_580 },
   // The one font file (scripts/build-fonts.mjs), already compressed, so the raw
   // size is the transfer size. 270,000 bytes on 2026-09-27; it replaced 92
   // dynamic subsets, of which the intro alone pulled ~537KB.
@@ -1776,7 +1788,9 @@ const budgets = [
   // -> 71,348 / 26,491 gameplay-g7b (RULES_MARK 15) over main 130acf1e: measured on Windows 71,344 / 26,487, the plus 4; CI re-measures.
   // -> 71,872 / 26,683 (STEADY LINE·EXPOSED HAND·hot cap read the rules, the mark notes) gameplay-g8 (RULES_MARK 16: G52~G55) over main 9895395c: CI verify-quick measured 71,868 / 26,679, the plus 4.
   // 71,872 -> 71,881 raw g9f-hud (9-f 3안 다음 문턱 눈금·깃발) over main 28a809d3, Windows e2e build measured 71,877 (main 71,868): the chunk's export names shift with the new importer, the plus 4.
-  { pattern: /^gauntletEngine-.*\.js$/, maxBytes: 71_881, maxGzip: 26_683 },
+  // gameplay-g9 (RULES_MARK 17 9-a·9-e 3안) over main 327472b2: Windows build measured 73,150 / 27,126, the plus 4; CI re-measures.
+  // gameplay-g9 (RULES_MARK 17·18·19: 9-a·9-e 3안 + #735 9-g + #740 10-b) over main c42f9c9a: Windows build measured 75,152 / 27,609, the plus 4; CI re-measures.
+  { pattern: /^gauntletEngine-.*\.js$/, maxBytes: 75_156, maxGzip: 27_613 },
   // The season's result card: the two buttons at the ending, the card's
   // model and the canvas code that draws it, in one chunk the ending asks for
   // when it opens. 8,271 / 3,996 on 2026-10-09, plus 5%. The buttons are in
@@ -2149,7 +2163,8 @@ const budgets = [
   // 2,635 / 1,352 -> 4,239 / 1,907 gameplay-g4a (RULES_MARK 9: G29 G30 G32 G35 G36) over main 49d84be5: measured 4239 / 1899 (over budget only) in the e2e build on Windows, plus Linux's 4 and the plus 4. CI re-measures.
   // 4,239 / 1,907 -> 4,285 / 1,935 gameplay-g4b (MARK 9 G31 G33 G34) over main 90db9f3d (#675): main's budget plus this branch's growth, at least the measured 4,281 / 1,931 plus 4. CI re-measures.
   // gzip 1,935 -> 1,945 board-notice over main d5d79552 (만든 사람 공지: boardNotice.js, fetchBoardNotice, 관리 막대 공지 보기). Measured locally (Windows e2e build); provisional until CI verify-quick, then CI plus 4. 1,941 (hashed imports).
-  { pattern: /^auditRisk-.*\.js$/, maxBytes: 4_285, maxGzip: 1_945 },
+  // gameplay-g9 (RULES_MARK 17 9-a·9-e 3안) over main 327472b2: Windows build measured 4,391 / 1,958, the plus 4; CI re-measures.
+  { pattern: /^auditRisk-.*\.js$/, maxBytes: 4_395, maxGzip: 1_962 },
   // B2's links (src/gauntlet/cascadeRisk.js, CASCADE_RISK in vite.config.js),
   // out of the PlayScreen, engine and runtime chunks on 2026-10-20. 322 / 306
   // while a constant switched it off and the build dropped the walk; on
@@ -2498,7 +2513,11 @@ const budgets = [
   // -> 220,109 / 73,357 bundle-1201b (#733 #741 #731 #742 #739) over main 2eb5a572: main's budget plus each PR's own delta; CI re-measures (+4) (main 218,950 / 72,940 + #731 +920 / +321, #742 +221 / +88, #739 +18 / +8).
   // -> 224,475 / 75,234 side-into-story (#729) over main 42b38010 (#731): #729 value plus #731 delta (+920 / +321); CI re-measures (+4).
   // -> 224,714 / 75,330 merging main 5df38e18 (#729) into bundle-1201b: this bundle's budget plus #729's delta (+4,605 / +1,973).
-  { pattern: /^locale-ja-index-.*\.js$/, maxBytes: 224_714, maxGzip: 75_330 },
+  // gameplay-g9 (RULES_MARK 17·18·19: 9-a·9-e 3안 + #735 9-g + #740 10-b) over main 446a5f95: Windows build measured 220,327 / 73,362, the plus 4; CI re-measures.
+  // -> 221,251 / 73,687 merging main 42b38010 (#731 g9cd) into gameplay-g9: both sides' deltas over 2eb5a572 (#731 +920 / +321, this branch +1,381 / +426); CI re-measures (+4).
+  // -> 225,856 / 75,660 merging main 5df38e18 (#729 side-into-story) into gameplay-g9: this branch's budget plus #729's delta over ec07e4ec (+4,605 / +1,973); CI re-measures.
+  // -> 226,095 / 75,756 bundle-1202 (#722 gameplay-g9) over main 5eb16b82: main's budget plus gameplay-g9's delta over 5df38e18 (+1,381 / +426); CI re-measures (+4).
+  { pattern: /^locale-ja-index-.*\.js$/, maxBytes: 226_095, maxGzip: 75_756 },
   // index 91,605 / 33,973 -> 93,179 / 34,900 and overlay 2,894 / 1,183 -> 6,589 / 2,026 on 2026-10-26, en-speakers
   // (사건 11~최종 화자 63명의 영어 이름과 시범 범위 previewThrough: 범위 밖 사건은 영어 파일이 있어도 한국어로).
   // Both load on the English page only. Measured in the e2e build, the gzip plus 4.
@@ -2663,7 +2682,12 @@ const budgets = [
   // -> 188,027 / 67,354 side-into-story (#729) over main 42b38010 (#731): #729 value plus #731 delta (+821 / +261); CI re-measures (+4).
   // gzip: CI verify-quick (7132c936) measured 67,356, the plus 4.
   // -> 188,212 / 67,441 merging main 5df38e18 (#729) into bundle-1201b: this bundle's budget plus #729's delta (+4,071 / +1,826).
-  { pattern: /^locale-en-index-.*\.js$/, maxBytes: 188_212, maxGzip: 67_441 },
+  // gameplay-g9 (RULES_MARK 17·18·19: 9-a·9-e 3안 + #735 9-g + #740 10-b) over main 446a5f95: Windows build measured 184,280 / 65,648, the plus 4; CI re-measures.
+  // -> 185,105 / 65,913 merging main 42b38010 (#731 g9cd) into gameplay-g9: both sides' deltas over 2eb5a572 (#731 +821 / +261, this branch +1,149 / +379); CI re-measures (+4).
+  // -> 185,105 / 65,941: CI verify-quick (76ebf908) measured 65,937 gzip, the plus 4 (raw within).
+  // -> 189,176 / 67,767 merging main 5df38e18 (#729 side-into-story) into gameplay-g9: this branch's budget plus #729's delta over ec07e4ec (+4,071 / +1,826); CI re-measures.
+  // -> 189,361 / 67,848 bundle-1202 (#722 gameplay-g9) over main 5eb16b82: main's budget plus gameplay-g9's delta over 5df38e18 (+1,149 / +407); CI re-measures (+4).
+  { pattern: /^locale-en-index-.*\.js$/, maxBytes: 189_361, maxGzip: 67_848 },
   // The board's blocked words and how far each is matched (src/boardBlockedTerms.js, 2026-11-03; the scopes and guards
   // 2026-11-04, board-auto-hide over main 2bd9a8ba; 시발점 passed 11-04): fetched only when 글 남기기 is pressed, so nothing at first paint carries them. Measured 3,093 / 1,717, the plus 4.
   // 128,593 / 46,483 -> 128,682 / 46,495 on 2026-10-30, E-11 번외 사건 틀 (draft) over main 430dda1e (#373 #374 #375 #376 #378): the side slot's, the finale line's and the side screen's words in English. Measured 128,678 / 46,491, the plus 4.
@@ -3248,7 +3272,14 @@ const FIRST_PAINT_IMAGE = "triggerlab-key-visual-960.webp";
 // -> 393,332 / 462,449 / 471,294 bundle-1201b (#733 #741 #731 #742 #739) over main 2eb5a572: main's budget plus each PR's own delta; CI re-measures (+4) (main 393,096 / 461,878 / 470,626 + #731 +45 / +305 / +358, #742 +71 / +139 / +157, #739 +120 / +127 / +153).
 // -> 393,141 / 463,546 / 472,500 side-into-story (#729) over main 42b38010 (#731): ko main; en/ja #729 plus #731 delta (+305 / +358); CI re-measures (+4).
 // -> 393,332 / 463,812 / 472,810 merging main 5df38e18 (#729) into bundle-1201b: this bundle's budget plus #729's delta (en +1,363, ja +1,516).
-const FIRST_PAINT_BUDGETS = { ko: 393_332, en: 463_812, ja: 472_810 };
+// -> gameplay-g9 (RULES_MARK 17·18·19) over main 446a5f95: Windows build measured 393,450 / 462,609 / 471,405, the plus 4; CI re-measures.
+// -> 393,553 / 462,719 / 471,504: CI verify-quick (7eb9249c) measured 393,498 / 462,662 / 471,453, plus the landscape start-heat rule and class (Windows +51 / +53 / +47), the plus 4; CI re-measures.
+// -> 393,622 / 462,792 / 471,566 merging main 2eb5a572 (#738 bundle-1201) into gameplay-g9: this branch's budget plus #738's delta over 446a5f95 (+69 / +73 / +62); CI re-measures (+4).
+// -> 393,667 / 463,097 / 471,924 merging main 42b38010 (#731 g9cd) into gameplay-g9: both sides' deltas over 2eb5a572 (#731 +45 / +305 / +358, this branch +526 / +914 / +940); CI re-measures (+4).
+// -> unchanged merging main ec07e4ec (#733 mobile-fix-1201, #744) into gameplay-g9: Windows build measured 392,240 / 461,564 / 470,395 after build:critical, inside the budget; CI re-measures.
+// -> 393,667 / 464,460 / 473,440 merging main 5df38e18 (#729 side-into-story) into gameplay-g9: this branch's budget plus #729's delta over ec07e4ec (ko +0, en +1,363, ja +1,516); CI re-measures.
+// -> 393,858 / 464,726 / 473,750 bundle-1202 (#722 gameplay-g9) over main 5eb16b82: main's budget plus gameplay-g9's delta over 5df38e18 (+526 / +914 / +940); CI re-measures (+4).
+const FIRST_PAINT_BUDGETS = { ko: 393_858, en: 464_726, ja: 473_750 };
 const LOCALE_FIRST_PAINT = {
   en: [/^locale-overlay-.*\.js$/, /^locale-en-index-.*\.js$/],
   ja: [/^locale-overlay-.*\.js$/, /^locale-ja-index-.*\.js$/],

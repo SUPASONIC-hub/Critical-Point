@@ -45,10 +45,11 @@
 import { nodes } from "./gameData.js";
 import { CASE_SEQUENCE } from "./gameCases.js";
 import { getGameplayStats, getRiskPressure } from "./gameLogic.js";
-import { drawRelicOffer, drawStep, getMultiplier, getRelicDraftCost, getRerollSeed, getSealedCardId, normalizeRelicDraft, normalizeSchema, RULES_MARK, RULES_MARK_KEY } from "./gauntlet/gauntletEngine.js";
+import { drawRelicOffer, drawStep, getMultiplier, getOpeningGauge, getRelicDraftCost, getRerollSeed, getSealedCardId, normalizeRelicDraft, normalizeSchema, RULES_MARK, RULES_MARK_KEY } from "./gauntlet/gauntletEngine.js";
 import { RELIC_IDS } from "./gauntlet/relics.js";
 import { getTableRules } from "./gauntlet/tableUnlocks.js";
 import { isMarkNineOn, isNextOn, RULES_EIGHT_MARK, RULES_NEXT_MARK, RULES_NINE_MARK, RULES_SEVEN_MARK, RULES_TEN_MARK, withMarkEight, withMarkNine, withMarkSeven, withMarkTen, withNextRules } from "./gauntlet/nextTableRules.js";
+import { isMarkSeventeenOn, RULES_EIGHTEEN_MARK, RULES_NINETEEN_MARK, RULES_SEVENTEEN_MARK, START_HEAT_DRAW, withMarkEighteen, withMarkNineteen, withMarkSeventeen } from "./gauntlet/nextTableRules.js";
 import { isMarkFifteenOn, RULES_ELEVEN_MARK, RULES_FIFTEEN_MARK, RULES_FOURTEEN_MARK, RULES_SIXTEEN_MARK, RULES_THIRTEEN_MARK, RULES_TWELVE_MARK, withMarkEleven, withMarkFifteen, withMarkFourteen, withMarkSixteen, withMarkThirteen, withMarkTwelve } from "./gauntlet/nextTableRules.js";
 import { recheckWindow } from "./gauntlet/windowReplay.js";
 import { riskHarmWeightFor, withRiskHarmWeight } from "./riskLogic.js";
@@ -100,8 +101,10 @@ export function recheckCaseScore(row) {
  * an earlier one without them. With no mark, the rules this engine plays now.
  */
 export function getRowRules(caseId, summary, mark = undefined) {
-  const rules = getTableRules(caseId, { veteran: summary?.newGamePlus === true, story: summary?.assistStory === true });
-  if (mark === undefined || mark === null) return rules;
+  // RULES_MARK 17 (9-e): a row of 16 or before was played on the ladder before it (`rulesMark`, tableUnlocks.js).
+  const known = mark !== undefined && mark !== null;
+  const rules = getTableRules(caseId, { veteran: summary?.newGamePlus === true, story: summary?.assistStory === true, ...(known ? { rulesMark: Number(mark) } : null) });
+  if (!known) return rules;
   // RULES_MARK 8 (G19~G26): a row of 5 to 7 is played again without them (`before8`); RULES_MARK 9 (G29~G37) likewise for a row of 8 (`before9`),
   // and RULES_MARK 10 (G40~G42) for a row of 9 (`before10`).
   const eight = withMarkEight(withMarkSeven(withNextRules(rules, Number(mark) >= RULES_NEXT_MARK), Number(mark) >= RULES_SEVEN_MARK), Number(mark) >= RULES_EIGHT_MARK);
@@ -113,7 +116,11 @@ export function getRowRules(caseId, summary, mark = undefined) {
   // and RULES_MARK 14 (G50·G51) for a row of 13 or before (`before14`), RULES_MARK 15 (G48·G49) for one of 14 or before (`before15`).
   const fourteen = withMarkFourteen(withMarkThirteen(twelve, Number(mark) >= RULES_THIRTEEN_MARK), Number(mark) >= RULES_FOURTEEN_MARK);
   // RULES_MARK 16 (G52·G53·G54·G55): a row of 15 or before is played again without them (`before16`).
-  return withMarkSixteen(withMarkFifteen(fourteen, Number(mark) >= RULES_FIFTEEN_MARK), Number(mark) >= RULES_SIXTEEN_MARK);
+  const sixteen = withMarkSixteen(withMarkFifteen(fourteen, Number(mark) >= RULES_FIFTEEN_MARK), Number(mark) >= RULES_SIXTEEN_MARK);
+  // RULES_MARK 17 (9-a·9-e): a row of 16 or before is played again without them (`before17`),
+  // RULES_MARK 18 (9-g) for a row of 17 or before (`before18`), and 19 (10-b) for a row of 18 or before (`before19`).
+  const eighteen = withMarkEighteen(withMarkSeventeen(sixteen, Number(mark) >= RULES_SEVENTEEN_MARK), Number(mark) >= RULES_EIGHTEEN_MARK);
+  return withMarkNineteen(eighteen, Number(mark) >= RULES_NINETEEN_MARK);
 }
 
 /**
@@ -165,7 +172,8 @@ export function isReadOffReplay(read, window) {
   const [bare, seer] = read.map(Number);
   if (!(Number.isFinite(bare) && Number.isFinite(seer) && bare >= 0 && seer >= 0)) return true;
   const { schema } = window;
-  let gauge = schema.startGauge;
+  // 9-a (RULES_MARK 17): from the heat the window opened at, its own start heat too.
+  let gauge = getOpeningGauge(schema, window.seed);
   for (let push = 1; push < 40 && gauge + schema.stepMax < window.wall; push += 1) gauge += drawStep(schema, window.seed, push);
   const chips = Math.round(seer / getMultiplier(gauge));
   if (Math.abs(seer - Math.round(chips * getMultiplier(gauge))) > 0.5) return true;
@@ -208,6 +216,10 @@ export function recheckCaseWindows(row, { recordKey = WINDOW_RECORD_KEY, rules =
   const windows = log.filter((entry) => entry?.threshold);
   const closedAt = Number(row?.dynamics?.windowIndex);
   const firstIndex = Number.isInteger(closedAt) && typeof row?.run_id === "string" ? closedAt - windows.length : null;
+  // 9-a (RULES_MARK 17): the start heat a board may draw is the row's rules', not the record's to choose
+  // (a row with no mark is older than the marks, and is not held to it).
+  const marked = row?.dynamics?.[RULES_MARK_KEY] !== undefined && row?.dynamics?.[RULES_MARK_KEY] !== null;
+  const startDraw = marked ? (isMarkSeventeenOn(caseRules) && row?.summary?.assistStory !== true ? START_HEAT_DRAW : 0) : null;
   let seedTails = 0;
   log.forEach((entry, index) => {
     const threshold = entry?.threshold;
@@ -223,6 +235,7 @@ export function recheckCaseWindows(row, { recordKey = WINDOW_RECORD_KEY, rules =
       if (isSealedCash(entry, result.window)) differs.push("sealed");
       if (isTimeOffClock(entry, record)) differs.push("responseTime");
       if (isReadOffReplay(threshold.read, result.window)) differs.push("read");
+      if (startDraw !== null && (result.window.schema.startDraw ?? 0) !== startDraw) differs.push("startHeat");
     }
     if (record && firstIndex !== null) {
       const seed = readSeed(record.seed, { runId: row.run_id, windowIndex: firstIndex + windows.indexOf(entry), nodeId: entry.nodeId });

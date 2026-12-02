@@ -11,7 +11,6 @@ import {
   COLD_BLOOD_START,
   COLD_FEET_CHIPS,
   FRACTURE_RATE,
-  FRONT_PAGE_STEP,
   HEAT_DEBT_GAUGE,
   HEAT_DEBT_SECONDS,
   HEAT_DEBT_SHARE,
@@ -53,8 +52,9 @@ import { normalizePaid } from "./settlementPay.js";
 import { CASE_RULES_ON, caseRuleFor } from "./caseRules.js";
 import { LATE_BILL_CHIPS, LATE_BILL_KEEP, MERGER_EIGHT, PASSED_DOWN_HARM, readSignWay, SIGN_LAST_CASE, SIGN_NAME_CHIPS, SIGN_NAME_WALL, SIGN_NAME_WALL_HIGH, SIGN_NAME_WALL_LOW, SIGN_WAYS, TRAINED_ABOVE, TRAINED_BELOW, TRAINED_MIN_WIDTH, twistHasDevice } from "./actTwists.js";
 import { COLD_BLOOD_WALL, listRefinable, NEXT_REROLL_COST, readRelicBoost, REFINE_COST, RELIC_BOOST_CAP } from "./relicsNext.js";
-import { BEFORE_EIGHT_RULE, BEFORE_SEVEN_RULE, COIN_GAIN_KEYS, COIN_GAIN_WEIGHT, getHotCashMultiplier, HOT_CASH_BPM, isHotCash, isMarkNineOn, isMarkTwelveOn, readEdgeCash, withEdgeBonus, BREATH_GAUGE, BREATH_HOT_FROM, BREATH_HOT_GAUGE, BREATH_HOT_WALL, BREATH_SECONDS, BREATH_WALL, CHARGE_LEAK_GRACE, CHARGE_LEAK_STEP, EIGHT_RULE, isMarkEightOn, isRefineOn, isOpeningCase, METRONOME_HOLD, OPEN_BIG_CHIPS, OPEN_BIG_WALL, OPEN_WAYS, trialByDefault, EXPOSURE_HEAT, getCatchChance, getExposure, isMarkSevenOn, isNextOn, narrowTrustAt, NEXT_RULE, OLD_RULE, scoutTrustAt, SEVEN_RULE, SIGN_CHIPS, SIGN_MARK, STEADY_NEXT, STRIKE_HOT_GAUGE } from "./nextTableRules.js";
+import { BEFORE_EIGHT_RULE, BEFORE_SEVEN_RULE, COIN_GAIN_KEYS, COIN_GAIN_WEIGHT, getHotCashMultiplier, HOT_CASH_BPM, isHotCash, isMarkNineOn, isMarkTwelveOn, readEdgeCash, withEdgeBonus, BREATH_GAUGE, BREATH_HOT_FROM, BREATH_HOT_GAUGE, BREATH_HOT_WALL, BREATH_SECONDS, BREATH_WALL, CHARGE_LEAK_GRACE, CHARGE_LEAK_STEP, EIGHT_RULE, isMarkEightOn, isRefineOn, isOpeningCase, METRONOME_HOLD, OPEN_BIG_CHIPS, OPEN_BIG_WALL, OPEN_WAYS, trialByDefault, EXPOSURE_HEAT, getCatchChance, getExposure, isMarkSevenOn, isNextOn, narrowTrustAt, NEXT_RULE, OLD_RULE, SEVEN_RULE, SIGN_CHIPS, SIGN_MARK, STEADY_NEXT, STRIKE_HOT_GAUGE } from "./nextTableRules.js";
 import { getExposeCarry, getSteadyLine, getStrikeHotCap, isMarkSixteenOn, STEADY_LINE_SIXTEEN } from "./nextTableRules.js";
+import { getFrontPageStep, RULES_NINETEEN_MARK, RULES_SEVENTEEN_MARK, runPlaysSeventeen, scoutPriceUnder, START_HEAT_DRAW } from "./nextTableRules.js";
 import { CASCADE_MUTATION, CASCADE_MUTATION_TOP, describeLinkMade, getLinkShift, normalizeLinks } from "./cascadeRisk.js";
 import mutationsCopy from "../copy/mutations.js";
 import runLines from "../copy/runLines.js";
@@ -330,8 +330,27 @@ export function normalizeSchema(value) {
   if (FOCUS_MODES.includes(source.stanceLocked)) schema.stanceLocked = source.stanceLocked;
   // G31 (RULES_MARK 9): the heartbeat's error the case's 피로 dealt (storyTilt.js); only ever written when set.
   if (Number.isFinite(source.tellError) && source.tellError > 0) schema.tellError = clamp(Math.round(source.tellError), 1, 30);
+  // 9-a (RULES_MARK 17): the most a window's own start heat may add (`getStartHeat`); only ever written when set.
+  if (Number.isFinite(source.startDraw) && source.startDraw > 0) schema.startDraw = clamp(Math.round(source.startDraw), 1, START_HEAT_DRAW);
   return schema;
 }
+
+/**
+ * 9-a (RULES_MARK 17): the heat a window's own start adds to its board's
+ * `startGauge`, 0 to the board's `startDraw` from the seed, as far as the
+ * board's lowest wall less 8 lets it (`normalizeSchema`'s cap on the start).
+ * 0 on a board dealt without it (before 17, a story case). The replay and the
+ * server's recheck deal it again from the record's board and seed.
+ */
+export function getStartHeat(schema, seed) {
+  const board = normalizeSchema(schema);
+  if (!board.startDraw) return 0;
+  const drawn = Math.floor(seededUnit(`start:${seed}`) * (board.startDraw + 1));
+  return Math.max(0, Math.min(drawn, board.wallMin - 8 - board.startGauge));
+}
+
+/** The heat a window opens at: its board's start and the window's own (`getStartHeat`). */
+export const getOpeningGauge = (schema, seed) => normalizeSchema(schema).startGauge + getStartHeat(schema, seed);
 
 /* ------------------------------------------------------------------ cards */
 
@@ -607,7 +626,9 @@ export function createWindow({ schema = BASE_SCHEMA, seed = "0", abandoned = fal
     schema: normalized,
     wall: drawWall(normalized, seed),
     tellOffset: drawTellOffset(seed, normalized.tellError ?? TELL_ERROR),
-    gauge: normalized.startGauge,
+    // 9-a (RULES_MARK 17): and the window's own start heat, shown before the first push (`startHeat`).
+    gauge: normalized.startGauge + getStartHeat(normalized, seed),
+    startHeat: getStartHeat(normalized, seed),
     pushes: 0,
     lastStep: 0,
     elapsed: 0,
@@ -739,13 +760,15 @@ export function getTableSchema(run) {
   const tilt = getStoryTilt(run);
   const tell = tilt?.tellError ?? 0;
   const clock = tilt?.clock ?? 0;
-  return big || leak || tell || clock ? getOpenedBoard(board, big, leak, tell, clock) : board;
+  // 9-a (RULES_MARK 17): a season begun under 17 deals each window a start heat of its own (not a story case).
+  const draw = isRecord(run) && run.story !== true && runPlaysSeventeen(run) ? START_HEAT_DRAW : 0;
+  return big || leak || tell || clock || draw ? getOpenedBoard(board, big, leak, tell, clock, draw) : board;
 }
 
 /** G23 크게 연다, G27's trial and G31's tilt, laid over the case's board; one object per board, as the other overlays keep. */
 const openedBoards = new Map();
-function getOpenedBoard(board, big, leak, tell = 0, clock = 0) {
-  const key = `${big}:${leak}:${tell}:${clock}`;
+function getOpenedBoard(board, big, leak, tell = 0, clock = 0, draw = 0) {
+  const key = `${big}:${leak}:${tell}:${clock}:${draw}`;
   if (!openedBoards.has(key)) openedBoards.set(key, new WeakMap());
   const boards = openedBoards.get(key);
   if (!boards.has(board)) {
@@ -755,6 +778,7 @@ function getOpenedBoard(board, big, leak, tell = 0, clock = 0) {
       ...(leak ? { chargeLeak: true } : null),
       ...(tell ? { tellError: tell } : null),
       ...(clock ? { seconds: board.seconds + clock } : null),
+      ...(draw ? { startDraw: draw } : null),
     });
   }
   return boards.get(board);
@@ -1200,6 +1224,12 @@ export const RUN_INITIAL_STATE = Object.freeze({
   // 이번 주의 규칙 the season was started under (gauntlet/weeklyRules.js), or
   // null. Stamped once at the season's start and carried to its end (D3).
   weekRule: null,
+  // The RULES_MARK the season was begun under (RULES_MARK 17, 9-a and 9-e):
+  // stamped once at its start and carried to its end, so a season begun
+  // before a mark plays that mark's ladder and start heat off to its end
+  // (nextTableRules.js `runPlaysSeventeen`, 18's FRONT PAGE `runPlaysEighteen`, 19's free look `runPlaysNineteen`). A save from before 17 has none
+  // and is read as 16 (`withSeasonMark`, as the save is read). The page's mark, `RULES_MARK`.
+  rulesMark: RULES_NINETEEN_MARK,
   // B2's links across a case's close (cascadeRisk.js, SAVE_SCHEMA_VERSION 4):
   // those the case on the table opened with, and those its close hands the
   // next real case. Empty on a table without links.
@@ -1342,6 +1372,8 @@ export function normalizeRunState(value) {
   if (run.veteran && typeof source.twistSeed === "string" && source.twistSeed) run.twistSeed = source.twistSeed.slice(0, 80);
   run.story = source.story === true;
   run.weekRule = normalizeWeekRuleId(source.weekRule);
+  // A run that says no mark is this page's; a save from before RULES_MARK 17 is marked 16 as it is read (`withSeasonMark`).
+  run.rulesMark = Number.isInteger(source.rulesMark) && source.rulesMark > 0 ? source.rulesMark : RUN_INITIAL_STATE.rulesMark;
   run.linksIn = normalizeLinks(source.linksIn);
   run.linksOut = normalizeLinks(source.linksOut);
   run.lastOutcome = ["none", "cash", "bust"].includes(source.lastOutcome) ? source.lastOutcome : "none";
@@ -1357,6 +1389,19 @@ export function normalizeRunState(value) {
   const paid = normalizePaid(source.paid);
   if (paid) run.paid = paid;
   return run;
+}
+
+/**
+ * A saved run (the save's `dynamics`) as RULES_MARK 17 reads it: one that
+ * holds no `rulesMark` was begun before 17, and is marked 16 so it plays the
+ * ladder and the table it began on to its end (nextTableRules.js
+ * `runPlaysSeventeen`). Every reader of the save runs it
+ * (state/savedState.js `repairSavedState`); a run made on this page carries
+ * its mark from `RUN_INITIAL_STATE`. Not a repair: a field the save never had.
+ */
+export function withSeasonMark(value) {
+  if (!isRecord(value) || value.rulesMark !== undefined) return value;
+  return { ...value, rulesMark: RULES_SEVENTEEN_MARK - 1 };
 }
 
 export function serializeRunState(value) {
@@ -1524,8 +1569,10 @@ export function applyRelics(schema, relics = [], rules = ALL_RULES) {
       next.wallMax += CARBON_COPY_HOLD;
     }
     if (id === "frontPage" && next.mutations.includes("overclock")) {
-      next.stepMin = Math.max(BASE_SCHEMA.stepMin, next.stepMin - FRONT_PAGE_STEP[0]);
-      next.stepMax = Math.max(BASE_SCHEMA.stepMax, next.stepMax - FRONT_PAGE_STEP[1]);
+      // 9-g (RULES_MARK 18): 1 to 2 back, not 2 to 3 (nextTableRules.js `getFrontPageStep`).
+      const [backMin, backMax] = getFrontPageStep(rules);
+      next.stepMin = Math.max(BASE_SCHEMA.stepMin, next.stepMin - backMin);
+      next.stepMax = Math.max(BASE_SCHEMA.stepMax, next.stepMax - backMax);
     }
   }
   return normalizeSchema(next);
@@ -2190,9 +2237,11 @@ function readWindowUnder(window, rules) {
  *
  * `narrows` and `scouts` are the second and first looks the case has bought
  * before this window (`countNarrows`, `countScouts` over its log): what the
- * next look costs (G2, and G13 under RULES_MARK 7).
+ * next look costs (G2, and G13 under RULES_MARK 7). `freeScout` says the case
+ * has opened a record and not yet taken its free look (nextTableRules.js
+ * `isScoutFree`, 10-b): under RULES_MARK 19 a first look here costs 믿음 0.
  */
-export function resolveWindow({ run, window: closedWindow, card, forced, offered, caseClosed = false, offerRelics = false, relicPool = DEFAULT_RELIC_POOL, rules = ALL_RULES, nextRules = rules, audit = 0, cascade = false, shock = false, sign = false, narrows = 0, scouts = 0 }) {
+export function resolveWindow({ run, window: closedWindow, card, forced, offered, caseClosed = false, offerRelics = false, relicPool = DEFAULT_RELIC_POOL, rules = ALL_RULES, nextRules = rules, audit = 0, cascade = false, shock = false, sign = false, narrows = 0, scouts = 0, freeScout = false }) {
   const window = readWindowUnder(closedWindow, rules);
   const current = normalizeRunState(run);
   const relics = current.relics;
@@ -2385,7 +2434,8 @@ export function resolveWindow({ run, window: closedWindow, card, forced, offered
     // B1: the look was spent on this window, so its 믿음 is billed (applyGauntletEffect) and the log says so.
     scouted: window?.scouted === true,
     // G13 (RULES_MARK 7): the first look's price, the case's nth (`scoutTrustAt`), written only when spent.
-    ...(window?.scouted === true && isMarkSevenOn(rules) ? { scoutTrust: scoutTrustAt(scouts) } : {}),
+    // 10-b (RULES_MARK 19): 0 on the case's first look after it opened a record (`scoutPriceUnder`).
+    ...(window?.scouted === true && isMarkSevenOn(rules) ? { scoutTrust: scoutPriceUnder(rules, scouts, freeScout) } : {}),
     // The second look (B1, 11-18), written only when spent: SCOUT_NARROW_TRUST more.
     ...(window?.scouted === true && window?.narrowed === true ? { narrowed: true, ...(next ? { narrowTrust: narrowTrustAt(narrows) } : {}) } : {}),
     // G30: the cash closed EDGE_CASH_REACH or less under the wall and was paid for it.
@@ -2465,6 +2515,7 @@ export function resolveWindow({ run, window: closedWindow, card, forced, offered
     veteran: current.veteran,
     story: current.story,
     weekRule: current.weekRule,
+    rulesMark: current.rulesMark,
     // The closing commit writes what the case hands on (cascadeRisk.js `carryLinksOut`).
     linksIn: current.linksIn,
     linksOut: current.linksOut,
@@ -2684,7 +2735,18 @@ export function createTableRecord(log = []) {
 }
 
 /**
- * The mark of a case closed at the table of RULES_MARK 16 (G52 to G55 of the
+ * The mark of a case closed at the table of RULES_MARK 19 (10-b 1안 of the
+ * tenth gameplay notes, the user's 「1」 of 2026-12-01: a case in which the run
+ * opened a record gives its next first look free of 믿음, once; nextTableRules.js
+ * `isMarkNineteenOn` and `isScoutFree`, for a row marked 19 or later only). 18 was 9-g 1안 of the
+ * ninth gameplay notes, the user's 「1」 of 2026-12-01: FRONT PAGE takes back
+ * 1 to 2 of OVERCLOCK's wider push, not 2 to 3; nextTableRules.js
+ * `isMarkEighteenOn`, for a row marked 18 or later only). 17 was 9-a and 9-e
+ * of the ninth gameplay notes, the user's 「1」 of 2026-11-30: each window's own start
+ * heat 0 to 16, and the ladder that opens the stances in 사건 01, OVERCLOCK
+ * in 02, the audit in 03 and the links in 04; nextTableRules.js
+ * `isMarkSeventeenOn` and `runPlaysSeventeen`, for a row marked 17 or later and
+ * a season begun under 17 only). 16 was G52 to G55 of the
  * eighth gameplay notes: STEADY LINE 12 cooler with the wall 2 further,
  * STRIKE's hot cap ×1.6, ENCORE ×1.12, EXPOSED HAND ×1.35; nextTableRules.js `isMarkSixteenOn`
  * plays them for a row marked 16 or later only). 15 was G48 and G49 of the
@@ -2737,7 +2799,7 @@ export function createTableRecord(log = []) {
  * ranking only (src/state/useLocalRanking.js).
  */
 export const RULES_MARK_KEY = "tableRules";
-export const RULES_MARK = 16;
+export const RULES_MARK = 19;
 
 export function createRunSummary(run) {
   const state = normalizeRunState(run);
@@ -2759,7 +2821,8 @@ export function createRunSummary(run) {
     handVault: state.handVault,
     relics: [...state.relics],
     mutations: [...state.schema.mutations],
-    [RULES_MARK_KEY]: RULES_MARK,
+    // A season begun before RULES_MARK 17 plays 16's rules to its end, and its rows say so (`rulesMark`).
+    [RULES_MARK_KEY]: Math.min(RULES_MARK, state.rulesMark),
     // The server checks that every case row of a run says the same (D1).
     weekRule: state.weekRule,
   };

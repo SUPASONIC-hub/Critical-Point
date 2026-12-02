@@ -102,8 +102,9 @@ export const describeWall = ({ gauge, dangerLine }) => fill(voice().wall, { gaug
 export const describeStanceCarry = ({ focus, carry }) => fill(voice().stance, { focus: Math.round(focus), label: carry.label, title: carry.title });
 
 /** What a look bought (`getWindowBand`) and cost (B1): the band it narrowed to, never the wall inside it, and the 믿음 it took (`trust`: the first look's price, G13). */
+// 10-b (RULES_MARK 19): a first look at 믿음 0 (the case's record made it free) says so.
 export const describeScout = ({ wallMin, wallMax, narrowed }, trust = SCOUT_TRUST) =>
-  fill(narrowed ? voice().scoutNarrow : voice().scout, { min: wallMin, max: wallMax, trust: narrowed ? SCOUT_NARROW_TRUST : trust });
+  fill(narrowed ? voice().scoutNarrow : trust === 0 ? voice().scoutFree : voice().scout, { min: wallMin, max: wallMax, trust: narrowed ? SCOUT_NARROW_TRUST : trust });
 
 /**
  * The stake clock's move (B5): the heat that moved it, the seconds the

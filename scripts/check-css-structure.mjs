@@ -497,7 +497,9 @@ const fileBudgets = {
   // side gives the purse line a 30px clock and 2px off the HUD's air.
   // -> 418 / 8196 on 2026-11-18, measured (bundle 11-18): 2안's ledger on a
   // phone on its side keeps v1's scene padding and a 3px double rule.
-  "responsive.css": { lines: 418, bytes: 8196 },
+  // -> 422 / 8254 on 2026-12-01, measured (gameplay-g9, #722): a phone on its
+  // side hides 9-a's 시작 열기 +N, which wrapped the gauge row.
+  "responsive.css": { lines: 422, bytes: 8254 },
   // 1225 / 25700 -> 1750 / 43100 on 2026-09-15: the result screen stopped
   // mixing white report cards into a dark page. The hero card and rank ring, the
   // tool dock, the lead row, the metric tile grid, and dark surfaces for about
@@ -593,6 +595,9 @@ const fileBudgets = {
   // New on 2026-11-30 (g9f-hud, 9-f 3안): the next threshold's tick on the heat bar, the flag under it,
   // the tick at the charge on LOCK's bar and the pulse's line, in a file of its own so play.css's budget is not touched. Measured 75 / 1264; 92 / 1533 with the pulse's /110 drawn after its reading (::after, not on a phone, where the row is one line), and the short-screen rule that drops the flag's row and the pulse's /110 on a phone on its side.
   "threshold.css": { lines: 92, bytes: 1533 },
+  // New on 2026-11-30 (gameplay-g9, RULES_MARK 17 9-e 3안): the stances and the relics as a card with a
+  // practice hand (UnlockCards.jsx), in a file of its own so briefing.css's budget is not touched. Measured.
+  "unlock-cards.css": { lines: 188, bytes: 3808 },
 };
 
 /** Every rule, in cascade order, tagged with the at-rules it sits inside. */

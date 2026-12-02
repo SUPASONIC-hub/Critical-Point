@@ -34,7 +34,7 @@ export const GUIDE_BODY = {
 <h3>테이블 시계</h3>
 <p>판의 시간은 기본 45초이고, 열기 45부터 40초, 열기 65부터 35초로 줄며, 12초보다 짧아지지는 않습니다. 판이 열리고 4초가 지나면 시계가 스스로 열기를 올립니다. 초당 0.5이고, 밀 때마다 12%씩 빨라지며 「시계 열기 ×N」으로 표시됩니다.</p>
 <h3>LOCK과 자세</h3>
-<p>프롤로그 04부터 카드를 건 뒤 LOCK을 누를 수 있습니다. 한 번에 1.5초가 들고 충전이 쌓여, 카드의 자원 효과와 칩 배율이 커집니다(칩 배율은 1.5배까지). 프롤로그 05부터 자세를 고릅니다. STRIKE는 배율을 가장 빨리 키우고, 열기 60 이상에서 확정하면 상한이 1.6배로 오릅니다. STEADY는 한 번 민 뒤의 LOCK마다 열기를 1씩 식힙니다. EXPOSE는 자원 효과를 키우고, 가득 충전해 확정하면 눈에 띔에 잡히지 않고(감사의 같은 자리 확정에는 셉니다) 다음 판의 칩이 1.35배가 됩니다. 충전 70 이상으로 확정하면 자세가 다음 판으로 이어지고, 한 자세로 이렇게 세 번 확정하면 시즌 숙련이 생깁니다.</p>
+<p>프롤로그 04부터 카드를 건 뒤 LOCK을 누를 수 있습니다. 한 번에 1.5초가 들고 충전이 쌓여, 카드의 자원 효과와 칩 배율이 커집니다(칩 배율은 1.5배까지). 사건 01부터 자세를 고릅니다. STRIKE는 배율을 가장 빨리 키우고, 열기 60 이상에서 확정하면 상한이 1.6배로 오릅니다. STEADY는 한 번 민 뒤의 LOCK마다 열기를 1씩 식힙니다. EXPOSE는 자원 효과를 키우고, 가득 충전해 확정하면 눈에 띔에 잡히지 않고(감사의 같은 자리 확정에는 셉니다) 다음 판의 칩이 1.35배가 됩니다. 충전 70 이상으로 확정하면 자세가 다음 판으로 이어지고, 한 자세로 이렇게 세 번 확정하면 시즌 숙련이 생깁니다.</p>
 <p>들고 온 연속이 이미 LOCK 상한(1.5배)을 채운 판에서는 LOCK이 닫힙니다. 더할 것이 없기 때문이고, 누르면 그 이유가 나옵니다. 시계가 짧은 판, 곧 SHORT CLOCK(이번 주의 규칙과 사건 09)과 7막 「청문회」에서는 LOCK 한 번이 1.15배인 약 1.7초를 씁니다. 버튼에 이번 값이 나오니, 충전 없이 빨리 끊는 판도 생각해 보십시오.</p>
 
 <h2>판단이 남기는 흔적</h2>
@@ -46,9 +46,9 @@ export const GUIDE_BODY = {
 <dt>COLD FEET (프롤로그 03)</dt><dd>한 번도 밀지 않고 확정하면 다음 판의 칩이 가장 많은 카드가 열기 30을 넘을 때까지 봉인되고, 칩이 0.6배가 됩니다.</dd>
 <dt>HEAT DEBT (프롤로그 03)</dt><dd>열기 60 이상에서 확정하면 다음 판은 그 열기의 3분의 1을 안고, 12초 짧게 시작합니다.</dd>
 <dt>FRACTURE (프롤로그 04)</dt><dd>확정이든 BUST든, 카드가 한 자원을 8 이상 태웠다면 다음 판에서 그 자원을 태우는 카드는 1.5배로 청구됩니다.</dd>
-<dt>OVERCLOCK (사건 01)</dt><dd>심박 110 이상에서 확정을 두 번 잇달아 하면 다음 판의 칩이 2배가 되지만 밀 때 오르는 열기도 커집니다. 심박 110 이상의 확정이 이어지는 동안 계속됩니다.</dd>
-<dt>감사, AUDIT (사건 02)</dt><dd>장부가 너무 매끈하면 걸립니다. 한 사건 안에서 한 번 이상 밀고 확정한 열기가 ±1 안의 같은 자리에 5번 모이면, 사건이 닫힐 때 금고로 갈 몫의 4분의 1을 잃습니다. 열기 막대에는 지금 확정하면 같은 자리 확정이 늘어나는 구간이 표시되고, 한도까지 한 번 남았을 때 그 자리면 판에 「같은 자리면 감사」가 뜹니다. 감사로 잃은 사건의 결과에는 「왜」 한 줄이 붙습니다.</dd>
-<dt>연결, CASCADE (사건 03)</dt><dd>한 자원을 8 이상 태운 카드로 확정하면 연결이 생겨, 2~4판 뒤의 한 판에서 벽 구간의 먼 끝이 10 가까워집니다(가까운 끝은 그대로). 다음 사건으로는 가장 최근 연결 하나만 넘어갑니다.</dd>
+<dt>OVERCLOCK (사건 02)</dt><dd>심박 110 이상에서 확정을 두 번 잇달아 하면 다음 판의 칩이 2배가 되지만 밀 때 오르는 열기도 커집니다. 심박 110 이상의 확정이 이어지는 동안 계속됩니다.</dd>
+<dt>감사, AUDIT (사건 03)</dt><dd>장부가 너무 매끈하면 걸립니다. 한 사건 안에서 한 번 이상 밀고 확정한 열기가 ±1 안의 같은 자리에 5번 모이면, 사건이 닫힐 때 금고로 갈 몫의 4분의 1을 잃습니다. 열기 막대에는 지금 확정하면 같은 자리 확정이 늘어나는 구간이 표시되고, 한도까지 한 번 남았을 때 그 자리면 판에 「같은 자리면 감사」가 뜹니다. 감사로 잃은 사건의 결과에는 「왜」 한 줄이 붙습니다.</dd>
+<dt>연결, CASCADE (사건 04)</dt><dd>한 자원을 8 이상 태운 카드로 확정하면 연결이 생겨, 2~4판 뒤의 한 판에서 벽 구간의 먼 끝이 10 가까워집니다(가까운 끝은 그대로). 다음 사건으로는 가장 최근 연결 하나만 넘어갑니다.</dd>
 </dl>
 <p>사건이 닫히면 REBOOT가 흔적을 지웁니다. 각 막의 마지막 사건은 「고점 판」이라 벽이 5 가까워지고 칩이 1.25배가 됩니다.</p>
 <dl>
@@ -134,7 +134,7 @@ export const GUIDE_BODY = {
 <li><strong>한 번은 미십시오.</strong> 「안전선 ×N」 안의 밀기는 벽에 닿지 않고, 밀지 않으면 COLD FEET가 옵니다.</li>
 <li><strong>판돈이 쌓일수록 조심하십시오.</strong> BUST는 사건의 판돈 전부를 가져가니, 사건 후반의 한 번 더는 앞의 모든 판을 건 도박입니다.</li>
 <li><strong>시계를 다 쓰지 마십시오.</strong> 시간 초과는 BUST에 SILENCE까지 붙습니다. 낮은 열기라도 확정하는 편이 낫습니다.</li>
-<li><strong>끊는 자리를 바꾸십시오.</strong> 사건 02부터 한 사건에서 같은 열기(±1)에 다섯 번 확정하면 감사입니다. 열기 60부터는 HEAT DEBT가 다음 판에 열기를 남깁니다.</li>
+<li><strong>끊는 자리를 바꾸십시오.</strong> 사건 03부터 한 사건에서 같은 열기(±1)에 다섯 번 확정하면 감사입니다. 열기 60부터는 HEAT DEBT가 다음 판에 열기를 남깁니다.</li>
 <li><strong>방향은 지키고 유형은 바꾸십시오.</strong> 콤보와 관점 전환을 함께 올립니다. 눈에 띔이 쌓였다면 열기 50 이상에서 확정하거나 방향을 한 번 바꾸십시오.</li>
 <li><strong>브리핑을 끝까지 읽으십시오.</strong> 바뀐 규칙이 거기 있고, 다 읽으면 즉답 패널티도 피합니다.</li>
 <li><strong>BUST를 공부하십시오.</strong> 벽의 실제 위치와 심박이 들은 위치를 견주다 보면 귀가 빨리 트입니다.</li>
@@ -167,7 +167,7 @@ export const GUIDE_BODY = {
 <h3>The table clock</h3>
 <p>A hand has 45 seconds, cut to 40 from Heat 45 and to 35 from Heat 65, never below 12. Four seconds after the table opens, the clock starts adding Heat by itself, 0.5 a second, 12% faster for each push, shown as “Clock heat ×N”.</p>
 <h3>LOCK and Stances</h3>
-<p>From Prologue 04 you can press LOCK after staking a card. Each press costs 1.5 seconds and builds charge, which grows the card’s resource effects and the chip multiplier, up to ×1.5. From Prologue 05 you pick a Stance: STRIKE grows the multiplier fastest, and committed at Heat 60 or more it lifts the cap to ×1.6. STEADY cools Heat by 1 with each LOCK after a push. EXPOSE boosts resource effects, and a fully charged EXPOSE commit can’t be caught for being Noticed (it still counts toward the Audit’s same-spot commits) and makes the next hand’s chips ×1.35. Commit with a charge of 70 or more and the Stance carries into the next hand; three such commits in one Stance earn its season mastery.</p>
+<p>From Prologue 04 you can press LOCK after staking a card. Each press costs 1.5 seconds and builds charge, which grows the card’s resource effects and the chip multiplier, up to ×1.5. From Case 01 you pick a Stance: STRIKE grows the multiplier fastest, and committed at Heat 60 or more it lifts the cap to ×1.6. STEADY cools Heat by 1 with each LOCK after a push. EXPOSE boosts resource effects, and a fully charged EXPOSE commit can’t be caught for being Noticed (it still counts toward the Audit’s same-spot commits) and makes the next hand’s chips ×1.35. Commit with a charge of 70 or more and the Stance carries into the next hand; three such commits in one Stance earn its season mastery.</p>
 <p>On a hand where the streak you carried in already fills LOCK’s ×1.5 cap, LOCK is shut: it would add nothing, and pressing it tells you why. On a short clock, in SHORT CLOCK (the Rule of the Week, and Case 09) and in Act 7’s “The Hearing”, each LOCK press takes 1.15 times as long, about 1.7 seconds. The button shows the price, so think about a hand you close fast without charging.</p>
 
 <h2>The marks your calls leave</h2>
@@ -179,9 +179,9 @@ export const GUIDE_BODY = {
 <dt>COLD FEET (Prologue 03)</dt><dd>Commit without a single push and the next hand seals its card with the most chips until Heat passes 30, with chips at ×0.6.</dd>
 <dt>HEAT DEBT (Prologue 03)</dt><dd>Commit at Heat 60 or more and the next hand starts with a third of that Heat and 12 seconds less.</dd>
 <dt>FRACTURE (Prologue 04)</dt><dd>If the card just burned 8 or more of one resource, commit or BUST, cards that burn it next hand are charged ×1.5.</dd>
-<dt>OVERCLOCK (Case 01)</dt><dd>Two commits in a row at Heartbeat 110 or more double the next hand’s chips, but each push adds more Heat. It lasts while the commits at Heartbeat 110 or more continue.</dd>
-<dt>AUDIT (Case 02)</dt><dd>A ledger that is too smooth gets audited. If 5 of a case’s commits, each after at least one push, land at the same spot within ±1 Heat, you lose a quarter of the share bound for the Vault when the case closes. The Heat bar marks where committing now would add to the same-spot count, and one short of the limit the table shows “Same spot = audit” there. A case that lost to the audit gets a “Why” line on its result.</dd>
-<dt>CASCADE (Case 03)</dt><dd>Commit a card that burns 8 or more of one resource and you make a link: one hand 2 to 4 hands later has the far end of its Wall band 10 closer (the near end stays). Only the newest link carries into the next case.</dd>
+<dt>OVERCLOCK (Case 02)</dt><dd>Two commits in a row at Heartbeat 110 or more double the next hand’s chips, but each push adds more Heat. It lasts while the commits at Heartbeat 110 or more continue.</dd>
+<dt>AUDIT (Case 03)</dt><dd>A ledger that is too smooth gets audited. If 5 of a case’s commits, each after at least one push, land at the same spot within ±1 Heat, you lose a quarter of the share bound for the Vault when the case closes. The Heat bar marks where committing now would add to the same-spot count, and one short of the limit the table shows “Same spot = audit” there. A case that lost to the audit gets a “Why” line on its result.</dd>
+<dt>CASCADE (Case 04)</dt><dd>Commit a card that burns 8 or more of one resource and you make a link: one hand 2 to 4 hands later has the far end of its Wall band 10 closer (the near end stays). Only the newest link carries into the next case.</dd>
 </dl>
 <p>REBOOT clears these marks when a case closes. The last case of each act is a “Peak hand” case, with the Wall 5 closer and chips ×1.25.</p>
 <dl>
@@ -267,7 +267,7 @@ export const GUIDE_BODY = {
 <li><strong>Push at least once.</strong> Pushes within “Safe ×N” cannot hit the Wall, and never pushing brings COLD FEET.</li>
 <li><strong>Grow careful as the stake grows.</strong> A BUST takes the whole case’s stake, so one more push late in a case bets every hand before it.</li>
 <li><strong>Never let the clock run out.</strong> Timing out is a BUST with SILENCE on top; committing even at low Heat is better.</li>
-<li><strong>Vary where you cut.</strong> From Case 02, five commits in one case at the same Heat (±1) bring the Audit. From Heat 60, HEAT DEBT carries Heat into the next hand.</li>
+<li><strong>Vary where you cut.</strong> From Case 03, five commits in one case at the same Heat (±1) bring the Audit. From Heat 60, HEAT DEBT carries Heat into the next hand.</li>
 <li><strong>Hold your side, vary your thinking.</strong> It feeds the combo and Perspective shifts at once. Once Noticed builds, commit at Heat 50 or more, or switch side once.</li>
 <li><strong>Read the briefing through.</strong> Changed rules are written there, and a full read spares you the Quick-answer penalty.</li>
 <li><strong>Study every BUST.</strong> Comparing where the Wall was with where the heartbeat heard it trains your ear fast.</li>
@@ -300,7 +300,7 @@ export const GUIDE_BODY = {
 <h3>テーブルの時計</h3>
 <p>勝負の時間は標準で45秒、熱45から40秒、熱65から35秒に縮み、12秒より短くはなりません。卓が開いて4秒たつと、時計がひとりでに熱を上げはじめます。毎秒0.5で、押すたびに12%ずつ速くなり、「時計が上げる熱 N倍」と表示されます。</p>
 <h3>LOCKと構え</h3>
-<p>プロローグ04から、カードを賭けたあとにLOCKを押せます。一回に1.5秒かかってチャージがたまり、カードのリソース効果とチップ倍率が大きくなります（チップ倍率は1.5倍まで）。プロローグ05から構えを選びます。STRIKEは倍率をいちばん速く伸ばし、熱60以上で確定すると上限が1.6倍に上がります。STEADYは一度押したあとのLOCKごとに熱を1ずつ冷まします。EXPOSEはリソース効果を伸ばし、満タンまで溜めて確定すると目立ちで摘発されず(監査の同じ位置の確定には数えます)、次の勝負のチップが1.35倍になります。チャージ70以上で確定すると構えが次の勝負に続き、一つの構えでこれを3回確定するとシーズンの熟練が付きます。</p>
+<p>プロローグ04から、カードを賭けたあとにLOCKを押せます。一回に1.5秒かかってチャージがたまり、カードのリソース効果とチップ倍率が大きくなります（チップ倍率は1.5倍まで）。事件01から構えを選びます。STRIKEは倍率をいちばん速く伸ばし、熱60以上で確定すると上限が1.6倍に上がります。STEADYは一度押したあとのLOCKごとに熱を1ずつ冷まします。EXPOSEはリソース効果を伸ばし、満タンまで溜めて確定すると目立ちで摘発されず(監査の同じ位置の確定には数えます)、次の勝負のチップが1.35倍になります。チャージ70以上で確定すると構えが次の勝負に続き、一つの構えでこれを3回確定するとシーズンの熟練が付きます。</p>
 <p>持ち込んだ連続がすでにLOCKの上限（1.5倍）を満たしている勝負では、LOCKが止まります。足すものがないからで、押すとその理由が出ます。時計の短い勝負、つまりSHORT CLOCK（今週のルールと事件09）と第7幕の「公聴会」では、LOCK一回が1.15倍の約1.7秒かかります。ボタンに今回の値が出るので、チャージせずに早く切る勝負も考えてみてください。</p>
 
 <h2>判断が残す跡</h2>
@@ -312,9 +312,9 @@ export const GUIDE_BODY = {
 <dt>COLD FEET（プロローグ03）</dt><dd>一度も押さずに確定すると、次の勝負でチップがいちばん多いカードが熱30を超えるまで封印され、チップが0.6倍になります。</dd>
 <dt>HEAT DEBT（プロローグ03）</dt><dd>熱60以上で確定すると、次の勝負はその熱の3分の1を抱え、12秒短く始まります。</dd>
 <dt>FRACTURE（プロローグ04）</dt><dd>確定でもBUSTでも、カードが一つのリソースを8以上燃やしていたら、次の勝負でそのリソースを燃やすカードは1.5倍で請求されます。</dd>
-<dt>OVERCLOCK（事件01）</dt><dd>心拍110以上での確定を2回続けると次の勝負のチップが2倍になりますが、押したときに上がる熱も大きくなります。心拍110以上の確定が続くあいだ続きます。</dd>
-<dt>監査、AUDIT（事件02）</dt><dd>帳簿がなめらかすぎると監査されます。ひとつの事件で、一度以上押して確定した熱が±1以内の同じ位置に5回集まると、事件が閉じるとき金庫へ行く取り分の4分の1を失います。熱のバーには、いま確定すると同じ位置の確定が増える区間が示され、上限まであと1回のときその位置なら卓に「同じ位置で監査」が出ます。監査で失った事件の結果には「なぜ」の一行が付きます。</dd>
-<dt>連結、CASCADE（事件03）</dt><dd>一つのリソースを8以上燃やすカードで確定すると連結ができ、2〜4勝負あとのひとつの勝負で壁の区間の奥の端が10近づきます(手前の端はそのまま)。次の事件に持ち越されるのは、いちばん新しい連結一つだけです。</dd>
+<dt>OVERCLOCK（事件02）</dt><dd>心拍110以上での確定を2回続けると次の勝負のチップが2倍になりますが、押したときに上がる熱も大きくなります。心拍110以上の確定が続くあいだ続きます。</dd>
+<dt>監査、AUDIT（事件03）</dt><dd>帳簿がなめらかすぎると監査されます。ひとつの事件で、一度以上押して確定した熱が±1以内の同じ位置に5回集まると、事件が閉じるとき金庫へ行く取り分の4分の1を失います。熱のバーには、いま確定すると同じ位置の確定が増える区間が示され、上限まであと1回のときその位置なら卓に「同じ位置で監査」が出ます。監査で失った事件の結果には「なぜ」の一行が付きます。</dd>
+<dt>連結、CASCADE（事件04）</dt><dd>一つのリソースを8以上燃やすカードで確定すると連結ができ、2〜4勝負あとのひとつの勝負で壁の区間の奥の端が10近づきます(手前の端はそのまま)。次の事件に持ち越されるのは、いちばん新しい連結一つだけです。</dd>
 </dl>
 <p>事件が閉じるとREBOOTが跡を消します。各幕の最後の事件は「山場の勝負」で、壁が5近づき、チップが1.25倍になります。</p>
 <dl>
@@ -400,7 +400,7 @@ export const GUIDE_BODY = {
 <li><strong>一度は押しましょう。</strong>「安全線 ×N」の範囲の一押しは壁に届かず、押さないとCOLD FEETが来ます。</li>
 <li><strong>賭け金が積まれるほど慎重に。</strong>BUSTは事件の賭け金をすべて持っていくので、事件の終盤のもう一押しは、それまでのすべての勝負を賭けることになります。</li>
 <li><strong>時計を使い切らないでください。</strong>時間切れはBUSTにSILENCEまで付きます。低い熱でも確定するほうがましです。</li>
-<li><strong>切る位置を変えましょう。</strong>事件02から、ひとつの事件で同じ熱(±1)に5回確定すると監査です。熱60からはHEAT DEBTが次の勝負に熱を残します。</li>
+<li><strong>切る位置を変えましょう。</strong>事件03から、ひとつの事件で同じ熱(±1)に5回確定すると監査です。熱60からはHEAT DEBTが次の勝負に熱を残します。</li>
 <li><strong>方向は守り、タイプは変えましょう。</strong>コンボと視点の転換が一緒に上がります。目立ちが積もったら、熱50以上で確定するか、一度方向を変えましょう。</li>
 <li><strong>ブリーフィングは最後まで読みましょう。</strong>変わったルールがそこにあり、読み終えれば即答ペナルティも避けられます。</li>
 <li><strong>BUSTから学びましょう。</strong>壁の実際の位置と心拍が聞いた位置を見比べるうちに、耳がすぐに慣れてきます。</li>

@@ -83,7 +83,7 @@ const BOARD_MARK_LABELS = { peak: say.markPeak, breather: say.markBreather, sign
 export function GauntletStage({
   seed,
   run,
-  auditCount = 0, narrowCount = 0, scoutCount = 0,
+  auditCount = 0, narrowCount = 0, scoutCount = 0, scoutFree = false,
   links = null,
   cards,
   reframeChoice,
@@ -191,7 +191,7 @@ export function GauntletStage({
   const selectedCard = reframeSelected ? reframeChoice : heldCard && isCardOpen(heldCard) ? heldCard : null;
   const { selectedChips, multiplier, focusBonus, remaining, bpm, nextLow, nextHigh, nextMultiplierLow, nextMultiplierHigh, dangerLine, belowRelief, band, audit, safe, auditBand,
     canPayScout, canPayNarrow, nextClock, next, narrowPrice, scoutPrice, lockSeconds, lockShut, breathable,
-  } = readTableMeters({ win, schema, selectedCard, run, audit: auditCount, resources, caseId: scene.node.caseId, narrowCount, scoutCount }); // G1~G7, MARK 7 (tableMeters.js).
+  } = readTableMeters({ win, schema, selectedCard, run, audit: auditCount, resources, caseId: scene.node.caseId, narrowCount, scoutCount, scoutFree }); // G1~G7, MARK 7, 19 (tableMeters.js).
   const stanceMastery = useMemo(() => getStanceMasteryProfile(run?.stanceMastery), [run?.stanceMastery]);
   const live = win.status === "live";
   // G17: one cash under the audit's line from its limit, the token's label says so in words (in place of 감사: E1g, a phrase beside it overflowed).
@@ -665,6 +665,9 @@ export function GauntletStage({
             {breathable && win.schema.bustHeat > 0 && (
               <span className="gx-breath-bust" data-testid="breath-bust" style={{ color: "var(--c-danger-81)", whiteSpace: "nowrap" }}>{readBreathBust(win.schema)}</span>
             )}
+            {/* 9-a (RULES_MARK 17): the heat this window's own start added, before the first push; an item of the row like G15's. */}
+            {live && !win.pushes && win.startHeat > 0 && <span className="gx-start-heat" data-testid="start-heat" style={{ whiteSpace: "nowrap" }}
+              aria-label={fill(say.startHeatLabel, { heat: Math.round(win.gauge) })}>{fill(say.startHeat, { heat: win.startHeat })}</span>}
             {canPush && !win.pushes && safe.pushes > 0 && <button type="button" className="gx-scout" data-testid="commit-safe" onClick={pushToSafe} aria-keyshortcuts={keys("S")}
               aria-label={fill(say.safeLabel, { count: safe.pushes, gauge: Math.round(safe.gauge) })}>{fill(say.safe, { count: safe.pushes })}</button>}
             {/* Each push makes the clock heat the gauge faster; said once it is.

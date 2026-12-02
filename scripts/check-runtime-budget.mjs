@@ -275,8 +275,11 @@ const BUDGETS = {
   // (nextThreshold.js readThresholds, none on a story's auto-cashed table) and drawn through one
   // namespace import (NextThreshold.jsx).
   // 903 -> 904 on 2026-12-01 (g9b-final, 9-b 3안, measured): the finale's preview passed to the hand.
+  // 903 -> 906 lines on 2026-12-01 (gameplay-g9, RULES_MARK 17 9-a, measured 905 over g9f-hud): 「시작 열기 +N」, the heat a
+  // window's own start added, in the gauge row before the first push.
+  // 906 lines in bundle-1202 (#722 over main 5eb16b82, merged file measured 906).
   "src/gauntlet/GauntletStage.jsx": {
-    lines: 904,
+    lines: 906,
     longestLine: 250,
     importedNames: 82,
     hooks: {},
