@@ -128,6 +128,8 @@ export default {
     title: "Cases open in order, each passing your judgment log on as the next pressure.",
     locked: "Needs the judgment log from the case before.",
     result: " · {thinking} · {seconds}s · Reframes {count}",
+    stamps: "Stamps {count}/3 · {list}",
+    stampNames: { people: "No harm to people", clean: "No BUST", bold: "×32 or more" },
   },
   status: { playing: "In progress", open: "Ready to start", complete: "Done", locked: "Previous case needed" },
   reading: {

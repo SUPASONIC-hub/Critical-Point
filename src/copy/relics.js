@@ -118,6 +118,9 @@ const relicsCopy = {
       // G4: the condition that pays under the next rules (relicsNext.js).
       next: "OVERCLOCK 판에서 확정하면 판돈 +{pct}%.",
       softens: "1면: 밀기 폭 절반만 커짐",
+      // 9-g (RULES_MARK 18): it takes back 1~2 of OVERCLOCK's +4~6, not half (relics.js reads these then).
+      textEighteen: "특종이 이어져도 손이 떨리지 않는다. OVERCLOCK 판에서 밀 때 더 붙는 열기(+{overMin}~{overMax})가 {backMin}~{backMax} 줄어든다.",
+      softensEighteen: "1면: 밀기 폭 {backMin}~{backMax} 덜 커짐",
     },
     fieldNote: {
       name: "도윤하의 현장 메모",

@@ -100,6 +100,8 @@ export default {
       // G4: the condition that pays under the next rules (relicsNext.js).
       next: "Cash on an OVERCLOCK hand: stake +{pct}%.",
       softens: "Front Page: pushes grow only half as much",
+      textEighteen: "Scoop after scoop, your hand stays steady. On OVERCLOCK hands, the extra Heat from each push (+{overMin} to {overMax}) is {backMin} to {backMax} less.",
+      softensEighteen: "Front Page: pushes grow {backMin} to {backMax} less",
     },
     fieldNote: {
       name: "Do Yoonha’s Field Notes",

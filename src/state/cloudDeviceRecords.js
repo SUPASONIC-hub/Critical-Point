@@ -35,12 +35,15 @@
  * - 받은 메시지 (src/messageInbox.js): every message either device received,
  *   once by its id, read when either had read it, newest first within the cap.
  *
+ * - 사건 도장 (10-e, src/caseStamps.js): a stamp either device earned is kept.
+ *
  * A copy that carries none of them (one uploaded before E-12) leaves this
  * device's keys as they are. This module imports the scene graph, so
  * cloudSave.js loads it only when a copy is actually restored.
  */
-import { MESSAGE_INBOX_KEY, NEW_GAME_PLUS_KEY, PAST_PICKS_KEY, readStoredValue, SEASON_RECORD_KEY, SEEN_SCENES_KEY, SIDE_CASES_KEY, writeStoredValue } from "../appConfig.js";
+import { CASE_STAMPS_KEY, MESSAGE_INBOX_KEY, NEW_GAME_PLUS_KEY, PAST_PICKS_KEY, readStoredValue, SEASON_RECORD_KEY, SEEN_SCENES_KEY, SIDE_CASES_KEY, writeStoredValue } from "../appConfig.js";
 import { mergeInbox, serializeInbox } from "../messageInbox.js";
+import { mergeCaseStamps } from "../caseStamps.js";
 import { nodeOrders } from "../gameData.js";
 import { mergeSideMarks } from "./sideMarks.js";
 import { withEndingBook } from "./newGamePlusCarry.js";
@@ -55,6 +58,7 @@ export const DEVICE_RECORD_KEYS = Object.freeze({
   seenScenes: SEEN_SCENES_KEY,
   sideCases: SIDE_CASES_KEY,
   messageInbox: MESSAGE_INBOX_KEY,
+  caseStamps: CASE_STAMPS_KEY,
 });
 
 const COUNTED_RUNS_KEPT = 8;
@@ -179,6 +183,13 @@ export function applyDeviceRecords(deviceRecords) {
     if (merged.length > 0 && text !== readStoredValue(MESSAGE_INBOX_KEY, null)) {
       writeStoredValue(MESSAGE_INBOX_KEY, text);
       written.push("messageInbox");
+    }
+  }
+  if (carried("caseStamps")) {
+    const merged = mergeCaseStamps(readKey(CASE_STAMPS_KEY), deviceRecords.caseStamps);
+    if (merged) {
+      writeKey(CASE_STAMPS_KEY, merged);
+      written.push("caseStamps");
     }
   }
   return written;

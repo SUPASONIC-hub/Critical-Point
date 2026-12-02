@@ -63,7 +63,7 @@ export function RelicIcon({ id, size = 14 }) {
  * beside it and as its description. A draft that bought one more comes back
  * after the first pick with the other two (`spend.second`).
  */
-export function RelicDraft({ offer = [], owned = [], swapFor = null, run = null, onSpend = null, onPick, onBack, onSkip }) {
+export function RelicDraft({ offer = [], owned = [], swapFor = null, run = null, handedName = null, onSpend = null, onPick, onBack, onSkip }) {
   const spend = onSpend ? readDraftSpend(run) : null;
   // A draft that paid for 하나 더 gets no 숨 고르기 on a pass (engine equipRelic, 2026-11-05 decision): the pass button promises nothing.
   const paid = Boolean(run?.relicDraft?.extra);
@@ -78,8 +78,9 @@ export function RelicDraft({ offer = [], owned = [], swapFor = null, run = null,
   const full = owned.length >= RELIC_SLOTS;
   const hand = swapFor ? owned : offer;
   // G33: the first card, when the side the case closed on handed it over (`drawRelicOffer`).
+  // 10-a (12-01): right after a story between cases, that story's person hands it over (`handedName`, sideCases.SIDE_GIVERS); the card is the engine's as before.
   const side = swapFor ? null : run?.relicDraft?.side;
-  const giver = side ? speakerName(HANDED_BY[side]) : null;
+  const giver = side ? speakerName(handedName ?? HANDED_BY[side]) : null;
   // The hand changed under the keyboard: focus goes to its first card.
   useEffect(() => {
     if (swapFor !== null) firstOption.current?.focus({ preventScroll: true });

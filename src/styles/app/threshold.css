@@ -80,11 +80,61 @@
   opacity: 1;
 }
 
+/* 10-c 「지난번 당신의 손」 (SelfTraceTicks): a short mark rising from the
+   bar's lower edge, solid for a cash and an open box for a BUST, the older
+   run fainter. 9-f's tick crosses the whole bar dashed; the rules' 30/60
+   notches hang from its top. Its words sit in a row above the bar, in a
+   dotted grey box, apart from 9-f's flag under it. */
+.gx-self-tick {
+  position: absolute;
+  inset: 50% auto 0 0;
+  z-index: 4;
+  width: 4px;
+  margin-left: -2px;
+  background: var(--ui-text);
+  box-shadow: 0 0 0 1px var(--ledger-white);
+  pointer-events: none;
+}
+
+.gx-self-tick.is-bust {
+  width: 8px;
+  margin-left: -4px;
+  border: 2px solid var(--c-danger-81);
+  background: var(--ledger-white);
+}
+
+.gx-self-tick.is-older {
+  opacity: 0.55;
+}
+
+.gx-self-row {
+  position: relative;
+  height: 15px;
+  margin-bottom: -3px;
+}
+
+.gx-self-flag {
+  position: absolute;
+  bottom: 0;
+  padding: 0 5px;
+  border: 1px dotted var(--ui-text-2);
+  border-radius: 3px;
+  color: var(--ui-text-2);
+  font: 700 0.625rem/1.3 var(--font-sans);
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+}
+
+.gx-self-flag.is-bust {
+  border-color: var(--c-danger-81);
+}
+
 /* A phone on its side (short, under 500px): the flag's row would cost the
    table the height it fits in (season-flow, 667x375 and 640x360), and the
    pulse's 「/110」 would wrap the reading row. The ticks stay on the bars. */
 @media (max-height: 500px) {
-  .gx-th-row {
+  .gx-th-row,
+  .gx-self-row {
     display: none;
   }
 

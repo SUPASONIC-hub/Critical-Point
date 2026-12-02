@@ -18,6 +18,7 @@ import {
   TABLE_RULES,
   UNLOCK_INTRO_KICKER,
   UNLOCK_LADDER,
+  UNLOCK_LADDER_SIXTEEN,
 } from "../../src/gauntlet/tableUnlocks.js";
 
 /**
@@ -28,10 +29,13 @@ import {
  */
 
 const staged = { staged: true };
+/** The ladder a season begun before RULES_MARK 17 keeps (9-e moved rules inside it). */
+const sixteen = { staged: true, seventeen: false };
 const PROLOGUES = ["prologue01", "prologue02", "prologue03", "prologue04", "prologue05", "case01", "case02", "case03", "case04", "case05"];
 
 test("the ladder is the five prologues and 사건 01 to 05 in the season's order, each step holding the one before it, and it ends in everything", () => {
   assert.deepEqual(UNLOCK_LADDER.map((step) => step.caseId), PROLOGUES);
+  assert.deepEqual(UNLOCK_LADDER_SIXTEEN.map((step) => step.caseId), PROLOGUES, "16's ladder has the same steps");
   assert.deepEqual(CASE_SEQUENCE.slice(0, PROLOGUES.length), PROLOGUES, "the season opens on them, in this order");
   let before = new Set();
   const turnedOn = [];
@@ -55,16 +59,20 @@ test("each step is the one the author decided", () => {
   // 프롤로그 04 opens two rules, FRACTURE and LOCK (C-4, the user's answer of 2026-10-25, (1)); it
   // opened five at RULES_MARK 3, OVERCLOCK and the audit and the links with them.
   assert.deepEqual(rules("prologue04"), ["blackout", "coldFeet", "fracture", "heatDebt", "lock", "logic", "scout"]);
-  // The stance and the draft: a draft in 05 is the offer made as 04 closes.
-  assert.deepEqual(rules("prologue05"), ["blackout", "coldFeet", "fracture", "heatDebt", "lock", "logic", "relics", "scout", "stance"]);
+  // 9-e (RULES_MARK 17, 3안): the draft alone in 05 (the offer made as 04 closes); the stances in 사건 01.
+  assert.deepEqual(rules("prologue05"), ["blackout", "coldFeet", "fracture", "heatDebt", "lock", "logic", "relics", "scout"]);
   assert.ok(!rulesFor("prologue04", staged).has("relics") && !rulesFor("prologue04", staged).has("stance"));
-  // Then one rule a case: OVERCLOCK in 사건 01, the audit in 사건 02, the links in 사건 03,
-  // AFTERSHOCK in 사건 04 and SILENCE in 사건 05 (N18), the whole table.
-  const added = (caseId) => [...rulesFor(caseId, staged)].filter((rule) => !rulesFor(CASE_SEQUENCE[CASE_SEQUENCE.indexOf(caseId) - 1], staged).has(rule));
-  assert.deepEqual(["case01", "case02", "case03", "case04", "case05"].map(added), [["overclock"], ["audit"], ["cascade"], ["aftershock"], ["silence"]]);
+  // Then the stances in 사건 01, OVERCLOCK in 02, the audit in 03, the links with AFTERSHOCK in 04
+  // and SILENCE in 05 (N18), the whole table.
+  const addedUnder = (options) => (caseId) => [...rulesFor(caseId, options)].filter((rule) => !rulesFor(CASE_SEQUENCE[CASE_SEQUENCE.indexOf(caseId) - 1], options).has(rule) && !rule.startsWith("before"));
+  const cases = ["case01", "case02", "case03", "case04", "case05"];
+  assert.deepEqual(cases.map(addedUnder(staged)), [["stance"], ["overclock"], ["audit"], ["cascade", "aftershock"], ["silence"]]);
   assert.deepEqual(rules("case05"), [...TABLE_RULES].sort());
+  // A season begun before 17 keeps its ladder: stance and the draft in 05, then one rule a case.
+  assert.ok(rulesFor("prologue05", sixteen).has("stance"));
+  assert.deepEqual(cases.map(addedUnder(sixteen)), [["overclock"], ["audit"], ["cascade"], ["aftershock"], ["silence"]]);
   // No step opens more than three any more: 프롤로그 04 opened five until C-4, 프롤로그 02 four until N18.
-  for (const step of UNLOCK_LADDER) assert.ok(step.adds.length <= 3, `${step.caseId} opens ${step.adds.length}`);
+  for (const step of [...UNLOCK_LADDER, ...UNLOCK_LADDER_SIXTEEN]) assert.ok(step.adds.length <= 3, `${step.caseId} opens ${step.adds.length}`);
   assert.ok(rulesFor("prologue04", staged).size - rulesFor("prologue03", staged).size <= 3, "프롤로그 04 opens two or three");
 });
 
@@ -179,7 +187,9 @@ test("heat is 열기 in every line, as the table's own gauge is labelled", () =>
   // The lines that opened in 프롤로그 04 open with their rules: LOCK's stays, OVERCLOCK's is 사건 01's.
   assert.deepEqual(UNLOCK_LADDER[3].intro.slice(1), ["카드를 건 뒤 LOCK을 누르면 자원 배율이 오르고, 칩 배율은 1.5배까지 오릅니다. 누를 때마다 시간이 줄어듭니다."]);
   // G46 (RULES_MARK 12): the chain from heartbeat 110 (HOT_CASH_BPM); 10's ×32 and 9's ×4 lines stay for a page that plays them.
-  assert.deepEqual(introFor("case01", staged), ["심박 110 이상에서 두 번 잇달아 확정하면 다음 판의 칩이 2배가 되고, 밀 때 오르는 열기도 커집니다."]);
+  // OVERCLOCK's line is 사건 02's since RULES_MARK 17 (9-e), 사건 01's on 16's ladder.
+  assert.deepEqual(introFor("case01", sixteen), introFor("case02", staged));
+  assert.deepEqual(introFor("case02", staged), ["심박 110 이상에서 두 번 잇달아 확정하면 다음 판의 칩이 2배가 되고, 밀 때 오르는 열기도 커집니다."]);
   // 프롤로그 02 teaches the logic streak where it taught the beat, and no line says a press is timed.
   // Since C-3 the streak is held on a direction, and the line says 관점 전환 can be had inside one.
   assert.equal(UNLOCK_LADDER[1].intro[0], "같은 방향(사람 쪽 또는 자리 쪽)의 카드를 세 번 잇달아 고르면 논리 콤보가 쌓이고 배율이 커집니다. 지난 판을 더 뜨겁게 닫았다면 방향을 바꿔도 콤보가 이어집니다. '관점 전환' 점수는 생각 유형을 고르게 쓸수록 오르니, 방향은 지키고 유형은 바꿔도 됩니다.");
@@ -203,20 +213,24 @@ test("사건 02 and 03 tell the audit and the links by their own numbers", async
   const { LINK_BURN, LINK_SPAN_MAX, LINK_SPAN_MIN, LINK_TOP_WALL, LINK_WALL } = await import("../../src/gauntlet/cascadeRisk.js");
   const unlocks = (await import("../../src/copy/unlocks.js")).default;
   // RULES_MARK 9 (G35, G32) on this page: the smooth ledger and the band's far end; 8's lines stay for a page that plays 8.
-  const [audit] = introFor("case02", staged);
+  // 9-e (RULES_MARK 17): 사건 03 and 04 tell them; 16's ladder 사건 02 and 03.
+  assert.deepEqual(introFor("case02", sixteen), introFor("case03", staged));
+  assert.deepEqual(introFor("case03", sixteen), introFor("case04", staged).slice(0, 1));
+  const [audit] = introFor("case03", staged);
   assert.equal(audit, `이번 사건부터 감사가 판에 붙습니다. 한 사건 안에서 한 번이라도 밀고 확정한 열기가 ±${SMOOTH_SPAN} 안의 같은 자리에 ${SMOOTH_LIMIT}번 모이면, 사건이 닫힐 때 금고로 갈 몫의 ${AUDIT_SHARE}분의 1을 잃습니다. 끊는 자리를 바꾸면 피합니다.`);
   assert.deepEqual(unlocks.steps.case02.intro, [`이번 사건부터 감사가 판에 붙습니다. 한 번이라도 밀고 열기 ${AUDIT_HEAT} 아래에서 확정하면 한 칸 차고, ${AUDIT_RELIEF_HEAT} 이상에서 확정하면 ${AUDIT_RELIEF}칸 줄어듭니다. 사건이 닫힐 때 ${AUDIT_LIMIT}칸이 차 있으면 금고로 갈 몫의 ${AUDIT_SHARE}분의 1을 잃습니다.`]);
-  const [links] = introFor("case03", staged);
+  const [links] = introFor("case04", staged);
   assert.equal(links, `이번 사건부터 연결이 판에 붙습니다. 한 자원을 ${LINK_BURN} 이상 태운 카드로 확정하면, ${LINK_SPAN_MIN}~${LINK_SPAN_MAX}판 뒤의 한 판에서 벽 띠의 먼 끝이 ${LINK_TOP_WALL} 가까워집니다.`);
   assert.deepEqual(unlocks.steps.case03.intro, [`이번 사건부터 연결이 판에 붙습니다. 한 자원을 ${LINK_BURN} 이상 태운 카드로 확정하면, ${LINK_SPAN_MIN}~${LINK_SPAN_MAX}판 뒤의 한 판에서 벽이 ${LINK_WALL} 가까워집니다.`]);
-  // A story run plays without all three of 사건 01 to 03's rules, and is told none of them.
-  for (const caseId of ["case01", "case02", "case03"]) assert.deepEqual(introFor(caseId, { staged: true, story: true }), [], caseId);
+  // A story run plays without OVERCLOCK, the audit and the links, and is told none of them.
+  for (const caseId of ["case02", "case03", "case04"]) assert.deepEqual(introFor(caseId, { staged: true, story: true }), [], caseId);
 });
 
 // N18: AFTERSHOCK and SILENCE have a line of their own in 사건 04 and 05, by their own numbers.
 test("사건 04 and 05 tell AFTERSHOCK and SILENCE by their own numbers, and a story run is told neither", async () => {
   const { AFTERSHOCK_START, SILENCE_SECONDS } = await import("../../src/gauntlet/tableRules.js");
-  assert.deepEqual(introFor("case04", staged), [`이번 사건부터 벽에 닿으면 다음 판은 열기 ${AFTERSHOCK_START}에서 시작합니다.`]);
+  assert.deepEqual(introFor("case04", staged).slice(1), [`이번 사건부터 벽에 닿으면 다음 판은 열기 ${AFTERSHOCK_START}에서 시작합니다.`]);
+  assert.deepEqual(introFor("case04", sixteen), [`이번 사건부터 벽에 닿으면 다음 판은 열기 ${AFTERSHOCK_START}에서 시작합니다.`]);
   assert.deepEqual(introFor("case05", staged), [`이번 사건부터 시간을 다 흘려보내 판을 잃으면, 다음 판은 심박이 벽을 알려 주지 않고 결정 시간이 ${SILENCE_SECONDS}초입니다.`]);
   for (const caseId of ["case04", "case05"]) assert.deepEqual(introFor(caseId, { staged: true, story: true }), [], caseId);
   // 프롤로그 02 says what a bust does at its own table: the cards hidden, no Heat carried.

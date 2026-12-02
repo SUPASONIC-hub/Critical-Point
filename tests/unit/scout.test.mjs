@@ -91,7 +91,7 @@ test("the stage reads the band it draws off the meters, and SCOUT's button is Sc
   const { default: tableCopy } = await import("../../src/copy/table.js");
   assert.equal(tableCopy.notices.scoutLabel, "벽 {min}–{max} · 조회, 믿음 {trust} · 시간 {seconds}초");
   // The stage opens SCOUT on the meters' `canPayScout`, read off the run's resources, and adds no import for it.
-  assert.match(stage, /\} = readTableMeters\(\{ win, schema, selectedCard, run, audit: auditCount, resources, caseId: scene\.node\.caseId, narrowCount, scoutCount \}\);/);
+  assert.match(stage, /\} = readTableMeters\(\{ win, schema, selectedCard, run, audit: auditCount, resources, caseId: scene\.node\.caseId, narrowCount, scoutCount, scoutFree \}\);/);
   assert.match(stage, /const canScout = scoutOn && live && !paused && !locked && \(win\.scouted \? !win\.narrowed && win\.schema\?\.trained !== true && canPayNarrow : canPayScout\);/);
   assert.ok(!stage.includes("SCOUT_TRUST"), "the price is the meters' to read, not the stage's");
 });

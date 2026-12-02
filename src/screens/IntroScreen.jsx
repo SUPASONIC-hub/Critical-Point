@@ -34,6 +34,7 @@ import { coldOpeningForced, playsColdOpening } from "../state/coldOpening.js";
 import { GAME_EVENTS, sendGameEventOnce } from "../gameEvents.js";
 import { readSharedHabitId, readSharedScore, sharedHabitTitle } from "../shareLink.js";
 import { FRIEND_TARGET_KEY, readStoredValue } from "../appConfig.js";
+import { readCaseStamps } from "../caseStamps.js";
 
 // E-11: the side screen, fetched the first time a side case is opened (sideCases.js).
 const SideCaseScreen = retryableLazy(() => import("./SideCaseScreen.jsx").then(loadedChunk).then(({ SideCaseScreen }) => ({ default: SideCaseScreen })));
@@ -197,6 +198,9 @@ export function IntroScreen({ view, renderers = {} }) {
   // E-11: the side case open in this screen's place, or null.
   // A side case asked for from a case report opens as the start screen mounts (sideCases.requestSideCase).
   const [sideCaseId, setSideCaseId] = useState(() => peekRequestedSideCase() ?? debugSideCaseFromAddress());
+  // 10-e: each case's stamps on this device (src/caseStamps.js), read when the screen opens.
+  const [caseStamps] = useState(readCaseStamps);
+  const stampLine = (ids) => <span data-testid="case-stamps">{fill(introCopy.roadmap.stamps, { count: ids.length, list: ids.map((id) => introCopy.roadmap.stampNames[id]).join(", ") })}</span>;
   useEffect(() => requestSideCase(null), []);
   const openingBurstRef = useRef(false);
   const openingTimerRef = useRef(null);
@@ -399,7 +403,8 @@ export function IntroScreen({ view, renderers = {} }) {
   // A story between cases (사건 17-1), opened from the report of the case it
   // follows; its ending leads on to the next season case (12-01, Q2 (1)).
   if (sideCaseId) {
-    const nextCaseId = caseAfterStoryLink(SIDE_CASES.find((entry) => entry.id === sideCaseId));
+    const sideEntry = SIDE_CASES.find((entry) => entry.id === sideCaseId);
+    const nextCaseId = caseAfterStoryLink(sideEntry);
     const nextCase = seasonCasesBase.find((caseItem) => caseItem.id === nextCaseId) ?? null;
     return (
       <LazyScreen>
@@ -407,6 +412,8 @@ export function IntroScreen({ view, renderers = {} }) {
           caseId={sideCaseId}
           Music={Music}
           nextCase={nextCase}
+          // 10-a: the story opens on what the case before it closed on (sideStart.js).
+          closingResources={caseResults?.[sideEntry?.unlockAfter]?.finalResources ?? null}
           onClose={() => setSideCaseId(null)}
           onContinue={() => {
             setSideCaseId(null);
@@ -1001,8 +1008,11 @@ export function IntroScreen({ view, renderers = {} }) {
                         seconds: savedResult.averageResponseTime,
                         count: savedResult.reframeCount,
                       })}
+                      {caseStamps[caseItem.id] && <> · {stampLine(caseStamps[caseItem.id])}</>}
                     </small>
                   )}
+                  {/* 10-e: the case's stamps on this device, in the result line (or a line of their own after NEW GAME+). */}
+                  {caseStamps[caseItem.id] && !savedResult && <small className="case-result-mini">{stampLine(caseStamps[caseItem.id])}</small>}
                 </article>
               );
             })}

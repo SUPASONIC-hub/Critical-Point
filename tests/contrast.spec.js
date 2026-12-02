@@ -364,21 +364,22 @@ test("intro and scene text stays readable against its panel", async ({ page }) =
 });
 
 /**
- * Between a phone and a desktop the intro keeps the phone's stage -- the
- * photograph across the top, the copy over it -- on a screen wide enough that
- * the copy is a column down its left side. Neither project's own viewport is
- * in that range (412 and 1280 wide), and 臨界點 read 2.8:1 there until the
- * reading line's shade was given to every width that has the stage.
+ * Between a phone and a desktop the intro keeps the phone's stage on a screen
+ * wide enough that the copy is a column down its left side. Neither project's
+ * own viewport is in that range (412 and 1280 wide), and 臨界點 read 2.8:1
+ * there while the copy stood over the photograph. Since 12-01 (사진 2안) the
+ * photograph is a band above the title and the copy reads on plain paper under
+ * it, so none of those lines is read from the picture's pixels any more.
  */
 test("the intro stays readable over its picture on a tablet", async ({ page }) => {
   await page.setViewportSize({ width: 768, height: 1024 });
   await page.goto("/?debug=1");
   await page.waitForSelector(".intro-shell");
   const measured = await expectReadable(page, "intro");
-  expect(measured, "the copy over the key visual was measured").toBeGreaterThan(0);
+  expect(measured, "the intro's copy was measured").toBeGreaterThan(0);
   const marked = await page.evaluate(() => (window.__contrastPainted ?? []).filter(({ el }) => el.matches(".wordmark-reading i, .intro-hero-copy > p")).length);
   // The English question under the title (GameWordmark) is a `.intro-hero-copy > p` too.
-  expect(marked, "the reading line, the English question and the premise are three of the lines read from the pixels").toBe(3);
+  expect(marked, "the reading line, the English question and the premise stand on paper under the photo band, not on its pixels").toBe(0);
 });
 
 test("the table and decision reveal stay readable", async ({ page }) => {

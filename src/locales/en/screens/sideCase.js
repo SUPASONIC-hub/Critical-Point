@@ -16,6 +16,64 @@ export default {
   open: "Continue the story",
   resume: "Pick up where you left off",
   next: "Next: {label}, “{title}”",
+  echoLine: "From {label}: {echo}",
+  echoes: {
+    side10: {
+      s10_after_column: "Byeon Jeongsun’s base now has one new box, “Notes from the field”.",
+      s10_after_names: "Beside the blank signature lines of the cause-meeting minutes, someone has pencilled “14”.",
+      s10_after_none: "Oh Jinwoo bowed for the first time, and the stars in Byeon Jeongsun’s notebook keep growing.",
+    },
+    side03: {
+      s3_after_board: "The night shift’s lines on the FlowOn whiteboard stayed unerased all week.",
+      s3_after_memo: "Yoo Haon’s phone notes grow by a line at a time in the night-shift group chat.",
+      s3_after_note: "What the night shift did is written, a line at a time, under “Other” on the downtime sheet.",
+    },
+    side04: {
+      s4_after_request: "Borrower 312’s review is still “requested”, and Moon Jeongtaek’s snack bar opened again today.",
+      s4_after_code: "Under team lead Han Giho’s name, one line gives the reason 312 was refused.",
+      s4_after_script: "Oh Minjeong’s three lines are taped, handwritten, to the monitor of desk 7.",
+    },
+    side01: {
+      s1_after_hers: "The first line in Ban Jaewook’s notebook is in Yoo Jeongrye’s hand.",
+      s1_after_order: "The first line in Ban Jaewook’s notebook names the one who gave the order.",
+      s1_after_blank: "The first page of Ban Jaewook’s notebook is blank, and a single star is stuck to the laundry’s glass door.",
+    },
+    side02: {
+      s2_after_hand: "The six notebooks went through Han Mijin’s hands back to Yang Sunja.",
+      s2_after_opinion: "Lim Kyungsoo’s two pages of dissent are tucked into the front of Yang Sunja’s ledger.",
+      s2_after_himself: "The ledger is back in its box on the 2nd floor in Hoegi-dong. Lim Kyungsoo will return it himself once he’s out of hospital.",
+    },
+    side05: {
+      s5_after_report: "Lee Minseo’s folder, “Listing eve, report 312”, holds one receipt number.",
+      s5_after_banner: "“KD Bank partner” is gone from the Kanova banner. The 12% a year is still there.",
+      s5_after_folder: "A folder named only with a date stays on Lee Minseo’s screen, undeleted.",
+    },
+    side06: {
+      s6_after_hold: "The receipt number tucked into Do Yoonha’s notebook still says “under review”.",
+      s6_after_notice: "The Ginkgo Villa tenants’ group chat has grown from 2 to 19.",
+      s6_after_branch: "The email Do Yoonha sent the branch manager still shows no read receipt.",
+    },
+    side07: {
+      s7_after_money: "Of the 8.4 billion won, 1.12 billion came back. There is still no answer about the rest.",
+      s7_after_cause: "A page reading “Leavers’ access never revoked” is attached to the end of the inspection report.",
+      s7_after_line: "All the press release kept was one line: “a sophisticated attack by outside forces”.",
+    },
+    side08: {
+      s8_after_hold: "Seven months of pension for Dodam Injection’s twenty-three workers now read “paid in”.",
+      s8_after_cause: "The collections guideline gains a line: check affiliates’ unpaid pensions first.",
+      s8_after_none: "The minutes closed with “Nothing to note”, and Dodam Injection shuts at the end of the month.",
+    },
+    side09: {
+      s9_after_notice: "The 86 letters went out with “a way not to repay all of this” in their first line.",
+      s9_after_cause: "The collections rules now say: within 14 days of a death, with notice of limited acceptance.",
+      s9_after_none: "The 86 letters went out as “notice to repay an inherited debt”, and the first payment has come in.",
+    },
+    side11: {
+      s11_after_record: "The Mulgyeol Stay guestbook keeps one line: “Oh Jinwoo and Han Seoyun, a tie”.",
+      s11_after_nobody: "The guestbook reads “Nobody times anything until 9”, and beside it, the hours rested.",
+      s11_after_none: "The guestbook stopped at “Back again”, and nobody looked at the stopwatch again.",
+    },
+  },
   links: {
     side10: {
       before: "Seven signature boxes on the cause-meeting minutes are blank, and Oh Jinwoo’s desk has been cleared without a goodbye. On Saturday night, Do Yoonha calls: she has found where he went.",

@@ -125,6 +125,10 @@ export const LAST_VISIT_KEY = "critical-point-last-visit-v1";
 export const FIRST_HOUR_KEY = "critical-point-first-hour-v1";
 /** 받은 메시지 (src/messageInbox.js): the table's messenger lines and mail this run, newest first. A reset or a new season clears it. */
 export const MESSAGE_INBOX_KEY = "critical-point-inbox-v1";
+/** 10-e 사건 도장 (src/caseStamps.js): three stamps a case can leave. Kept by NEW GAME+, cleared by 초기화, carried by the online save. */
+export const CASE_STAMPS_KEY = "critical-point-case-stamps-v1";
+/** 10-c 지난 회차 흔적 (src/gauntlet/selfTrace.js): where this device's last runs cashed or BUST on each table. Device only. */
+export const SELF_TRACE_KEY = "critical-point-self-trace-v1";
 
 /**
  * Debug tooling is on in a build that asks for it, and in a dev server visited
