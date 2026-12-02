@@ -458,7 +458,8 @@ const budgets = [
   // -> 53,597 / 22,354 g11a (RULES_MARK 20·21: 11-a 연속 상한, 11-f 청문회 시계) over main de177267: measured locally (Windows e2e build) plus 4; CI verify-quick re-measures.
   // 52,912 / 22,058 -> 52,993 / 22,086 on 2026-12-02, g11e (#753 11-e) over main de177267, CI verify-quick run 46813627917. Measured 52989 / 22082 (over budget only) in CI verify-quick, the plus 4.
   // -> 53,678 / 22,382 bundle-1202d (#762 + #753): both sides' deltas over 52,912 / 22,058 (g11a +685 / +296, g11e +81 / +28); CI re-measures (+4).
-  { pattern: /^RelicDraft-.*\.js$/, maxBytes: 53_678, maxGzip: 22_382 },
+  // -> 53,685 / 22,390 review-fix-1202 (relicOf, 첫 보기 무료 SCOUT 조건) over main 71c239fc: main's budget plus this branch's delta in a Windows e2e build of both (+7 / +8); CI verify-quick re-measures (+4).
+  { pattern: /^RelicDraft-.*\.js$/, maxBytes: 53_685, maxGzip: 22_390 },
   // The season's store as the app build reads it (src/runtime/gameData.app.js
   // and virtual:season, scripts/vite-season-data.mjs), split out of the
   // runtime's chunk by Rolldown on 2026-10-24 (see GameRuntime above). It is
@@ -1199,7 +1200,8 @@ const budgets = [
   // 52,651 / 17,406 -> 52,938 / 17,434 2026-12-01 g10ce (10-c 지난 회차 손, 10-e 사건 도장): CI verify-quick 실측 +4. Measured 52934 / 17430 (over budget only) in the e2e build, the plus 4.
   // 52,938 / 17,434 -> 52,951 / 17,442 2026-12-01 g10ce over main 42b38010 (#731): CI verify-quick 실측 +4. Measured 52947 / 17438 (over budget only) in the e2e build, the plus 4.
   // raw -> 53,118: bundle-1202 (#748, + #729 StoryLinkPanel under g10ce's stamps) CI verify-quick measured 53,114, the plus 4.
-  { pattern: /^ResultScreen-.*\.js$/, maxBytes: 53_118, maxGzip: 17_442 },
+  // -> 53,151 / 17,471 review-fix-1202 (Q-V V1 순위 하한, V2 도장) over main 71c239fc: main's budget plus this branch's delta in a Windows e2e build of both (+33 / +29); CI verify-quick re-measures (+4).
+  { pattern: /^ResultScreen-.*\.js$/, maxBytes: 53_151, maxGzip: 17_471 },
   // ScenePlate (src/components/ScenePlate.jsx) became its own chunk on 2026-11-02, plate-story over main 9be94346 (#392): scene plates place the sound beside its source (src/plateStory.js), mark the player figure, and draw the case ending on the result screen. The briefing and ResultScreen both import it. Measured 47,057 / 14,458 in the e2e build, the plus 4.
   // 47,061 / 14,462 -> 47,091 / 14,478 on 2026-11-03, plate-room-locale over main 16b6d349: a translated scene keeps its Korean place and clock for the plate (src/locales/overlay.js, src/scenePlate.js), and the sound tries 17 and 14 before it gives up (src/plateStory.js). Measured 47,087 / 14,474 in the e2e build, the plus 4.
   // 50,356 / 16,517 -> 50,367 / 16,517 on 2026-11-03, #224 merged with main cb904fb6 (#392 #398): #224's personal bests beside main's plate story. Measured 50,367 raw (gzip under 16,517) in the e2e build.
@@ -1233,7 +1235,8 @@ const budgets = [
   // 52,651 / 17,406 -> 52,938 / 17,434 2026-12-01 g10ce (10-c 지난 회차 손, 10-e 사건 도장): CI verify-quick 실측 +4. Measured 52934 / 17430 (over budget only) in the e2e build, the plus 4.
   // 52,938 / 17,434 -> 52,951 / 17,442 2026-12-01 g10ce over main 42b38010 (#731): CI verify-quick 실측 +4. Measured 52947 / 17438 (over budget only) in the e2e build, the plus 4.
   // raw -> 53,118: bundle-1202 (#748, + #729 StoryLinkPanel under g10ce's stamps) CI verify-quick measured 53,114, the plus 4.
-  { pattern: /^ResultScreen-.*\.js$/, maxBytes: 53_118, maxGzip: 17_442 },
+  // -> 53,151 / 17,471 review-fix-1202 (Q-V V1 순위 하한, V2 도장) over main 71c239fc: main's budget plus this branch's delta in a Windows e2e build of both (+33 / +29); CI verify-quick re-measures (+4).
+  { pattern: /^ResultScreen-.*\.js$/, maxBytes: 53_151, maxGzip: 17_471 },
   // 47,091 / 14,478 -> 47,091 / 14,480 on 2026-11-23: this chunk's size moves with the day's notes (hashed imports). Largest of 26 note days, plus Linux's 4 and the plus 4.
   { pattern: /^ScenePlate-.*\.js$/, maxBytes: 47_091, maxGzip: 14_481 },
   // The whole stylesheet (the intro's share is also inlined; see
@@ -1821,7 +1824,8 @@ const budgets = [
   // gameplay-g9 (RULES_MARK 17 9-a·9-e 3안) over main 327472b2: Windows build measured 73,150 / 27,126, the plus 4; CI re-measures.
   // gameplay-g9 (RULES_MARK 17·18·19: 9-a·9-e 3안 + #735 9-g + #740 10-b) over main c42f9c9a: Windows build measured 75,152 / 27,609, the plus 4; CI re-measures.
   // -> 76,826 / 28,055 g11a (RULES_MARK 20·21: 11-a 연속 상한, 11-f 청문회 시계) over main de177267: measured locally (Windows e2e build) plus 4; CI verify-quick re-measures.
-  { pattern: /^gauntletEngine-.*\.js$/, maxBytes: 76_826, maxGzip: 28_055 },
+  // -> 77,032 / 28,148 review-fix-1202 (RANKED_RULES_FLOOR·isRankedRulesMark, relics 시즌별 설명) over main 71c239fc: main's budget plus this branch's delta in a Windows e2e build of both (+206 / +93); CI verify-quick re-measures (+4).
+  { pattern: /^gauntletEngine-.*\.js$/, maxBytes: 77_032, maxGzip: 28_148 },
   // The season's result card: the two buttons at the ending, the card's
   // model and the canvas code that draws it, in one chunk the ending asks for
   // when it opens. 8,271 / 3,996 on 2026-10-09, plus 5%. The buttons are in
