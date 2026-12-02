@@ -67,7 +67,7 @@ const position = card({ capital: 10, trust: -4 });
 
 test("the next rules are the default, and a rule set can name either", () => {
   assert.equal(RULES_NEXT_DEFAULT, true);
-  assert.equal(rulesNextOn({}), true);
+  assert.equal(rulesNextOn(), true);
   assert.equal(wantsNextRules({ process: { env: { RULES_NEXT: "0" } } }), false);
   assert.equal(wantsNextRules({ process: { env: { RULES_NEXT: "1" } } }), true);
   assert.equal(isNextOn(ALL_RULES), true, "a case's own set plays what the page plays");
