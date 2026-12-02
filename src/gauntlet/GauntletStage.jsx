@@ -566,7 +566,7 @@ export function GauntletStage({
               {links?.live > 0 && <> <span className={links.atRisk ? "gx-at-risk" : undefined} data-testid="gauntlet-links"><small>{say.links}</small> <b>{links.live}</b></span></>}
               <i aria-hidden="true"><em style={{ width: `${runTension}%` }} /></i>
             </span>
-            <RelicChips relics={relics} />
+            <RelicChips relics={relics} run={run} />
           </div>
           {/* Rendered or not, never `hidden`: both signals set their own display,
               and the row's padding would stand over nothing. */}
@@ -725,7 +725,7 @@ export function GauntletStage({
                 <li>{fill(say.briefPot, { pot: formatMoney(run.runPot) })}</li>
                 <li>{fill(say.briefRules, { rules: currentRules })}</li>
                 <li>{fill(say.briefNext, { gauge: Math.round(win.gauge), low: Math.round(nextLow), high: Math.round(nextHigh), clock: nextClock })}</li>
-                {briefOpen && <TableGlossary question={scene.question} cards={reframeChoice ? [...cards, reframeChoice] : cards} mutations={tableRules} relics={relics} stanceMastery={stanceOn ? stanceMastery : null} />}
+                {briefOpen && <TableGlossary question={scene.question} cards={reframeChoice ? [...cards, reframeChoice] : cards} mutations={tableRules} relics={relics} stanceMastery={stanceOn ? stanceMastery : null} run={run} />}
               </ul>
             </details>
           </div>

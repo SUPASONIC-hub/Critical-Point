@@ -454,6 +454,11 @@ export function useChoiceCommit(context) {
         ...(finalChoiceId ? { finalChoiceId } : {}),
         completedAt: new Date().toISOString(),
       };
+      // 10-e 사건 도장 read this play of this case (review of 2026-12-02, 낮음4):
+      // a finale played at the table earns them though a case before it in the
+      // season, or this case's first close, was story mode. Read before the two
+      // story marks below, which are the record's and the ranking's.
+      const stampsInStory = caseSummary.assistStory === true;
       // A case played again keeps the table record of its first close, and the
       // vault that play banked stays banked (openCaseRun). So it keeps that
       // play's story mark as well: playing a story case once more at the table
@@ -479,7 +484,7 @@ export function useChoiceCommit(context) {
       }
       nextCaseResults = { ...caseResults, [currentCase]: caseSummary };
       // 10-e 사건 도장: read off this case's log onto a device key of their own, never into the summary or a row.
-      awardCaseStamps(currentCase, nextLog, { assistStory: caseSummary.assistStory === true });
+      awardCaseStamps(currentCase, nextLog, { assistStory: stampsInStory });
       closedCase = { caseSummary, finalResources, nextTriggers, nextCognition, nextLog, nextRun, nextCompletedCases, responseTimeSec };
     }
 

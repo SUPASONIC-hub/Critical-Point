@@ -33,7 +33,7 @@ import { formatMoney } from "../gameConstants.js";
 import relicsCopy from "../copy/relics.js";
 import { fill } from "../locale.js";
 import { AUDIT_CONTACT_SLACK, AUDIT_LIMIT, SMOOTH_LIMIT } from "./auditRisk.js";
-import { FRONT_PAGE_STEP_EIGHTEEN, isMarkEighteenOn, isMarkNineOn, isNextOn } from "./nextTableRules.js";
+import { FRONT_PAGE_STEP_EIGHTEEN, isMarkEighteenOn, isMarkNineOn, isNextOn, runPlaysEighteen } from "./nextTableRules.js";
 import { boostPercent, COLD_BLOOD_WALL, HOT_CASH_HEAT, LONG_STREAK, LOW_CASH_HEAT, RELIC_BOOSTS, SIDE_STREAK } from "./relicsNext.js";
 import {
   AFTERSHOCK_START,
@@ -89,9 +89,9 @@ const relicWords = relicsCopy.relics;
  * rule's numbers filled in. `softens` is the mutation it softens, `unlock`
  * the feat's id; a relic with no feat has `unlock: null`.
  */
-function relic(id, { label, icon, softens = null, unlock = null }, values = {}) {
+function relic(id, { label, icon, softens = null, unlock = null }, values = {}, eighteen = isMarkEighteenOn()) {
   // 9-g (RULES_MARK 18): a tool whose rule changed under 18 says 18's (FRONT PAGE's push).
-  const words = isMarkEighteenOn() && relicWords[id].textEighteen ? { ...relicWords[id], text: relicWords[id].textEighteen, softens: relicWords[id].softensEighteen } : relicWords[id];
+  const words = eighteen && relicWords[id].textEighteen ? { ...relicWords[id], text: relicWords[id].textEighteen, softens: relicWords[id].softensEighteen } : relicWords[id];
   // G4: under the next rules a tool says the condition that pays (relicsNext.js);
   // COLD BLOOD says what it does instead, since it does something else.
   const next = isNextOn();
@@ -109,31 +109,50 @@ function relic(id, { label, icon, softens = null, unlock = null }, values = {}) 
   };
 }
 
-export const RELICS = Object.freeze({
-  metronome: relic("metronome", { label: "METRONOME", icon: "timer" }),
-  coldBlood: relic("coldBlood", { label: "COLD BLOOD", icon: "snowflake", softens: "aftershock" }, {
-    start: AFTERSHOCK_START, particle: subjectParticle(String(AFTERSHOCK_START)), cold: COLD_BLOOD_START,
-  }),
-  heatSink: relic("heatSink", { label: "HEAT SINK", icon: "fan", softens: "heatDebt" }, { share: HEAT_SINK_SHARE, seconds: HEAT_SINK_SECONDS }),
-  // C-7's five, each a person of the season (2026-10-25).
-  auditContact: relic("auditContact", { label: "AUDIT CONTACT", icon: "clipboard" }, { limit: (isMarkNineOn() ? SMOOTH_LIMIT : AUDIT_LIMIT) + AUDIT_CONTACT_SLACK }),
-  carbonCopy: relic("carbonCopy", { label: "CARBON COPY", icon: "files", softens: "blackout" }, {
-    shift: BLACKOUT_WALL_SHIFT, particle: subjectParticle(String(BLACKOUT_WALL_SHIFT)), pull: BLACKOUT_WALL_SHIFT - CARBON_COPY_HOLD,
-  }),
-  testimony: relic("testimony", { label: "TESTIMONY", icon: "hourglass" }, { share: TESTIMONY_SHARE }),
-  frontPage: relic("frontPage", { label: "FRONT PAGE", icon: "newspaper", softens: "overclock" }, {
-    overMin: OVERCLOCK_STEP[0], overMax: OVERCLOCK_STEP[1], backMin: FRONT_PAGE_STEP_EIGHTEEN[0], backMax: FRONT_PAGE_STEP_EIGHTEEN[1],
-  }),
-  fieldNote: relic("fieldNote", { label: "FIELD NOTES", icon: "notebook" }, { hold: LOGIC_HOLD - 1 }),
-  encore: relic("encore", { label: "ENCORE", icon: "repeat", unlock: "combo" }, { combo: ENCORE_UNLOCK_COMBO }),
-  insurance: relic("insurance", { label: "INSURANCE", icon: "shield", unlock: "loss" }, {
-    share: INSURANCE_SHARE, loss: formatMoney(INSURANCE_UNLOCK_LOSS),
-  }),
-  stethoscope: relic("stethoscope", { label: "STETHOSCOPE", icon: "stethoscope", softens: "silence", unlock: "silence" }, { seconds: SILENCE_SECONDS }),
-  kineticGrip: relic("kineticGrip", { label: "KINETIC GRIP", icon: "crosshair", softens: "strikeMastery", unlock: "strikeMastery" }, {
-    chips: KINETIC_GRIP_CHIPS, count: STANCE_RELIC_UNLOCK_COUNT,
-  }),
-});
+/** The relics with their words as a season of RULES_MARK 18 or later (`eighteen`) or one before it reads them. */
+function buildRelics(eighteen) {
+  const at = (id, parts, values) => relic(id, parts, values, eighteen);
+  return Object.freeze({
+    metronome: at("metronome", { label: "METRONOME", icon: "timer" }),
+    coldBlood: at("coldBlood", { label: "COLD BLOOD", icon: "snowflake", softens: "aftershock" }, {
+      start: AFTERSHOCK_START, particle: subjectParticle(String(AFTERSHOCK_START)), cold: COLD_BLOOD_START,
+    }),
+    heatSink: at("heatSink", { label: "HEAT SINK", icon: "fan", softens: "heatDebt" }, { share: HEAT_SINK_SHARE, seconds: HEAT_SINK_SECONDS }),
+    // C-7's five, each a person of the season (2026-10-25).
+    auditContact: at("auditContact", { label: "AUDIT CONTACT", icon: "clipboard" }, { limit: (isMarkNineOn() ? SMOOTH_LIMIT : AUDIT_LIMIT) + AUDIT_CONTACT_SLACK }),
+    carbonCopy: at("carbonCopy", { label: "CARBON COPY", icon: "files", softens: "blackout" }, {
+      shift: BLACKOUT_WALL_SHIFT, particle: subjectParticle(String(BLACKOUT_WALL_SHIFT)), pull: BLACKOUT_WALL_SHIFT - CARBON_COPY_HOLD,
+    }),
+    testimony: at("testimony", { label: "TESTIMONY", icon: "hourglass" }, { share: TESTIMONY_SHARE }),
+    frontPage: at("frontPage", { label: "FRONT PAGE", icon: "newspaper", softens: "overclock" }, {
+      overMin: OVERCLOCK_STEP[0], overMax: OVERCLOCK_STEP[1], backMin: FRONT_PAGE_STEP_EIGHTEEN[0], backMax: FRONT_PAGE_STEP_EIGHTEEN[1],
+    }),
+    fieldNote: at("fieldNote", { label: "FIELD NOTES", icon: "notebook" }, { hold: LOGIC_HOLD - 1 }),
+    encore: at("encore", { label: "ENCORE", icon: "repeat", unlock: "combo" }, { combo: ENCORE_UNLOCK_COMBO }),
+    insurance: at("insurance", { label: "INSURANCE", icon: "shield", unlock: "loss" }, {
+      share: INSURANCE_SHARE, loss: formatMoney(INSURANCE_UNLOCK_LOSS),
+    }),
+    stethoscope: at("stethoscope", { label: "STETHOSCOPE", icon: "stethoscope", softens: "silence", unlock: "silence" }, { seconds: SILENCE_SECONDS }),
+    kineticGrip: at("kineticGrip", { label: "KINETIC GRIP", icon: "crosshair", softens: "strikeMastery", unlock: "strikeMastery" }, {
+      chips: KINETIC_GRIP_CHIPS, count: STANCE_RELIC_UNLOCK_COUNT,
+    }),
+  });
+}
+
+export const RELICS = buildRelics(isMarkEighteenOn());
+let relicsBeforeEighteen = null;
+
+/**
+ * One relic as `run`'s season reads it (review of 2026-12-02, 낮음1): a season
+ * begun under 17 or before keeps FRONT PAGE's old push to its end
+ * (`runPlaysEighteen`), so its words say that one, not this page's. With no
+ * run, this page's (RELICS).
+ */
+export function relicOf(id, run = null) {
+  if (runPlaysEighteen(run) || !isMarkEighteenOn()) return RELICS[id];
+  relicsBeforeEighteen ??= buildRelics(false);
+  return relicsBeforeEighteen[id];
+}
 
 const breatherWords = relicsCopy.breather;
 /**

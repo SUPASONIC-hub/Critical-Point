@@ -442,6 +442,21 @@ test("Q-V (2026-12-02): a season begun at an older mark from the last wipe's on 
   assert.ok(!play(() => 6).includes("season-final-run-unit"), "a season of 6, below the last wipe's mark");
 });
 
+test("review 12-02 낮음4: a finale played at the table earns its stamps though a case before it was story mode; the season stays off the ranking", async () => {
+  const { readCaseStamps } = await import("../../src/caseStamps.js");
+  const { CASE_STAMPS_KEY } = await import("../../src/appConfig.js");
+  const finaleId = Object.keys(nodes).find((id) => nodes[id].caseId === "final" && nodes[id].choices?.some((choice) => choice.next === CASE_RESULT_NODES.final));
+  const earlier = CASE_SEQUENCE.filter((caseId) => caseId !== "final");
+  const caseResults = Object.fromEntries(earlier.map((caseId, index) => [caseId, { burstScore: 60, rank: "B", gauntlet: { logicStreak: 0, tableRules: 21 }, ...(index === 2 ? { assistStory: true } : {}) }]));
+  browser.storage.removeItem(CASE_STAMPS_KEY);
+  const { context, did } = sceneContext(finaleId, { completedCases: earlier, caseResults });
+  const card = context.node.choices.find((choice) => choice.next === CASE_RESULT_NODES.final);
+  mount(context).choose(card, closedWindow("cash"));
+  assert.equal(did.patches[0].caseResults.final.assistStory, true, "the season's story mark stays on the finale's record");
+  assert.ok(!did.queued.some((item) => item.id === "season-final-run-unit"), "and keeps the season off the ranking");
+  assert.ok((readCaseStamps().final ?? []).includes("clean"), JSON.stringify(readCaseStamps()));
+});
+
 test("the season row is ranked on the mean of its cases' scores, and the finale's own row keeps the finale's (사용자 10-22 Q7 (1))", () => {
   const finaleId = Object.keys(nodes).find((id) => nodes[id].caseId === "final" && nodes[id].choices?.some((choice) => choice.next === CASE_RESULT_NODES.final));
   const earlier = CASE_SEQUENCE.filter((caseId) => caseId !== "final");

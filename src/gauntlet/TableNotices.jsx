@@ -1,6 +1,6 @@
 import { useRef } from "react";
 import { RefreshCcw, Skull } from "lucide-react";
-import { RELICS } from "./relics.js";
+import { relicOf, RELICS } from "./relics.js";
 import { RelicIcon } from "./RelicDraft.jsx";
 import { formatMultiplier, formatMoney, getDirectionName, getDirectionParts, getTabNotices, getTypeName } from "./tableReadout.js";
 import { getBreathGauge, getBreathWall, STANCE_MASTERY_GOAL } from "./gauntletEngine.js";
@@ -171,7 +171,7 @@ export function LogicLine({ logic }) {
 }
 
 /** The relics the run carries, in the bank row. On a phone a chip is its icon; what it does is read in the briefing. */
-export function RelicChips({ relics, pulse }) {
+export function RelicChips({ relics, pulse, run = null }) {
   if (!relics.length) return null;
   return (
     <span className="gx-relics" data-testid="gauntlet-relics" role="group" aria-label={say.relicsLabel}>
@@ -179,11 +179,11 @@ export function RelicChips({ relics, pulse }) {
         <b
           key={pulse?.id === id ? `${id}-${pulse.n}` : id}
           className={`gx-relic-chip relic-${id}${pulse?.id === id ? " is-proc" : ""}`}
-          title={`${RELICS[id].label} · ${RELICS[id].text}`}
+          title={`${RELICS[id].label} · ${relicOf(id, run).text}`}
         >
           <RelicIcon id={id} size={12} />
           <span className="gx-relic-name">{RELICS[id].name}</span>
-          <span className="sr-only">: {RELICS[id].text}</span>
+          <span className="sr-only">: {relicOf(id, run).text}</span>
         </b>
       ))}
     </span>
@@ -232,7 +232,7 @@ export function ScoutBand({ band, canScout, onScout, shortcut, narrowTrust = SCO
  * hidden. The briefing is already where the table is looked up while it runs,
  * so the explanations are lines in it rather than a panel in front of the hand.
  */
-export function TableGlossary({ question, cards = [], mutations, relics, stanceMastery }) {
+export function TableGlossary({ question, cards = [], mutations, relics, stanceMastery, run = null }) {
   return (
     <>
       {/* The question and the cards in full. On the table both are cut to a
@@ -251,7 +251,7 @@ export function TableGlossary({ question, cards = [], mutations, relics, stanceM
       ))}
       {relics.map((id) => (
         <li key={id}>
-          {RELICS[id].name} ({RELICS[id].label}): {RELICS[id].text}
+          {RELICS[id].name} ({RELICS[id].label}): {relicOf(id, run).text}
         </li>
       ))}
       {/* No mastery to explain until the case lets the player choose a stance. */}

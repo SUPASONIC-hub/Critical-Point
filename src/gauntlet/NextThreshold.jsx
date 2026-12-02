@@ -3,8 +3,7 @@ import tableCopy from "../copy/table.js";
 import { flagAnchor } from "./nextThreshold.js";
 import { formatMultiplier } from "./tableReadout.js";
 import { useEffect, useState } from "react";
-import { noteSelfTrace, readSelfTrace } from "./selfTrace.js";
-import { runOfSeed } from "./actCardGate.js";
+import { noteSelfTrace, readSelfTrace, traceRunOf } from "./selfTrace.js";
 import { isAutoCashTable } from "./storyAutoCash.js";
 import { getAccessibility } from "../state/accessibilitySettings.js";
 // 11-e: the case's steps ride this namespace into the stage (check:runtime-budget's import count).
@@ -74,10 +73,10 @@ export function SelfTraceTicks({ marks }) {
  * a practice table; a table the story cashes for the player notes nothing.
  */
 export function useSelfTrace({ run, seed, scene, win, closed }) {
-  const [marks] = useState(() => (run?.practice ? [] : readSelfTrace({ runId: runOfSeed(seed), nodeId: scene.nodeId })));
+  const [marks] = useState(() => (run?.practice ? [] : readSelfTrace({ runId: traceRunOf(seed), nodeId: scene.nodeId })));
   useEffect(() => {
     if (!closed || run?.practice || isAutoCashTable({ run, caseId: scene.node.caseId, node: scene.node, playAll: getAccessibility().playAllTables })) return;
-    noteSelfTrace({ runId: runOfSeed(seed), nodeId: scene.nodeId, status: win.status, cause: win.cause, gauge: win.status === "bust" ? Math.min(win.gauge, win.wall ?? win.gauge) : win.gauge });
+    noteSelfTrace({ runId: traceRunOf(seed), nodeId: scene.nodeId, status: win.status, cause: win.cause, gauge: win.status === "bust" ? Math.min(win.gauge, win.wall ?? win.gauge) : win.gauge });
   }, [closed]); // eslint-disable-line react-hooks/exhaustive-deps
   return marks;
 }

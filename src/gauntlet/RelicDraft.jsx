@@ -1,6 +1,6 @@
 import { useEffect, useRef, useState } from "react";
 import { ClipboardCheck, Crosshair, Fan, Files, Hourglass, Lock, Newspaper, NotebookPen, Repeat, ShieldCheck, Snowflake, Stethoscope, Timer } from "lucide-react";
-import { BREATHER, HANDED_BY, RELIC_IDS, RELIC_SLOTS, RELICS } from "./relics.js";
+import { BREATHER, HANDED_BY, RELIC_IDS, RELIC_SLOTS, relicOf, RELICS } from "./relics.js";
 import { objectParticle, subjectParticle } from "../playerLanguage.js";
 import { readRelicCodex } from "./useRelicTable.js";
 import { useDialogFocus } from "./useDialogFocus.js";
@@ -101,7 +101,7 @@ export function RelicDraft({ offer = [], owned = [], swapFor = null, run = null,
         </p>
         <ul className="gx-draft-hand">
           {hand.map((id, index) => {
-            const relic = RELICS[id];
+            const relic = relicOf(id, run);
             return (
               <li key={id} style={{ "--gx-deal": index }}>
                 <button
