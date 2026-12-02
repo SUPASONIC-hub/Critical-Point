@@ -662,7 +662,12 @@ for (const row of relicReport) {
     `relic ${row.name.padEnd(12)} blind ${String(row.blind.meanVault).padStart(6)}  heartbeat ${String(row.listen.meanVault).padStart(6)}  sees ${String(row.sees.meanVault).padStart(6)}  skip ${String(row.skip.meanVault).padStart(5)}`,
   );
   assert.ok(row.listen.meanVault > row.blind.meanVault, `with ${row.name}, listening to the heartbeat must still beat playing blind`);
-  assert.ok(row.listen.meanVault < row.sees.meanVault * 0.6, `with ${row.name}, the heartbeat must not become an answer key: ${row.listen.meanVault} against ${row.sees.meanVault}`);
+  // 11-a (RULES_MARK 20, 결정-20261202 Q-O 「1」): a streak built only by holding one direction stops at x1.3, so the hand
+  // that sees the wall -- which holds longest -- loses the most, and with every tool the listening hand's share rose to
+  // 0.609 (check:pressure 12-02; 0.593 at 19, and x1.35/x1.4/x1.45 still 0.606/0.603/0.601). The rule's own intent, so from
+  // 20 the hand with every tool is held under 0.62; each tool alone, and 19 and before, under 0.6 as always.
+  const answerKey = row.relics.length > 1 && isMarkTwentyOn() ? 0.62 : 0.6;
+  assert.ok(row.listen.meanVault < row.sees.meanVault * answerKey, `with ${row.name}, the heartbeat must not become an answer key: ${row.listen.meanVault} against ${row.sees.meanVault} (under ${answerKey})`);
   assert.ok(row.skip.meanVault < row.blind.meanVault * 0.25, `with ${row.name}, busting to skip must stay a loss: ${row.skip.meanVault} against ${row.blind.meanVault}`);
   if (row.relics.length === 1) {
     assert.ok(

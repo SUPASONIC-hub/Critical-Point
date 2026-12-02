@@ -65,3 +65,16 @@ test("11-f: a new season is stamped 21; one begun under 20 keeps its rules and i
   assert.equal(createRunSummary(fresh)[RULES_MARK_KEY], 21);
   assert.equal(createRunSummary(twenty)[RULES_MARK_KEY], 20, "rechecked by 20 (before21), as it played");
 });
+
+test("11-f: 청문회's line says the stake clock's 3 seconds in a season begun at 21, and reads as before in one begun at 20, in ko, en and ja", async () => {
+  const { getCaseRule } = await import("../../src/gauntlet/weeklyRules.js");
+  const ko = (await import("../../src/copy/weekRules.js")).default;
+  const en = (await import("../../src/locales/en/screens/weekRules.js")).default;
+  const ja = (await import("../../src/locales/ja/screens/weekRules.js")).default;
+  for (const table of [ko, en, ja]) assert.match(table.actTwists.hearing.stakeLine, /\{cut\}/);
+  const before = getCaseRule("case37", "hearing").text;
+  const now = getCaseRule("case37", "hearing", { hearingCut: true }).text;
+  assert.equal(now, `${before} 판돈이 오를 때 시계는 3초씩 줄어든다.`);
+  assert.equal(getCaseRule("case37", "hearing", { hearingCut: false }).text, before);
+  assert.equal(getCaseRule("case10", "lateBill", { hearingCut: true })?.text, getCaseRule("case10", "lateBill")?.text, "only the hearing's line");
+});
