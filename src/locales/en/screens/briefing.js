@@ -2,6 +2,7 @@
 export default {
   sfxCalm: ["tick", "thump", "bzzz", "tap", "swish", "click"],
   sfxBroken: ["BANG!", "CRACK!", "SMASH!"],
+  afterBust: "THUD",
   timer: {
     label: "Pause reading time",
     held: "Paused · press to resume",

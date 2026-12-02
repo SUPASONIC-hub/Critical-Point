@@ -3748,3 +3748,32 @@
   line-height: 1.35;
   overflow-wrap: anywhere;
 }
+
+/* 9-b 마지막 답 미리보기 (게임성 9차, 3안; gauntlet/FinalePreview.jsx): one line on each last answer's card. */
+.gx-finale-line {
+  display: block;
+  margin-top: 3px;
+  color: var(--ui-text-2);
+  font: 700 0.6875rem/1.35 var(--font-sans);
+}
+.gx-finale-line i {
+  margin-right: 4px;
+  padding: 1px 5px;
+  color: var(--ui-text-2);
+  background: var(--ui-surface-2);
+  border-radius: 5px;
+  font-style: normal;
+  font-variant-numeric: tabular-nums;
+}
+.gx-finale-line.is-shaky {
+  color: var(--c-gx-ember);
+}
+.gx-finale-line.is-failure {
+  color: var(--c-danger-deep);
+}
+/* The line under the card's own row (label | stats), whatever the card's grid. */
+.gauntlet-stage .gx-hand > .gx-card > .gx-finale-line {
+  order: 10;
+  grid-column: 1 / -1;
+  flex-basis: 100%;
+}

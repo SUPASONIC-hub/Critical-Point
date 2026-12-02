@@ -376,7 +376,8 @@ const fileBudgets = {
   // -> 3285 lines / 62977 bytes on 2026-11-27: the held 확정 takes no pan (touch-action: none), so a drifting finger no longer cancels the hold (Galaxy A32). Measured.
   // -> 3286 lines / 62997 bytes on 2026-11-30 (pc-ui-1130): one 20px gap above the reveal's 다음 판, whatever box ends the sheet. Measured.
   // -> 3291 / 63067 on 2026-11-30 (pc-ux-1130 over #719): the laptop height rule's second query (861px with a mouse). Measured 3287 / 63063 +4.
-  "play.css": { lines: 3291, bytes: 63067 },
+  // -> 3318 / 63637 on 2026-12-01 (g9b-final, 9-b 3안): the line on each last answer's card. Measured 3314 / 63633 +4.
+  "play.css": { lines: 3318, bytes: 63637 },
   // plate.css arrived on 2026-09-22: the drawn room's palette, its two layers
   // of effects (flash, rays, steam, lightning; snow, stage light, LEDs, bokeh,
   // the price board, the near-plane sway, the mood grade, the light leak).
@@ -458,7 +459,9 @@ const fileBudgets = {
   // 922 / 17736 -> 925 / 17772 on 2026-11-16, ui-quickwins, measured: hairline panels and the callouts' amber bar for the white ring, the drop shadows and the amber fill.
   // 925 / 17772 -> 938 / 17852 on 2026-11-30, pc-ux-1130, measured 934 / 17848 +4: a page with an ask (case08, case44) undocks its footer on a desk.
   // 938 / 17852 -> 954 / 18146 on 2026-12-01, g9cd, measured 950 / 18142 +4: 9-c·9-d's collapse line in the heat colour (the user's 1안), and on a desk the tallied act card wider with its rows two by two (계속 back above a 1280x800 fold).
-  "briefing.css": { lines: 954, bytes: 18146 },
+  // 938 / 17852 -> 978 / 18640 on 2026-12-01 (#739, 10-d 1안), measured 974 / 18636 +4: the phone caption's stamp of the last table's prop.
+  // -> 994 / 18934 on 2026-12-01 (bundle-1201b: g9cd + 10-d both in briefing.css), measured 990 / 18930 +4.
+  "briefing.css": { lines: 994, bytes: 18934 },
   // 270 / 5754 -> 330 / 7100 on 2026-10-06, measured 328 / 7068: the
   // developer's overlay came here from the foot of play.css.
   // 330 / 7100 -> 324 / 6702 on 2026-10-13: comments no longer counted

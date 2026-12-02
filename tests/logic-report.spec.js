@@ -247,7 +247,7 @@ test("a ranking row refused for a case from the beat table is said on the record
   await expect(page.locator(".report-archive-body")).toBeVisible();
   const status = page.locator(".session-panel .remote-status");
   await expect(status).toHaveText(
-    "지금 판 규칙이 생기기 전에 마친 사건이 있어, 이 회차는 온라인 시즌 랭킹에 오르지 않습니다. 이 기기의 순위 기록과 JSON 내보내기에는 남아 있습니다.",
+    "지금 판 규칙이 생기기 전에 마친 사건이 있어, 이 회차는 온라인 시즌 랭킹에 오르지 않습니다. 이 기기의 순위 기록에는 남아 있습니다.",
     { timeout: 20_000 },
   );
   await expect(status).toHaveClass(/error/);

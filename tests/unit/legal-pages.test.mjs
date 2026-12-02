@@ -154,8 +154,8 @@ test("the decisions of 2026-10-25 hold: no names, one overseas line, no ads on t
   assert.match(en, /currently shows no ads/);
   assert.match(ja, /担当: 臨界点開発者/);
   assert.match(ja, /現在、広告はありません/);
-  assert.match(ko, /8자리 세션 코드/);
-  assert.match(ja, /8桁のセッションコード/);
+  assert.match(ko, /8자리 기록 코드/);
+  assert.match(ja, /8桁の記録コード/);
   assert.match(decode(pages["terms.html"]), new RegExp(`href="${PRIVACY_PAGE_PATH}"`));
   assert.match(decode(pages["en/terms.html"]), /href="\/en\/privacy\.html">Privacy Policy/);
   assert.match(decode(pages["ja/terms.html"]), /href="\/ja\/privacy\.html">プライバシーポリシー/);

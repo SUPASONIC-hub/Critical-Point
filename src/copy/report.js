@@ -68,7 +68,7 @@ const reportCopy = {
     empty: "선택 로그가 쌓이면 지나간 장면의 다른 경로가 열립니다.",
   },
   session: {
-    text: "기록 삭제를 요청할 때 쓰는 짧은 세션 코드입니다.",
+    text: "기록 삭제를 요청할 때 쓰는 짧은 기록 코드입니다.",
     noRemote: "원격 랭킹 설정이 없어 이 브라우저에만 저장됩니다.",
     noConsent: "데이터 제공 동의가 없어 원격 랭킹에 기록하지 않았습니다.",
     pending: "원격 저장 대기 {count}건",
@@ -109,7 +109,7 @@ const reportCopy = {
     basis: "이번 보고서의 해석 기준: {label}",
   },
   feedback: {
-    title: "플레이테스트 피드백",
+    title: "의견 보내기",
     subtitle: "이 사건이 얼마나 고민됐는지 남겨 주세요.",
     prompts: "이번 사건에서 확인할 질문",
     clarity: "이해도",
@@ -118,7 +118,7 @@ const reportCopy = {
     clarityOptions: ["1 · 거의 이해되지 않음", "2 · 일부만 이해됨", "3 · 보통", "4 · 대체로 명확함", "5 · 매우 명확함"],
     difficultyOptions: ["1 · 바로 결정함", "2 · 조금 고민함", "3 · 보통", "4 · 꽤 오래 고민함", "5 · 매우 결정하기 어려움"],
     placeholder: "막힌 장면, 이해되지 않은 용어, 다시 보고 싶은 선택지를 짧게 남겨주세요.",
-    commentLabel: "플레이테스트 피드백 자유 의견",
+    commentLabel: "자유 의견",
     note: "실명, 연락처, 회사명, 실제 사건 관계자 이름은 적지 마세요. {count}/{max}",
     privacyTitle: "피드백에 식별 정보로 보일 수 있는 표현이 있습니다.",
     privacyText: "감지 항목: {signals}. 저장하려면 인터뷰 기록과 원격 저장 기록에 남기기 전에 익명 표현으로 바꿔주세요.",

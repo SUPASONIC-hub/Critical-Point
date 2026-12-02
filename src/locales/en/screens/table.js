@@ -147,6 +147,12 @@ export default {
     seal: "Top card sealed until Heat",
     locked: "Locked · {reason}",
   },
+  finalePreview: {
+    weight: { burn: "Records sealed" },
+    toward: "Ends → {ending}",
+    towardShaky: "Likely → {ending} · the table decides",
+    srLabel: "Ending preview for this answer: ",
+  },
   stance: {
     modes: {
       strike: "Faster multiplier · LOCK up to ×1.5",

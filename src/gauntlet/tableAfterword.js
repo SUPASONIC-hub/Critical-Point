@@ -3,6 +3,7 @@ import { EDGE_CASH_BONUS, isMarkNineOn, readEdgeCash } from "./nextTableRules.js
 import { tableReactions } from "../caseCopy.js";
 import { formatMoney } from "../gameConstants.js";
 import { getCaseRead } from "../seasonScore.js";
+import { BIG_CASH_MULTIPLIER } from "../scenePlate.js";
 import tableCopy from "../copy/table.js";
 import { fill } from "../locale.js";
 
@@ -150,7 +151,18 @@ export function getTableReaction(log = [], nodeId = "") {
   if (!lines) return null;
   let hash = 0;
   for (const char of String(nodeId)) hash = (hash * 31 + char.charCodeAt(0)) >>> 0;
-  return { recap: describeLastTable(threshold), line: lines[hash % lines.length] };
+  return { recap: describeLastTable(threshold), line: lines[hash % lines.length], mark: getTableMark(threshold) };
+}
+
+/**
+ * 10-d (A9·A11): what the last table leaves in the next scene's picture --
+ * "bust" (papers on the floor), "big" (a lamp left on, a cash at ×32 or more)
+ * or null for an ordinary cash. Display only, read off the log the reaction reads.
+ */
+export function getTableMark(threshold) {
+  if (!threshold) return null;
+  if (threshold.busted) return "bust";
+  return Number(threshold.potMultiplier) >= BIG_CASH_MULTIPLIER ? "big" : null;
 }
 
 /**

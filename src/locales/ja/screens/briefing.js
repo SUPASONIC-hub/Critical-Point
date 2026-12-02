@@ -2,6 +2,7 @@
 export default {
   sfxCalm: ["カチッ", "ドクン", "ジジッ", "トン", "スッ", "カチャ"],
   sfxBroken: ["ドン！", "バキッ！", "ガシャン！"],
+  afterBust: "ドサッ",
   timer: {
     label: "読む時間を止める",
     held: "停止中 · 押すと再び流れる",

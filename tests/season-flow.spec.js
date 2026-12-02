@@ -938,7 +938,7 @@ test("the start button says play records are sent, for as long as they are", { t
   await page.goto("/");
   const line = page.locator(".intro-launch").getByTestId("consent-line");
   await expect(line).toBeVisible();
-  await expect(line).toContainText("익명 전송");
+  await expect(line).toContainText("익명으로 보냅니다");
   await expect(line).toContainText("데이터 저장 안내");
   // Said without opening anything.
   await expect(page.locator(".data-info-panel")).toBeHidden();
@@ -2060,13 +2060,13 @@ test("시작 stamps the first case's opening snapshot, empty, on the hand the fi
 // code, and name nowhere to send one. It says where now (SUPPORT_CONTACT in
 // appConfig.js), or, while that is not decided, that it is still to come --
 // and the session code it needs is in the same panel, and on the report.
-test("the data notice says where a deletion request goes, beside the session code", { tag: "@prod" }, async ({ page }) => {
+test("the data notice says where a deletion request goes, beside the record code", { tag: "@prod" }, async ({ page }) => {
   await page.goto("/");
   await openIntroDrawer(page, ".data-info-panel");
   const panel = page.locator(".data-info-panel");
   const line = panel.getByTestId("deletion-request");
   await expect(line).toBeVisible();
-  await expect(line).toContainText("8자리 세션 코드");
+  await expect(line).toContainText("8자리 기록 코드");
   await expect(panel.getByTestId("session-code")).toHaveText(/^[A-Z0-9]{8}$/);
   const link = line.getByRole("link");
   if (await link.count()) {

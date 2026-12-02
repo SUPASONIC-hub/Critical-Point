@@ -19,6 +19,7 @@ import { useDialogFocus } from "./useDialogFocus.js";
 import { GuardedButton } from "../components/GuardedButton.jsx";
 import { Prose, ProseCaptions, ProseItems } from "../components/Prose.jsx";
 import { ScenePlate } from "../components/ScenePlate.jsx";
+import { paintAftermath } from "../components/plate/fx.jsx";
 import { getSoundKind } from "../plateStory.js";
 import { SpeakerPortrait } from "../components/SpeakerPortrait.jsx";
 import { useShortcutHints } from "../state/accessibilitySettings.js";
@@ -280,7 +281,11 @@ export function SceneBriefing({
   const penalties = mutations.filter(isPenaltyMutation);
   const carried = mutations.filter((mutation) => !isPenaltyMutation(mutation));
   const broken = penalties.length > 0;
-  const sfx = pickSfx(nodeId, broken);
+  // 10-d: what the last table left in this room's picture: "bust", "big" or null (tableAfterword.js getTableMark).
+  const aftermath = reaction?.mark ?? null;
+  const picked = pickSfx(nodeId, broken);
+  // 10-d: after a BUST the panel's one sound is the papers', lettered beside them.
+  const sfx = aftermath === "bust" ? { ...picked, label: briefingCopy.afterBust } : picked;
   const late = !held && shown <= 5;
 
   return (
@@ -331,11 +336,18 @@ export function SceneBriefing({
 
         <div className="gx-comic-grid">
           <figure className="gx-panel gx-panel-splash">
-            <ScenePlate node={node} nodeId={nodeId} sound={sfx.label} soundKind={sfx.kind} />
+            <ScenePlate node={node} nodeId={nodeId} sound={sfx.label} soundKind={sfx.kind} aftermath={aftermath} />
             {(node.place || node.clock) && (
-              <figcaption className="gx-caption gx-caption-place">
+              <figcaption className={`gx-caption gx-caption-place${aftermath ? " has-after" : ""}`}>
                 {node.place && <b>{node.place}</b>}
                 {node.clock && <span>{node.clock}</span>}
+                {/* 10-d: a phone draws the room faint behind the title, so the prop is stamped here instead. */}
+                {aftermath && (
+                  <i className={`gx-after-stamp is-${aftermath}`} data-testid="after-stamp" aria-hidden="true">
+                    <svg className="gx-plate" viewBox="4 80 68 48" focusable="false">{paintAftermath(aftermath, { x: 38 })}</svg>
+                    {aftermath === "bust" && <b>{briefingCopy.afterBust}</b>}
+                  </i>
+                )}
               </figcaption>
             )}
           </figure>

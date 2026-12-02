@@ -375,3 +375,7 @@ export function getScenePlate(node = {}, nodeId = "") {
     moon: night && SKY_MOTIFS.has(motif) && readSeason(clock, "moon"),
   };
 }
+
+/** 10-d: a cash at this pot multiplier or more is a 큰 확정, the one a picture keeps. */
+export const BIG_CASH_MULTIPLIER = 32;
+

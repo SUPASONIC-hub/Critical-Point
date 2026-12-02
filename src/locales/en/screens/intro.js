@@ -19,7 +19,7 @@ export default {
     restartCase: "Start this case over from the beginning? The choices of this hand will be cleared.",
   },
   consentLine: {
-    before: "Play records are sent anonymously for the playtest. You can turn this off in ",
+    before: "Play records are sent anonymously to help us improve the game. You can turn this off in ",
     link: "Data storage",
     after: " below.",
   },
@@ -88,13 +88,13 @@ export default {
   guide: { title: "First-time guide", heading: "What to look for on your first run" },
   data: {
     title: "Data storage",
-    consent: "I agree to share playtest data",
-    noRemote: "Remote storage isn’t set up on this deployment.",
+    consent: "I agree to share play data",
+    noRemote: "Records are saved on this device only.",
     offline: "Offline",
-    ready: "Remote storage ready",
+    ready: "Record sending ready",
     local: "Saved on this device",
     status: "Storage status",
-    sessionCode: "Session code ",
+    sessionCode: "Record code ",
     notice: "About your data",
     privacy:
       "Your name is never stored remotely. Don’t put anything in feedback that could identify a person or organization, such as real names, contact details or company names. Online save, for continuing on another device, is separate from this consent: it uploads your progress only when you turn it on, and never your name or feedback. ",
@@ -108,8 +108,8 @@ export default {
       cloud: " Online save can be deleted yourself in the “Continue on another device” panel.",
       before: "To delete your records, email ",
       beforeUnset: "The contact for deletion requests will be added here before launch (not decided yet). ",
-      after: " with your 8-character session code, and we will find and delete them.",
-      afterUnset: "A request needs your 8-character session code, so keep it with “Copy code” on the result screen.",
+      after: " with your 8-character record code, and we will find and delete them.",
+      afterUnset: "A request needs your 8-character record code, so keep it with “Copy code” on the result screen.",
     },
   },
   consent: {
