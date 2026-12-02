@@ -3565,7 +3565,8 @@ function checkBudget(file, budget) {
 // -> 13,184 / 4,715 merging main 5df38e18 (#729) into g10a: main's budget plus g10a's own local delta (+0 / +11); CI re-measures.
 // gzip -> 4,709: notes-nov-log (11월 제작 일지 공개, one more note page in the precache list): CI verify-quick (227761e9) measured 4,705, the plus 4.
 // -> 13,184 / 4,720 merging main 4fabe310 (#747) into bundle-1202: both sides' deltas over 4,704 (this bundle +11, #747 +5); CI re-measures (+4).
-const WORKER_BUDGET = { maxBytes: 13_184, maxGzip: 4_720 };
+// raw -> 13,213: note-1202 (노트 「규칙 표시 17~19」, one more note page in the warm list: +29 bytes `,"/notes/rules-17-to-19.html"`) over main de177267, whose CI verify-quick measured 13,180 / 4,694; the plus 4. Gzip keeps 4,720 (26 bytes of room); CI re-measures.
+const WORKER_BUDGET = { maxBytes: 13_213, maxGzip: 4_720 };
 try {
   const worker = readFileSync(path.join(distDir, "sw.js"));
   const gzipBytes = gzipSync(worker).length;
