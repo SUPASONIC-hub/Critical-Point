@@ -805,6 +805,7 @@ Pretendard에 없는 글자(한자 같은 것)는 검사 안의 예외 목록에
 | 그래프 검사 | `scripts/validate-game-graph.mjs` (`check:graph`) |
 | 사실·연도 검사 | `scripts/check-canon.mjs` (`check:canon`) |
 | 대사 검사 | `scripts/check-dialogue.mjs` (`check:dialogue`) |
+| 장면 시각 순서(경고만): 날짜·「X까지 D-n」·「X 당일」·「X까지 Nh」가 `next`를 따라 거꾸로 가는 곳. 「판을 다시 짠다」 카드는 건너뜀(`withEnteredClock`), 일부러 앞 시각에 둔 회상은 `FLASHBACKS`에 이유와 함께 | `scripts/check-clock-order.mjs` (`check:clock-order`, F3 12-02) |
 | 쉬운 말 검사, 금지어·용어집·기준 풀이 | `scripts/check-plain-language.mjs`, `scripts/plain-language-rules.mjs` |
 | 라벨·본문 길이 검사 | `scripts/check-card-labels.mjs` (`check:card-labels`) |
 | 글꼴 검사·생성 | `scripts/check-fonts.mjs`, `scripts/build-fonts.mjs`, `src/assets/fonts/` |
