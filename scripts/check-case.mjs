@@ -123,13 +123,34 @@ for (const doc of CASE_DOCS) {
 const credits = read("docs/portrait-credits.md") ?? "";
 warn("docs/portrait-credits.md", "TODO", credits.split(/\r?\n/).filter((line) => line.startsWith("|") && /\bTODO\b/.test(line)).map((line) => line.slice(0, 60)));
 
+/**
+ * F3 X5 (2026-12-02): the 판 데이터 지문. The assembled graph and the listed
+ * side packs with their words taken out (scripts/season-at.mjs `boardOf`: ids,
+ * `next`, `effect`, `cognition`, gates, plans), hashed per case and compared
+ * with the merge-base's. 「같음」 says a branch changed words only; 「다름」
+ * names the cases whose board moved -- a warning, never a failure.
+ */
+async function boardLine() {
+  try {
+    const { boardFingerprints, changedUnits, loadSeasonAt, loadSeasonIn, mergeBase } = await import("./season-at.mjs");
+    const base = mergeBase(root);
+    if (!base) return "판 데이터 지문: 기준 없음 (merge-base를 찾지 못함)";
+    const changed = changedUnits(boardFingerprints(await loadSeasonAt(root, base)), boardFingerprints(await loadSeasonIn(root)));
+    const at = `merge-base ${base.slice(0, 8)}`;
+    if (!changed.length) return `판 데이터 지문: 같음 (${at}, 글만 바뀜)`;
+    return `판 데이터 지문: 다름 (${at}) — 판이 바뀐 곳 ${changed.length}: ${changed.slice(0, 12).join(", ")}${changed.length > 12 ? " …" : ""}`;
+  } catch (error) {
+    return `판 데이터 지문: 기준 없음 (${String(error?.message ?? error).split("\n")[0]})`;
+  }
+}
+
 // N47 (2026-11-18): `--json` is what report:season-ready reads, `--summary`
 // the one line a case that a side case PR gets (.github/workflows/case-check.yml).
 if (argv.includes("--json")) {
   console.log(JSON.stringify({ ids, warnings }));
 } else if (argv.includes("--summary")) {
   const { summaryLines } = await import("./season-ready.mjs");
-  console.log(summaryLines(ids, warnings).join("\n"));
+  console.log([...summaryLines(ids, warnings), await boardLine()].join("\n"));
 } else {
   const units = [...new Set(warnings.map((entry) => entry.unit))];
   console.log(`check:case (경고만, 실패하지 않음): ${ids.length ? ids.join(", ") : "문서만"} — 경고 ${warnings.length}개`);
