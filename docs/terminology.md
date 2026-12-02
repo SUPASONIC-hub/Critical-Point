@@ -90,6 +90,11 @@ what the copy actually says today.
 | 받은 톡 (돌아온 첫 화면의 요약) | Messages | 届いたトーク | #725. 판 도중의 목록은 「받은 메시지」이고, 돌아온 첫 화면의 요약 칸·버튼만 화면 말이 「받은 톡」이다 (`src/copy/returnHome.js`) |
 | 타이드마크 가제트 | The Tidemark Gazette | タイドマーク・ガゼット | 세계관 신문(옛 석간 원장 / The Evening Ledger / 夕刊元帳) #733 |
 | 사건 17-1 (앞 사건 번호 + -1) | Case 17-1 | 事件17-1 | 2026-12-01 #729. 본편에 끼운 옛 번외 11편. 저장 id `side01`…은 그대로 |
+| 플레이 데이터 제공 동의 | I agree to share play data | プレイデータの提供に同意 | 2026-12-02 #741. 옛 「플레이테스트 데이터 제공 동의」 |
+| 기록 코드 | Record code | 記録コード | #741. 삭제 요청에 쓰는 8자리, 옛 「세션 코드」(코드 이름 `sessionCode`는 그대로) |
+| 의견 보내기 | Send feedback | ご意見を送る | #741. 결과 화면의 의견 칸, 옛 「플레이테스트 피드백」 |
+| 이 답이면 → {결말} 쪽 / · 판에 따라 바뀔 수 있음 | Ends → {ending} / Likely → {ending} · the table decides | この答えなら → {ending}へ / · 卓次第で変わりうる | 2026-12-02 #742 (9-b). 피날레 마지막 답 카드의 한 줄, 표시만 |
+| 툭 | THUD | ドサッ | #739 (10-d). BUST 뒤 다음 장면 그림의 흩어진 서류 옆 의성어 |
 
 ## People (prologue 01 to case 07)
 
