@@ -55,7 +55,8 @@ import { COLD_BLOOD_WALL, listRefinable, NEXT_REROLL_COST, readRelicBoost, REFIN
 import { BEFORE_EIGHT_RULE, BEFORE_SEVEN_RULE, COIN_GAIN_KEYS, COIN_GAIN_WEIGHT, getHotCashMultiplier, HOT_CASH_BPM, isHotCash, isMarkNineOn, isMarkTwelveOn, readEdgeCash, withEdgeBonus, BREATH_GAUGE, BREATH_HOT_FROM, BREATH_HOT_GAUGE, BREATH_HOT_WALL, BREATH_SECONDS, BREATH_WALL, CHARGE_LEAK_GRACE, CHARGE_LEAK_STEP, EIGHT_RULE, isMarkEightOn, isRefineOn, isOpeningCase, METRONOME_HOLD, OPEN_BIG_CHIPS, OPEN_BIG_WALL, OPEN_WAYS, trialByDefault, EXPOSURE_HEAT, getCatchChance, getExposure, isMarkSevenOn, isNextOn, narrowTrustAt, NEXT_RULE, OLD_RULE, SEVEN_RULE, SIGN_CHIPS, SIGN_MARK, STEADY_NEXT } from "./nextTableRules.js";
 import { getExposeCarry, getSteadyLine, getStrikeHotCap, getStrikeHotGauge, isMarkSixteenOn, STEADY_LINE_SIXTEEN } from "./nextTableRules.js";
 import { getFrontPageStep, RULES_SEVENTEEN_MARK, runPlaysSeventeen, scoutPriceUnder, START_HEAT_DRAW } from "./nextTableRules.js";
-import { isMarkTwentyThreeOn, RULES_TWENTY_THREE_MARK, SHALLOW_BLACKOUT_CASES, SHALLOW_BLACKOUT_WALL } from "./nextTableRules.js";
+import { RULES_TWENTY_FOUR_MARK, runPlaysTwentyFour, SIGN_TERMS_WALL_TWENTY_FOUR } from "./nextTableRules.js";
+import { isMarkTwentyThreeOn, SHALLOW_BLACKOUT_CASES, SHALLOW_BLACKOUT_WALL } from "./nextTableRules.js";
 import { getLogicCapFor, isMarkTwentyOn } from "./nextTableRules.js";
 import { runPlaysTwentyOne } from "./nextTableRules.js";
 import { CASCADE_MUTATION, CASCADE_MUTATION_TOP, describeLinkMade, getLinkShift, normalizeLinks } from "./cascadeRisk.js";
@@ -805,7 +806,8 @@ function readTableBoard(run) {
     // 11-f (RULES_MARK 21): a season begun at 21 or later deals the hearing's board with its own stake cut.
     if (!twistHasDevice(rule, "signedByName")) return getWeekBoard(schema, rule, null, null, rule === "hearing" && runPlaysTwentyOne(run));
     const way = readSignWay(run?.open?.signed);
-    return getWeekBoard(schema, rule, way, way === "name" ? getNameWall(run) : null);
+    // 12-b (RULES_MARK 24): 「조건을 단다」 stands the band SIGN_TERMS_WALL_TWENTY_FOUR further in a season begun at 24.
+    return getWeekBoard(schema, rule, way, way === "name" ? getNameWall(run) : null, false, way === "terms" && runPlaysTwentyFour(run));
   }
   if (!storyBoards.has(schema)) storyBoards.set(schema, { ...schema, wallMin: Math.max(Number(schema.wallMin) || 0, STORY_WALL_MIN), wallMax: STORY_WALL_MAX });
   return storyBoards.get(schema);
@@ -898,14 +900,15 @@ export function signCase(run, way) {
  * so the rule cannot push a board past its ends.
  */
 const weekBoards = new Map();
-function getWeekBoard(schema, weekRule, way = null, nameWall = null, hearingCut = false) {
+function getWeekBoard(schema, weekRule, way = null, nameWall = null, hearingCut = false, termsNear = false) {
   // G20 (RULES_MARK 8): 합병 moves only the top of the band.
   const eightMerger = weekRule === "merger" && isMarkEightOn();
   // G16: 「이름만」 with the wall its case drew, when that is not the fixed one.
   const drawn = way === "name" && nameWall !== null && nameWall !== SIGN_NAME_WALL;
-  const overlay = weekRuleOverlay(weekRule, schema, way ? (drawn ? { wallShift: -nameWall, chipsFactor: SIGN_NAME_CHIPS } : SIGN_WAYS[way]) : eightMerger ? MERGER_EIGHT : null);
+  const signWay = termsNear ? { ...SIGN_WAYS.terms, wallShift: SIGN_TERMS_WALL_TWENTY_FOUR } : SIGN_WAYS[way];
+  const overlay = weekRuleOverlay(weekRule, schema, way ? (drawn ? { wallShift: -nameWall, chipsFactor: SIGN_NAME_CHIPS } : signWay) : eightMerger ? MERGER_EIGHT : null);
   if (!overlay) return schema;
-  const key = `${way ? `${weekRule}:${way}${drawn ? nameWall : ""}` : eightMerger ? `${weekRule}:eight` : weekRule}${hearingCut ? ":cut" : ""}`;
+  const key = `${way ? `${weekRule}:${way}${drawn ? nameWall : ""}` : eightMerger ? `${weekRule}:eight` : weekRule}${hearingCut ? ":cut" : ""}${termsNear ? ":near" : ""}`;
   if (!weekBoards.has(key)) weekBoards.set(key, new WeakMap());
   const boards = weekBoards.get(key);
   if (!boards.has(schema)) {
@@ -1243,7 +1246,7 @@ export const RUN_INITIAL_STATE = Object.freeze({
   // before a mark plays that mark's ladder and start heat off to its end
   // (nextTableRules.js `runPlaysSeventeen`, 18's FRONT PAGE `runPlaysEighteen`, 19's free look `runPlaysNineteen`, 20's streak caps `runPlaysTwenty`, 21's hearing clock `runPlaysTwentyOne`). A save from before 17 has none
   // and is read as 16 (`withSeasonMark`, as the save is read). The page's mark, `RULES_MARK`.
-  rulesMark: RULES_TWENTY_THREE_MARK,
+  rulesMark: RULES_TWENTY_FOUR_MARK,
   // B2's links across a case's close (cascadeRisk.js, SAVE_SCHEMA_VERSION 4):
   // those the case on the table opened with, and those its close hands the
   // next real case. Empty on a table without links.
@@ -2769,7 +2772,9 @@ export function createTableRecord(log = []) {
 }
 
 /**
- * The mark of a case closed at the table of RULES_MARK 23 (12-a of the
+ * The mark of a case closed at the table of RULES_MARK 24 (12-b of the
+ * twelfth gameplay notes, the user's 「전부 1」 of 2026-12-02 (Q-N): a case of 8막 signed with conditions (or not signed) stands the wall band SIGN_TERMS_WALL_TWENTY_FOUR (1) further, not 3; the chips ×0.9 as before.
+ * For a season begun at 24 or later). 23 was (12-a of the
  * twelfth gameplay notes, the user's 「전부 1」 of 2026-12-02 (Q-N): after a BUST in 프롤로그 02 to 사건 03 the next board is BLACKOUT's wall only, SHALLOW_BLACKOUT_WALL (3) closer and the cards face up; from 사건 04 as before.
  * For a season begun at 23 or later). 22 was (12-c of the
  * twelfth gameplay notes, the user's 「전부 1」 of 2026-12-02 (Q-N): STRIKE's hot cap opens at heat 56, not 60 (`getStrikeHotGauge`).
@@ -2844,7 +2849,7 @@ export function createTableRecord(log = []) {
  * ranking only (src/state/useLocalRanking.js).
  */
 export const RULES_MARK_KEY = "tableRules";
-export const RULES_MARK = 23;
+export const RULES_MARK = 24;
 
 export function createRunSummary(run) {
   const state = normalizeRunState(run);

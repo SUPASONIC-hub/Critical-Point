@@ -52,6 +52,7 @@ import { isMarkNineOn, isNextOn, RULES_EIGHT_MARK, RULES_NEXT_MARK, RULES_NINE_M
 import { isMarkSeventeenOn, RULES_EIGHTEEN_MARK, RULES_NINETEEN_MARK, RULES_SEVENTEEN_MARK, START_HEAT_DRAW, withMarkEighteen, withMarkNineteen, withMarkSeventeen } from "./gauntlet/nextTableRules.js";
 import { RULES_TWENTY_TWO_MARK, withMarkTwentyTwo } from "./gauntlet/nextTableRules.js";
 import { RULES_TWENTY_THREE_MARK, withMarkTwentyThree } from "./gauntlet/nextTableRules.js";
+import { RULES_TWENTY_FOUR_MARK, withMarkTwentyFour } from "./gauntlet/nextTableRules.js";
 import { RULES_TWENTY_MARK, RULES_TWENTY_ONE_MARK, withMarkTwenty, withMarkTwentyOne } from "./gauntlet/nextTableRules.js";
 import { isMarkFifteenOn, RULES_ELEVEN_MARK, RULES_FIFTEEN_MARK, RULES_FOURTEEN_MARK, RULES_SIXTEEN_MARK, RULES_THIRTEEN_MARK, RULES_TWELVE_MARK, withMarkEleven, withMarkFifteen, withMarkFourteen, withMarkSixteen, withMarkThirteen, withMarkTwelve } from "./gauntlet/nextTableRules.js";
 import { recheckWindow } from "./gauntlet/windowReplay.js";
@@ -130,7 +131,9 @@ export function getRowRules(caseId, summary, mark = undefined) {
   // RULES_MARK 22 (12-c): a row of 21 or before is played again as before22.
   const twentyTwo = withMarkTwentyTwo(twentyOne, Number(mark) >= RULES_TWENTY_TWO_MARK);
   // RULES_MARK 23 (12-a): a row of 22 or before is played again as before23.
-  return withMarkTwentyThree(twentyTwo, Number(mark) >= RULES_TWENTY_THREE_MARK);
+  const twentyThree = withMarkTwentyThree(twentyTwo, Number(mark) >= RULES_TWENTY_THREE_MARK);
+  // RULES_MARK 24 (12-b): a row of 23 or before is played again as before24.
+  return withMarkTwentyFour(twentyThree, Number(mark) >= RULES_TWENTY_FOUR_MARK);
 }
 
 /**

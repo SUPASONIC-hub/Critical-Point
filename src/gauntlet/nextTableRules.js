@@ -1376,3 +1376,69 @@ export function runPlaysTwentyThree(run) {
  */
 export const SHALLOW_BLACKOUT_WALL = 3;
 export const SHALLOW_BLACKOUT_CASES = Object.freeze(["prologue02", "prologue03", "prologue04", "prologue05", "case01", "case02", "case03"]);
+
+/* ------------------------------------------ RULES_MARK 24 (게임성 12차 12-b) */
+
+/**
+ * 12-b (게임성 12차, the user's 「전부 1」 of 2026-12-02, Q-N): rules that ship
+ * as RULES_MARK 24, after 23: a case of 8막 signed with conditions (or not signed) stands the wall band SIGN_TERMS_WALL_TWENTY_FOUR (1) further, not 3; the chips ×0.9 as before. A row is rechecked under them
+ * only when its mark is `RULES_TWENTY_FOUR_MARK` or later (rankingRecheck.js
+ * `getRowRules`); they ride on the marks before. `TWENTY_FOUR_RULE` in a set plays
+ * them, `BEFORE_TWENTY_FOUR_RULE` the rules before. `RULES_MARK24=0` turns them
+ * off in a script.
+ */
+export const RULES_TWENTY_FOUR_MARK = 24;
+export const TWENTY_FOUR_RULE = "mark24";
+export const BEFORE_TWENTY_FOUR_RULE = "before24";
+
+/** Whether this page (or this script) plays RULES_MARK 24's rules: `RULES_MARK24=0` turns them off in a script. */
+export function wantsMarkTwentyFour(scope = globalThis) {
+  return scope.process?.env?.RULES_MARK24 !== "0";
+}
+
+/** What a rule set that names neither plays: this page's (or script's) choice, read once. It rides on 23. */
+let twentyFourChoice;
+export const twentyFourByDefault = () => (twentyFourChoice ??= wantsMarkTwentyFour() && isMarkTwentyThreeOn(undefined));
+
+/** Whether `rules` plays RULES_MARK 24's rules (and so those before it too). */
+export function isMarkTwentyFourOn(rules) {
+  if (!isMarkTwentyThreeOn(rules)) return false;
+  if (rules?.has?.(BEFORE_TWENTY_FOUR_RULE)) return false;
+  if (rules?.has?.(TWENTY_FOUR_RULE)) return true;
+  return twentyFourByDefault();
+}
+
+const twentyFourSets = new WeakMap();
+const beforeTwentyFourSets = new WeakMap();
+/** `rules` playing RULES_MARK 24's rules (`on`) or those before; the same set back when it already does. */
+export function withMarkTwentyFour(rules, on = twentyFourByDefault()) {
+  if (!rules || typeof rules.has !== "function") return rules;
+  if (isMarkTwentyFourOn(rules) === Boolean(on) || (on && !isMarkTwentyThreeOn(rules))) return rules;
+  const mark = on ? TWENTY_FOUR_RULE : BEFORE_TWENTY_FOUR_RULE;
+  const drop = on ? BEFORE_TWENTY_FOUR_RULE : TWENTY_FOUR_RULE;
+  if (!(rules instanceof Set)) return { has: (id) => id === mark || (id !== drop && rules.has(id)) };
+  const cache = on ? twentyFourSets : beforeTwentyFourSets;
+  if (!cache.has(rules)) cache.set(rules, Object.freeze(new Set([...[...rules].filter((id) => id !== drop), mark])));
+  return cache.get(rules);
+}
+
+/**
+ * Whether a run plays RULES_MARK 24: a season stamped with `rulesMark` 24 or
+ * later (gauntletEngine.js `RUN_INITIAL_STATE`), or a run that says nothing of
+ * it, as this page plays. A season begun under 23 (or before) keeps 23's
+ * rules to its end.
+ */
+export function runPlaysTwentyFour(run) {
+  const mark = run?.rulesMark;
+  if (mark !== undefined && mark !== null && !(Number(mark) >= RULES_TWENTY_FOUR_MARK)) return false;
+  return twentyFourByDefault();
+}
+
+/**
+ * 12-b (RULES_MARK 24): 8막's valley. The bot never signs by name, so every
+ * 8막 case was played with conditions -- the band SIGN_TERMS_WALL (3) further,
+ * the chips ×0.9 -- and 8막 went BUST 9.5% against 7막's 12.8% (report:near-miss
+ * 12-02). From 24 the band stands `SIGN_TERMS_WALL_TWENTY_FOUR` further; the
+ * chips are as before. A season begun before 24 keeps 3 to its end.
+ */
+export const SIGN_TERMS_WALL_TWENTY_FOUR = 1;

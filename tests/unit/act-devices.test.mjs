@@ -11,7 +11,7 @@ const {
 const { caseDeviceOn, caseRuleFor, CASE_RULES } = await import("../../src/gauntlet/caseRules.js");
 const { getActTwist, getCaseRule } = await import("../../src/gauntlet/weeklyRules.js");
 const { HEAT_DEBT_GAUGE, HEAT_DEBT_SECONDS, INSURANCE_SHARE, PEAK_CASES, SCOUT_NARROW_REACH } = await import("../../src/gauntlet/tableRules.js");
-const { NEXT_RULE, OLD_RULE } = await import("../../src/gauntlet/nextTableRules.js");
+const { NEXT_RULE, OLD_RULE, SIGN_TERMS_WALL_TWENTY_FOUR } = await import("../../src/gauntlet/nextTableRules.js");
 const koWeek = (await import("../../src/copy/weekRules.js")).default;
 const enWeek = (await import("../../src/locales/en/screens/weekRules.js")).default;
 const jaWeek = (await import("../../src/locales/ja/screens/weekRules.js")).default;
@@ -211,7 +211,9 @@ test("8막 실명 서명: the case is signed before its first board, by name or 
   const plain = engine.getTableSchema({ schema: opened.schema });
   assert.equal(engine.asksToSign(opened), true);
   const terms = engine.getTableSchema(opened);
-  assert.equal(terms.wallMin, plain.wallMin + SIGN_TERMS_WALL);
+  // 12-b (RULES_MARK 24): a season begun at 24 stands it SIGN_TERMS_WALL_TWENTY_FOUR further (rules-mark24.test.mjs), SIGN_TERMS_WALL before.
+  assert.equal(terms.wallMin, plain.wallMin + SIGN_TERMS_WALL_TWENTY_FOUR);
+  assert.equal(engine.getTableSchema({ ...opened, rulesMark: 23 }).wallMin, plain.wallMin + SIGN_TERMS_WALL);
   assert.equal(terms.chipsScale, plain.chipsScale * SIGN_TERMS_CHIPS);
   const named = engine.signCase(opened, "name");
   assert.equal(named.open.signed, "name");
