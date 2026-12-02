@@ -177,10 +177,9 @@ export const NOTES = [
     title: "자세 셋과 LOCK: 어느 판에서 무엇을 쥐나",
     summary: "STRIKE, STEADY, EXPOSE는 비슷한 값을 내도록 맞췄지만 이기는 자리는 서로 다릅니다. 치는 방식별로 맞는 자세를 정리했습니다.",
   },
-  // A draft: 2099-12-31 keeps it out of every build until its day is set (12-01 once 11-21~30 is filled in on 11-30).
   {
     slug: "november-2026-log",
-    published: "2099-12-31",
+    published: "2026-12-02",
     title: "11월 제작 일지: 무엇을 고쳤고 왜",
     summary: "360픽셀의 판돈 줄부터 시즌 단위 공개 결정, 새 규칙까지. 11월에 바꾼 것을 날짜순으로, 그날의 기록에서 골라 적었습니다.",
   },
