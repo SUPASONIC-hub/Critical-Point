@@ -459,7 +459,9 @@ const budgets = [
   // 52,912 / 22,058 -> 52,993 / 22,086 on 2026-12-02, g11e (#753 11-e) over main de177267, CI verify-quick run 46813627917. Measured 52989 / 22082 (over budget only) in CI verify-quick, the plus 4.
   // -> 53,678 / 22,382 bundle-1202d (#762 + #753): both sides' deltas over 52,912 / 22,058 (g11a +685 / +296, g11e +81 / +28); CI re-measures (+4).
   // 53,678 / 22,382 -> 53,874 / 22,469 on 2026-12-02, bundle #769 (runtime fix, #767, #770, #771, #779) over main 71c239fc (#766), CI verify-quick run 46846692408. Measured 53870 / 22465 (over budget only) in CI verify-quick, the plus 4.
-  { pattern: /^RelicDraft-.*\.js$/, maxBytes: 53_874, maxGzip: 22_469 },
+  // phone-fix-1202 (12-02 phone probe fixes) over main 71c239fc: measured in a local build, plus 4; provisional until this PR's CI re-measures.
+  // -> 53,874 / 22,478 bundle-1202f (+ #782 phone-fix) over 71c239fc: both sides' deltas over 53,678 / 22,382 (#769 +196 / +87, phone-fix +0 / +9); CI re-measures (+4).
+  { pattern: /^RelicDraft-.*\.js$/, maxBytes: 53_874, maxGzip: 22_478 },
   // The season's store as the app build reads it (src/runtime/gameData.app.js
   // and virtual:season, scripts/vite-season-data.mjs), split out of the
   // runtime's chunk by Rolldown on 2026-10-24 (see GameRuntime above). It is
@@ -1508,7 +1510,9 @@ const budgets = [
   // 237,135 / 45,812 -> 237,423 / 45,812 on 2026-12-02, bundle #769 (runtime fix, #767, #770, #771, #779) over main 71c239fc (#766), CI verify-quick run 46846692408. Measured 237419 / - (over budget only) in CI verify-quick, the plus 4.
   // -> 237,315 / 45,812 d2d3-1202 over main 71c239fc (#766): both sides' deltas over 237,069 (#766 +66, d2d3 +180); CI re-measures (+4).
   // -> 237,603 / 45,812 bundle-1202f (#769 + #765 d2d3) over 71c239fc: both sides' deltas over 237,135 (#769 +288, d2d3 +180); CI re-measures (+4).
-  { pattern: /^index-.*\.css$/, maxBytes: 237_603, maxGzip: 45_812 },
+  // phone-fix-1202 (12-02 phone probe fixes) over main 71c239fc: measured in a local build, plus 4; provisional until this PR's CI re-measures.
+  // -> 237,925 / 45,812 bundle-1202f (+ #782 phone-fix) over 71c239fc: both sides' deltas over 237,135 (#769+d2d3 +468, phone-fix +322); CI re-measures (+4).
+  { pattern: /^index-.*\.css$/, maxBytes: 237_925, maxGzip: 45_812 },
   // The one font file (scripts/build-fonts.mjs), already compressed, so the raw
   // size is the transfer size. 270,000 bytes on 2026-09-27; it replaced 92
   // dynamic subsets, of which the intro alone pulled ~537KB.
@@ -2578,7 +2582,9 @@ const budgets = [
   // -> 231,160 / 77,652 d2d3-1202 over main 71c239fc (#766): both sides' deltas (#766 gzip +37, d2d3 bytes +64); CI re-measures (+4).
   // -> 231,595 / 77,747 d2d3-1202 over 71c239fc: measured in the merged e2e build 231,591 / 77,743, the plus 4.
   // -> 231,673 / 77,806 bundle-1202f (#769 + #765 d2d3) over 71c239fc: both sides' deltas over 231,096 / 77,652 (#769 +78 / +59, d2d3 +499 / +95); CI re-measures (+4).
-  { pattern: /^locale-ja-index-.*\.js$/, maxBytes: 231_673, maxGzip: 77_806 },
+  // phone-fix-1202 (12-02 phone probe fixes) over main 71c239fc: measured in a local build, plus 4; provisional until this PR's CI re-measures.
+  // -> 231,673 / 77,838 bundle-1202f (+ #782 phone-fix) over 71c239fc: both sides' deltas over 231,096 / 77,652 (#769+d2d3 +577 / +154, phone-fix +0 / +32); CI re-measures (+4).
+  { pattern: /^locale-ja-index-.*\.js$/, maxBytes: 231_673, maxGzip: 77_838 },
   // index 91,605 / 33,973 -> 93,179 / 34,900 and overlay 2,894 / 1,183 -> 6,589 / 2,026 on 2026-10-26, en-speakers
   // (사건 11~최종 화자 63명의 영어 이름과 시범 범위 previewThrough: 범위 밖 사건은 영어 파일이 있어도 한국어로).
   // Both load on the English page only. Measured in the e2e build, the gzip plus 4.
@@ -2759,7 +2765,9 @@ const budgets = [
   // -> 193,949 / 69,394 d2d3-1202 over main 71c239fc (#766): both sides' deltas over 193,578 (#766 +128, d2d3 +243); CI re-measures (+4).
   // -> 194,198 / 69,462 d2d3-1202 over 71c239fc: measured in the merged e2e build 194,194 / 69,458, the plus 4.
   // -> 194,328 / 69,497 bundle-1202f (#769 + #765 d2d3) over 71c239fc: both sides' deltas over 193,706 / 69,394 (#769 +130 / +35, d2d3 +492 / +68); CI re-measures (+4).
-  { pattern: /^locale-en-index-.*\.js$/, maxBytes: 194_328, maxGzip: 69_497 },
+  // phone-fix-1202 (12-02 phone probe fixes) over main 71c239fc: measured in a local build, plus 4; provisional until this PR's CI re-measures.
+  // -> 194,394 / 69,506 bundle-1202f (+ #782 phone-fix) over 71c239fc: both sides' deltas over 193,706 / 69,394 (#769+d2d3 +622 / +103, phone-fix +66 / +9); CI re-measures (+4).
+  { pattern: /^locale-en-index-.*\.js$/, maxBytes: 194_394, maxGzip: 69_506 },
   // The board's blocked words and how far each is matched (src/boardBlockedTerms.js, 2026-11-03; the scopes and guards
   // 2026-11-04, board-auto-hide over main 2bd9a8ba; 시발점 passed 11-04): fetched only when 글 남기기 is pressed, so nothing at first paint carries them. Measured 3,093 / 1,717, the plus 4.
   // 128,593 / 46,483 -> 128,682 / 46,495 on 2026-10-30, E-11 번외 사건 틀 (draft) over main 430dda1e (#373 #374 #375 #376 #378): the side slot's, the finale line's and the side screen's words in English. Measured 128,678 / 46,491, the plus 4.
