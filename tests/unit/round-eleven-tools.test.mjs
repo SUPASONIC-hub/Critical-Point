@@ -4,7 +4,12 @@ import { test } from "node:test";
 import {
   ACT_HEADER,
   actOf,
+  ACT_CARRY,
   cascadeSeason,
+  countNeed,
+  createNeedDrop,
+  DROP_MODES,
+  needOf,
   formatCascadeSplit,
   newCascadeSplit,
   actSpan,
@@ -111,4 +116,67 @@ test("cascadeSeason: CASCADE boards against the others under the same conditions
     formatCascadeSplit(split),
     "BUST on CASCADE / other boards: every board 50.0% / 33.3% (2/3), hands that listen 50.0% / 0.0% (2/2), hands that do not - / 100.0% (0/1), right after a cash 50.0% / - (2/0), no other rule 100.0% / 50.0% (1/2)",
   );
+});
+
+/** 11-d 재측정 (Q-J 1): the measuring bot's drop -- the least needed goes, a tie by the fixed order; "order" is the default bot. */
+const ORDER = ["coldBlood", "encore", "metronome", "carbonCopy", "auditContact", "insurance", "fieldNote", "testimony", "heatSink", "frontPage"];
+const verdict = (fields = {}) => ({ nextMutations: [], outcome: "cash", logic: { move: "none" }, ...fields });
+
+test("countNeed / needOf: a dealt rule counts for the tool that softens it, the hand's own moves for the rest", () => {
+  const need = {};
+  countNeed(need, verdict({ nextMutations: [{ id: "overclock" }, { id: "blackout" }] }));
+  countNeed(need, verdict({ outcome: "bust", lostPot: 40, logic: { move: "bust" } }));
+  countNeed(need, verdict({ logic: { move: "break" }, cause: "timeout" }));
+  countNeed(need, verdict({ logic: { move: "build", held: 2 } }));
+  countNeed(need, verdict({ logic: { move: "build", held: 1 } }));
+  assert.equal(needOf(need, "frontPage"), 1);
+  assert.equal(needOf(need, "carbonCopy"), 1);
+  assert.equal(needOf(need, "insurance"), 1);
+  assert.equal(needOf(need, "encore"), 1);
+  assert.equal(needOf(need, "metronome"), 1);
+  assert.equal(needOf(need, "testimony"), 1);
+  assert.equal(needOf(need, "fieldNote"), 1);
+  assert.equal(needOf(need, "heatSink"), 0);
+  // A bust that lost nothing is no use for INSURANCE.
+  assert.equal(needOf(countNeed({}, verdict({ outcome: "bust", lostPot: 0 })), "insurance"), 0);
+});
+
+test("createNeedDrop: order is the default bot (no tracker); an unknown mode throws", () => {
+  assert.deepEqual(DROP_MODES, ["order", "season", "act"]);
+  assert.equal(createNeedDrop("order", ORDER), null);
+  assert.throws(() => createNeedDrop("random", ORDER), /drop mode/);
+});
+
+test("createNeedDrop season: the least needed is put down, a tie by the fixed order", () => {
+  const tracker = createNeedDrop("season", ORDER)();
+  const held = ["auditContact", "fieldNote", "frontPage", "heatSink", "testimony", "carbonCopy"];
+  // Nothing needed yet: the fixed order's weakest, as the default bot.
+  assert.equal(tracker.weakest(held), "carbonCopy");
+  tracker.see(verdict({ nextMutations: [{ id: "blackout" }] }));
+  // CARBON COPY needed once: AUDIT CONTACT is now the weakest of the unneeded.
+  assert.equal(tracker.weakest(held), "auditContact");
+  tracker.see(verdict({ nextMutations: [{ id: "overclock" }, { id: "heatDebt" }] }));
+  tracker.see(verdict({ logic: { move: "build", held: 3 } }));
+  tracker.see(verdict({ cause: "creep" }));
+  tracker.see(verdict({ nextMutations: [{ id: "overclock" }] }));
+  // Every tool needed but AUDIT CONTACT; FRONT PAGE (2) stays over the ones needed once.
+  assert.equal(tracker.weakest(held), "auditContact");
+  assert.equal(tracker.weakest(held.filter((id) => id !== "auditContact")), "carbonCopy");
+  assert.equal(tracker.weakest(["frontPage", "heatSink"]), "heatSink");
+});
+
+test("createNeedDrop act: an act's opening halves what came before; season mode does not", () => {
+  const act = createNeedDrop("act", ORDER)();
+  const season = createNeedDrop("season", ORDER)();
+  for (const tracker of [act, season]) {
+    tracker.see(verdict({ nextMutations: [{ id: "overclock" }, { id: "overclock" }] }));
+    tracker.enterCase("case07");
+    tracker.enterCase("case08");
+    tracker.see(verdict({ nextMutations: [{ id: "heatDebt" }, { id: "heatDebt" }] }));
+  }
+  assert.equal(needOf(act.need, "frontPage"), 2 * ACT_CARRY);
+  assert.equal(needOf(season.need, "frontPage"), 2);
+  // Under the act's rules HEAT SINK (2) is needed over FRONT PAGE (1); over the season they tie and the order keeps FRONT PAGE.
+  assert.equal(act.weakest(["frontPage", "heatSink"]), "frontPage");
+  assert.equal(season.weakest(["frontPage", "heatSink"]), "heatSink");
 });
