@@ -26,7 +26,7 @@ const clueEntry = { clue: { id: "clue-a" }, threshold: { scouted: false } };
 
 test("RULES_MARK 19: on by default, off in a script with RULES_MARK19=0, riding on 18, and a row of 18 or before played without it", () => {
   assert.equal(RULES_NINETEEN_MARK, 19);
-  assert.equal(RULES_MARK, 19);
+  assert.ok(RULES_MARK >= 19, "RULES_MARK 20 keeps 19's rules");
   assert.equal(wantsMarkNineteen({}), true);
   assert.equal(wantsMarkNineteen({ process: { env: { RULES_MARK19: "0" } } }), false);
   assert.equal(isMarkNineteenOn(ALL_RULES), true);
@@ -87,13 +87,13 @@ test("10-b: the table sells the free look to a run with no 믿음, and says so o
 test("10-b: a new season is stamped 19; one begun under 18 keeps paying for every look and its rows say 18", () => {
   const fresh = normalizeRunState(RUN_INITIAL_STATE);
   const eighteen = normalizeRunState({ ...RUN_INITIAL_STATE, rulesMark: 18 });
-  assert.equal(fresh.rulesMark, 19);
+  assert.equal(fresh.rulesMark, RULES_MARK, "a new season is stamped with the page's mark (20 since 11-a)");
   assert.equal(runPlaysNineteen(fresh), true);
   assert.equal(runPlaysNineteen(eighteen), false);
   assert.equal(runPlaysNineteen({}), true, "a run that says nothing is this page's");
   assert.equal(isMarkNineteenOn(getTableRules("case20", fresh)), true);
   assert.equal(isMarkNineteenOn(getTableRules("case20", eighteen)), false);
-  assert.equal(createRunSummary(fresh)[RULES_MARK_KEY], 19);
+  assert.equal(createRunSummary(fresh)[RULES_MARK_KEY], RULES_MARK);
   assert.equal(createRunSummary(eighteen)[RULES_MARK_KEY], 18, "rechecked by 18 (before19), as it played");
 });
 

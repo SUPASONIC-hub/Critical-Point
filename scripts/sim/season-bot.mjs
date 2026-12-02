@@ -409,8 +409,12 @@ export const WEEK_VALUES = (() => {
  * (storyAutoCash.js `planAutoCash`); on (STORY_PLAY_ALL=1), every table is
  * played by the policy's hand as before G43. The auto table takes one draw
  * from the stream, as the hand's own heat would, so the cards are drawn as before.
+ * `drop` (11-d 재측정, measuring only) is round-eleven.mjs `createNeedDrop`'s
+ * factory: a full hand puts down the tool it has least needed instead of the
+ * weakest by RELIC_DROP_ORDER. It draws nothing. Left null -- every check --
+ * the fixed order, as before.
  */
-export function createSeasonBot({ seed: start, staged, archetypes = { ...ARCHETYPES }, reduce = reduceWindow, windowSeed = ({ seasonIndex, windowIndex }) => `season:${seasonIndex}:${windowIndex}`, weekRule = WEEK_RULE, snap = false, reads = false, spend = "never", veteran = false, storyPlayAll = process.env.STORY_PLAY_ALL === "1" }) {
+export function createSeasonBot({ seed: start, staged, archetypes = { ...ARCHETYPES }, reduce = reduceWindow, windowSeed = ({ seasonIndex, windowIndex }) => `season:${seasonIndex}:${windowIndex}`, weekRule = WEEK_RULE, snap = false, reads = false, spend = "never", veteran = false, storyPlayAll = process.env.STORY_PLAY_ALL === "1", drop = null }) {
   const stamped = weekRule === undefined ? null : weeklyRules.normalizeWeekRuleId(weekRule);
   const seasonStamp = (story) => (!story && stamped ? { weekRule: stamped } : {});
   let seed = start;
@@ -560,6 +564,8 @@ export function createSeasonBot({ seed: start, staged, archetypes = { ...ARCHETY
   }
   function playSeasonAs(seasonIndex, archetype, story, watch, tools) {
     const policy = makePolicy(archetype);
+    // 11-d 재측정: `drop` (round-eleven.mjs createNeedDrop) puts down the least needed tool; null, the fixed order.
+    const dropper = drop?.() ?? null;
     const caseResults = {};
     // Each closed case's decision log, as its case row carries it (the chain checker's tests).
     const caseLogs = {};
@@ -601,7 +607,8 @@ export function createSeasonBot({ seed: start, staged, archetypes = { ...ARCHETY
       run = openCaseRun(run, { rules, caseId, resources, route: opening.route });
       // The draft the case before closed on, answered at this case's first
       // table, after it opened -- where the page holds it (GauntletStage).
-      if (run.relicOffer.length) run = takeDraft(run, tools);
+      dropper?.enterCase(caseId);
+      if (run.relicOffer.length) run = takeDraft(run, tools, dropper);
       // The tools held as an act closes (C-7), noted once its closing draft is answered here (C9 answers it at this case's open):
       // a season's end has swapped its way to the strongest, its first acts not yet.
       const closedCaseId = CASE_SEQUENCE[CASE_SEQUENCE.indexOf(caseId) - 1];
@@ -681,6 +688,7 @@ export function createSeasonBot({ seed: start, staged, archetypes = { ...ARCHETY
         const nextNode = skip?.nodeId ?? plannedNode;
         const caseClosed = CASE_RESULT_NODES[caseId] === nextNode;
         const { verdict, nextRun } = (tools?.settle ?? resolveWindow)({ run, window, card: choice, offered, caseClosed, offerRelics: caseId !== "final", rules, nextRules: caseClosed ? nextCaseRules : rules, audit, cascade: isLinkDue(run, linkLog, linkRun, rules), shock: isShockDue(run, countCaseBoards(log), caseClosed), sign: !caseClosed && isSignScene(caseId, nextNode), narrows: countNarrows(log), scouts: countScouts(log), freeScout: isScoutFree(log) });
+        dropper?.see(verdict);
         audit = verdict.audit?.count ?? 0;
         eroded += verdict.eroded ?? 0;
         if (verdict.audit?.caught) {
@@ -794,13 +802,13 @@ export function createSeasonBot({ seed: start, staged, archetypes = { ...ARCHETY
    * not on the table it takes what is.
    */
   /** A draft answered: what `spend` pays for, then a pick (two when one more was bought). */
-  function takeDraft(start, tools) {
+  function takeDraft(start, tools, dropper = null) {
     let run = start;
     const { reroll, extra } = spendsAt(spend, run);
     if (reroll) run = rerollRelicOffer(run);
     if (extra) run = buyExtraRelic(run);
-    run = takeIntoSlots(run, tools ? tools.draft(run) : pick(run.relicOffer), tools);
-    if (run.relicOffer.length) run = takeIntoSlots(run, tools ? tools.draft(run) : pick(run.relicOffer), tools);
+    run = takeIntoSlots(run, tools ? tools.draft(run) : pick(run.relicOffer), tools ?? dropper);
+    if (run.relicOffer.length) run = takeIntoSlots(run, tools ? tools.draft(run) : pick(run.relicOffer), tools ?? dropper);
     return run;
   }
 

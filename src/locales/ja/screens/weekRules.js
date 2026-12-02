@@ -54,6 +54,7 @@ export default {
       title: "公聴会",
       text: "この事件は盤ごとの時間が{hearingCut}%短く、すべてのカードのチップが{hearingChips}倍。LOCKのチャージは時間を{lockDrag}倍使う。",
       world: "記録の持ち主を争う公聴会。答える時間は短く、一言の値は大きい。",
+      stakeLine: "賭け金が上がるとき、時計は{cut}秒ずつ減る。",
     },
     // G5's acts 1, 2, 4, 6 and 8 (actTwists.js `ACT_DEVICE_TWIST_RULES`).
     passedDown: {

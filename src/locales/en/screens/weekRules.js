@@ -54,6 +54,7 @@ export default {
       title: "The Hearing",
       text: "This Case, every hand’s clock is {hearingCut}% shorter, and every card’s chips are ×{hearingChips}. Charging LOCK takes {lockDrag} times the time.",
       world: "A hearing over who owns the records. Little time to answer, and every word costs more.",
+      stakeLine: "As the stake rises, the clock loses {cut} seconds at a time.",
     },
     // G5's acts 1, 2, 4, 6 and 8 (actTwists.js `ACT_DEVICE_TWIST_RULES`).
     passedDown: {

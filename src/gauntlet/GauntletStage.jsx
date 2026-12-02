@@ -221,8 +221,9 @@ export function GauntletStage({
   // What the hand adds to the pot: the logic streak as the staked card would
   // leave it (`logic`, nothing before the case has the rule), then LOCK on top
   // under the cap they share. The settlement pays the same two numbers.
-  const earnedBonus = logic ? getHandBonus(win.groove, 0, win.focusMode, logic.after, { next, gauge: win.gauge, rules }) : 1;
-  const handBonus = getHandBonus(logic ? win.groove : 0, win.focus, win.focusMode, logic?.after, { next, gauge: win.gauge, rules });
+  // 11-a (RULES_MARK 20): `logic.cap`, where this streak stops (x1.3 held only, x1.6 with a switch in it).
+  const earnedBonus = logic ? getHandBonus(win.groove, 0, win.focusMode, logic.after, { next, gauge: win.gauge, rules, logicCap: logic.cap }) : 1;
+  const handBonus = getHandBonus(logic ? win.groove : 0, win.focus, win.focusMode, logic?.after, { next, gauge: win.gauge, rules, ...(logic ? { logicCap: logic.cap } : null) });
   const lockPot = handBonus / earnedBonus;
   // At the cap a press adds nothing more to this hand's multiplier; what a
   // charge still pays is the resources and, with a stance, the next board.
@@ -492,7 +493,7 @@ export function GauntletStage({
     briefingOpen, tableOpen, openTable,
   });
 
-  const boardMark = getBoardMark(schema);
+  const boardMark = getBoardMark(schema), caseSteps = Threshold.Steps.useCaseSteps(scene, boardMark); // 11-e 「결재까지 N판」 (caseSteps.js). Display only.
   const bandLeft = (band.wallMin / GAUGE_MAX) * 100;
   const bandWidth = ((band.wallMax - band.wallMin + 1) / GAUGE_MAX) * 100;
   const verdictClass = win.status === "bust" ? " is-bust" : win.status === "cashed" ? " is-cashed" : "";
@@ -508,7 +509,7 @@ export function GauntletStage({
       className={`gauntlet-stage heat-${heatTier}${verdictClass}${schema.faceDown ? " is-face-down" : ""}${schema.sedated ? " is-sedated" : ""}`}
       data-testid="gauntlet-stage"
       data-gauge={Math.round(win.gauge)}
-      data-status={win.status}
+      data-status={win.status} data-to-sign={caseSteps.steps?.left}
       aria-label={say.label} style={{ "--gx-question": scene.question.length }}
     >
       <GauntletFx
@@ -530,9 +531,9 @@ export function GauntletStage({
         <div className={`gx-hud${audit ? " has-audit" : ""}`}>
           <div className="gx-pot" aria-live="off">
             {/* 「고점 판」 (C-10) and 「숨 고르기」 (C-7) name the board in the label's place: no line more on a phone. */}
-            <span className={`gx-label${boardMark ? ` gx-mark-${boardMark}` : ""}`} data-testid="gauntlet-board-mark" data-mark={boardMark ?? undefined}>
+            <Threshold.Steps.PotHead {...caseSteps}><span className={`gx-label${boardMark ? ` gx-mark-${boardMark}` : ""}`} data-testid="gauntlet-board-mark" data-mark={boardMark ?? undefined}>
               {BOARD_MARK_LABELS[boardMark] ?? say.pot}
-            </span>
+            </span></Threshold.Steps.PotHead>
             <strong className="gx-pot-value" data-testid="gauntlet-pot">
               {win.status === "bust" ? 0 : formatMoney(livePot)}
             </strong>

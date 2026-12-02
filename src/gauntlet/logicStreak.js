@@ -53,6 +53,10 @@ export function normalizeLogic(value) {
     heat: count("heat", 3),
     rose: value?.rose === true,
     reach: count("reach", METRONOME_REACH),
+    // 11-a (RULES_MARK 20): the streak standing has a switch in it, a change of
+    // direction that answered the pressure (`advanceLogic` with `answers`).
+    // Only written while true, so a run without one keeps the shape it had.
+    ...(value?.answered === true ? { answered: true } : null),
   };
 }
 
@@ -102,9 +106,13 @@ export function getHeatTier(outcome, gauge) {
   return outcome === "bust" ? 3 : gauge >= HEAT_DEBT_GAUGE ? 2 : gauge >= SEAL_BREAK_GAUGE ? 1 : 0;
 }
 
-/** What a streak pays: x1 with none, x1.6 from a streak of 10. */
-export function getLogicBonus(streak) {
-  return 1 + Math.min(LOGIC_CAP, Math.max(0, Number(streak) || 0) * LOGIC_RATE);
+/**
+ * What a streak pays: x1 with none, x1.6 from a streak of 10. `cap` is where it
+ * stops: `LOGIC_CAP`, or under RULES_MARK 20 `LOGIC_HELD_CAP` for a streak that
+ * only held its direction (nextTableRules.js `getLogicCapFor`).
+ */
+export function getLogicBonus(streak, { cap = LOGIC_CAP } = {}) {
+  return 1 + Math.min(cap, Math.max(0, Number(streak) || 0) * LOGIC_RATE);
 }
 
 /**
@@ -137,8 +145,12 @@ export function getLogicBonus(streak) {
  * "bust", and "none" when it was not in play. The tier and whether it rose are kept on
  * every window whatever the move: they are the table's, not the hand's, and
  * the next window reads them under any rules.
+ *
+ * `answers` (RULES_MARK 20, 11-a) keeps `answered` on the streak: true from its
+ * first "switch" until the streak is back at 0. A streak halved by a break (or
+ * kept through a bust by ENCORE) keeps it. Without `answers` it is never set.
  */
-export function advanceLogic(logic, { type, tier, offered, bustHolds, reach, hold = LOGIC_HOLD, halve = false }) {
+export function advanceLogic(logic, { type, tier, offered, bustHolds, reach, hold = LOGIC_HOLD, halve = false, answers = false }) {
   const rose = tier > logic.heat;
   const next = { ...logic, heat: tier, rose, reach: rose ? METRONOME_REACH : Math.max(0, (logic.reach || 0) - 1) };
   const bust = tier === 3;
@@ -160,5 +172,7 @@ export function advanceLogic(logic, { type, tier, offered, bustHolds, reach, hol
   if (move === "break") next.streak = halve ? Math.floor(logic.streak / 2) : 0;
   if (move === "bust" && !bustHolds) next.streak = 0;
   next.best = Math.max(next.best, next.streak);
+  if (answers && move === "switch") next.answered = true;
+  if (next.streak === 0 || !answers) delete next.answered;
   return { logic: next, move };
 }
