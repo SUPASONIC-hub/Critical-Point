@@ -45,3 +45,48 @@ export function longestBustRun(sequence = [], lastCase = FIRST_HOUR_CASES) {
   }
   return longest;
 }
+
+/**
+ * Y3 짝 측정 (결정 12-02 Q-Y): `PAIR_RUN=1` starts every season of
+ * report-near-miss.mjs and check-endings.mjs on a seed of its own
+ * (`pairSeed`), not on where the season before left the bot's stream. A rule
+ * that moves one draw then moves only its own season: the hand each season is
+ * dealt (listens or not, the heat it cashes at) stays the same under both
+ * rules, so two runs differ by the rule alone (scripts/pair-measure.mjs runs
+ * the two and prints the lines that differ). Off, the runs are as before.
+ */
+export const PAIRED = process.env.PAIR_RUN === "1";
+
+/** The seed season `index` starts on in a paired run, from the run's `base` seed. */
+export const pairSeed = (base, index) => (base ^ Math.imul(index + 1, 2654435761)) >>> 0;
+
+/**
+ * The lines two runs' outputs differ on, in order: `[{ line, a, b }]` (line
+ * 1-based; a run that printed fewer lines gives "" there).
+ */
+export function differingLines(a = "", b = "") {
+  const left = a.split(/\r?\n/);
+  const right = b.split(/\r?\n/);
+  const rows = [];
+  for (let index = 0; index < Math.max(left.length, right.length); index += 1) {
+    const one = left[index] ?? "";
+    const two = right[index] ?? "";
+    if (one !== two) rows.push({ line: index + 1, a: one, b: two });
+  }
+  return rows;
+}
+
+/** `KEY=VALUE,KEY=VALUE` (empty: nothing) as an env object. */
+export function parseEnvList(text = "") {
+  return Object.fromEntries(
+    text
+      .split(",")
+      .map((part) => part.trim())
+      .filter(Boolean)
+      .map((part) => {
+        const at = part.indexOf("=");
+        if (at <= 0) throw new Error(`pair-measure: "${part}" is not KEY=VALUE`);
+        return [part.slice(0, at), part.slice(at + 1)];
+      }),
+  );
+}

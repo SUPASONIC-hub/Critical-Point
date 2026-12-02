@@ -5,7 +5,7 @@ import { STAGED } from "../src/gauntlet/tableUnlocks.js";
 import { coldCashShare, pushIndexRates } from "./sim/round-nine.mjs";
 import { ACT_HEADER, actOf, actVaultGains, formatActRow, timeoutShare, TIMEOUT_FLAG } from "./sim/round-eleven.mjs";
 import { createSeasonBot, POPULATION, SIGN_POLICY } from "./sim/season-bot.mjs";
-import { addAfterBust, FIRST_HOUR_CASES, FIRST_HOUR_LAST, longestBustRun } from "./sim/round-twelve.mjs";
+import { addAfterBust, FIRST_HOUR_CASES, FIRST_HOUR_LAST, longestBustRun, PAIRED, pairSeed } from "./sim/round-twelve.mjs";
 
 /**
  * Where the simulated players stop, and how close they were.
@@ -38,7 +38,7 @@ import { addAfterBust, FIRST_HOUR_CASES, FIRST_HOUR_LAST, longestBustRun } from 
 const SEASONS = Number(process.env.NEAR_MISS_SEASONS) || 240;
 const SEED = 20261015;
 const bot = createSeasonBot({ seed: SEED, staged: STAGED });
-const { pick, playSeason } = bot;
+const { pick, playSeason, reseed } = bot;
 
 const newTally = () => ({
   windows: 0,
@@ -145,6 +145,8 @@ const actHarm = new Map();
 
 for (let index = 0; index < SEASONS; index += 1) {
   const archetype = POPULATION[index % POPULATION.length];
+  // Y3 짝 측정: each season on its own seed (round-twelve.mjs `PAIRED`).
+  if (PAIRED) reseed(pairSeed(SEED, index));
   const seen = watchSeason();
   const season = playSeason(index, archetype, false, seen.watch, seen.tools);
   addTally(group("all"), seen.total);
@@ -214,7 +216,7 @@ const header = [
   "b:gaveup".padStart(8),
 ].join(" ");
 
-console.log(`Near-miss report: ${SEASONS} seasons, seed ${SEED}, ${STAGED ? "staged" : "whole"} rules.`);
+console.log(`Near-miss report: ${SEASONS} seasons, seed ${SEED}${PAIRED ? " (paired: a seed a season)" : ""}, ${STAGED ? "staged" : "whole"} rules.`);
 console.log("n = settled windows. c: cashes -- one more push safe / would bust, mean heat left under the wall.");
 console.log("b: push busts -- the push before stood closer than stepMin (no step was safe), its mean gap to the wall, median multiplier it gave up.");
 console.log("");

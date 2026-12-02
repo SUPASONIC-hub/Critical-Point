@@ -51,3 +51,22 @@ test("12-f: the signing policies sign as named; listens-name signs by name only 
   assert.equal(signWayOf("listens-name", { listens: true }), "name");
   assert.equal(signWayOf("listens-name", { listens: false }), "terms");
 });
+
+test("Y3 짝 측정: a season's seed depends on its index alone, and differs season to season", async () => {
+  const { pairSeed } = await import("../../scripts/sim/round-twelve.mjs");
+  assert.equal(pairSeed(20261015, 3), pairSeed(20261015, 3));
+  assert.notEqual(pairSeed(20261015, 3), pairSeed(20261015, 4));
+  assert.ok(pairSeed(20261015, 0) >= 0 && pairSeed(20261015, 0) < 2 ** 32);
+});
+
+test("Y3 짝 측정: only the lines that differ, and KEY=VALUE lists", async () => {
+  const { differingLines, parseEnvList } = await import("../../scripts/sim/round-twelve.mjs");
+  assert.deepEqual(differingLines("a\nb\nc", "a\nB\nc\nd"), [
+    { line: 2, a: "b", b: "B" },
+    { line: 4, a: "", b: "d" },
+  ]);
+  assert.deepEqual(differingLines("same\r\n", "same\n"), []);
+  assert.deepEqual(parseEnvList("RULES_MARK24=0, SIGN_POLICY=name"), { RULES_MARK24: "0", SIGN_POLICY: "name" });
+  assert.deepEqual(parseEnvList(""), {});
+  assert.throws(() => parseEnvList("RULES_MARK24"), /KEY=VALUE/);
+});
