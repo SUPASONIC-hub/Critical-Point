@@ -1,0 +1,49 @@
+name: act-card shots
+
+# Temporary (사건 18 회복 1안, branch act-card-1202 only): the act card of 사건 19
+# before (origin/main) and after (this branch), at a phone and a PC, in the
+# pinned Playwright container (the Linux fonts the layout is measured on), one
+# job per language, kept as artifacts. Removed before the PR merges.
+on:
+  push:
+    branches:
+      - act-card-1202
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: act-card-shots-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  shots:
+    runs-on: ubuntu-latest
+    container: mcr.microsoft.com/playwright:v1.64.1-noble@sha256:7852dc5a7d72f5fe458a597d690f6c42fbc8e9e26ddfa95f8e6ef552558d9bbf
+    timeout-minutes: 30
+    strategy:
+      fail-fast: false
+      matrix:
+        lang: [ko, en, ja]
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          fetch-depth: 0
+      - uses: ./.github/actions/setup
+        with:
+          browser: none
+      - name: main beside this branch
+        run: |
+          git config --global --add safe.directory "$GITHUB_WORKSPACE"
+          git worktree add ../before origin/main
+          ln -s "$GITHUB_WORKSPACE/node_modules" ../before/node_modules
+      - run: node scripts/act-card-shots.mjs act-card-shots ${{ matrix.lang }} ../before
+      - name: Upload the shots
+        if: always()
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: act-card-shots-${{ matrix.lang }}
+          path: act-card-shots
+          if-no-files-found: error
+          retention-days: 14

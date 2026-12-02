@@ -25,6 +25,10 @@ export default {
     over: "You are over the line. Close the {left} cases left under {allow} a case to get back under it",
     shut: "Closing the {left} cases left without harm is not enough to get back under the line",
     covers: " · Compensation left: {n}",
+    nextPay: " · Next compensation {cost} · {n} left",
+    bust: "BUST door · {harmLabel} per case {perCase} / {harmGate} · BUST {rate}% / {bustGate}%",
+    bustOpen: ". If BUSTs reach {bustGate}%, the season collapses even under {gate} a case",
+    bustShut: ". BUSTs are at {bustGate}% or more: even under {gate} a case, cut your BUSTs or the season collapses",
   },
   pace: {
     title: "Next act's aim",

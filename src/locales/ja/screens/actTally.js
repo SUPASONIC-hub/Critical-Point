@@ -25,6 +25,10 @@ export default {
     over: "線を越えました。残り{left}件を事件あたり{allow}未満で閉じれば線の下に戻ります",
     shut: "残り{left}件を被害なしで閉じるだけでは線の下に戻れません",
     covers: " · 補償金の残り回数 {n}",
+    nextPay: " · 次の補償金 {cost} · 残り{n}回",
+    bust: "BUSTの門 · {harmLabel} 事件あたり {perCase} / {harmGate} · BUST {rate}% / {bustGate}%",
+    bustOpen: "。BUSTが{bustGate}%に届くと、事件あたり{gate}未満でも崩壊します",
+    bustShut: "。BUSTが{bustGate}%に届いています。事件あたり{gate}未満に下げても、BUSTを減らさないと崩壊します",
   },
   pace: {
     title: "次の幕の目標",

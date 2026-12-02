@@ -251,7 +251,60 @@ test("9-d: under the line, the nearest ending's gaps read as a pace over the mai
 
 test("9-c·9-d words are there in every language", () => {
   for (const words of [actTallyCopy, enScreens.actTally, jaScreens.actTally]) {
-    assert.deepEqual(Object.keys(words.collapse), ["title", "short", "under", "over", "shut", "covers"]);
+    assert.deepEqual(Object.keys(words.collapse), ["title", "short", "under", "over", "shut", "covers", "nextPay", "bust", "bustOpen", "bustShut"]);
     assert.deepEqual(Object.keys(words.pace.items), Object.keys(actTallyCopy.pace.items));
+  }
+});
+
+// 사건 18 회복 1안 (12-02, the user's 「1」): display only -- the BUST door and the next payment on the collapse line.
+test("사건 18 회복 1안: the collapse line says how near the BUST door is and what the next payment costs", async () => {
+  const { buildStandingLine, readCollapseLine } = await import("../../src/actTally.js");
+  const { PAY_LADDER, PAY_MOST } = await import("../../src/gauntlet/settlementPay.js");
+  const { ENDING_GATES } = await import("../../src/gameConstants.js");
+  const { easyResourceLabels } = await import("../../src/playerLanguage.js");
+  const closed = upTo("case19");
+  // 23 cases at 11 a case, 1 BUST in 6 tables each: 16.6%, cut to 16 and never rounded up.
+  const near = season(closed, () => summary({ harm: 11, busts: 1, cashes: 5 }));
+  const line = readCollapseLine(near.caseResults);
+  assert.deepEqual(line.bust, { rate: 16, gate: 20, harmGate: ENDING_GATES.collapseOverreachHarm, perCase: 11, reached: false });
+  assert.equal(line.nextPay, PAY_LADDER[0]);
+  assert.equal(line.covers, PAY_MOST);
+  const open = buildStandingLine("case19", near);
+  assert.equal(open.bust, `BUST 문 · ${easyResourceLabels.humanCost} 사건당 11.0 / 10 · BUST 16% / 20%. BUST가 20%에 닿으면 사건당 13 아래여도 붕괴합니다`);
+  assert.ok(open.sentence.endsWith(` · 다음 보상금 ${PAY_LADDER[0].toLocaleString("en-US")} · 남은 횟수 ${PAY_MOST}`), open.sentence);
+  // A fifth of the tables or more: the door is reached.
+  const reached = buildStandingLine("case19", season(closed, () => summary({ harm: 11, busts: 1, cashes: 4 })));
+  assert.match(reached.bust, /BUST 20% \/ 20%\. BUST가 20%에 닿아 있어/);
+  // Three cases paid off: the fourth step of the ladder, seven left.
+  const paid = season(closed, (caseId, index) => ({ ...summary({ harm: 14 }), ...(index < 3 ? { covered: { cost: PAY_LADDER[index], harm: 1 } } : {}) }));
+  const after = readCollapseLine(paid.caseResults);
+  assert.equal(after.nextPay, PAY_LADDER[3]);
+  assert.equal(after.covers, PAY_MOST - 3);
+  // The ladder spent: no next price, the count alone.
+  const spent = season(closed, (caseId, index) => ({ ...summary({ harm: 14 }), ...(index < PAY_MOST ? { covered: { cost: PAY_LADDER[index], harm: 1 } } : {}) }));
+  assert.equal(readCollapseLine(spent.caseResults).nextPay, null);
+  assert.ok(buildStandingLine("case19", spent).sentence.endsWith(actTallyCopy.collapse.covers.replace("{n}", "0")));
+  // Story mode: no payments, no price.
+  assert.equal(readCollapseLine(near.caseResults, { story: true }).nextPay, null);
+  // The pace line carries no door.
+  const calm = buildStandingLine("case19", season(closed, () => summary({ harm: 2 })), { id: "evidence-reform", label: "EVIDENCE REFORM", gaps: [{ key: "legitimacy", value: 4 }] });
+  assert.equal(calm.kind, "pace");
+  assert.equal(calm.bust, "");
+});
+
+test("사건 18 회복 1안: the BUST door reads the ruling's own gate, and is not there under 10 a case", async () => {
+  const { readBustDoor } = await import("../../src/actTally.js");
+  const { getSeasonStanding } = await import("../../src/seasonStanding.js");
+  const at = (harm, busts, cashes) => getSeasonStanding({ caseResults: season(upTo("case19"), () => summary({ harm, busts, cashes })).caseResults });
+  assert.equal(readBustDoor(at(9, 1, 1)), null);
+  assert.equal(readBustDoor(null), null);
+  const door = readBustDoor(at(10, 1, 1));
+  assert.equal(door.reached, true);
+  assert.equal(door.rate, 50);
+  // The words in every language carry the same blanks.
+  for (const words of [actTallyCopy, enScreens.actTally, jaScreens.actTally]) {
+    for (const key of ["nextPay", "bust", "bustOpen", "bustShut"]) {
+      assert.deepEqual(words.collapse[key].match(/\{\w+\}/g).sort(), actTallyCopy.collapse[key].match(/\{\w+\}/g).sort(), key);
+    }
   }
 });

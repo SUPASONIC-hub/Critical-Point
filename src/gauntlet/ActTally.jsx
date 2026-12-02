@@ -36,6 +36,7 @@ function StandingRow({ line }) {
       <dd data-testid={line.kind === "collapse" ? "act-tally-collapse" : "act-tally-pace"}>
         <b>{line.short}</b>
         <small>{line.sentence}</small>
+        {line.bust && <small data-testid="act-tally-bust">{line.bust}</small>}
       </dd>
     </div>
   );
