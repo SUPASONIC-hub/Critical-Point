@@ -73,6 +73,12 @@ export default {
   lateBill: {
     text: "The price of committing at a high multiplier. You start carrying 3/4 of this Heat, and lose {seconds} seconds.",
   },
+  shallow: {
+    blackout: {
+      title: "The Wall moved in",
+      text: "The price of crossing the critical point. Next hand, the Wall comes {wall} closer. From Case 04 the cards are hidden too.",
+    },
+  },
   lifted: {
     blackout: {
       title: "The Wall moved in",

@@ -25,6 +25,7 @@ import { eighteenByDefault, isMarkNineOn, isMarkTenOn, isMarkTwelveOn, nineteenB
 import { runPlaysTwenty, twentyByDefault, withMarkTwenty } from "./nextTableRules.js";
 import { runPlaysTwentyOne, twentyOneByDefault, withMarkTwentyOne } from "./nextTableRules.js";
 import { runPlaysTwentyTwo, twentyTwoByDefault, withMarkTwentyTwo } from "./nextTableRules.js";
+import { runPlaysTwentyThree, twentyThreeByDefault, withMarkTwentyThree } from "./nextTableRules.js";
 
 /**
  * The switch, on since 2026-10-09. Off, every case plays under every rule and
@@ -168,7 +169,8 @@ const STEPS = [
     // spreading the thinking types, which a hand can do inside one direction.
     // Until 2026-10-25 the streak was held on the type and this line said the
     // two pulled against each other.
-    intro: unlocksCopy.steps.prologue02.intro,
+    // 12-a (RULES_MARK 23): a BUST's next board is the wall alone until 사건 04, and 사건 04 says the cards go too.
+    intro: twentyThreeByDefault() ? unlocksCopy.steps.prologue02.introTwentyThree : unlocksCopy.steps.prologue02.intro,
   },
   {
     caseId: "prologue03",
@@ -254,7 +256,7 @@ const STEPS = [
     caseId: "case04",
     adds: ["aftershock"],
     storyIntro: [],
-    intro: unlocksCopy.steps.case04.intro,
+    intro: twentyThreeByDefault() ? unlocksCopy.steps.case04.introTwentyThree : unlocksCopy.steps.case04.intro,
   },
   {
     caseId: "case05",
@@ -404,7 +406,10 @@ export function rulesFor(caseId, options) {
   const markedTwentyOne = twentyOne === twentyOneByDefault() ? markedTwenty : withMarkTwentyOne(markedTwenty, twentyOne);
   // RULES_MARK 22 (12-c): a season begun before it keeps 21's rules to its end.
   const twentyTwo = options?.twentyTwo ?? twentyTwoByDefault();
-  const rules = twentyTwo === twentyTwoByDefault() ? markedTwentyOne : withMarkTwentyTwo(markedTwentyOne, twentyTwo);
+  const markedTwentyTwo = twentyTwo === twentyTwoByDefault() ? markedTwentyOne : withMarkTwentyTwo(markedTwentyOne, twentyTwo);
+  // RULES_MARK 23 (12-a): a season begun before it keeps 22's rules to its end.
+  const twentyThree = options?.twentyThree ?? twentyThreeByDefault();
+  const rules = twentyThree === twentyThreeByDefault() ? markedTwentyTwo : withMarkTwentyThree(markedTwentyTwo, twentyThree);
   return PEAK_CASES.includes(caseId) ? withPeak(rules) : rules;
 }
 
@@ -449,7 +454,7 @@ export function introFor(caseId, options) {
  * mark its case was opened with and the RULES_MARK its season began under
  * (`rulesMark`, read by `runPlaysSeventeen`).
  */
-const runOptions = (run, staged) => ({ veteran: run?.veteran === true, story: run?.story === true, staged, seventeen: runPlaysSeventeen(run), eighteen: runPlaysEighteen(run), nineteen: runPlaysNineteen(run), twenty: runPlaysTwenty(run), twentyOne: runPlaysTwentyOne(run), twentyTwo: runPlaysTwentyTwo(run) });
+const runOptions = (run, staged) => ({ veteran: run?.veteran === true, story: run?.story === true, staged, seventeen: runPlaysSeventeen(run), eighteen: runPlaysEighteen(run), nineteen: runPlaysNineteen(run), twenty: runPlaysTwenty(run), twentyOne: runPlaysTwentyOne(run), twentyTwo: runPlaysTwentyTwo(run), twentyThree: runPlaysTwentyThree(run) });
 
 export function getTableRules(caseId, run, staged = STAGED) {
   return rulesFor(caseId, runOptions(run, staged));

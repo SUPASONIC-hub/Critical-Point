@@ -40,6 +40,10 @@ export default {
         "Pick cards leaning the same way (People side or Position side) three times in a row to build a Logic Combo and grow the multiplier. If you closed the last hand hotter, the combo carries on even when you switch sides. The Shifting View score rises the more evenly you use the thinking types, so you can hold your side and still change types.",
         "Hit the Wall and the next hand starts with the cards hidden.",
       ],
+      introTwentyThree: [
+        "Pick cards leaning the same way (People side or Position side) three times in a row to build a Logic Combo and grow the multiplier. If you closed the last hand hotter, the combo carries on even when you switch sides. The Shifting View score rises the more evenly you use the thinking types, so you can hold your side and still change types.",
+        "Hit the Wall and the next hand’s Wall comes 3 closer. From Case 04 the cards are hidden too.",
+      ],
     },
     prologue03: {
       intro: [
@@ -76,6 +80,7 @@ export default {
     },
     case04: {
       intro: ["From this case on, hit the Wall and the next hand starts at Heat 22."],
+      introTwentyThree: ["From this case on, hit the Wall and the next hand hides the cards, brings the Wall 6 closer and starts at Heat 22."],
     },
     case05: {
       intro: ["From this case on, let the clock run out and lose the hand, and the next hand’s heartbeat won’t point at the Wall, with 30 seconds to decide."],

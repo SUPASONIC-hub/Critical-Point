@@ -1307,3 +1307,72 @@ export function runPlaysTwentyTwo(run) {
 export const STRIKE_HOT_GAUGE_TWENTY_TWO = 56;
 /** The heat STRIKE's hot cap opens at under `rules`. */
 export const getStrikeHotGauge = (rules) => (isMarkTwentyTwoOn(rules) ? STRIKE_HOT_GAUGE_TWENTY_TWO : STRIKE_HOT_GAUGE);
+
+/* ------------------------------------------ RULES_MARK 23 (게임성 12차 12-a) */
+
+/**
+ * 12-a (게임성 12차, the user's 「전부 1」 of 2026-12-02, Q-N): rules that ship
+ * as RULES_MARK 23, after 22: after a BUST in 프롤로그 02 to 사건 03 the next board is BLACKOUT's wall only, SHALLOW_BLACKOUT_WALL (3) closer and the cards face up; from 사건 04 as before. A row is rechecked under them
+ * only when its mark is `RULES_TWENTY_THREE_MARK` or later (rankingRecheck.js
+ * `getRowRules`); they ride on the marks before. `TWENTY_THREE_RULE` in a set plays
+ * them, `BEFORE_TWENTY_THREE_RULE` the rules before. `RULES_MARK23=0` turns them
+ * off in a script.
+ */
+export const RULES_TWENTY_THREE_MARK = 23;
+export const TWENTY_THREE_RULE = "mark23";
+export const BEFORE_TWENTY_THREE_RULE = "before23";
+
+/** Whether this page (or this script) plays RULES_MARK 23's rules: `RULES_MARK23=0` turns them off in a script. */
+export function wantsMarkTwentyThree(scope = globalThis) {
+  return scope.process?.env?.RULES_MARK23 !== "0";
+}
+
+/** What a rule set that names neither plays: this page's (or script's) choice, read once. It rides on 22. */
+let twentyThreeChoice;
+export const twentyThreeByDefault = () => (twentyThreeChoice ??= wantsMarkTwentyThree() && isMarkTwentyTwoOn(undefined));
+
+/** Whether `rules` plays RULES_MARK 23's rules (and so those before it too). */
+export function isMarkTwentyThreeOn(rules) {
+  if (!isMarkTwentyTwoOn(rules)) return false;
+  if (rules?.has?.(BEFORE_TWENTY_THREE_RULE)) return false;
+  if (rules?.has?.(TWENTY_THREE_RULE)) return true;
+  return twentyThreeByDefault();
+}
+
+const twentyThreeSets = new WeakMap();
+const beforeTwentyThreeSets = new WeakMap();
+/** `rules` playing RULES_MARK 23's rules (`on`) or those before; the same set back when it already does. */
+export function withMarkTwentyThree(rules, on = twentyThreeByDefault()) {
+  if (!rules || typeof rules.has !== "function") return rules;
+  if (isMarkTwentyThreeOn(rules) === Boolean(on) || (on && !isMarkTwentyTwoOn(rules))) return rules;
+  const mark = on ? TWENTY_THREE_RULE : BEFORE_TWENTY_THREE_RULE;
+  const drop = on ? BEFORE_TWENTY_THREE_RULE : TWENTY_THREE_RULE;
+  if (!(rules instanceof Set)) return { has: (id) => id === mark || (id !== drop && rules.has(id)) };
+  const cache = on ? twentyThreeSets : beforeTwentyThreeSets;
+  if (!cache.has(rules)) cache.set(rules, Object.freeze(new Set([...[...rules].filter((id) => id !== drop), mark])));
+  return cache.get(rules);
+}
+
+/**
+ * Whether a run plays RULES_MARK 23: a season stamped with `rulesMark` 23 or
+ * later (gauntletEngine.js `RUN_INITIAL_STATE`), or a run that says nothing of
+ * it, as this page plays. A season begun under 22 (or before) keeps 22's
+ * rules to its end.
+ */
+export function runPlaysTwentyThree(run) {
+  const mark = run?.rulesMark;
+  if (mark !== undefined && mark !== null && !(Number(mark) >= RULES_TWENTY_THREE_MARK)) return false;
+  return twentyThreeByDefault();
+}
+
+/**
+ * 12-a (RULES_MARK 23): the first hour's BUST was billed twice -- BLACKOUT's
+ * wall 6 closer and the cards face down -- while 숨 고르기 (AFTERSHOCK's) only
+ * opens in 사건 04, and the board after a BUST went BUST 33~35% against 8~9%
+ * (report:near-miss 12-02). So from 프롤로그 02 to 사건 03 a BUST's next board
+ * is BLACKOUT's wall alone, `SHALLOW_BLACKOUT_WALL` closer, the cards face up;
+ * from 사건 04 (with AFTERSHOCK) it is as before. For a season begun at 23
+ * that is not NEW GAME+ (gauntletEngine.js `isShallowBlackoutCase`).
+ */
+export const SHALLOW_BLACKOUT_WALL = 3;
+export const SHALLOW_BLACKOUT_CASES = Object.freeze(["prologue02", "prologue03", "prologue04", "prologue05", "case01", "case02", "case03"]);

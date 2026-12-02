@@ -89,6 +89,13 @@ const mutationsCopy = {
   lateBill: {
     text: "높은 배율로 확정한 대가. 이번 열기의 4분의 3을 안고 시작하고, {seconds}초를 잃는다.",
   },
+  // 12-a (RULES_MARK 23): BLACKOUT from 프롤로그 02 to 사건 03, the wall alone.
+  shallow: {
+    blackout: {
+      title: "벽이 다가왔다",
+      text: "임계점을 넘긴 대가. 다음 판은 벽이 {wall} 가까워진다. 사건 04부터는 카드도 가려진다.",
+    },
+  },
   lifted: {
     blackout: {
       title: "벽이 다가왔다",

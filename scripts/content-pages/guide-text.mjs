@@ -40,7 +40,7 @@ export const GUIDE_BODY = {
 <h2>판단이 남기는 흔적</h2>
 <p>한 번의 결정은 다음 판의 규칙을 바꿉니다. 아래 규칙은 괄호 속 사건에서 열리고, 사건 05부터는 모두 켜지며, NEW GAME+는 처음부터 모두 켜져 있습니다.</p>
 <dl>
-<dt>BLACKOUT (프롤로그 02)</dt><dd>BUST 다음 판은 카드의 칩과 소모가 가려지고 벽 구간이 6 가까워집니다.</dd>
+<dt>BLACKOUT (프롤로그 02)</dt><dd>BUST 다음 판은 벽 구간이 3 가까워집니다. 사건 04부터는 카드의 칩과 소모도 가려지고 벽 구간이 6 가까워집니다.</dd>
 <dt>AFTERSHOCK (사건 04)</dt><dd>BUST 다음 판은 열기 22에서 시작합니다.</dd>
 <dt>SILENCE (사건 05)</dt><dd>시간이 다 돼 BUST하면 다음 판은 심박이 벽을 가리키지 않고, 시간이 30초입니다.</dd>
 <dt>COLD FEET (프롤로그 03)</dt><dd>한 번도 밀지 않고 확정하면 다음 판의 칩이 가장 많은 카드가 열기 30을 넘을 때까지 봉인되고, 칩이 0.6배가 됩니다.</dd>
@@ -173,7 +173,7 @@ export const GUIDE_BODY = {
 <h2>The marks your calls leave</h2>
 <p>A decision changes the next hand’s rules. Each rule below opens in the case in brackets; from Case 05 all of them are on, and NEW GAME+ has them all from the start.</p>
 <dl>
-<dt>BLACKOUT (Prologue 02)</dt><dd>After a BUST, the cards’ chips and costs are hidden and the Wall band comes 6 closer.</dd>
+<dt>BLACKOUT (Prologue 02)</dt><dd>After a BUST, the Wall band comes 3 closer. From Case 04 the cards’ chips and costs are hidden too and the Wall band comes 6 closer.</dd>
 <dt>AFTERSHOCK (Case 04)</dt><dd>After a BUST, the next hand starts at Heat 22.</dd>
 <dt>SILENCE (Case 05)</dt><dd>After a BUST by running out of time, the heartbeat stops pointing at the Wall and the next hand has 30 seconds.</dd>
 <dt>COLD FEET (Prologue 03)</dt><dd>Commit without a single push and the next hand seals its card with the most chips until Heat passes 30, with chips at ×0.6.</dd>
@@ -306,7 +306,7 @@ export const GUIDE_BODY = {
 <h2>判断が残す跡</h2>
 <p>一度の決定は、次の勝負のルールを変えます。次のルールはかっこ内の事件で開き、事件05からはすべてオン、NEW GAME+では最初から全部オンです。</p>
 <dl>
-<dt>BLACKOUT（プロローグ02）</dt><dd>BUSTの次の勝負は、カードのチップと消耗が伏せられ、壁の区間が6近づきます。</dd>
+<dt>BLACKOUT（プロローグ02）</dt><dd>BUSTの次の勝負は、壁の区間が3近づきます。事件04からはカードのチップと消耗も伏せられ、壁の区間が6近づきます。</dd>
 <dt>AFTERSHOCK（事件04）</dt><dd>BUSTの次の勝負は、熱22から始まります。</dd>
 <dt>SILENCE（事件05）</dt><dd>時間切れでBUSTすると、次の勝負は心拍が壁を指さず、時間が30秒になります。</dd>
 <dt>COLD FEET（プロローグ03）</dt><dd>一度も押さずに確定すると、次の勝負でチップがいちばん多いカードが熱30を超えるまで封印され、チップが0.6倍になります。</dd>
