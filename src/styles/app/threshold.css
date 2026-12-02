@@ -129,12 +129,22 @@
   border-color: var(--c-danger-81);
 }
 
+/* D3 3안 (12-02, NextThreshold.jsx OthersRead): the other players' BUST
+   rate in words, a line of its own at the foot of the reading row, so it
+   never reads as one of the row's numbers (심박, 안전선). */
+.gx-gauge-read > .gx-others-read {
+  flex-basis: 100%;
+  font-size: 0.6875rem;
+  font-weight: 600;
+}
+
 /* A phone on its side (short, under 500px): the flag's row would cost the
    table the height it fits in (season-flow, 667x375 and 640x360), and the
    pulse's 「/110」 would wrap the reading row. The ticks stay on the bars. */
 @media (max-height: 500px) {
   .gx-th-row,
-  .gx-self-row {
+  .gx-self-row,
+  .gx-gauge-read > .gx-others-read {
     display: none;
   }
 

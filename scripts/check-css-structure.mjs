@@ -602,7 +602,9 @@ const fileBudgets = {
   "unlock-cards.css": { lines: 188, bytes: 3808 },
   // 92 / 1533 -> 141 / 2353 on 2026-12-01 (g10ce, 10-c 지난 회차 손): the past runs' marks rising from the bar's lower edge
   // and their words in a row above it (dropped on a phone on its side with the flag's row). Measured 137 / 2349 +4.
-  "threshold.css": { lines: 141, bytes: 2353 },
+  // 141 / 2353 -> 148 / 2491 on 2026-12-02 (d2d3-1202, D3 3안): the other players' BUST rate as a line of its own at the foot of the
+  // reading row, dropped on a phone on its side with the flag's row. Measured 144 / 2487 +4.
+  "threshold.css": { lines: 148, bytes: 2491 },
   // New on 2026-12-02 (g11e, 11-e 1안): 「결재까지 N판」 under the pot's label and the 결재 판's filled label
   // (CaseSteps.jsx), in a file of its own so play.css's budget is not touched. Measured 31 / 523 +4.
   // 35 / 527 -> 41 / 600 on 2026-12-02 (g11e): the line hidden on a phone on its side (height 500 or less, season-flow 667x375 scrolled 399 > 377 in CI run 46813627917). Measured 37 / 596 +4.

@@ -7,6 +7,7 @@ import { noteSelfTrace, readSelfTrace } from "./selfTrace.js";
 import { runOfSeed } from "./actCardGate.js";
 import { isAutoCashTable } from "./storyAutoCash.js";
 import { getAccessibility } from "../state/accessibilitySettings.js";
+import { useTableTraceLine } from "../state/useSceneBustRates.js";
 // 11-e: the case's steps ride this namespace into the stage (check:runtime-budget's import count).
 export * as Steps from "./CaseSteps.jsx";
 
@@ -83,6 +84,26 @@ export function useSelfTrace({ run, seed, scene, win, closed }) {
 }
 
 const pastWhat = (mark) => fill(say().past[mark.kind], { heat: mark.heat });
+
+/**
+ * D3 3안 (12-02, the user's pick): the other players' BUST rate on this
+ * table (sceneTraces.js getSceneTraceShort), heard from the briefing's ask,
+ * as a line of its own at the foot of the reading row under the heat bar.
+ * Words only, no mark on the bar. None on a practice table or one the story
+ * cashes for the player, none offline, none under the floor (「모으는 중」 is
+ * the briefing's); threshold.css drops it on a phone on its side.
+ */
+export function OthersRead({ run, scene }) {
+  const hidden = Boolean(run?.practice) || isAutoCashTable({ run, caseId: scene.node.caseId, node: scene.node, playAll: getAccessibility().playAllTables });
+  const others = useTableTraceLine(scene.node.caseId, scene.nodeId, hidden);
+  if (!others) return null;
+  return (
+    <span className="gx-others-read" data-testid="others-trace">
+      <span aria-hidden="true">{others.text}</span>
+      <span className="sr-only">{others.spoken}</span>
+    </span>
+  );
+}
 
 /** The row above the bar: 「지난번 71 확정 · 그전 64 BUST」, hung from the newest mark. */
 export function SelfTraceRow({ marks }) {
