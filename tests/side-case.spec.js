@@ -157,7 +157,15 @@ test("closing 사건 14 leads into 사건 14-1, which picks up where it was left
   await expect(continueButton).toContainText("사건 15");
   await clickElement(continueButton, "on to 사건 15");
   await expect.poll(async () => JSON.parse((await readStorage(page, TEST_STORAGE_KEYS.save)) ?? "{}").currentCase, { timeout: TRANSITION_TIMEOUT_MS }).toBe("case15");
-  // 10-a: 사건 15's first briefing says, in one line, how 사건 14-1 ended.
+  // 10-a: 사건 15 opens on its draft (the briefing waits behind it, GauntletStage
+  // briefingOpen), whose tool names the story's person; past it, the first
+  // briefing says in one line how 사건 14-1 ended.
+  const skip = page.getByTestId("relic-skip");
+  await expect(page.locator("[data-testid='relic-skip'], [data-testid='briefing-side-echo']").first()).toBeVisible({ timeout: TRANSITION_TIMEOUT_MS });
+  if (await skip.isVisible()) {
+    await expect(page.getByText("강태민이 건넨 것")).toBeVisible();
+    await clickElement(skip, "past 사건 15's draft");
+  }
   await expect(page.getByTestId("briefing-side-echo")).toContainText("사건 14-1에서:", { timeout: TRANSITION_TIMEOUT_MS });
   expect(errors).toEqual([]);
 });
