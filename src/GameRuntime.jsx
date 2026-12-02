@@ -210,9 +210,7 @@ export function GameRuntime({ onSuppressSaves, saveControls, initialStartState =
     ...Object.values(caseOpeningRoutes[fallbackCaseId] ?? {}),
   ]);
   const isOpeningNode = branchOpeningNodeIds.has(resolvedNodeId);
-  // The hidden route keeps the clock of the scene it was opened from (caseRoutes.js `withEnteredClock`, 사건 글 Q4).
-  const graphNode = nodes[resolvedNodeId] ?? nodes[SEASON_ENTRY_NODE];
-  const node = useMemo(() => withEnteredClock(graphNode, resolvedNodeId, log), [graphNode, resolvedNodeId, log]);
+  const node = useMemo(() => withEnteredClock(nodes[resolvedNodeId] ?? nodes[SEASON_ENTRY_NODE], resolvedNodeId, log), [resolvedNodeId, log]); // 사건 글 Q4
   const isResult = Object.values(CASE_RESULT_NODES).includes(nodeId);
   const {
     endingStep,
