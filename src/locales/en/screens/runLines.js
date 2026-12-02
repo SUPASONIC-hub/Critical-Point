@@ -37,7 +37,7 @@ export default {
   remote: {
     unset: "This case record stays on this device only.",
     noConsent: "Remote saving was skipped because you haven’t agreed to share data.",
-    unsendable: "This case log is in a format that can’t be sent, so it isn’t saved remotely. The record stays on this device.",
+    unsendable: "This case record is in a format that can’t be sent, so it isn’t sent. It stays on this device.",
     queued: "The case log is kept. It will be saved remotely as soon as you’re connected.",
     unranked: "This run won’t appear in the online season ranking. The server doesn’t hold every case record of this run (a case was finished before you agreed to share data, or the server refused a record). It stays in this device’s ranking.",
     beatTable: "A case was finished before the current table rules existed, so this run won’t appear in the online season ranking. It stays in this device’s ranking.",

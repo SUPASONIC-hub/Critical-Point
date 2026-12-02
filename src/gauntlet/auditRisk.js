@@ -208,6 +208,8 @@ export function settleAudit({ run, rules, count, busted, gauge, pushes, closed, 
 export function findAudit(before, after) {
   if (!before || !after.audit || after.windowIndex !== before.windowIndex + 1) return null;
   if (after.audit.count === before.audit?.count && after.audit.smooth === before.audit?.smooth) return null;
+  // 12-e: the smoothness (G35) is said only from one short of its limit (4/5), as the cash button says it (`readSmooth`).
+  if (after.audit.quiet) return null;
   return { windowIndex: after.windowIndex, text: describeAudit(after.audit) };
 }
 
@@ -244,8 +246,13 @@ function readSmooth(run, tally, win, tilt = 0) {
       if (band) break;
     } else band = [band?.[0] ?? heat, heat + 1];
   }
-  const reading = { count: now, limit, ifCash: afterCash - now, afterCash, atRisk: now >= limit - 1, smooth: tally.join(), band: now > 0 ? band : null, warn: auditCopy.smoothWarn };
-  return { ...reading, spoken: fill(afterCash > now ? auditCopy.smoothUp : auditCopy.smoothSame, { after: afterCash, limit, span: SMOOTH_SPAN }) };
+  // 12-e 1안 (게임성 12차, 2026-12-02 Q-N, display only): the preview of what a cash does to the
+  // smoothness -- the cash button's line and the band on the gauge -- only one short of the limit (4/5)
+  // or past it; under it the loss is 0.1~1.3% of the vault and a warning on every cash weighed more
+  // than it does. The user allowed this one exception to B3 (확정 전에 말해 줌).
+  const atRisk = now >= limit - 1;
+  const reading = { count: now, limit, ifCash: afterCash - now, afterCash, atRisk, smooth: tally.join(), band: now > 0 && atRisk ? band : null, warn: auditCopy.smoothWarn };
+  return { ...reading, spoken: reading.atRisk ? fill(afterCash > now ? auditCopy.smoothUp : auditCopy.smoothSame, { after: afterCash, limit, span: SMOOTH_SPAN }) : null };
 }
 
 /**

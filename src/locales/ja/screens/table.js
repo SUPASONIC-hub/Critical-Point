@@ -56,7 +56,7 @@ export default {
     safeLabel: "安全線 ×{count}、安全線まで押せるのは{count}回、熱 {gauge} まで",
     clockHeat: "時計の熱",
     startHeat: "開始の熱 +{heat}",
-    startHeatLabel: "この手は熱 {heat} から始まります",
+    startHeatLabel: "この勝負は熱 {heat} から始まります",
     bpm: "心拍",
     sedated: "攪乱",
     caseFile: "事件ファイル",
@@ -156,7 +156,7 @@ export default {
   finalePreview: {
     weight: { burn: "記録を封印" },
     toward: "この答えなら → {ending}へ",
-    towardShaky: "この答えなら → {ending}へ · 卓次第で変わりうる",
+    towardShaky: "この答えなら → {ending}へ · 勝負次第で変わりうる",
     srLabel: "この答えの結末プレビュー: ",
   },
   stance: {

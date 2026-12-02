@@ -286,8 +286,9 @@ const BUDGETS = {
   // 903 -> 904 lines on 2026-12-01 (g10ce, 10-c 지난 회차 손, measured): one line reads the past runs'
   // hands (NextThreshold.jsx useSelfTrace, through the namespace import); the marks share existing lines.
   // -> 907 lines in bundle-1202 (#722 + #737 g10ce over main 5eb16b82): g9's 906 plus g10ce's line(s), merged file measured 908.
+  // 908 -> 909 lines on 2026-12-02, main 71c239fc (bundle #766: #753 11-e CaseSteps and #762 11-a combo line each added one; merged file measured 909, CI verify-quick run 46824708900).
   "src/gauntlet/GauntletStage.jsx": {
-    lines: 908,
+    lines: 909,
     longestLine: 250,
     importedNames: 82,
     hooks: {},
