@@ -2279,7 +2279,8 @@ const budgets = [
   // -> 2,477 / 1,186: CI verify-quick (ab5de905, review fixes: the return counted once a tab, the reset clears its tally, stable return ids, the SR label) measured 2,473 / 1,182, the plus 4.
   // 2,477 / 1,186 -> 10,636 / 4,805: away-msgs-1130 (#718, the return block reads the lines written for returns): CI verify-quick (73dcd5ed) measured 10,632 / 4,801 (awayMessages.js's Korean table rides in this chunk, fetched on a return only), the plus 4.
   // 2026-12-01 side-into-story over main 2eb5a572 (vite 8.4.0): CI verify-quick measured gzip 4,806, the plus 4.
-  { pattern: /^ReturnHome-.*\.js$/, maxBytes: 10_636, maxGzip: 4_810 },
+  // 10,636 / 4,810 -> 10,762 / 4,871 on 2026-12-02, bundle-1202c (#764: #763 재방문 2차) over main de177267, CI verify-quick run 46819245267. Measured 10758 / 4867 (over budget only) in CI verify-quick, the plus 4.
+  { pattern: /^ReturnHome-.*\.js$/, maxBytes: 10_762, maxGzip: 4_871 },
   // 받은 메시지 (components/MessageInbox.jsx, PR B) as a chunk of its own: the play header and the return block share it. Measured 5,301 / 2,532, the plus 4.
   { pattern: /^MessageInbox-.*\.js$/, maxBytes: 5_305, maxGzip: 2_536 },
   // The speakers' portraits (speakerPortraits.js), shared by the play and the return block's bubbles. Measured 4,578 / 1,992, the plus 4.
