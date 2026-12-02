@@ -129,50 +129,13 @@
   border-color: var(--c-danger-81);
 }
 
-/* D3 1안 (12-02, NextThreshold.jsx othersTracePlace): the other players'
-   BUST rate in words, no mark on the bar. Place 1 writes it on in 10-c's
-   box, which then starts at the bar's left and may take two lines; place 2
-   is a row of its own above the bar; place 3 an item of the reading row. */
-.gx-self-row.has-others {
-  height: auto;
-  min-height: 15px;
-}
-
-.gx-self-row.has-others .gx-self-flag {
-  position: static;
-  display: inline-block;
-  max-width: 100%;
-  white-space: normal;
-}
-
-/* The rate moves to the second line whole, never broken inside its count. */
-.gx-self-others {
-  white-space: nowrap;
-}
-
-.gx-others-row {
-  position: relative;
-  height: 15px;
-  margin-bottom: -3px;
-}
-
-.gx-others-flag {
-  position: absolute;
-  bottom: 0;
-  left: 0;
-  max-width: 100%;
-  overflow: hidden;
-  padding: 0 5px;
-  color: var(--ui-text-2);
-  font: 700 0.625rem/1.3 var(--font-sans);
-  font-variant-numeric: tabular-nums;
-  text-overflow: ellipsis;
-  white-space: nowrap;
-}
-
-.gx-others-row[data-place="1"] .gx-others-flag {
-  border: 1px dotted var(--ui-text-2);
-  border-radius: 3px;
+/* D3 3안 (12-02, NextThreshold.jsx OthersRead): the other players' BUST
+   rate in words, a line of its own at the foot of the reading row, so it
+   never reads as one of the row's numbers (심박, 안전선). */
+.gx-gauge-read > .gx-others-read {
+  flex-basis: 100%;
+  font-size: 0.6875rem;
+  font-weight: 600;
 }
 
 /* A phone on its side (short, under 500px): the flag's row would cost the
@@ -181,7 +144,7 @@
 @media (max-height: 500px) {
   .gx-th-row,
   .gx-self-row,
-  .gx-others-row {
+  .gx-gauge-read > .gx-others-read {
     display: none;
   }
 

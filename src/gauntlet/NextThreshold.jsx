@@ -84,73 +84,40 @@ export function useSelfTrace({ run, seed, scene, win, closed }) {
 const pastWhat = (mark) => fill(say().past[mark.kind], { heat: mark.heat });
 
 /**
- * D3 1안 (12-02): where the other players' BUST rate sits on the table, while
- * the user picks one of three (`?d3=1|2|3`, 1 until then): 1 written on in
- * 10-c's row above the bar, 2 a small row of its own above it, 3 an item of
- * the reading row under it. Words only, no mark on the bar.
+ * D3 3안 (12-02, the user's pick): the other players' BUST rate on this
+ * table (sceneTraces.js getSceneTraceShort), heard from the briefing's ask,
+ * as a line of its own at the foot of the reading row under the heat bar.
+ * Words only, no mark on the bar. None on a practice table or one the story
+ * cashes for the player, none offline, none under the floor (「모으는 중」 is
+ * the briefing's); threshold.css drops it on a phone on its side.
  */
-export function othersTracePlace(scope = globalThis) {
-  try {
-    const place = new URLSearchParams(scope.location?.search ?? "").get("d3");
-    return place === "2" || place === "3" ? place : "1";
-  } catch {
-    return "1";
-  }
-}
-
-/**
- * The table's line of the other players' BUST rate (sceneTraces.js
- * getSceneTraceShort), heard from the briefing's ask: none on a practice
- * table or one the story cashes for the player, none offline, none under the
- * floor (「모으는 중」 is the briefing's).
- */
-function useOthersTrace({ run, scene }) {
+export function OthersRead({ run, scene }) {
   const hidden = Boolean(run?.practice) || isAutoCashTable({ run, caseId: scene.node.caseId, node: scene.node, playAll: getAccessibility().playAllTables });
-  return useTableTraceLine(scene.node.caseId, scene.nodeId, hidden);
-}
-
-/**
- * The row above the bar: 「지난번 71 확정 · 그전 64 BUST」, hung from the newest
- * mark; with the other players' rate written on after it in place 1, or on
- * its own small row in place 2.
- */
-export function SelfTraceRow({ marks, run, scene, place = othersTracePlace() }) {
-  const others = useOthersTrace({ run, scene });
-  const own = place !== "3" && others ? (
-    <div className="gx-others-row" data-place={place}>
-      <span className="gx-others-flag" data-testid="others-trace" aria-hidden="true">{others.text}</span>
-      <span className="sr-only">{others.spoken}</span>
-    </div>
-  ) : null;
-  if (!marks?.length) return own;
-  const words = say().past;
-  const [newest] = marks;
-  const anchor = flagAnchor(newest.heat);
-  const parts = marks.map((mark) => fill(mark.ago === 1 ? words.last : words.before, { what: pastWhat(mark) }));
-  const joined = place === "1" && others;
-  return (
-    <>
-      <div className={`gx-self-row${joined ? " has-others" : ""}`}>
-        <span className={`gx-self-flag is-${newest.kind}`} data-testid="self-trace-flag" data-side={anchor.side} aria-hidden="true"
-          style={joined ? undefined : { left: `${newest.heat}%`, transform: `translateX(-${anchor.shift}%)` }}>
-          {parts.join(" · ")}{joined && <> · <span className="gx-self-others" data-testid="others-trace">{others.text}</span></>}
-        </span>
-        <span className="sr-only">{fill(words.spoken, { list: marks.map(pastWhat).join(", ") })}{joined && ` ${others.spoken}`}</span>
-      </div>
-      {!joined && own}
-    </>
-  );
-}
-
-/** Place 3: the other players' rate as the last item of the reading row under the bar. */
-export function OthersRead({ run, scene, place = othersTracePlace() }) {
-  const others = useOthersTrace({ run, scene });
-  if (place !== "3" || !others) return null;
+  const others = useTableTraceLine(scene.node.caseId, scene.nodeId, hidden);
+  if (!others) return null;
   return (
     <span className="gx-others-read" data-testid="others-trace">
       <span aria-hidden="true">{others.text}</span>
       <span className="sr-only">{others.spoken}</span>
     </span>
+  );
+}
+
+/** The row above the bar: 「지난번 71 확정 · 그전 64 BUST」, hung from the newest mark. */
+export function SelfTraceRow({ marks }) {
+  if (!marks?.length) return null;
+  const words = say().past;
+  const [newest] = marks;
+  const anchor = flagAnchor(newest.heat);
+  const parts = marks.map((mark) => fill(mark.ago === 1 ? words.last : words.before, { what: pastWhat(mark) }));
+  return (
+    <div className="gx-self-row">
+      <span className={`gx-self-flag is-${newest.kind}`} data-testid="self-trace-flag" data-side={anchor.side} aria-hidden="true"
+        style={{ left: `${newest.heat}%`, transform: `translateX(-${anchor.shift}%)` }}>
+        {parts.join(" · ")}
+      </span>
+      <span className="sr-only">{fill(words.spoken, { list: marks.map(pastWhat).join(", ") })}</span>
+    </div>
   );
 }
 

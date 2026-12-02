@@ -65,10 +65,11 @@ test("the heat bar shows where the runs before cashed and BUST, apart from the n
   });
 });
 
-// D3 1안 (12-02): the other players' BUST rate the briefing already asked for,
-// written on in 10-c's row above the heat bar (place 1, the default until the
-// user picks), inside the bar's ends, with no sideways scroll and no new request.
-test("the other players' BUST rate is written on in the past hands' row, in words only", { tag: "@once" }, async ({ page }, testInfo) => {
+// D3 3안 (12-02, the user's pick): the other players' BUST rate the briefing
+// already asked for, a line of its own at the foot of the reading row under
+// the heat bar, inside the bar's ends, with no sideways scroll and no new
+// request. 10-c's row above the bar keeps its own words.
+test("the other players' BUST rate is a line of its own under the heat bar, in words only", { tag: "@once" }, async ({ page }, testInfo) => {
   test.setTimeout(90_000);
   const asked = [];
   await page.route(`${BACKEND_ORIGIN}/**`, (route) => route.fulfill({ status: 200, contentType: "application/json", body: route.request().method() === "GET" ? "[]" : "null" }));
@@ -90,13 +91,16 @@ test("the other players' BUST rate is written on in the past hands' row, in word
   await page.addStyleTag({ content: ".debug-overlay { display: none !important; }" });
   await page.locator(".choices .choice:not([aria-disabled='true'])").first().click();
 
-  const flag = page.getByTestId("self-trace-flag");
-  await expect(flag).toHaveText("지난번 71에서 확정 · 그전 48에서 BUST · 다른 분석관 12% BUST (판단 1,340번)");
-  await expect(page.locator(".gx-gauge .sr-only", { hasText: "이 판에서 다른 분석관의 12%가 BUST였습니다." })).toHaveCount(1);
+  await expect(page.getByTestId("self-trace-flag")).toHaveText("지난번 71에서 확정 · 그전 48에서 BUST");
+  const others = page.locator(".gx-gauge-read").getByTestId("others-trace");
+  await expect(others.locator("[aria-hidden='true']")).toHaveText("다른 분석관 12% BUST (판단 1,340번)");
+  await expect(others.locator(".sr-only")).toHaveText("이 판에서 다른 분석관의 12%가 BUST였습니다. 판단 1,340번 기준입니다.");
+  // A line of its own: nothing else of the reading row sits on it.
+  expect(await others.evaluate((line) => [...line.parentElement.children].filter((item) => item !== line && item.getClientRects().length && Math.abs(item.getBoundingClientRect().top - line.getBoundingClientRect().top) < 4).length)).toBe(0);
   const track = await box(page.locator(".gx-gauge-track"));
-  const hung = await box(flag);
-  expect(hung.left).toBeGreaterThanOrEqual(track.left - 1);
-  expect(hung.right).toBeLessThanOrEqual(track.right + 1);
+  const read = await box(others);
+  expect(read.left).toBeGreaterThanOrEqual(track.left - 1);
+  expect(read.right).toBeLessThanOrEqual(track.right + 1);
   expect(await page.evaluate(() => document.documentElement.scrollWidth - document.documentElement.clientWidth)).toBeLessThanOrEqual(1);
   expect(asked, "the briefing's one ask, none of the table's own").toHaveLength(1);
   await page.locator(".gx-gauge").screenshot({ path: shotPath(testInfo, "d3-heat-bar-390.png") });

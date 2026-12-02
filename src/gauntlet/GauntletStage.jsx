@@ -620,7 +620,7 @@ export function GauntletStage({
           </section>
         )}
 
-        <div className="gx-gauge"><Threshold.SelfTraceRow marks={pastHands} run={run} scene={scene} />
+        <div className="gx-gauge"><Threshold.SelfTraceRow marks={pastHands} />
           {/* The meter is the track, not the block: a meter's children are not read out. */}
           <div
             className="gx-gauge-track"
