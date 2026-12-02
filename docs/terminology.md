@@ -95,6 +95,8 @@ what the copy actually says today.
 | 의견 보내기 | Send feedback | ご意見を送る | #741. 결과 화면의 의견 칸, 옛 「플레이테스트 피드백」 |
 | 이 답이면 → {결말} 쪽 / · 판에 따라 바뀔 수 있음 | Ends → {ending} / Likely → {ending} · the table decides | この答えなら → {ending}へ / · 卓次第で変わりうる | 2026-12-02 #742 (9-b). 피날레 마지막 답 카드의 한 줄, 표시만 |
 | 툭 | THUD | ドサッ | #739 (10-d). BUST 뒤 다음 장면 그림의 흩어진 서류 옆 의성어 |
+| 결재까지 N판 / 판돈 ×1.5 적용됨 | Sign-off in N / Stake ×1.5 applied | 決裁まであとN勝負 / 賭け金 ×1.5 適用済み | 2026-12-02 #753 (11-e). 판돈 이름 밑 줄, 표시만 |
+| 이번 막 n번 일함 / 지난 막 n번 일함 | Worked n× this act / Worked n× last act | この幕でn回働いた / 前の幕でn回働いた | 2026-12-03 #767 (12-d). 도구 내려놓기 카드의 줄 |
 
 ## People (prologue 01 to case 07)
 
