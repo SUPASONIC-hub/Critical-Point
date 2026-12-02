@@ -12,7 +12,7 @@ export default {
     markBreather: "Breather hand",
     markSign: "Sign-off hand",
     toSign: "Sign-off in {left}",
-    signApplied: "stake ×{chips} applied",
+    signApplied: "Stake ×{chips} applied",
     exposure: "Noticed {points}",
     exposureChance: "Commit under Heat {heat}: caught risk {risk}/{most}",
     exposureSpoken: "Noticed {points}/{most}: commit under Heat {heat} and you may be caught, losing this hand’s stake and halving the streak. The more it builds, the likelier. Changing direction clears it.",
@@ -296,6 +296,6 @@ export default {
     reach: "A push crosses it",
     reachMaybe: "A push may cross it",
     spoken: "Next line at Heat {heat}: {what}, {gap} to go",
-    past: { last: "Last run {what}", before: "run before {what}", cash: "committed {heat}", bust: "BUST {heat}", spoken: "Your hand in past runs: {list}. The wall is dealt again every run." },
+    past: { last: "Last run {what}", before: "run before {what}", cash: "committed {heat}", bust: "BUST {heat}", spoken: "Your hand in past runs: {list}. The Wall is dealt again every run." },
   },
 };
