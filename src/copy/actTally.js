@@ -49,6 +49,8 @@ const actTallyCopy = {
     // 사건 18 회복 1안 (12-02): the next payment's price beside how many are left, and the BUST door (actTally.js `readBustDoor`).
     nextPay: " · 다음 보상금 {cost} (남은 {n}번)",
     bust: "BUST 문 {rate}% / {bustGate}%",
+    // Said in place of the line above, which reads as two bare numbers.
+    bustSpoken: "BUST 문: 이번 시즌 BUST {rate}%, 한계 {bustGate}%",
     bustOpen: " · 사건당 {harmGate} 이상에서 BUST가 {bustGate}%에 닿으면 붕괴",
     bustShut: " · 닿음: 사건당 {harmGate} 아래로 내리거나 BUST를 {bustGate}% 아래로",
   },

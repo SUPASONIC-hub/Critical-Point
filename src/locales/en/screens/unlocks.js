@@ -19,6 +19,7 @@ export default {
     stance: {
       ask: "Tap a Stance. The bars show what one LOCK grows.",
       bars: { chips: "Chip multiplier", cool: "Cooling", resources: "Resources" },
+      level: "{level} of 3",
       modes: { strike: "The multiplier grows first", steady: "Cools Heat after a Push", expose: "Resources grow" },
     },
     relics: {

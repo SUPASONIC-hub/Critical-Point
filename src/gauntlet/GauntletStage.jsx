@@ -668,8 +668,8 @@ export function GauntletStage({
               <span className="gx-breath-bust" data-testid="breath-bust" style={{ color: "var(--c-danger-81)", whiteSpace: "nowrap" }}>{readBreathBust(win.schema)}</span>
             )}
             {/* 9-a (RULES_MARK 17): the heat this window's own start added, before the first push; an item of the row like G15's. */}
-            {live && !win.pushes && win.startHeat > 0 && <span className="gx-start-heat" data-testid="start-heat" style={{ whiteSpace: "nowrap" }}
-              aria-label={fill(say.startHeatLabel, { heat: Math.round(win.gauge) })}>{fill(say.startHeat, { heat: win.startHeat })}</span>}
+            {live && !win.pushes && win.startHeat > 0 && <span className="gx-start-heat" style={{ whiteSpace: "nowrap" }}><span aria-hidden="true" data-testid="start-heat">{fill(say.startHeat, { heat: win.startHeat })}</span>
+              <span className="sr-only">{fill(say.startHeatLabel, { start: win.startHeat, heat: Math.round(win.gauge) })}</span></span>}
             {canPush && !win.pushes && safe.pushes > 0 && <button type="button" className="gx-scout" data-testid="commit-safe" onClick={pushToSafe} aria-keyshortcuts={keys("S")}
               aria-label={fill(say.safeLabel, { count: safe.pushes, gauge: Math.round(safe.gauge) })}>{fill(say.safe, { count: safe.pushes })}</button>}
             {/* Each push makes the clock heat the gauge faster; said once it is.
@@ -894,7 +894,7 @@ export function GauntletStage({
         caseId={scene.node.caseId}
         // What the table says aloud, in one polite region (tableVoice.js), the held 확정's hint included.
         voice={{ win, live, speaking: live && !paused, asked, pulse: schema.sedated ? say.sedated : bpm, dangerLine, cashMutations, run, band, scoutTrust: scoutPrice, audit, links, logic, lockRefused,
-          hold: holdsCash ? cashHold.phase : "idle", clock: { remaining, elapsed: win.elapsed, openedByClock: clockOpenedSeed === seed } }}
+          more: Threshold.statusMore(ahead.heat, caseSteps, win), hold: holdsCash ? cashHold.phase : "idle", clock: { remaining, elapsed: win.elapsed, openedByClock: clockOpenedSeed === seed } }}
         slam={win.status !== "live" && claimed ? { window: win, multiplier, livePot, streak: earnedBonus > 1 ? logic.after : 0, runPot: run.runPot, bustKeeps, target: purseRef } : null}
         onReload={onReload}
         onClaim={claimHeldWindow}

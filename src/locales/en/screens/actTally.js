@@ -27,6 +27,7 @@ export default {
     covers: " · Compensation left: {n}",
     nextPay: " · next compensation {cost} ({n} left)",
     bust: "BUST door {rate}% / {bustGate}%",
+    bustSpoken: "BUST door: this season's BUSTs at {rate}%, limit {bustGate}%",
     bustOpen: " · at {harmGate}+ a case, BUST {bustGate}% collapses",
     bustShut: " · reached: get under {harmGate} a case or BUST {bustGate}%",
   },

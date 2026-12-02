@@ -77,7 +77,7 @@ const tableCopy = {
     clockHeat: "시계 열기",
     // 9-a (RULES_MARK 17): the heat this window's own start added, said before the first push.
     startHeat: "시작 열기 +{heat}",
-    startHeatLabel: "이 판은 열기 {heat}에서 시작합니다",
+    startHeatLabel: "이 판은 시작 때 열기 +{start}, 지금 {heat}",
     bpm: "심박",
     sedated: "교란",
     caseFile: "사건 파일",
@@ -158,7 +158,7 @@ const tableCopy = {
     scouted: "조회함",
     // 10-b (RULES_MARK 19): the case's first look after it opened a record costs no 믿음.
     scoutFree: "조회 무료",
-    scoutFreeLabel: "벽 {min}–{max} · 조회, 이 사건 기록 덕분에 첫 보기 무료 · 시간 {seconds}초",
+    scoutFreeLabel: "조회 무료: 이 사건 기록 덕분 · 벽 {min}–{max} · 시간 {seconds}초",
     // G13: {trust} climbs within a case (2, 3, ...), so no particle rides on the number.
     scoutLabel: "벽 {min}–{max} · 조회, 믿음 {trust} · 시간 {seconds}초",
     narrow: "좁히기",
@@ -349,7 +349,7 @@ const tableCopy = {
     gap: "{gap} 남음",
     reach: "밀면 넘음",
     reachMaybe: "밀면 넘을 수 있음",
-    spoken: "다음 문턱 열기 {heat}: {what}, {gap} 남음",
+    spoken: "다음 문턱 열기 {heat}: {what}, {tail}",
     // 10-c 지난 회차 흔적 (selfTrace.js): the run before's hand on this table, never this run's wall.
     past: { last: "지난번 {what}", before: "그전 {what}", cash: "{heat}에서 확정", bust: "{heat}에서 BUST", spoken: "지난 회차 당신의 손: {list}. 벽은 회차마다 새로 정해집니다." },
   },

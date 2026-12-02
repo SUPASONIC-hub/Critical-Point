@@ -504,7 +504,10 @@ const fileBudgets = {
   // -> 435 / 8459 on 2026-12-02, measured 431 / 8455 +4 (phone-fix-1202): a
   // phone on its side stacks a paired card's stats under its label and a
   // story ending's panel.
-  "responsive.css": { lines: 435, bytes: 8459 },
+  // -> 434 / 8442 on 2026-12-02 (a11y-1202): 시작 열기 +N hidden the way .sr-only is (its sentence stays for a screen reader)
+  // and the unlock cards' bars in forced colours. Measured 430 / 8438 +4.
+  // -> 447 / 8647 bundle-1202f (+ #780 a11y) over 71c239fc: both sides' deltas over 422 / 8254 (#769+#782 +13 / +205, a11y +12 / +188); CI re-measures (+4).
+  "responsive.css": { lines: 447, bytes: 8647 },
   // 1225 / 25700 -> 1750 / 43100 on 2026-09-15: the result screen stopped
   // mixing white report cards into a dark page. The hero card and rank ring, the
   // tool dock, the lead row, the metric tile grid, and dark surfaces for about
@@ -608,11 +611,15 @@ const fileBudgets = {
   // and their words in a row above it (dropped on a phone on its side with the flag's row). Measured 137 / 2349 +4.
   // 141 / 2353 -> 148 / 2491 on 2026-12-02 (d2d3-1202, D3 3안): the other players' BUST rate as a line of its own at the foot of the
   // reading row, dropped on a phone on its side with the flag's row. Measured 144 / 2487 +4.
-  "threshold.css": { lines: 148, bytes: 2491 },
+  // -> 161 / 2734 on 2026-12-02 (a11y-1202): the rows hidden the way .sr-only is on a phone on its side, and the
+  // past runs' marks and LOCK's tick in forced colours. Measured 157 / 2730 +4.
+  // -> 168 / 2872 bundle-1202f (+ #780 a11y) over 71c239fc: both sides' deltas over 141 / 2353 (d2d3 +7 / +138, a11y +20 / +381); CI re-measures (+4).
+  "threshold.css": { lines: 168, bytes: 2872 },
   // New on 2026-12-02 (g11e, 11-e 1안): 「결재까지 N판」 under the pot's label and the 결재 판's filled label
   // (CaseSteps.jsx), in a file of its own so play.css's budget is not touched. Measured 31 / 523 +4.
   // 35 / 527 -> 41 / 600 on 2026-12-02 (g11e): the line hidden on a phone on its side (height 500 or less, season-flow 667x375 scrolled 399 > 377 in CI run 46813627917). Measured 37 / 596 +4.
-  "case-steps.css": { lines: 41, bytes: 600 },
+  // 41 / 600 -> 47 / 728 on 2026-12-02 (a11y-1202): the line hidden the way .sr-only is, so a screen reader still reads it. Measured 43 / 724 +4.
+  "case-steps.css": { lines: 47, bytes: 728 },
 };
 
 /** Every rule, in cascade order, tagged with the at-rules it sits inside. */

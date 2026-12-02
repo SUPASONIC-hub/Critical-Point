@@ -27,6 +27,7 @@ export default {
     covers: " · 補償金の残り回数 {n}",
     nextPay: " · 次の補償金 {cost}(残り{n}回)",
     bust: "BUSTの門 {rate}% / {bustGate}%",
+    bustSpoken: "BUSTの門：今シーズンのBUST {rate}%、限界 {bustGate}%",
     bustOpen: " · 事件あたり{harmGate}以上でBUST {bustGate}%に届くと崩壊",
     bustShut: " · 到達：事件あたり{harmGate}未満か、BUST {bustGate}%未満へ",
   },

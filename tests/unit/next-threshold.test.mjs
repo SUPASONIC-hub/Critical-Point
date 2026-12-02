@@ -1,7 +1,7 @@
 import assert from "node:assert/strict";
 import test from "node:test";
 
-import { flagAnchor, heatForMultiplier, listHeatThresholds, readNextBeat, readNextCharge, readNextHeatThreshold, readThresholds } from "../../src/gauntlet/nextThreshold.js";
+import { flagAnchor, heatForMultiplier, readTail, sayThreshold, statusMore, listHeatThresholds, readNextBeat, readNextCharge, readNextHeatThreshold, readThresholds } from "../../src/gauntlet/nextThreshold.js";
 import { BEFORE_TEN_RULE, BEFORE_TWELVE_RULE, HOT_CASH_BPM, SKILL_HARM_MULTIPLIER, STRIKE_HOT_GAUGE } from "../../src/gauntlet/nextTableRules.js";
 import { AUDIT_HEAT } from "../../src/gauntlet/auditRisk.js";
 import { STANCE_CHARGE } from "../../src/gauntlet/gauntletEngine.js";
@@ -111,4 +111,20 @@ test("the stage reads all three at once, and nothing off a closed table", () => 
   assert.equal(quiet.charge, null);
   assert.equal(quiet.beat, null);
   assert.deepEqual(readThresholds({ live: false, ...table }), { heat: null, charge: null, beat: null });
+});
+
+test("12-02 접근성: the spoken flag ends as the shown one does, and 「지금 상황 듣기」 adds what the table shows past its reading row", () => {
+  const far = { heat: 55, long: "기록 열림", gap: 12 };
+  assert.equal(readTail(far), "12 남음");
+  assert.equal(sayThreshold(far), "다음 문턱 열기 55: 기록 열림, 12 남음");
+  assert.equal(sayThreshold({ ...far, inReach: true }), "다음 문턱 열기 55: 기록 열림, 밀면 넘을 수 있음");
+  assert.equal(sayThreshold({ ...far, inReach: true, sure: true }), "다음 문턱 열기 55: 기록 열림, 밀면 넘음");
+
+  assert.equal(statusMore(null), "", "nothing shown, nothing added");
+  assert.equal(statusMore(null, { steps: { sign: true, left: 0 } }, { pushes: 0, startHeat: 0, gauge: 0 }), "", "the 결재 판 says its own line as it opens");
+  assert.equal(
+    statusMore(far, { steps: { sign: false, left: 2 } }, { pushes: 0, startHeat: 9, gauge: 9.4 }),
+    "결재까지 2판 · 다음 문턱 열기 55: 기록 열림, 12 남음 · 이 판은 시작 때 열기 +9, 지금 9",
+  );
+  assert.equal(statusMore(far, {}, { pushes: 1, startHeat: 9, gauge: 30 }), "다음 문턱 열기 55: 기록 열림, 12 남음", "the start's heat goes with the first push");
 });

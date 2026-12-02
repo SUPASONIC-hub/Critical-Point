@@ -198,7 +198,9 @@ export function SceneBriefing({
     : "";
   // G39 (RULES_MARK 11): while the case's record is still shut, the cash a scene's record opens at.
   // 10-b 3안 (RULES_MARK 19): and what opening it buys, the case's next first look free (`recordFreesLook`).
-  const recordLine = recordAt ? `${fill(briefingCopy.recordAt, { at: recordAt })}${recordFreesLook(node, run) ? ` ${briefingCopy.recordFree}` : ""}` : "";
+  // The arrow between them is drawn only (aria-hidden below), so a reader hears the two halves as words.
+  const recordFree = recordAt && recordFreesLook(node, run) ? briefingCopy.recordFree : "";
+  const recordLine = recordAt ? `${fill(briefingCopy.recordAt, { at: recordAt })}${recordFree ? ` → ${recordFree}` : ""}` : "";
   // 10-a (12-01): the story between cases just played (sideCases.storyJustClosedBefore), one line about its ending, on the case's first page only.
   const sideEchoText = casePage && sideEcho ? sideCaseCopy.echoes?.[sideEcho.id]?.[sideEcho.outcomeChoiceId] : null;
   const sideEchoLine = sideEchoText ? fill(sideCaseCopy.echoLine, { label: sideEcho.label, echo: sideEchoText }) : "";
@@ -408,7 +410,7 @@ export function SceneBriefing({
                 {/* G31: what the case opened on does to its tables, one line on its first page. */}
                 {tiltLine && <li data-testid="briefing-tilt">{tiltLine}</li>}
                 {upkeepLine && <li data-testid="briefing-upkeep">{upkeepLine}</li>}
-                {recordLine && <li data-testid="briefing-record">{recordLine}</li>}
+                {recordLine && <li data-testid="briefing-record">{fill(briefingCopy.recordAt, { at: recordAt })}{recordFree && <> <span aria-hidden="true">→</span> {recordFree}</>}</li>}
               </ul>
             </div>
           )}
