@@ -27,8 +27,8 @@ export default {
     covers: " · Compensation left: {n}",
     nextPay: " · next compensation {cost} ({n} left)",
     bust: "BUST door {rate}% / {bustGate}%",
-    bustOpen: " · at {harmGate}+ a case, {bustGate}% BUSTs also collapse",
-    bustShut: " · reached: get under {harmGate} a case or under {bustGate}% BUSTs",
+    bustOpen: " · at {harmGate}+ a case, {bustGate}% collapses too",
+    bustShut: " · reached: get under {harmGate} a case or {bustGate}%",
   },
   pace: {
     title: "Next act's aim",
