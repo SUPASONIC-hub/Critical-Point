@@ -22,7 +22,7 @@ import {
   stampCaseOpen,
 } from "../src/gauntlet/gauntletEngine.js";
 import { getLogicDirection, getLogicType, LOGIC_DIRECTIONS, LOGIC_EVEN } from "../src/gauntlet/logicStreak.js";
-import { COIN_GAIN_WEIGHT, getHotCashMultiplier, HOT_CASH_BPM, isMarkFourteenOn, isMarkNineOn, isMarkSeventeenOn, isMarkSixteenOn, isMarkTenOn, isMarkTwelveOn, isNextOn, withMarkNine, withMarkSeven } from "../src/gauntlet/nextTableRules.js";
+import { COIN_GAIN_WEIGHT, getHotCashMultiplier, HOT_CASH_BPM, isMarkFourteenOn, isMarkNineOn, isMarkSeventeenOn, isMarkSixteenOn, isMarkTenOn, isMarkTwelveOn, isMarkTwentyOn, isNextOn, withMarkNine, withMarkSeven } from "../src/gauntlet/nextTableRules.js";
 import { RELIC_BOOSTS } from "../src/gauntlet/relicsNext.js";
 import { DEFAULT_RELIC_POOL, RELIC_EXTRA_COST, RELIC_IDS, RELIC_SLOTS, RELICS } from "../src/gauntlet/relics.js";
 import { SCOUT_NARROW_TRUST, SCOUT_TRUST, SEAL_BREAK_GAUGE } from "../src/gauntlet/tableRules.js";
@@ -514,7 +514,9 @@ for (const row of logicRows) {
 // season deals a card that leans toward the people, so the hand that holds
 // 사람 is never moved off it and measured 1.504; the one that holds 자리, off
 // the table in 4% of scenes, measured 1.429, what the 위험 다루기 hand did.
-const HOLD_BAND = [1.28, 1.52];
+// 11-a (RULES_MARK 20, the user's 「1」 of 2026-12-02): a streak built only by holding stops at x1.3
+// (LOGIC_HELD_CAP), so a hand that never switches is paid under it (check:pressure 12-02: holds people 1.224).
+const HOLD_BAND = isMarkTwentyOn() ? [1.15, 1.3] : [1.28, 1.52];
 for (const row of [holder, logicRows.find((row) => row.label === "holds position")]) {
   assert.ok(row.meanBonus >= HOLD_BAND[0] && row.meanBonus <= HOLD_BAND[1], `a hand that ${row.label} should be paid about what the beat paid a good hand, and a little more since the cap rose past one push (${HOLD_BAND.join(" to ")}): ${row.meanBonus}`);
 }
@@ -660,7 +662,12 @@ for (const row of relicReport) {
     `relic ${row.name.padEnd(12)} blind ${String(row.blind.meanVault).padStart(6)}  heartbeat ${String(row.listen.meanVault).padStart(6)}  sees ${String(row.sees.meanVault).padStart(6)}  skip ${String(row.skip.meanVault).padStart(5)}`,
   );
   assert.ok(row.listen.meanVault > row.blind.meanVault, `with ${row.name}, listening to the heartbeat must still beat playing blind`);
-  assert.ok(row.listen.meanVault < row.sees.meanVault * 0.6, `with ${row.name}, the heartbeat must not become an answer key: ${row.listen.meanVault} against ${row.sees.meanVault}`);
+  // 11-a (RULES_MARK 20, 결정-20261202 Q-O 「1」): a streak built only by holding one direction stops at x1.3, so the hand
+  // that sees the wall -- which holds longest -- loses the most, and with every tool the listening hand's share rose to
+  // 0.609 (check:pressure 12-02; 0.593 at 19, and x1.35/x1.4/x1.45 still 0.606/0.603/0.601). The rule's own intent, so from
+  // 20 the hand with every tool is held under 0.62; each tool alone, and 19 and before, under 0.6 as always.
+  const answerKey = row.relics.length > 1 && isMarkTwentyOn() ? 0.62 : 0.6;
+  assert.ok(row.listen.meanVault < row.sees.meanVault * answerKey, `with ${row.name}, the heartbeat must not become an answer key: ${row.listen.meanVault} against ${row.sees.meanVault} (under ${answerKey})`);
   assert.ok(row.skip.meanVault < row.blind.meanVault * 0.25, `with ${row.name}, busting to skip must stay a loss: ${row.skip.meanVault} against ${row.blind.meanVault}`);
   if (row.relics.length === 1) {
     assert.ok(

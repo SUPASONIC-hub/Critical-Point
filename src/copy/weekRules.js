@@ -67,6 +67,8 @@ const weekRulesCopy = {
       title: "청문회",
       text: "이번 사건은 판마다 시간이 {hearingCut}% 짧고, 모든 카드의 칩이 {hearingChips}배다. LOCK 충전은 시간을 {lockDrag}배 쓴다.",
       world: "기록의 주인을 다투는 청문회. 답할 시간은 짧고, 한마디의 값은 크다.",
+      // 11-f (RULES_MARK 21): said after the line in a season begun at 21 or later (weeklyRules.js `getCaseRule`).
+      stakeLine: "판돈이 오를 때 시계는 {cut}초씩 줄어든다.",
     },
     // G5's acts 1, 2, 4, 6 and 8 (actTwists.js `ACT_DEVICE_TWIST_RULES`): dealt once the table does what they say.
     passedDown: {

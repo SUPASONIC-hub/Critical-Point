@@ -69,6 +69,13 @@ export const STEADY_LINE_WALL = 3;
  */
 export const LOGIC_RATE = 0.0625;
 export const LOGIC_CAP = 0.6;
+/**
+ * 11-a (RULES_MARK 20, the user's 「1」 of 2026-12-02): a streak built only by
+ * holding one direction stops here (x1.3, a streak of 5); only a streak with a
+ * change of direction that answered the pressure in it (`advanceLogic`'s
+ * "switch") goes on to `LOGIC_CAP` (nextTableRules.js `getLogicCapFor`).
+ */
+export const LOGIC_HELD_CAP = 0.3;
 /** A direction (사람 or 자리, logicStreak.js) held this many windows in a row starts to grow the streak. */
 export const LOGIC_HOLD = 3;
 /** The table clock one LOCK press costs. */

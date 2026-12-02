@@ -3,10 +3,11 @@ import { useMemo } from "react";
 import { formatMoney, isResourceGain } from "../gameConstants.js";
 import { BASE_SCHEMA, buildNextSchema, describeMutations, FRACTURE_MIN_BURN, getCardBurn, getCaseTwist, getClockHeatRate, getEscalationWindow, getHeartbeatBpm, isPenaltyMutation, STANCE_CHARGE } from "./gauntletEngine.js";
 import { advanceLogic, getLogicBonus, getLogicDirection, LOGIC_EVEN } from "./logicStreak.js";
+import { getLogicCapFor, isMarkTwentyOn } from "./nextTableRules.js";
 import { EXPOSURE_HEAT, EXPOSURE_STEPS, getExposure, getHotCashMultiplier, HOT_CASH_BPM, isHotCash, isMarkThirteenOn, isMarkTwelveOn, isNextOn, SOFT_KEYS, softGain } from "./nextTableRules.js";
 import { hasRelic } from "./relics.js";
 import { twistHasDevice } from "./actTwists.js";
-import { HEAT_DEBT_GAUGE, INSURANCE_SHARE, LOGIC_HOLD, TESTIMONY_SHARE } from "./tableRules.js";
+import { HEAT_DEBT_GAUGE, INSURANCE_SHARE, LOGIC_CAP, LOGIC_HELD_CAP, LOGIC_RATE, LOGIC_HOLD, TESTIMONY_SHARE } from "./tableRules.js";
 import { directionParticle, easyCognitionLabels, objectParticle, topicParticle } from "../playerLanguage.js";
 import { getTableRules } from "./tableUnlocks.js";
 import tableCopy from "../copy/table.js";
@@ -150,33 +151,45 @@ const MOVE_COPY = say.moves;
  * of direction would count. `line` is those in one line -- the sentence a test or a
  * wide screen reads whole -- and `spoken` the sentence the push and confirm
  * buttons are described by.
+ *
+ * `rules` (RULES_MARK 20, 11-a): `cap` is where the streak's bonus stops
+ * (`getLogicCapFor`), and `heldCapped` says a streak built only by holding
+ * one side has reached its x1.3; the note then says so, and that a switch
+ * when the heat rose lets it go to x1.6.
  */
-export function readLogic({ logic, card, offered, relics = [], next = false, watched = true }) {
+export function readLogic({ logic, card, offered, relics = [], next = false, watched = true, rules = undefined }) {
   const reach = hasRelic(relics, "metronome");
   const holdAt = hasRelic(relics, "fieldNote") ? LOGIC_HOLD - 1 : LOGIC_HOLD;
-  const play = (type) => advanceLogic(logic, { type, tier: 0, offered, reach, hold: holdAt, halve: next });
+  const answers = isMarkTwentyOn(rules);
+  const play = (type) => advanceLogic(logic, { type, tier: 0, offered, reach, hold: holdAt, halve: next, answers });
   const moveOf = (candidate) => play(getLogicDirection(candidate)).move;
   const staked = card ? play(getLogicDirection(card)) : null;
   const now = staked?.logic ?? logic;
   const open = logic.rose || (reach && logic.reach > 0);
   const held = `${Math.min(holdAt, now.held)}/${holdAt}`;
   const hold = now.type ? `${getDirectionSide(now.type)} ${held}` : say.firstCard;
-  const bonus = getLogicBonus(now.streak);
+  const cap = getLogicCapFor(now, rules);
+  const bonus = getLogicBonus(now.streak, { cap });
+  // 11-a: the held combo has reached where it stops (a streak of 5 at x1.3).
+  const heldCapped = answers && cap < LOGIC_CAP && now.streak * LOGIC_RATE >= cap;
+  const caps = { held: (1 + LOGIC_HELD_CAP).toFixed(1), full: (1 + LOGIC_CAP).toFixed(1) };
   const did = staked ? MOVE_COPY[staked.move] : null;
-  const note = did ?? (open && !staked ? say.canSwitch : "");
+  const note = did ?? (open && !staked ? (heldCapped ? fill(say.canSwitchFull, caps) : say.canSwitch) : heldCapped ? fill(say.heldCap, caps) : "");
   // G1 눈에 띔 (the next rules): the points the hand holds now and after the staked card, and what they risk.
   const exposure = next && watched ? readExposure(getExposure(logic.held), getExposure(now.held)) : null;
   return {
     exposure,
     after: now.streak,
     bonus,
+    cap,
+    heldCapped,
     move: staked?.move ?? null,
     moveOf,
     type: now.type,
     held,
     note,
     line: [fill(say.combo, { streak: now.streak }), hold, note].filter(Boolean).join(" · "),
-    spoken: `${fill(say.spoken, { streak: now.streak, bonus: bonus.toFixed(2), hold })}${did ? fill(say.spokenMove, { move: did }) : open && !staked ? say.spokenOpen : ""}${exposure?.spoken ? ` ${exposure.spoken}` : ""}`,
+    spoken: `${fill(say.spoken, { streak: now.streak, bonus: bonus.toFixed(2), hold })}${did ? fill(say.spokenMove, { move: did }) : open && !staked ? say.spokenOpen : ""}${heldCapped ? fill(say.spokenHeldCap, caps) : ""}${exposure?.spoken ? ` ${exposure.spoken}` : ""}`,
   };
 }
 
@@ -404,7 +417,7 @@ export function useTableForecast({ schema, run, win, selectedCard, multiplier, c
   const relics = run?.relics;
   const streakState = run?.logic;
   const logic = useMemo(
-    () => (rules.has("logic") && streakState ? readLogic({ logic: streakState, card: selectedCard, offered, relics, next, watched }) : null),
+    () => (rules.has("logic") && streakState ? readLogic({ logic: streakState, card: selectedCard, offered, relics, next, watched, rules }) : null),
     [next, offered, relics, rules, selectedCard, streakState, watched],
   );
   const selectedBurn = useMemo(() => (selectedCard ? getCardBurn(selectedCard, schema) : null), [schema, selectedCard]);

@@ -213,6 +213,12 @@ export const NOTES = [
     title: "11월 제작 일지: 무엇을 고쳤고 왜",
     summary: "360픽셀의 판돈 줄부터 시즌 단위 공개 결정, 새 규칙까지. 11월에 바꾼 것을 날짜순으로, 그날의 기록에서 골라 적었습니다.",
   },
+  {
+    slug: "rules-17-to-19",
+    published: "2026-12-02",
+    title: "처음부터 위험한 판, 하나씩 여는 규칙: 규칙 표시 17~19를 재고 바꾼 이유",
+    summary: "첫 밀기가 너무 안전했고, 규칙은 한꺼번에 열렸고, FRONT PAGE는 정답이었습니다. 봇으로 재서 바꾼 셋과, 재 보니 원인이 달라 넣지 않은 둘을 적었습니다.",
+  },
 ];
 
 /** The notes' byline, the makers' names as every plain page's foot prints them (src/credits.js). */

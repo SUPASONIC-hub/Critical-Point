@@ -160,6 +160,15 @@ test("the person of the case in play writes, or of the next case once it is clos
   assert.equal(awayCaseId(), null);
 });
 
+// #725 리뷰 1 (12-02): 30 minutes away from 사건 14-1 under way, its people write, not 사건 15's.
+test("a story between cases under way after the closed case has its own people write", () => {
+  assert.equal(awayCaseId({ currentCase: "case14", completedCases: ["case14"], sequence: CASE_SEQUENCE, storyInPlay: "side03" }), "side03");
+  assert.equal(awayCaseId({ currentCase: "case14", completedCases: ["case13"], sequence: CASE_SEQUENCE, storyInPlay: "side03" }), "case14", "the case itself is still in play");
+  assert.equal(awayCaseId({ currentCase: "case14", completedCases: ["case14"], sequence: CASE_SEQUENCE, storyInPlay: "" }), "case15");
+  assert.equal(awayCaseId({ currentCase: "case14", completedCases: ["case14"], sequence: CASE_SEQUENCE, storyInPlay: null }), "case15");
+  assert.equal(awayMessageLines(awayMessages.messages, AWAY_SPEAKERS)("side03").length, 2, "the story has lines written for returns");
+});
+
 test("a return adds the case's own messenger lines, unread-shaped, and never twice", () => {
   const notices = edgeNotices.notices;
   const linesFor = edgeNoticeLines(notices);
