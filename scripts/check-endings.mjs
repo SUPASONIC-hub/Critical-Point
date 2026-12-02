@@ -8,7 +8,7 @@ import { SCOUT_NARROW_TRUST, SCOUT_TRUST } from "../src/gauntlet/tableRules.js";
 import { STAGED } from "../src/gauntlet/tableUnlocks.js";
 import { getQuietClueRate } from "../src/seasonStanding.js";
 import { isMarkFifteenOn, isMarkFourteenOn, isMarkNineOn, isMarkTenOn, isMarkThirteenOn } from "../src/gauntlet/nextTableRules.js";
-import { formatDraftRow, lateSwaps, toolCombos, topHeldTool } from "./sim/round-eleven.mjs";
+import { cascadeSeason, formatCascadeSplit, formatDraftRow, lateSwaps, newCascadeSplit, toolCombos, topHeldTool } from "./sim/round-eleven.mjs";
 import { AUDIT_VALUES, AUDIT_ON, CASCADE_ON, CHIP_MARGIN, createSeasonBot, LINK_VALUES, newLinkTally, POPULATION, RELICS_HELD_AT, SCOUT_EXTRA_TIMINGS, SCOUT_TIMINGS, WEEK_RULE, WEEK_VALUES } from "./sim/season-bot.mjs";
 
 /**
@@ -152,6 +152,8 @@ const populationBuilds = [];
 const populationHeldAt = [];
 // 11-d: each season's case closes after case10 and the swaps among them (round-eleven.mjs `lateSwaps`).
 const populationLateSwaps = [];
+// 11-b: the population's CASCADE boards against the others, like with like (round-eleven.mjs `cascadeSeason`).
+const populationCascade = newCascadeSplit();
 let doorCouldMove = 0;
 // G38·G39 (RULES_MARK 11; measured, not asserted): decisions that raise 돈·믿음·공정함 and move none of them, and the record doors.
 const marginTally = { gains: 0, dead: 0, records: 0, quiet: 0 };
@@ -192,7 +194,12 @@ const addLinks = (tally, season) => {
 for (let index = 0; index < SEASONS; index += 1) {
   const archetype = POPULATION[index % POPULATION.length];
   const seen = watchSeason();
-  const season = playSeason(index, archetype, false, seen.watch);
+  const cascade = cascadeSeason();
+  const season = playSeason(index, archetype, false, (settled) => {
+    seen.watch(settled);
+    cascade.watch(settled);
+  });
+  cascade.close(populationCascade, season.policy?.listens);
   populationSeen.push(seen);
   populationBuilds.push(season.relics);
   populationArchetypes.push(archetype);
@@ -328,7 +335,7 @@ if (isMarkThirteenOn() && !process.env.ENDING_BASELINE) assert.ok(marginTally.de
     return formatDraftRow(name, toolCombos(ofArchetype(populationBuilds, name)), swaps);
   });
   const all = populationLateSwaps.reduce((sum, row) => ({ closes: sum.closes + row.closes, swapped: sum.swapped + row.swapped }), { closes: 0, swapped: 0 });
-  console.log(`Late tool draft (11-d, measured): five-tool sets at the season's end ${toolCombos(populationBuilds).kinds} kinds over ${populationBuilds.length} seasons; ${formatDraftRow("all", toolCombos(populationBuilds), all)}; by archetype ${draftRows.join("; ")}`);
+  console.log(`Late tool draft (11-d, measured; these seasons draft from the ${DEFAULT_RELIC_POOL.length} tools that need no unlock, so one set is the pool itself -- report:endings has the same line for the codex rows): five-tool sets at the season's end ${toolCombos(populationBuilds).kinds} kinds over ${populationBuilds.length} seasons; ${formatDraftRow("all", toolCombos(populationBuilds), all)}; by archetype ${draftRows.join("; ")}`);
 }
 // WEEK_RULE (season-bot.mjs): every season above and below was a season begun in that week.
 if (WEEK_RULE) console.log(`Week rule (measured): every season under ${WEEK_RULE}, values ${WEEK_VALUES}`);
@@ -346,18 +353,23 @@ if (CASCADE_ON) {
   const boardBusts = (tally) => `${((tally.busts / Math.max(1, tally.boards)) * 100).toFixed(1)}%`;
   const describe = (tally, seasons) => `per season made ${(tally.made / seasons).toFixed(2)}, came back ${(tally.landed / seasons).toFixed(2)} (${(tally.landedIn / seasons).toFixed(2)} carried in), carried ${(tally.carriedOut / seasons).toFixed(2)}, lapsed at the season's end ${(tally.lapsed / seasons).toFixed(2)} and at the cap ${(tally.capped / seasons).toFixed(2)} (${(((tally.lapsed + tally.capped) / Math.max(1, tally.made)) * 100).toFixed(1)}% of made); at most ${tally.openingBoards} of a case's first two boards CASCADE; CASCADE boards ${tally.boards} in ${tally.seasons} of ${seasons} seasons, bust on them ${boardBusts(tally)} (every board ${((tally.seasonBusts / Math.max(1, tally.windows)) * 100).toFixed(1)}%); final vault ${Math.round(tally.vault / seasons)} a season`;
   console.log(`CASCADE (measured, values ${LINK_VALUES}, chip margin ${CHIP_MARGIN}): ${describe(linkTally, SEASONS)}`);
+  // 11-b: the line above compares CASCADE boards with every board; this one compares like with like.
+  console.log(`CASCADE like with like (11-b, measured): ${formatCascadeSplit(populationCascade)}`);
   const PAIRED = Number(process.env.ENDING_LINK_SEASONS) || 40;
   const reads = createSeasonBot({ seed: 20261020, staged, archetypes: Object.fromEntries(Object.entries(ARCHETYPES).flatMap(([name, base]) => [[name, base], [`${name}+reads`, { ...base, avoidsLinks: true }], [`${name}+chips`, { ...base, avoidsLinks: true, readsChips: true }]])) });
   for (const archetype of [...new Set(POPULATION)]) {
     const side = () => ({ ...newLinkTally(), seasons: 0, vault: 0, windows: 0, seasonBusts: 0 });
     const sides = { plays: side(), reads: side(), chips: side() };
+    const playsSplit = newCascadeSplit();
     let moved = 0;
     let movedChips = 0;
     for (let index = 0; index < PAIRED; index += 1) {
       const endings = [];
       for (const [side, name] of [["plays", archetype], ["reads", `${archetype}+reads`], ["chips", `${archetype}+chips`]]) {
         reads.reseed((20261020 + Math.imul(index + 1, 2654435761)) >>> 0);
-        const season = reads.playSeason(`links:${index}`, name);
+        const cascade = side === "plays" ? cascadeSeason() : null;
+        const season = reads.playSeason(`links:${index}`, name, false, cascade?.watch ?? null);
+        cascade?.close(playsSplit, season.policy?.listens);
         addLinks(sides[side], season);
         endings.push(season.ending.id);
       }
@@ -365,6 +377,7 @@ if (CASCADE_ON) {
       if (endings[0] !== endings[2]) movedChips += 1;
     }
     console.log(`CASCADE (measured) ${archetype.padEnd(13)} plays: ${describe(sides.plays, PAIRED)}`);
+    console.log(`CASCADE (measured) ${archetype.padEnd(13)} plays, like with like (11-b): ${formatCascadeSplit(playsSplit)}`);
     console.log(`CASCADE (measured) ${archetype.padEnd(13)} reads the mark: ${describe(sides.reads, PAIRED)}; ending differs in ${moved} of ${PAIRED}`);
     console.log(`CASCADE (measured) ${archetype.padEnd(13)} reads the chips: ${describe(sides.chips, PAIRED)}; ending differs in ${movedChips} of ${PAIRED}`);
   }
@@ -909,6 +922,13 @@ if (reportMode) {
     const earlySets = RELICS_HELD_AT.map((caseId) => `${caseId} ${tally((entry) => nameSet([...(entry.season.relicsAt?.[caseId] ?? [])].sort())).size}`);
     console.log(`    different sets held as an act closes (C-7): ${earlySets.join(", ")}`);
     console.log(`    endings: ${EXPECTED.map((id) => `${id} ${endings.get(id) ?? 0}`).join(", ")}`);
+    // 11-d: the same row's seasons by archetype: the sets they end on, and the case closes after case10 that put a tool down.
+    const addSwaps = (entries) => entries.map((entry) => lateSwaps(entry.season.caseDynamics)).reduce((all, row) => ({ closes: all.closes + row.closes, swapped: all.swapped + row.swapped }), { closes: 0, swapped: 0 });
+    const draftRows = [...new Set(POPULATION)].map((archetype) => {
+      const mine = played.filter((_, index) => POPULATION[index % POPULATION.length] === archetype);
+      return formatDraftRow(archetype, toolCombos(mine.map((entry) => entry.season.relics)), addSwaps(mine));
+    });
+    console.log(`    late draft (11-d): ${formatDraftRow("all", toolCombos(played.map((entry) => entry.season.relics)), addSwaps(played))}; by archetype ${draftRows.join("; ")}`);
     const offeredOf = (id) => sum((entry) => entry.table.offered[id] ?? 0);
     console.log(`    taken of offered: ${RELIC_IDS.filter((id) => offeredOf(id) > 0).map((id) => `${id} ${sum((entry) => entry.table.picked[id] ?? 0)}/${offeredOf(id)}`).join(", ")}`);
     const droppedOf = (id) => sum((entry) => entry.table.dropped[id] ?? 0);

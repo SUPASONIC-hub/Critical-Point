@@ -142,3 +142,61 @@ export function lateSwaps(caseDynamics = {}, after = LATE_DRAFT_AFTER) {
 export function formatDraftRow(name, { kinds, topShare }, { closes, swapped }) {
   return `${name} ${kinds} kind${kinds === 1 ? "" : "s"} (top ${pct(topShare)}), swapped after ${LATE_DRAFT_AFTER} ${pct(closes ? swapped / closes : null)} of ${closes} closes`;
 }
+
+/**
+ * 11-b (결정 Q-F (1), 2026-12-02): CASCADE boards against the other boards,
+ * like with like. 「bust on them 8.4% (every board 10.7%)」 read as CASCADE
+ * being safer, but a CASCADE board never follows a bust (the board after one
+ * is BLACKOUT, which a link skips) and comes more often to the hands that
+ * listen to the heartbeat (cp-archive 메모-20261202 11ab-측정.md). The split
+ * counts both kinds of board over the same conditions: every board, the
+ * hands that listen and those that do not, the boards right after a cash,
+ * and the boards with no rule but (for CASCADE) the link.
+ */
+const CASCADE_SPLITS = ["all", "listens", "deaf", "afterCash", "bare"];
+const newPair = () => ({ cascade: { boards: 0, busts: 0 }, other: { boards: 0, busts: 0 } });
+
+export function newCascadeSplit() {
+  return Object.fromEntries(CASCADE_SPLITS.map((key) => [key, newPair()]));
+}
+
+/**
+ * A season's watcher: hand it every settled window in order (`watch`'s
+ * `{ verdict, board }`); `close(into, listens)` adds the season to a split,
+ * its boards under the listening or the deaf hands.
+ */
+export function cascadeSeason() {
+  const season = newCascadeSplit();
+  let previous = null;
+  const watch = ({ verdict, board }) => {
+    const mutations = board?.mutations ?? [];
+    const side = mutations.includes("cascade") ? "cascade" : "other";
+    const bust = verdict.outcome === "bust" ? 1 : 0;
+    const keys = ["all", ...(previous === "cash" ? ["afterCash"] : []), ...(mutations.every((id) => id === "cascade") ? ["bare"] : [])];
+    for (const key of keys) {
+      season[key][side].boards += 1;
+      season[key][side].busts += bust;
+    }
+    previous = verdict.outcome;
+  };
+  const close = (into, listens) => {
+    for (const key of ["all", "afterCash", "bare"]) addPair(into[key], season[key]);
+    addPair(into[listens ? "listens" : "deaf"], season.all);
+    return into;
+  };
+  return { watch, close };
+}
+
+function addPair(into, from) {
+  for (const side of ["cascade", "other"]) {
+    into[side].boards += from[side].boards;
+    into[side].busts += from[side].busts;
+  }
+}
+
+/** The split as one line: BUST on CASCADE boards / on the others, for each condition. */
+export function formatCascadeSplit(split) {
+  const rate = ({ boards, busts }) => (boards ? `${((busts / boards) * 100).toFixed(1)}%` : "-");
+  const names = { all: "every board", listens: "hands that listen", deaf: "hands that do not", afterCash: "right after a cash", bare: "no other rule" };
+  return `BUST on CASCADE / other boards: ${CASCADE_SPLITS.map((key) => `${names[key]} ${rate(split[key].cascade)} / ${rate(split[key].other)} (${split[key].cascade.boards}/${split[key].other.boards})`).join(", ")}`;
+}

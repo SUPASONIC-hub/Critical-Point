@@ -4,6 +4,9 @@ import { test } from "node:test";
 import {
   ACT_HEADER,
   actOf,
+  cascadeSeason,
+  formatCascadeSplit,
+  newCascadeSplit,
   actSpan,
   actVaultGains,
   formatActRow,
@@ -87,4 +90,25 @@ test("lateSwaps: closes after case10, a swap when a tool held at the close befor
 test("formatDraftRow: the 11-d line", () => {
   assert.equal(formatDraftRow("money", { kinds: 3, topShare: 0.5 }, { closes: 40, swapped: 2 }), "money 3 kinds (top 50.0%), swapped after case10 5.0% of 40 closes");
   assert.equal(formatDraftRow("all", { kinds: 1, topShare: 1 }, { closes: 0, swapped: 0 }), "all 1 kind (top 100.0%), swapped after case10 - of 0 closes");
+});
+
+test("cascadeSeason: CASCADE boards against the others under the same conditions (11-b)", () => {
+  const split = newCascadeSplit();
+  const window = (outcome, mutations) => ({ verdict: { outcome }, board: { mutations } });
+  const listening = cascadeSeason();
+  // cash (plain) -> bust (CASCADE, after a cash, no other rule) -> cash (BLACKOUT, after a bust) -> cash (CASCADE+OVERCLOCK, after a cash)
+  for (const settled of [window("cash", []), window("bust", ["cascade"]), window("cash", ["blackout", "aftershock"]), window("cash", ["cascade", "overclock"])]) listening.watch(settled);
+  listening.close(split, true);
+  const deaf = cascadeSeason();
+  deaf.watch(window("bust", []));
+  deaf.close(split, false);
+  assert.deepEqual(split.all, { cascade: { boards: 2, busts: 1 }, other: { boards: 3, busts: 1 } });
+  assert.deepEqual(split.listens, { cascade: { boards: 2, busts: 1 }, other: { boards: 2, busts: 0 } });
+  assert.deepEqual(split.deaf, { cascade: { boards: 0, busts: 0 }, other: { boards: 1, busts: 1 } });
+  assert.deepEqual(split.afterCash, { cascade: { boards: 2, busts: 1 }, other: { boards: 0, busts: 0 } });
+  assert.deepEqual(split.bare, { cascade: { boards: 1, busts: 1 }, other: { boards: 2, busts: 1 } });
+  assert.equal(
+    formatCascadeSplit(split),
+    "BUST on CASCADE / other boards: every board 50.0% / 33.3% (2/3), hands that listen 50.0% / 0.0% (2/2), hands that do not - / 100.0% (0/1), right after a cash 50.0% / - (2/0), no other rule 100.0% / 50.0% (1/2)",
+  );
 });
