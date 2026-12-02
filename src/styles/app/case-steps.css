@@ -1,0 +1,41 @@
+/* 11-e: 「결재까지 N판」 and the 결재 판 (CaseSteps.jsx). Display only. */
+
+/* The label and the line stacked, no taller than the pot's figure beside them. */
+.gx-pot-head {
+  display: inline-grid;
+  gap: 3px;
+  align-self: center;
+}
+
+/* Tighter than the label alone, so the stack is no wider than it was (English, 390px). */
+.gx-pot-head .gx-label {
+  letter-spacing: 0.06em;
+}
+
+.gx-step-line.is-sign {
+  color: var(--ledger-pencil);
+  font-weight: 850;
+}
+
+.gx-step-line {
+  color: var(--ui-text-2);
+  font: 750 0.6875rem/1 var(--font-sans);
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+}
+
+/* The 결재 판's label as a filled tab, ink on paper turned over. */
+.gx-pot-head.is-filled .gx-label {
+  justify-self: start;
+  padding: 3px 6px;
+  border-radius: 3px;
+  background: var(--ledger-ink);
+  color: var(--ledger-white);
+}
+
+/* A phone on its side (height 500 or less) keeps the whole decision on one screen: the line goes, as 9-f's flag row does. */
+@media (max-height: 500px) {
+  .gx-step-line {
+    display: none;
+  }
+}

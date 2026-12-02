@@ -8,6 +8,8 @@ import { runOfSeed } from "./actCardGate.js";
 import { isAutoCashTable } from "./storyAutoCash.js";
 import { getAccessibility } from "../state/accessibilitySettings.js";
 import { useTableTraceLine } from "../state/useSceneBustRates.js";
+// 11-e: the case's steps ride this namespace into the stage (check:runtime-budget's import count).
+export * as Steps from "./CaseSteps.jsx";
 
 /**
  * 9-f 「다음 문턱」 (3안, picked 2026-11-30; nextThreshold.js reads the numbers):
