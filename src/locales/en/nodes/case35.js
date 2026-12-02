@@ -681,7 +681,7 @@ export default {
       "c35_after_record": {
         "tag": "Put It in Writing",
         "title": "312 rejections became one bound report",
-        "text": "The 312 emergency flood loans NOAH rejected during the monsoon were written up one by one and filed with group Compliance. Every Mangwon Market shop name on the first page carries Moon Gaeul’s rice cake stamp."
+        "text": "The 312 emergency flood loans NOAH rejected during the monsoon were written up one by one and filed with group Compliance, together with an amendment to the disaster loan standards. Every Mangwon Market shop name on the first page carries Moon Gaeul’s rice cake stamp."
       },
       "c35_after_rush": {
         "tag": "Ran Ahead",

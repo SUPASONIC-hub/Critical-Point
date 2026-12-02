@@ -8,7 +8,7 @@ import { easyResourceLabels, subjectParticle } from "./playerLanguage.js";
 import { buildResultCardModel } from "./resultCardModel.js";
 import { shareAddress } from "./shareLink.js";
 import { cutPerCase, getSeasonStanding, readClosedCases, SEASON_STANDING_NEAR } from "./seasonStanding.js";
-import { countCovers, PAY_MOST } from "./gauntlet/settlementPay.js";
+import { countCovers, PAY_MOST, payPriceAt } from "./gauntlet/settlementPay.js";
 import { isMarkNineOn } from "./gauntlet/nextTableRules.js";
 import actTallyCopy from "./copy/actTally.js";
 import reportLinesCopy from "./copy/reportLines.js";
@@ -104,8 +104,30 @@ export function readCollapseLine(caseResults = {}, { story = false } = {}) {
   if (share < SEASON_STANDING_NEAR - 1e-9) return null;
   const left = Math.max(0, SEASON_CASES - standing.casesClosed);
   const allow = collapseAllowance(harm.total, harm.gate, left);
-  const covers = story || !isMarkNineOn() ? null : Math.max(0, PAY_MOST - countCovers(caseResults));
-  return { share, perCase: cutPerCase(harm.total, Math.max(1, standing.casesCounted)), gate: harm.gate, over: harm.level === "over", left, allow, covers };
+  const paid = countCovers(caseResults);
+  const covers = story || !isMarkNineOn() ? null : Math.max(0, PAY_MOST - paid);
+  const nextPay = covers ? payPriceAt(paid) : null;
+  const perCase = cutPerCase(harm.total, Math.max(1, standing.casesCounted));
+  return { share, perCase, gate: harm.gate, over: harm.level === "over", left, allow, covers, nextPay, bust: readBustDoor(standing) };
+}
+
+/**
+ * 사건 18 회복 1안 (12-02, the user's 「1」): the collapse's other door, display
+ * only. At OVERREACH_HARM (10) a case or more, a season whose BUSTs reach a
+ * fifth of its tables collapses even under the harm line (seasonStanding.js
+ * `readCollapseGate`, cause "overreach"), so the line says how near that door
+ * is. The rate is cut to a whole percent, never rounded up to the gate. Null
+ * under 10 a case.
+ */
+export function readBustDoor(standing) {
+  const door = standing?.overreach;
+  if (!door || !(standing.harm.perCase >= door.harmGate)) return null;
+  return {
+    rate: Math.floor(door.bustRate * 100 + 1e-9),
+    gate: Math.round(door.bustGate * 100),
+    harmGate: door.harmGate,
+    reached: door.bustLevel === "over",
+  };
 }
 
 const RESOURCE_GAPS = new Set(["trust", "legitimacy", "capital", "trustOver", "coldGap", "pactGap"]);
@@ -155,12 +177,17 @@ export function buildStandingLine(caseId, season = {}, nearest = null, input = {
   if (collapse) {
     const covers = collapse.covers === null ? "" : fill(copy.collapse.covers, { n: collapse.covers });
     const words = collapse.allow === null || collapse.allow < 0 ? copy.collapse.shut : collapse.over ? copy.collapse.over : copy.collapse.under;
+    const pay = collapse.nextPay === null ? covers : fill(copy.collapse.nextPay, { cost: formatNumber(collapse.nextPay), n: collapse.covers });
+    const { bust } = collapse;
     return {
       kind: "collapse",
       level: collapse.over ? "over" : "near",
       title: copy.collapse.title,
       short: fill(copy.collapse.short, { perCase: collapse.perCase.toFixed(1), gate: collapse.gate, harmLabel: easyResourceLabels.humanCost }),
-      sentence: fill(words, { left: collapse.left, allow: collapse.allow === null ? "" : Math.max(0, collapse.allow).toFixed(1) }) + covers,
+      sentence: fill(words, { left: collapse.left, allow: collapse.allow === null ? "" : Math.max(0, collapse.allow).toFixed(1) }) + pay,
+      bust: bust
+        ? fill(copy.collapse.bust, { rate: bust.rate, bustGate: bust.gate }) + fill(bust.reached ? copy.collapse.bustShut : copy.collapse.bustOpen, { bustGate: bust.gate, harmGate: bust.harmGate })
+        : "",
     };
   }
   const closed = readClosedCases(caseResults).length;
@@ -172,6 +199,7 @@ export function buildStandingLine(caseId, season = {}, nearest = null, input = {
     title: copy.pace.title,
     short: pace.label,
     sentence: fill(copy.pace.lead, { left: pace.left, items: describePaceItems(pace) }),
+    bust: "",
   };
 }
 

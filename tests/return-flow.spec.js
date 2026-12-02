@@ -1,7 +1,9 @@
 import { expect, test } from "./helpers/network.js";
-import { dismissProtocolBreach, startDebugNode, TRANSITION_TIMEOUT_MS } from "./helpers/gameFlow.js";
+import { clickElement, completeCurrentCase, dismissProtocolBreach, startDebugNode, TRANSITION_TIMEOUT_MS } from "./helpers/gameFlow.js";
+import { acceptConfirms } from "./helpers/dialogs.js";
 import { savedRunAt, seedSave } from "./helpers/seededSave.js";
 import { readJsonStorage, TEST_STORAGE_KEYS } from "./helpers/storage.js";
+import { LAST_PLAY_KEY } from "../src/appConfig.js";
 
 /**
  * 재방문 동선 Q1 (2026-11-30 「전부 1」, src/returnVisit.js): a run left 30
@@ -105,4 +107,50 @@ test("a live table left for two hours comes back as it stood, through the start 
   await dismissProtocolBreach(later);
   await expect(later.getByTestId("gauntlet-stage")).toHaveAttribute("data-status", "live");
   await expect(later.locator(".gx-card.selected")).toHaveCount(1);
+});
+
+// #725 리뷰 1 (12-02): a story between cases never writes the season save, so
+// 35 minutes into 사건 14-1 a reload read the save's time (사건 14's close) and
+// opened a return's start screen. The story keeps the last play itself.
+test("35 minutes into a story between cases, a reload goes back in, not to a return's start screen", { tag: "@once" }, async ({ page }) => {
+  test.setTimeout(180_000);
+  await startDebugNode(page, "case14", "c14_aftershock");
+  await completeCurrentCase(page);
+  await clickElement(page.getByTestId("next-case-button"), "into 사건 14-1");
+  await expect(page.getByTestId("side-case-screen")).toHaveAttribute("data-side-node", "s3_start", { timeout: TRANSITION_TIMEOUT_MS });
+  // 35 minutes in: the season save was last written as 사건 14 closed, and the story's own stamp is as old.
+  const aged = new Date(Date.now() - 35 * 60 * 1000).toISOString();
+  await page.evaluate(
+    ({ saveKey, playKey, at }) => {
+      const save = JSON.parse(localStorage.getItem(saveKey));
+      localStorage.setItem(saveKey, JSON.stringify({ ...save, savedAt: at }));
+      localStorage.setItem(playKey, at);
+    },
+    { saveKey: TEST_STORAGE_KEYS.save, playKey: LAST_PLAY_KEY, at: aged },
+  );
+  // The page goes away mid-story (its pagehide keeps the last play) and opens again, without the debug tools.
+  await page.goto("/");
+  // Back to the report, as a reload left a story before #725, its door still leading into the story.
+  await expect(page.getByTestId("story-link")).toBeVisible({ timeout: TRANSITION_TIMEOUT_MS });
+  await expect(page.getByTestId("return-home")).toHaveCount(0);
+  expect((await readJsonStorage(page, TEST_STORAGE_KEYS.save)).savedAt, "the season save was not written by the story").toBe(aged);
+  expect(await readJsonStorage(page, "critical-point-return-tally-v1")).toBeNull();
+});
+
+// #725 리뷰 2 (12-02): 「새로 시작」 on a return's start screen kept the old
+// run's 「돌아옴」 lines unread in the new season, and its tally for the new
+// season's first row.
+test("새로 시작 from a return's start screen starts the message list and the return tally over", { tag: "@once" }, async ({ page }) => {
+  await seedSave(page, savedRunAt("case05", "c5_voice", { started: true, paused: false, savedAt: new Date(Date.now() - 3 * HOUR).toISOString() }));
+  await page.goto("/");
+  await expect(page.getByTestId("return-home-bubble")).toHaveCount(2);
+  await expect.poll(async () => (await readJsonStorage(page, "critical-point-return-tally-v1"))?.home).toBe(1);
+  expect((await readJsonStorage(page, "critical-point-inbox-v1")).list).toHaveLength(2);
+  await acceptConfirms(page);
+  await clickElement(page.getByTestId("start-first-case"), "새로 시작");
+  await expect(page.locator(".game-shell")).toBeVisible({ timeout: TRANSITION_TIMEOUT_MS });
+  await expect.poll(async () => (await readJsonStorage(page, TEST_STORAGE_KEYS.save))?.runId).not.toBe("e2e-seeded-run");
+  const inbox = await readJsonStorage(page, "critical-point-inbox-v1");
+  expect((inbox?.list ?? []).filter((item) => String(item?.id ?? "").startsWith("return-")), "the old run's 돌아옴 lines").toEqual([]);
+  expect(await readJsonStorage(page, "critical-point-return-tally-v1")).toBeNull();
 });

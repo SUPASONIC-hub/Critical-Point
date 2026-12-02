@@ -296,7 +296,7 @@ export default {
     },
     "c32_bento_reaction": {
       "title": "Still in the Account",
-      "text": "Do Yoonha has to come in and testify too, at 10 a.m. tomorrow. 3 years ago he was the one who sold that loan at the counter. 'The bonus I got for selling that loan is still sitting in my account. I couldn’t bring myself to spend it.' 'If they ask tomorrow, I’ll tell it as it is. Then one more box will have my name in it. That’s fine. It’d be stranger if my name weren’t there.'",
+      "text": "Do Yoonha has to come in and testify too, at 10 a.m. tomorrow. 3 years ago he was the one who sold that trust product at the counter. 'The bonus I got for selling that product is still sitting in my account. I couldn’t bring myself to spend it.' 'If they ask tomorrow, I’ll tell it as it is. Then one more box will have my name in it. That’s fine. It’d be stranger if my name weren’t there.'",
       "memo": [
         "Do Yoonha called in as a witness: tomorrow 10:00",
         "A bonus untouched for 3 years"
@@ -314,7 +314,7 @@ export default {
       },
       "place": "Outside the Seoul Central District Prosecutors’ Office · Crosswalk",
       "clock": "June 16 · 23:05",
-      "question": "Tomorrow Do Yoonha is called in as the man who sold that loan 3 years ago. What do you do for him?"
+      "question": "Tomorrow Do Yoonha is called in as the man who sold that trust product 3 years ago. What do you do for him?"
     },
     "c32_branch_waiting": {
       "title": "Lee Minseo in the Waiting Room",
