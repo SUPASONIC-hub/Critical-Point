@@ -2279,7 +2279,8 @@ const budgets = [
   // -> 2,477 / 1,186: CI verify-quick (ab5de905, review fixes: the return counted once a tab, the reset clears its tally, stable return ids, the SR label) measured 2,473 / 1,182, the plus 4.
   // 2,477 / 1,186 -> 10,636 / 4,805: away-msgs-1130 (#718, the return block reads the lines written for returns): CI verify-quick (73dcd5ed) measured 10,632 / 4,801 (awayMessages.js's Korean table rides in this chunk, fetched on a return only), the plus 4.
   // 2026-12-01 side-into-story over main 2eb5a572 (vite 8.4.0): CI verify-quick measured gzip 4,806, the plus 4.
-  { pattern: /^ReturnHome-.*\.js$/, maxBytes: 10_636, maxGzip: 4_810 },
+  // 10,636 / 4,810 -> 10,762 / 4,871 on 2026-12-02, bundle-1202c (#764: #763 재방문 2차) over main de177267, CI verify-quick run 46819245267. Measured 10758 / 4867 (over budget only) in CI verify-quick, the plus 4.
+  { pattern: /^ReturnHome-.*\.js$/, maxBytes: 10_762, maxGzip: 4_871 },
   // 받은 메시지 (components/MessageInbox.jsx, PR B) as a chunk of its own: the play header and the return block share it. Measured 5,301 / 2,532, the plus 4.
   { pattern: /^MessageInbox-.*\.js$/, maxBytes: 5_305, maxGzip: 2_536 },
   // The speakers' portraits (speakerPortraits.js), shared by the play and the return block's bubbles. Measured 4,578 / 1,992, the plus 4.
@@ -3565,7 +3566,8 @@ function checkBudget(file, budget) {
 // -> 13,184 / 4,715 merging main 5df38e18 (#729) into g10a: main's budget plus g10a's own local delta (+0 / +11); CI re-measures.
 // gzip -> 4,709: notes-nov-log (11월 제작 일지 공개, one more note page in the precache list): CI verify-quick (227761e9) measured 4,705, the plus 4.
 // -> 13,184 / 4,720 merging main 4fabe310 (#747) into bundle-1202: both sides' deltas over 4,704 (this bundle +11, #747 +5); CI re-measures (+4).
-const WORKER_BUDGET = { maxBytes: 13_184, maxGzip: 4_720 };
+// raw -> 13,213: note-1202 (노트 「규칙 표시 17~19」, one more note page in the warm list: +29 bytes `,"/notes/rules-17-to-19.html"`) over main de177267, whose CI verify-quick measured 13,180 / 4,694; the plus 4. Gzip keeps 4,720 (26 bytes of room); CI re-measures.
+const WORKER_BUDGET = { maxBytes: 13_213, maxGzip: 4_720 };
 try {
   const worker = readFileSync(path.join(distDir, "sw.js"));
   const gzipBytes = gzipSync(worker).length;

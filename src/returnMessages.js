@@ -16,10 +16,15 @@
  * return -- is not added again, so a reload adds nothing.
  */
 
-/** The case whose person writes: the one in play, or the next in `sequence` once it is closed. */
-export function awayCaseId({ currentCase = null, completedCases = [], sequence = [] } = {}) {
+/**
+ * The case whose person writes: the one in play, or once it is closed the
+ * story between cases under way after it (`storyInPlay`, 사건 N-1: its people,
+ * not the next case's, #725 리뷰 1, 12-02), else the next in `sequence`.
+ */
+export function awayCaseId({ currentCase = null, completedCases = [], sequence = [], storyInPlay = null } = {}) {
   if (!currentCase) return null;
   if (!completedCases.includes(currentCase)) return currentCase;
+  if (typeof storyInPlay === "string" && storyInPlay) return storyInPlay;
   const at = sequence.indexOf(currentCase);
   return at >= 0 && at + 1 < sequence.length ? sequence[at + 1] : null;
 }
