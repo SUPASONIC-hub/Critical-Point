@@ -52,8 +52,12 @@ export function extractTree(root, rev, prefixes, dir) {
   return names.length;
 }
 
-/** The shipped runtime data and the side packs listed in `dir`'s `src/nodes/sidePacks.js`. */
-export async function loadSeasonIn(dir) {
+/**
+ * The shipped runtime data and the side packs listed in `dir`'s
+ * `src/nodes/sidePacks.js`, and for each id of `localeIds` its en/ja word file
+ * (`src/locales/<lang>/nodes/<id>.js`, default export; absent ones left out).
+ */
+export async function loadSeasonIn(dir, { localeIds = [] } = {}) {
   const url = (file) => pathToFileURL(path.join(dir, file)).href;
   const { buildRuntimeData, loadSeasonTables } = await import(url("scripts/season-split.mjs"));
   const runtime = buildRuntimeData(await loadSeasonTables());
@@ -64,17 +68,24 @@ export async function loadSeasonIn(dir) {
     const pack = (await import(url(`src/nodes/${id}.js`)))[id];
     if (pack) sides[id] = pack;
   }
-  return { runtime, sides };
+  const locales = { en: {}, ja: {} };
+  for (const lang of Object.keys(locales)) {
+    for (const id of localeIds) {
+      const words = await import(url(`src/locales/${lang}/nodes/${id}.js`)).then((module) => module.default, () => undefined);
+      if (words) locales[lang][id] = words;
+    }
+  }
+  return { runtime, sides, locales };
 }
 
 /** `loadSeasonIn` for the commit `rev`, from a temporary copy. */
-export async function loadSeasonAt(root, rev) {
+export async function loadSeasonAt(root, rev, options = {}) {
   const dir = mkdtempSync(path.join(os.tmpdir(), "cp-season-at-"));
   try {
     extractTree(root, rev, ["src", "scripts/season-split.mjs"], dir);
     // src/*.js are ES modules by the repository's own package.json.
     writeFileSync(path.join(dir, "package.json"), '{ "type": "module" }\n');
-    return await loadSeasonIn(dir);
+    return await loadSeasonIn(dir, options);
   } finally {
     rmSync(dir, { recursive: true, force: true });
   }
@@ -124,4 +135,18 @@ export function boardFingerprints({ runtime, sides }) {
 export function changedUnits(before, after) {
   const units = new Set([...Object.keys(before), ...Object.keys(after)]);
   return [...units].filter((unit) => before[unit] !== after[unit]).sort();
+}
+
+/**
+ * F3 X2: the paths whose Korean changed between two commits while the
+ * translation at the same path did not -- the 「다시 볼 것」 of check:case.
+ * Each argument is a flat path -> string table (scripts/locale-words.mjs
+ * `flatten`). A path new in Korean is not here: check:case already says it is
+ * missing. A translation that changed too, or went away, is taken as seen.
+ */
+export function staleTranslations({ koBefore, koAfter, before, after }) {
+  return Object.keys(koAfter)
+    .filter((key) => typeof koBefore[key] === "string" && koBefore[key] !== koAfter[key])
+    .filter((key) => typeof after[key] === "string" && after[key] === before[key])
+    .sort();
 }

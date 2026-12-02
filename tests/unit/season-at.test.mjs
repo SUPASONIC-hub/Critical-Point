@@ -10,7 +10,7 @@ import { test } from "node:test";
  * check:case's branch warnings. The 판 데이터 지문 has to stay the same when
  * only words change and move when a link, a number or a gate does.
  */
-const { boardOf, boardFingerprints, changedUnits, extractTree } = await import("../../scripts/season-at.mjs");
+const { boardOf, boardFingerprints, changedUnits, extractTree, staleTranslations } = await import("../../scripts/season-at.mjs");
 
 const scene = (overrides = {}) => ({
   title: "반재욱의 수첩",
@@ -65,4 +65,14 @@ test("extractTree writes a commit's files byte for byte", () => {
   } finally {
     rmSync(dir, { recursive: true, force: true });
   }
+});
+
+test("다시 볼 것: Korean changed and the translation of the same path did not", () => {
+  const koBefore = { "nodes.a.text": "옛 글", "nodes.a.title": "제목", "nodes.b.text": "그대로" };
+  const koAfter = { "nodes.a.text": "새 글", "nodes.a.title": "새 제목", "nodes.b.text": "그대로", "nodes.c.text": "새 장면" };
+  const before = { "nodes.a.text": "Old", "nodes.a.title": "Title", "nodes.b.text": "Same" };
+  const after = { "nodes.a.text": "Old", "nodes.a.title": "New title", "nodes.b.text": "Same", "nodes.c.text": "New scene" };
+  // a.title was re-translated, b did not change in Korean, c is new (check:case calls it missing if it is).
+  assert.deepEqual(staleTranslations({ koBefore, koAfter, before, after }), ["nodes.a.text"]);
+  assert.deepEqual(staleTranslations({ koBefore, koAfter, before, after: { ...after, "nodes.a.text": "New" } }), []);
 });
