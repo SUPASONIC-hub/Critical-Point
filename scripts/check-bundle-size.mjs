@@ -453,7 +453,8 @@ const budgets = [
   // -> 52,342 / 21,855 bundle-1202 (+ #736 g10a): this bundle's budget plus g10a's delta over 5df38e18 (+10 / +12); CI re-measures (+4).
   // -> 44,305 / 18,226 merging main 2eb5a572 (#738 bundle-1201) into g10ce (10-c 지난 회차 손, 10-e 사건 도장): g10ce's CI measure 44,301 / 18,217 plus main's gzip delta (+5), the plus 4; CI re-measures.
   // -> 52,532 / 21,937 bundle-1202 (+ #737 g10ce): this bundle's budget plus g10ce's delta over 42b38010 (+190 / +82); CI re-measures (+4).
-  { pattern: /^RelicDraft-.*\.js$/, maxBytes: 52_532, maxGzip: 21_937 },
+  // raw -> 52,562: bundle-1202 (#748) CI verify-quick (eb141cf9 over main 5eb16b82) measured 52,558, the plus 4.
+  { pattern: /^RelicDraft-.*\.js$/, maxBytes: 52_562, maxGzip: 21_937 },
   // The season's store as the app build reads it (src/runtime/gameData.app.js
   // and virtual:season, scripts/vite-season-data.mjs), split out of the
   // runtime's chunk by Rolldown on 2026-10-24 (see GameRuntime above). It is
@@ -1192,7 +1193,8 @@ const budgets = [
   // 52,590 / 17,383 -> 52,590 / 17,390 유입 1(공유 주소 언어별·게임 이름): 실측 +4 over main bded5a33. Measured - / 17386 (over budget only) in the e2e build, the plus 4.
   // 52,651 / 17,406 -> 52,938 / 17,434 2026-12-01 g10ce (10-c 지난 회차 손, 10-e 사건 도장): CI verify-quick 실측 +4. Measured 52934 / 17430 (over budget only) in the e2e build, the plus 4.
   // 52,938 / 17,434 -> 52,951 / 17,442 2026-12-01 g10ce over main 42b38010 (#731): CI verify-quick 실측 +4. Measured 52947 / 17438 (over budget only) in the e2e build, the plus 4.
-  { pattern: /^ResultScreen-.*\.js$/, maxBytes: 52_951, maxGzip: 17_442 },
+  // raw -> 53,118: bundle-1202 (#748, + #729 StoryLinkPanel under g10ce's stamps) CI verify-quick measured 53,114, the plus 4.
+  { pattern: /^ResultScreen-.*\.js$/, maxBytes: 53_118, maxGzip: 17_442 },
   // ScenePlate (src/components/ScenePlate.jsx) became its own chunk on 2026-11-02, plate-story over main 9be94346 (#392): scene plates place the sound beside its source (src/plateStory.js), mark the player figure, and draw the case ending on the result screen. The briefing and ResultScreen both import it. Measured 47,057 / 14,458 in the e2e build, the plus 4.
   // 47,061 / 14,462 -> 47,091 / 14,478 on 2026-11-03, plate-room-locale over main 16b6d349: a translated scene keeps its Korean place and clock for the plate (src/locales/overlay.js, src/scenePlate.js), and the sound tries 17 and 14 before it gives up (src/plateStory.js). Measured 47,087 / 14,474 in the e2e build, the plus 4.
   // 50,356 / 16,517 -> 50,367 / 16,517 on 2026-11-03, #224 merged with main cb904fb6 (#392 #398): #224's personal bests beside main's plate story. Measured 50,367 raw (gzip under 16,517) in the e2e build.
@@ -1225,7 +1227,8 @@ const budgets = [
   // 52,590 / 17,383 -> 52,590 / 17,390 유입 1(공유 주소 언어별·게임 이름): 실측 +4 over main bded5a33. Measured - / 17386 (over budget only) in the e2e build, the plus 4.
   // 52,651 / 17,406 -> 52,938 / 17,434 2026-12-01 g10ce (10-c 지난 회차 손, 10-e 사건 도장): CI verify-quick 실측 +4. Measured 52934 / 17430 (over budget only) in the e2e build, the plus 4.
   // 52,938 / 17,434 -> 52,951 / 17,442 2026-12-01 g10ce over main 42b38010 (#731): CI verify-quick 실측 +4. Measured 52947 / 17438 (over budget only) in the e2e build, the plus 4.
-  { pattern: /^ResultScreen-.*\.js$/, maxBytes: 52_951, maxGzip: 17_442 },
+  // raw -> 53,118: bundle-1202 (#748, + #729 StoryLinkPanel under g10ce's stamps) CI verify-quick measured 53,114, the plus 4.
+  { pattern: /^ResultScreen-.*\.js$/, maxBytes: 53_118, maxGzip: 17_442 },
   // 47,091 / 14,478 -> 47,091 / 14,480 on 2026-11-23: this chunk's size moves with the day's notes (hashed imports). Largest of 26 note days, plus Linux's 4 and the plus 4.
   { pattern: /^ScenePlate-.*\.js$/, maxBytes: 47_091, maxGzip: 14_481 },
   // The whole stylesheet (the intro's share is also inlined; see
@@ -1660,7 +1663,8 @@ const budgets = [
   // 11,965 / 4,844 -> 12,001 / 4,869 on 2026-11-30 (return-flow-1130 over PR B 8f1b504a: Windows e2e build; CI re-measures). Measured 11997 / 4865 (over budget only) in the e2e build, the plus 4.
   // gzip -> 4,875: front-1px over main 3f5c9a2f: CI verify-quick (0be30d0b) measured 4,871 (chunk hashes), the plus 4.
   // 12,001 / 4,875 -> 12,025 / 4,881 2026-12-01 g10ce (10-c 지난 회차 손, 10-e 사건 도장): CI verify-quick 실측 +4. Measured 12021 / 4877 (over budget only) in the e2e build, the plus 4.
-  { pattern: /^cloudSave-.*\.js$/, maxBytes: 12_025, maxGzip: 4_881 },
+  // gzip -> 4,888: bundle-1202 (#748) CI verify-quick measured 4,884, the plus 4.
+  { pattern: /^cloudSave-.*\.js$/, maxBytes: 12_025, maxGzip: 4_888 },
   // E-12's merge of those three device keys on a restore, loaded only when a
   // copy is restored (cloudSave.applyCloudSave). Measured 1,934 / 938 in the
   // e2e build, the gzip plus 4.
