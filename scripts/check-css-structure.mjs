@@ -593,6 +593,9 @@ const fileBudgets = {
   // New on 2026-11-30 (g9f-hud, 9-f 3안): the next threshold's tick on the heat bar, the flag under it,
   // the tick at the charge on LOCK's bar and the pulse's line, in a file of its own so play.css's budget is not touched. Measured 75 / 1264; 92 / 1533 with the pulse's /110 drawn after its reading (::after, not on a phone, where the row is one line), and the short-screen rule that drops the flag's row and the pulse's /110 on a phone on its side.
   "threshold.css": { lines: 92, bytes: 1533 },
+  // New on 2026-12-02 (g11e, 11-e, 1·2·3안 before the user picks): the table's place in its case and the 결재 판
+  // (CaseSteps.jsx), in a file of its own so play.css's budget is not touched. Measured 97 / 1682 +4.
+  "case-steps.css": { lines: 101, bytes: 1686 },
 };
 
 /** Every rule, in cascade order, tagged with the at-rules it sits inside. */

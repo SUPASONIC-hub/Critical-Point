@@ -62,6 +62,8 @@ import { HandKeyLine } from "./HandKeyLine.jsx";
 import { readThresholds } from "./nextThreshold.js";
 import * as Threshold from "./NextThreshold.jsx";
 import { isAutoCashTable, planAutoCash } from "./storyAutoCash.js";
+import { readCaseSteps, readStepsOption } from "./caseSteps.js";
+import * as Steps from "./CaseSteps.jsx";
 import { getAccessibility } from "../state/accessibilitySettings.js";
 
 const RESOLVE_DELAY_MS = { cashed: 760, bust: 1350 };
@@ -492,6 +494,16 @@ export function GauntletStage({
   });
 
   const boardMark = getBoardMark(schema);
+  // 11-e (caseSteps.js): the table's place in its case, read as it is dealt (the settle moves the run under a verdict still up). Display only.
+  const [steps] = useState(() => readCaseSteps({ run, node: scene.node, nodeId: scene.nodeId }));
+  const [stepsOption] = useState(() => readStepsOption());
+  const signStaked = boardMark === "sign";
+  const stepUnderLabel = Boolean(steps) && (stepsOption === 1 || stepsOption === 3);
+  const boardLabel = (
+    <span className={`gx-label${boardMark ? ` gx-mark-${boardMark}` : ""}${stepsOption === 1 && steps?.sign && signStaked ? " is-filled" : ""}`} data-testid="gauntlet-board-mark" data-mark={boardMark ?? undefined}>
+      {BOARD_MARK_LABELS[boardMark] ?? say.pot}
+    </span>
+  );
   const bandLeft = (band.wallMin / GAUGE_MAX) * 100;
   const bandWidth = ((band.wallMax - band.wallMin + 1) / GAUGE_MAX) * 100;
   const verdictClass = win.status === "bust" ? " is-bust" : win.status === "cashed" ? " is-cashed" : "";
@@ -508,6 +520,7 @@ export function GauntletStage({
       data-testid="gauntlet-stage"
       data-gauge={Math.round(win.gauge)}
       data-status={win.status}
+      data-case-step={steps ? `${steps.at}/${steps.of}` : undefined}
       aria-label={say.label} style={{ "--gx-question": scene.question.length }}
     >
       <GauntletFx
@@ -526,12 +539,12 @@ export function GauntletStage({
             pane and the hand is the right one, so the table is as tall as the
             taller of the two rather than their sum. */}
         <div className="gx-read">
+        <Steps.StepBoxes steps={steps} option={stepsOption} />
+        <Steps.SignBand steps={steps} staked={signStaked} option={stepsOption} />
         <div className={`gx-hud${audit ? " has-audit" : ""}`}>
           <div className="gx-pot" aria-live="off">
             {/* 「고점 판」 (C-10) and 「숨 고르기」 (C-7) name the board in the label's place: no line more on a phone. */}
-            <span className={`gx-label${boardMark ? ` gx-mark-${boardMark}` : ""}`} data-testid="gauntlet-board-mark" data-mark={boardMark ?? undefined}>
-              {BOARD_MARK_LABELS[boardMark] ?? say.pot}
-            </span>
+            {stepUnderLabel ? <span className="gx-pot-head">{boardLabel}<Steps.StepLine steps={steps} staked={signStaked} option={stepsOption} /></span> : boardLabel}
             <strong className="gx-pot-value" data-testid="gauntlet-pot">
               {win.status === "bust" ? 0 : formatMoney(livePot)}
             </strong>

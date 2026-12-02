@@ -21,7 +21,8 @@
      clock-cut           the stake clock's cut beside the clock for a moment (B5, N43)
      threshold           the next threshold's tick and flag on the heat bar (9-f)
      home-reading        읽을거리, the start screen's last section (HomeReading.jsx)
-     messages            the table's messenger bubble and the header's 받은 메시지 list */
+     messages            the table's messenger bubble and the header's 받은 메시지 list
+     case-steps          the table's place in its case and the 결재 판 (11-e) */
 @import "./app/base-intro-ranking.css";
 @import "./app/play.css";
 @import "./app/plate.css";
@@ -38,3 +39,4 @@
 @import "./app/threshold.css";
 @import "./app/home-reading.css";
 @import "./app/messages.css";
+@import "./app/case-steps.css";
