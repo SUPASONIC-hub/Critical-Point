@@ -455,7 +455,8 @@ const budgets = [
   // -> 52,532 / 21,937 bundle-1202 (+ #737 g10ce): this bundle's budget plus g10ce's delta over 42b38010 (+190 / +82); CI re-measures (+4).
   // raw -> 52,562: bundle-1202 (#748) CI verify-quick (eb141cf9 over main 5eb16b82) measured 52,558, the plus 4.
   // 52,562 / 21,937 -> 52,912 / 22,058 on 2026-12-02, bundle-1202b (#757: #750 #752 #756 #755 #754) over main 60035548, CI verify-quick run 46801524423 (01d52768). Measured 52908 / 22054 (over budget only) in CI verify-quick, the plus 4.
-  { pattern: /^RelicDraft-.*\.js$/, maxBytes: 52_912, maxGzip: 22_058 },
+  // -> 53,597 / 22,354 g11a (RULES_MARK 20·21: 11-a 연속 상한, 11-f 청문회 시계) over main de177267: measured locally (Windows e2e build) plus 4; CI verify-quick re-measures.
+  { pattern: /^RelicDraft-.*\.js$/, maxBytes: 53_597, maxGzip: 22_354 },
   // The season's store as the app build reads it (src/runtime/gameData.app.js
   // and virtual:season, scripts/vite-season-data.mjs), split out of the
   // runtime's chunk by Rolldown on 2026-10-24 (see GameRuntime above). It is
@@ -1814,7 +1815,8 @@ const budgets = [
   // 71,872 -> 71,881 raw g9f-hud (9-f 3안 다음 문턱 눈금·깃발) over main 28a809d3, Windows e2e build measured 71,877 (main 71,868): the chunk's export names shift with the new importer, the plus 4.
   // gameplay-g9 (RULES_MARK 17 9-a·9-e 3안) over main 327472b2: Windows build measured 73,150 / 27,126, the plus 4; CI re-measures.
   // gameplay-g9 (RULES_MARK 17·18·19: 9-a·9-e 3안 + #735 9-g + #740 10-b) over main c42f9c9a: Windows build measured 75,152 / 27,609, the plus 4; CI re-measures.
-  { pattern: /^gauntletEngine-.*\.js$/, maxBytes: 75_156, maxGzip: 27_613 },
+  // -> 76,826 / 28,055 g11a (RULES_MARK 20·21: 11-a 연속 상한, 11-f 청문회 시계) over main de177267: measured locally (Windows e2e build) plus 4; CI verify-quick re-measures.
+  { pattern: /^gauntletEngine-.*\.js$/, maxBytes: 76_826, maxGzip: 28_055 },
   // The season's result card: the two buttons at the ending, the card's
   // model and the canvas code that draws it, in one chunk the ending asks for
   // when it opens. 8,271 / 3,996 on 2026-10-09, plus 5%. The buttons are in
@@ -2020,7 +2022,8 @@ const budgets = [
   // 10,940 / 4,446 -> 11,109 / 4,513 gameplay-mark8 (RULES_MARK 8: G19~G27) over 77a3b6ee: the budget plus this branch's growth (+169 / +67), so the largest-note-day room stays.
   // 11,109 / 4,513 -> 11,891 / 4,879 gameplay-g4a (RULES_MARK 9: G29 G30 G32 G35 G36) over main 49d84be5: measured 11891 / 4871 (over budget only) in the e2e build on Windows, plus Linux's 4 and the plus 4. CI re-measures.
   // gzip 4,879 -> 4,888 board-notice over main d5d79552 (만든 사람 공지: boardNotice.js, fetchBoardNotice, 관리 막대 공지 보기). Measured locally (Windows e2e build); provisional until CI verify-quick, then CI plus 4. 4,884 (hashed imports).
-  { pattern: /^weeklyRules-.*\.js$/, maxBytes: 11_891, maxGzip: 4_888 },
+  // -> 11,909 / 4,900 g11a (RULES_MARK 20·21: 11-a 연속 상한, 11-f 청문회 시계) over main de177267: measured locally (Windows e2e build) plus 4; CI verify-quick re-measures.
+  { pattern: /^weeklyRules-.*\.js$/, maxBytes: 12_086, maxGzip: 4_986 }, // g11a 11-f 청문회 줄 ko/en/ja: local e2e build 12,082 / 4,982 +4, CI re-measures
   // WeeklyRuleViews 1,662 / 913 -> 1,796 / 966 on 2026-10-22, the test week
   // moved to W47 right after W46's NEAR WALL: this week's line says the next
   // week's rule after it (gauntlet/weeklyRuleLine.js, in this chunk so the
@@ -2083,7 +2086,7 @@ const budgets = [
   // 3,258 / 1,365 -> 4,132 / 1,500 gameplay-mark8 (RULES_MARK 8: G19~G27) over 77a3b6ee: the budget plus this branch's growth (+874 / +135), so the largest-note-day room stays.
   // 4,132 / 1,500 -> 4,172 / 1,526 gameplay-g4a (RULES_MARK 9: G29 G30 G32 G35 G36) over main 49d84be5: measured 4172 / 1518 (over budget only) in the e2e build on Windows, plus Linux's 4 and the plus 4. CI re-measures.
   // 4,172 / 1,526 -> 4,178 / 1,526 gameplay-g6b (G44 G45 G47, MARK 13) over gameplay-g6a: measured 4,174 raw (gzip under its line) in the e2e build on Windows, the plus 4; CI re-measures.
-  { pattern: /^WeekRulePanel-.*\.js$/, maxBytes: 4_178, maxGzip: 1_531 }, // 11-30 #716 CI gzip 1,527 +4
+  { pattern: /^WeekRulePanel-.*\.js$/, maxBytes: 4_202, maxGzip: 1_542 }, // 11-30 #716 CI gzip 1,527 +4; g11a 11-f (runPlaysTwentyOne) local 4,198 / 1,538 +4
   // The office's noise at the table's edge (개선 포인트 A5,
   // src/gauntlet/EdgeNotice.jsx, EDGE_NOTICE in vite.config.js), a file of its
   // own from the start and fetched with the table. Its style is inline, so no
@@ -2554,7 +2557,8 @@ const budgets = [
   // -> 230,388 / 77,356 bundle-1202 (+ #736 g10a): this bundle's budget plus g10a's delta over 5df38e18 (+4,293 / +1,600); CI re-measures (+4).
   // -> 220,578 / 73,520 merging main 42b38010 (#731 g9cd) into g10ce (10-c 지난 회차 손, 10-e 사건 도장): main's budget plus g10ce's CI-measured delta (+708 / +259); CI re-measures (+4).
   // -> 231,096 / 77,615 bundle-1202 (+ #737 g10ce): this bundle's budget plus g10ce's delta over 42b38010 (+708 / +259); CI re-measures (+4).
-  { pattern: /^locale-ja-index-.*\.js$/, maxBytes: 231_096, maxGzip: 77_615 },
+  // -> gzip 77,628 g11a (RULES_MARK 20·21: 11-a 연속 상한, 11-f 청문회 시계) over main de177267: measured locally (Windows e2e build) plus 4; CI verify-quick re-measures.
+  { pattern: /^locale-ja-index-.*\.js$/, maxBytes: 231_096, maxGzip: 77_652 },
   // index 91,605 / 33,973 -> 93,179 / 34,900 and overlay 2,894 / 1,183 -> 6,589 / 2,026 on 2026-10-26, en-speakers
   // (사건 11~최종 화자 63명의 영어 이름과 시범 범위 previewThrough: 범위 밖 사건은 영어 파일이 있어도 한국어로).
   // Both load on the English page only. Measured in the e2e build, the gzip plus 4.
@@ -2730,7 +2734,8 @@ const budgets = [
   // -> 184,582 / 65,762 merging main 42b38010 (#731 g9cd) into g10ce (10-c 지난 회차 손, 10-e 사건 도장): main's budget plus g10ce's CI-measured delta (+626 / +228); CI re-measures (+4).
   // 184,582 / 65,762 -> 184,582 / 65,769 2026-12-01 g10ce over main 42b38010 (#731): CI verify-quick 실측 +4. Measured - / 65765 (over budget only) in the e2e build, the plus 4.
   // -> 193,578 / 69,394 bundle-1202 (+ #737 g10ce): this bundle's budget plus g10ce's delta over 42b38010 (+626 / +235); CI re-measures (+4).
-  { pattern: /^locale-en-index-.*\.js$/, maxBytes: 193_578, maxGzip: 69_394 },
+  // -> 193,633 g11a (RULES_MARK 20·21: 11-a 연속 상한, 11-f 청문회 시계) over main de177267: measured locally (Windows e2e build) plus 4; CI verify-quick re-measures.
+  { pattern: /^locale-en-index-.*\.js$/, maxBytes: 193_706, maxGzip: 69_394 },
   // The board's blocked words and how far each is matched (src/boardBlockedTerms.js, 2026-11-03; the scopes and guards
   // 2026-11-04, board-auto-hide over main 2bd9a8ba; 시발점 passed 11-04): fetched only when 글 남기기 is pressed, so nothing at first paint carries them. Measured 3,093 / 1,717, the plus 4.
   // 128,593 / 46,483 -> 128,682 / 46,495 on 2026-10-30, E-11 번외 사건 틀 (draft) over main 430dda1e (#373 #374 #375 #376 #378): the side slot's, the finale line's and the side screen's words in English. Measured 128,678 / 46,491, the plus 4.
