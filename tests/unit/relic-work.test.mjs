@@ -71,3 +71,14 @@ test("12-e: the table's voice says the smoothness only from one short of the lim
   assert.equal(findAudit(before, { windowIndex: 5, runPot: 20, vault: 0, audit: { count: 3, limit: 5, quiet: true } }), null);
   assert.match(findAudit(before, { windowIndex: 5, runPot: 20, vault: 0, audit: { count: 4, limit: 5 } }).text, /4\/5/);
 });
+
+test("12-d 1안: the swap step's line says the count in each language, this act and the last", async () => {
+  const { default: ko } = await import("../../src/copy/relics.js");
+  const { default: en } = await import("../../src/locales/en/screens/relics.js");
+  const { default: ja } = await import("../../src/locales/ja/screens/relics.js");
+  for (const copy of [ko, en, ja]) {
+    assert.deepEqual(Object.keys(copy.draft.work).sort(), ["last", "this"]);
+    for (const line of Object.values(copy.draft.work)) assert.match(line, /\{count\}/);
+    assert.equal(copy.draft.workStrip, undefined, "the strip (2안) went with Q-R (1)");
+  }
+});

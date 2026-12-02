@@ -12,7 +12,6 @@ export default {
     ledeRoom: "once they are full you swap one out",
     drop: "Put down",
     work: { this: "Worked {count}× this act", last: "Worked {count}× last act" },
-    workStrip: { this: "Tools held · times worked this act", last: "Tools held · times worked last act" },
     rare: "Unlocked",
     codexLabel: "Tool Index, {count} of {total} unlocked",
     lockedTitle: "Locked · {feat}",

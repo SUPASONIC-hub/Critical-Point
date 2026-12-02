@@ -16,14 +16,6 @@ import { readRelicWork } from "./relicWork.js";
 // The draft's words (src/copy/relics.js).
 const say = relicsCopy.draft;
 
-/**
- * 12-d (게임성 12차, display only): where a full draft says how many windows
- * each held tool worked this act (relicWork.js). 1 = a line on each card of
- * the swap step, 2 = a strip of the held tools over the offer, 3 = both. 1
- * until the 1·2·3 comparison is chosen; the looks not chosen go then.
- */
-export const WORK_LOOK = 1;
-
 const ICONS = {
   timer: Timer,
   snowflake: Snowflake,
@@ -86,11 +78,8 @@ export function RelicDraft({ offer = [], owned = [], swapFor = null, run = null,
   const codexCount = fill(say.codexCount, { count: unlockedCount, total: RELIC_IDS.length });
   const full = owned.length >= RELIC_SLOTS;
   const hand = swapFor ? owned : offer;
-  // 12-d: only a full draft, where taking a tool puts one down.
-  const work = full ? readRelicWork(run, owned) : null;
-  const workLine = (id) => fill(say.work[work.when], { count: work.counts[id] });
-  const workOnCards = Boolean(work && swapFor) && WORK_LOOK !== 2;
-  const workStrip = Boolean(work && !swapFor && !spend?.second) && WORK_LOOK !== 1;
+  // 12-d 1안 (Q-R, 2026-12-02, display only): on the swap step each held tool says how many windows it worked this act (relicWork.js).
+  const work = swapFor && full ? readRelicWork(run, owned) : null;
   // G33: the first card, when the side the case closed on handed it over (`drawRelicOffer`).
   // 10-a (12-01): right after a story between cases, that story's person hands it over (`handedName`, sideCases.SIDE_GIVERS); the card is the engine's as before.
   const side = swapFor ? null : run?.relicDraft?.side;
@@ -113,21 +102,6 @@ export function RelicDraft({ offer = [], owned = [], swapFor = null, run = null,
               ? say.secondLede
               : fill(say.lede, { slots: RELIC_SLOTS, when: full ? say.ledeFull : say.ledeRoom })}
         </p>
-        {workStrip && (
-          <div className="gx-draft-work" data-testid="relic-work-strip">
-            <small>{say.workStrip[work.when]}</small>
-            <ul>
-              {owned.map((id) => (
-                <li key={id} className={work.counts[id] ? undefined : "is-idle"} data-relic={id} data-count={work.counts[id]}>
-                  <RelicIcon id={id} size={12} />
-                  <span aria-hidden="true">{RELICS[id].name}</span>
-                  <b aria-hidden="true">{work.counts[id]}</b>
-                  <span className="sr-only">{`${RELICS[id].name}, ${workLine(id)}`}</span>
-                </li>
-              ))}
-            </ul>
-          </div>
-        )}
         <ul className="gx-draft-hand">
           {hand.map((id, index) => {
             const relic = RELICS[id];
@@ -150,7 +124,7 @@ export function RelicDraft({ offer = [], owned = [], swapFor = null, run = null,
                     <b lang="en">{relic.label}</b>
                     <strong>{relic.name}</strong>
                     <small>{relic.text}</small>
-                    {workOnCards && <em className={`gx-relic-work${work.counts[id] ? "" : " is-idle"}`} data-testid="relic-work" data-count={work.counts[id]}>{workLine(id)}</em>}
+                    {work && <em className={`gx-relic-work${work.counts[id] ? "" : " is-idle"}`} data-testid="relic-work" data-count={work.counts[id]}>{fill(say.work[work.when], { count: work.counts[id] })}</em>}
                     {giver && index === 0 && <em data-testid="relic-handed" style={{ color: "var(--c-gx-relic)", fontStyle: "normal", fontSize: "0.6875rem", fontWeight: 700 }}>{fill(say.handedBy, { name: giver, particle: subjectParticle(giver) })}</em>}
                   </span>
                   {swapFor ? <em className="gx-relic-tier">{say.drop}</em> : relic.unlock && <em className="gx-relic-tier">{say.rare}</em>}

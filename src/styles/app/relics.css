@@ -166,10 +166,10 @@
   line-height: 1.45;
 }
 
-/* 12-d (display only): how many windows a held tool worked this act, on the
-   swap step's cards and in the strip over a full draft's offer. A tool that
-   never worked reads in the plain text colour, so the least needed stands out
-   by its number, not by a warning colour. */
+/* 12-d 1안 (display only): how many windows a held tool worked this act, on
+   the swap step's cards. A tool that never worked reads in the plain text
+   colour, so the least needed stands out by its number, not by a warning
+   colour. */
 .gx-relic-work {
   justify-self: start;
   margin-top: 2px;
@@ -181,50 +181,9 @@
   font-style: normal;
 }
 
-.gx-relic-work.is-idle,
-.gx-draft-work li.is-idle {
+.gx-relic-work.is-idle {
   border-color: var(--ui-line-strong);
   color: var(--ui-text-2);
-}
-
-.gx-draft-work {
-  display: grid;
-  gap: 6px;
-  margin: -6px 0 14px;
-}
-
-.gx-draft-work > small {
-  color: var(--ui-text-2);
-  font: 700 0.6875rem/1.3 var(--font-sans);
-}
-
-.gx-draft-work ul {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 6px;
-  margin: 0;
-  padding: 0;
-  list-style: none;
-}
-
-.gx-draft-work li {
-  display: inline-flex;
-  align-items: center;
-  gap: 4px;
-  min-width: 0;
-  padding: 2px 8px;
-  border: 1px solid var(--c-gx-relic-a30);
-  border-radius: 999px;
-  color: var(--c-gx-relic);
-  font: 700 0.6875rem/1.45 var(--font-sans);
-}
-
-.gx-draft-work li span {
-  color: var(--ui-text);
-}
-
-.gx-draft-work li b {
-  font-weight: 850;
 }
 
 .gx-relic-tier {

@@ -12,7 +12,6 @@ export default {
     ledeRoom: "いっぱいになったらひとつを手放して入れ替える",
     drop: "手放す",
     work: { this: "この幕で{count}回働いた", last: "前の幕で{count}回働いた" },
-    workStrip: { this: "手持ちのツール · この幕で働いた回数", last: "手持ちのツール · 前の幕で働いた回数" },
     rare: "解放",
     codexLabel: "ツール図鑑、{total}個中{count}個を解放",
     lockedTitle: "ロック · {feat}",
