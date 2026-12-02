@@ -51,6 +51,34 @@ test("only a started run is sent home, and the shell's direct ways in keep their
   assert.deepEqual(visit.pausedForHome(save), { ...save, started: false, paused: true });
 });
 
+test("a story between cases keeps the last play: its stamp after the save's time is the one read (#725 리뷰 1)", () => {
+  const previous = globalThis.localStorage;
+  globalThis.localStorage = createStorage();
+  try {
+    // 사건 17 closed two hours ago (the season save's last write), then 사건 17-1 played until a minute ago.
+    const save = { started: true, savedAt: iso(NOW - 2 * 60 * MIN) };
+    assert.equal(visit.opensHomeOnReturn(save, { now: NOW }), true);
+    assert.equal(visit.noteLastPlay(NOW - MIN), true);
+    assert.equal(visit.lastPlayedAt(save), NOW - MIN);
+    assert.equal(visit.opensHomeOnReturn(save, { now: NOW }), false);
+    assert.equal(visit.isAwayReturn(save.savedAt, NOW), false);
+    assert.equal(visit.awayText({ now: "방금", minutes: "{n}분 전" }, save.savedAt, NOW + 5 * MIN), "6분 전");
+    // A story left 40 minutes ago is a return too, timed from the story.
+    visit.noteLastPlay(NOW - 40 * MIN);
+    assert.equal(visit.opensHomeOnReturn(save, { now: NOW }), true);
+    assert.equal(visit.awayText({ now: "방금", minutes: "{n}분 전" }, save.savedAt, NOW), "40분 전");
+    // A stamp older than the save (a story of an earlier case) leaves the save's own time.
+    visit.noteLastPlay(NOW - 3 * 60 * MIN);
+    assert.equal(visit.lastPlayedAt(save), NOW - 2 * 60 * MIN);
+    // A save without a time is still not a return, whatever the stamp says.
+    visit.noteLastPlay(NOW);
+    assert.equal(visit.lastPlayedAt({ started: true }), null);
+    assert.equal(visit.isAwayReturn(undefined, NOW), false);
+  } finally {
+    globalThis.localStorage = previous;
+  }
+});
+
 test("how long ago reads in minutes, hours or days", () => {
   const words = { now: "방금", minutes: "{n}분 전", hours: "{n}시간 전", days: "{n}일 전" };
   assert.equal(visit.awayText(words, iso(NOW - 10 * 1000), NOW), "방금");

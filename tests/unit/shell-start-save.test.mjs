@@ -10,7 +10,10 @@ const { isSavedStateShapeValid, SAVE_STATE_KEYS } = await import("../../src/appC
 const { getOperatorProfiles } = await import("../../src/advancedSystems.js");
 const { RUN_INITIAL_STATE, serializeRunState } = await import("../../src/gauntlet/gauntletEngine.js");
 const { applyRunPatch, initialRunState, RUN_FIELD_NAMES, RUN_FIELDS, toSavePayload, transition } = await import("../../src/state/runState.js");
-const { createStartSave } = await import("../../src/state/shellStartSave.js");
+const { clearForNewStart, createStartSave, START_CLEARED_KEYS } = await import("../../src/state/shellStartSave.js");
+const { MESSAGE_INBOX_KEY, RECOVERY_CENTER_STORAGE_KEY, STORAGE_KEY } = await import("../../src/appConfig.js");
+const { RETURN_TALLY_KEY } = await import("../../src/returnVisit.js");
+const { RESET_STORAGE_KEYS } = await import("../../src/state/runStorageReset.js");
 
 /**
  * 시작 is pressed in one of two places. Before the runtime has loaded, the
@@ -99,4 +102,28 @@ test("a new game in the runtime keeps a queue the shell's save starts without", 
   const run = transition(queued, { type: "newGame", runId: RUN_ID, playerName: "분석관", now: NOW });
   assert.deepEqual(run.pendingTelemetry, [{ id: "row" }]);
   assert.deepEqual(createStartSave(SETUPS[0], { now: NOW, runId: RUN_ID }).pendingTelemetry, []);
+});
+
+test("the shell's 시작 clears the old run's messages and 재방문 tally, as 초기화 does (#725 리뷰 2)", () => {
+  const previous = globalThis.localStorage;
+  globalThis.localStorage = createStorage();
+  try {
+    localStorage.setItem(MESSAGE_INBOX_KEY, JSON.stringify({ list: [{ id: "return-case05-10" }] }));
+    localStorage.setItem(RETURN_TALLY_KEY, JSON.stringify({ home: 1, resume: 0, resumeMs: [], inbox: 0 }));
+    localStorage.setItem(RECOVERY_CENTER_STORAGE_KEY, "1");
+    localStorage.setItem(STORAGE_KEY, "{}");
+    assert.deepEqual(clearForNewStart(), []);
+    assert.equal(localStorage.getItem(MESSAGE_INBOX_KEY), null);
+    assert.equal(localStorage.getItem(RETURN_TALLY_KEY), null);
+    assert.equal(localStorage.getItem(RECOVERY_CENTER_STORAGE_KEY), null);
+    // The save is the new run's to write over, not this to clear.
+    assert.equal(localStorage.getItem(STORAGE_KEY), "{}");
+    // The two the old run left in its messages and its tally are ones 초기화 clears as well.
+    for (const key of [MESSAGE_INBOX_KEY, RETURN_TALLY_KEY]) assert.ok(RESET_STORAGE_KEYS.includes(key), key);
+    // Storage that will not let go answers the keys it kept.
+    globalThis.localStorage = { getItem: () => null, setItem: () => {}, removeItem: () => { throw new Error("blocked"); } };
+    assert.deepEqual(clearForNewStart(), START_CLEARED_KEYS);
+  } finally {
+    globalThis.localStorage = previous;
+  }
 });
