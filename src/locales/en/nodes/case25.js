@@ -525,7 +525,7 @@ export default {
       "place": "KD Financial Group headquarters, 33rd floor · Group Strategy Office",
       "clock": "March 27 · Friday 18:26",
       "question": "The man who told you to come up passed you on his way down. How do you prove you crossed paths?",
-      "lead": "The taxi you caught the moment the lights went out reached Yeouido, and the button for 33 was still lit. On the floor where the doors open, there is only a teacup still warm."
+      "lead": "The taxi you caught the moment the lights went out reached Yeouido, and the button for 33 still worked. On the floor where the doors open, there is only a teacup still warm."
     }
   },
   "echoReplies": {

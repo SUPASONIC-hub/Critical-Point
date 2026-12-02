@@ -239,7 +239,7 @@ export default {
     },
     "c3_signal_reaction": {
       "title": "The Light That Blinked Twice",
-      "text": "30 minutes before the presentation, the light blinks twice again. The client’s representative in the front row turns to look too, then faces forward without a word. Han Seoyun says, 'You saw. He saw, Oh Jinwoo saw, and I saw. But nobody asks what it is. Whoever asks first becomes the one who stopped the presentation. And the cost of stopping sticks to whoever stopped.' The host turns the running order. You are next.",
+      "text": "30 minutes before the presentation, the light blinks twice again. The client’s representative in the front row turns to look too, then faces forward without a word. Han Seoyun says, 'You saw. They saw, Oh Jinwoo saw, and I saw. But nobody asks what it is. Whoever asks first becomes the one who stopped the presentation. And the cost of stopping sticks to whoever stopped.' The host turns the running order. You are next.",
       "memo": [
         "Source of the twice-blinking signal",
         "Who bears the cost of stopping the presentation"

@@ -210,7 +210,7 @@ export default {
       "text": "Oh Jinwoo, out buying rice cakes, is cornered by three grannies. 'Bank boy, is that ad yesterday for real?' Oh Jinwoo explains, drawing the committee’s org chart on his phone. After about 3 minutes, the granny in the middle covers the screen with her palm. 'So whose side are you on?' Oh Jinwoo, never once lost for words, opens his mouth and closes it. The granny slips two more sticks of garaetteok into his bag. 'Come back when you have an answer. I’ll take your money then.'",
       "memo": [
         "Victims’ group chat: 'betrayal' mentioned 27 times",
-        "Reply from the No. 38 grandmother: 'He sliced rice cakes well enough'",
+        "Reply from the No. 38 grandmother: 'That one sliced rice cakes well enough'",
         "Oh Jinwoo stopped the org chart after 3 minutes"
       ],
       "choices": {
