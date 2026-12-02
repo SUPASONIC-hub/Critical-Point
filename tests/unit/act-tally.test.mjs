@@ -261,20 +261,19 @@ test("사건 18 회복 1안: the collapse line says how near the BUST door is an
   const { buildStandingLine, readCollapseLine } = await import("../../src/actTally.js");
   const { PAY_LADDER, PAY_MOST } = await import("../../src/gauntlet/settlementPay.js");
   const { ENDING_GATES } = await import("../../src/gameConstants.js");
-  const { easyResourceLabels } = await import("../../src/playerLanguage.js");
   const closed = upTo("case19");
   // 23 cases at 11 a case, 1 BUST in 6 tables each: 16.6%, cut to 16 and never rounded up.
   const near = season(closed, () => summary({ harm: 11, busts: 1, cashes: 5 }));
   const line = readCollapseLine(near.caseResults);
-  assert.deepEqual(line.bust, { rate: 16, gate: 20, harmGate: ENDING_GATES.collapseOverreachHarm, perCase: 11, reached: false });
+  assert.deepEqual(line.bust, { rate: 16, gate: 20, harmGate: ENDING_GATES.collapseOverreachHarm, reached: false });
   assert.equal(line.nextPay, PAY_LADDER[0]);
   assert.equal(line.covers, PAY_MOST);
   const open = buildStandingLine("case19", near);
-  assert.equal(open.bust, `BUST 문 · ${easyResourceLabels.humanCost} 사건당 11.0 / 10 · BUST 16% / 20%. BUST가 20%에 닿으면 사건당 13 아래여도 붕괴합니다`);
-  assert.ok(open.sentence.endsWith(` · 다음 보상금 ${PAY_LADDER[0].toLocaleString("en-US")} · 남은 횟수 ${PAY_MOST}`), open.sentence);
+  assert.equal(open.bust, "BUST 문 16% / 20% · 사건당 10 이상에서 BUST가 20%에 닿으면 붕괴");
+  assert.ok(open.sentence.endsWith(` · 다음 보상금 ${PAY_LADDER[0].toLocaleString("en-US")} (남은 ${PAY_MOST}번)`), open.sentence);
   // A fifth of the tables or more: the door is reached.
   const reached = buildStandingLine("case19", season(closed, () => summary({ harm: 11, busts: 1, cashes: 4 })));
-  assert.match(reached.bust, /BUST 20% \/ 20%\. BUST가 20%에 닿아 있어/);
+  assert.match(reached.bust, /^BUST 문 20% \/ 20% · 닿음: 사건당 10 아래로 내리거나 BUST를 20% 아래로$/);
   // Three cases paid off: the fourth step of the ladder, seven left.
   const paid = season(closed, (caseId, index) => ({ ...summary({ harm: 14 }), ...(index < 3 ? { covered: { cost: PAY_LADDER[index], harm: 1 } } : {}) }));
   const after = readCollapseLine(paid.caseResults);

@@ -108,7 +108,7 @@ export function readCollapseLine(caseResults = {}, { story = false } = {}) {
   const covers = story || !isMarkNineOn() ? null : Math.max(0, PAY_MOST - paid);
   const nextPay = covers ? payPriceAt(paid) : null;
   const perCase = cutPerCase(harm.total, Math.max(1, standing.casesCounted));
-  return { share, perCase, gate: harm.gate, over: harm.level === "over", left, allow, covers, nextPay, bust: readBustDoor(standing, perCase) };
+  return { share, perCase, gate: harm.gate, over: harm.level === "over", left, allow, covers, nextPay, bust: readBustDoor(standing) };
 }
 
 /**
@@ -119,14 +119,13 @@ export function readCollapseLine(caseResults = {}, { story = false } = {}) {
  * is. The rate is cut to a whole percent, never rounded up to the gate. Null
  * under 10 a case.
  */
-export function readBustDoor(standing, perCase = standing?.harm?.perCase ?? 0) {
+export function readBustDoor(standing) {
   const door = standing?.overreach;
   if (!door || !(standing.harm.perCase >= door.harmGate)) return null;
   return {
     rate: Math.floor(door.bustRate * 100 + 1e-9),
     gate: Math.round(door.bustGate * 100),
     harmGate: door.harmGate,
-    perCase,
     reached: door.bustLevel === "over",
   };
 }
@@ -187,8 +186,7 @@ export function buildStandingLine(caseId, season = {}, nearest = null, input = {
       short: fill(copy.collapse.short, { perCase: collapse.perCase.toFixed(1), gate: collapse.gate, harmLabel: easyResourceLabels.humanCost }),
       sentence: fill(words, { left: collapse.left, allow: collapse.allow === null ? "" : Math.max(0, collapse.allow).toFixed(1) }) + pay,
       bust: bust
-        ? fill(copy.collapse.bust, { harmLabel: easyResourceLabels.humanCost, perCase: bust.perCase.toFixed(1), harmGate: bust.harmGate, rate: bust.rate, bustGate: bust.gate }) +
-          fill(bust.reached ? copy.collapse.bustShut : copy.collapse.bustOpen, { bustGate: bust.gate, gate: collapse.gate })
+        ? fill(copy.collapse.bust, { rate: bust.rate, bustGate: bust.gate }) + fill(bust.reached ? copy.collapse.bustShut : copy.collapse.bustOpen, { bustGate: bust.gate, harmGate: bust.harmGate })
         : "",
     };
   }

@@ -47,10 +47,10 @@ const actTallyCopy = {
     shut: "남은 사건 {left}편을 피해 없이 닫는 것만으로는 선 아래로 돌아오지 못합니다",
     covers: " · 보상금 남은 횟수 {n}",
     // 사건 18 회복 1안 (12-02): the next payment's price beside how many are left, and the BUST door (actTally.js `readBustDoor`).
-    nextPay: " · 다음 보상금 {cost} · 남은 횟수 {n}",
-    bust: "BUST 문 · {harmLabel} 사건당 {perCase} / {harmGate} · BUST {rate}% / {bustGate}%",
-    bustOpen: ". BUST가 {bustGate}%에 닿으면 사건당 {gate} 아래여도 붕괴합니다",
-    bustShut: ". BUST가 {bustGate}%에 닿아 있어, 사건당 {gate} 아래로 내려도 BUST를 줄여야 붕괴를 피합니다",
+    nextPay: " · 다음 보상금 {cost} (남은 {n}번)",
+    bust: "BUST 문 {rate}% / {bustGate}%",
+    bustOpen: " · 사건당 {harmGate} 이상에서 BUST가 {bustGate}%에 닿으면 붕괴",
+    bustShut: " · 닿음: 사건당 {harmGate} 아래로 내리거나 BUST를 {bustGate}% 아래로",
   },
   pace: {
     title: "다음 막 목표",
