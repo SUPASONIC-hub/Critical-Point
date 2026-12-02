@@ -565,11 +565,6 @@ id로 키를 쓰고, `outcomes`와 `carryovers`는 **이번 사건**의 여파 �
 
   예: 사건 50에 "10월 16일 금요일"이라고 쓰면 2026년 10월 16일이 금요일인지 확인합니다. 날짜에 "2025년"을
   직접 붙이면 그 해로 확인합니다.
-- **장면 시각은 이야기를 따라 앞으로 갑니다**(F3, 12-02, 경고만). `npm run check:clock-order`는 조립 그래프의
-  한국어 `clock`을 날짜(「3월 12일 · 09:35」)·「X까지 D-n」·「X 당일」·「X까지 Nh」로 읽고, 카드의 `next`를 따라
-  같은 꼴끼리 시각이 거꾸로 가는 곳을 찍습니다. 「판을 다시 짠다」 카드는 숨은 길 장면이 들어온 장면의 시각을
-  이어받으므로(`withEnteredClock`) 건너뛰고, 일부러 앞 시각에 둔 회상 장면은 `scripts/check-clock-order.mjs`의
-  `FLASHBACKS`에 이유와 함께 적습니다. 실패하지 않습니다.
 
 ### check:dialogue — 대사가 카드를 받는가
 
@@ -805,6 +800,7 @@ Pretendard에 없는 글자(한자 같은 것)는 검사 안의 예외 목록에
 | 그래프 검사 | `scripts/validate-game-graph.mjs` (`check:graph`) |
 | 사실·연도 검사 | `scripts/check-canon.mjs` (`check:canon`) |
 | 대사 검사 | `scripts/check-dialogue.mjs` (`check:dialogue`) |
+| 장면 시각 순서(경고만): 날짜·「X까지 D-n」·「X 당일」·「X까지 Nh」가 `next`를 따라 거꾸로 가는 곳. 「판을 다시 짠다」 카드는 건너뜀(`withEnteredClock`), 일부러 앞 시각에 둔 회상은 `FLASHBACKS`에 이유와 함께 | `scripts/check-clock-order.mjs` (`check:clock-order`, F3 12-02) |
 | 쉬운 말 검사, 금지어·용어집·기준 풀이 | `scripts/check-plain-language.mjs`, `scripts/plain-language-rules.mjs` |
 | 라벨·본문 길이 검사 | `scripts/check-card-labels.mjs` (`check:card-labels`) |
 | 글꼴 검사·생성 | `scripts/check-fonts.mjs`, `scripts/build-fonts.mjs`, `src/assets/fonts/` |
