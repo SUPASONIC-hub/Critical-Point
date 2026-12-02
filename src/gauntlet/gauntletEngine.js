@@ -2824,6 +2824,18 @@ export function createTableRecord(log = []) {
  */
 export const RULES_MARK_KEY = "tableRules";
 export const RULES_MARK = 21;
+/**
+ * The lowest mark a season may rank at (the user's 「1」 of 2026-12-02, Q-V):
+ * the mark the last ranking wipe asked for (*_ranking_reset_1130.sql, `>= 7`,
+ * held to it by a unit test). A season begun at a mark from here to
+ * RULES_MARK keeps its rules to its end (`rulesMark`), ranks as any season,
+ * and is rechecked under the rules its rows carry (rankingRecheck.js
+ * `getRowRules`); one below it the server refuses. Raise it with the next wipe.
+ */
+export const RANKED_RULES_FLOOR = 7;
+
+/** Whether `mark` is a table mark a season may rank at: a whole number from RANKED_RULES_FLOOR to RULES_MARK. */
+export const isRankedRulesMark = (mark) => Number.isInteger(mark) && mark >= RANKED_RULES_FLOOR && mark <= RULES_MARK;
 
 export function createRunSummary(run) {
   const state = normalizeRunState(run);

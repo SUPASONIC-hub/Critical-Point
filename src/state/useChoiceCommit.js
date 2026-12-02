@@ -244,6 +244,8 @@ export function useChoiceCommit(context) {
     // the finale has said so (`getSeasonRecordNotice`). Read from the cases as
     // they stood before this close, so a finale first closed at the beat table
     // and played again counts too. Its case rows are sent as any season's are.
+    // A season begun at an older mark from the last wipe's on (RANKED_RULES_FLOOR)
+    // is sent (Q-V, 2026-12-02): the checker replays it under its own mark.
     if (telemetryEnabled && dataConsent && caseRowQueued && !caseSummary.assistStory && !hasBeatTableCase(caseResults)) {
       queueTelemetry({
         id: `season-final-${runId}`,

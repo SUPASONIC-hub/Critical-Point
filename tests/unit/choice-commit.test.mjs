@@ -427,6 +427,21 @@ test("the finale closes the season: NEW GAME+ is told, and a ranking row waits b
   assert.deepEqual(validateTelemetryItem(did.queued[1]), []);
 });
 
+test("Q-V (2026-12-02): a season begun at an older mark from the last wipe's on sends its ranking row; one of mixed marks does not", () => {
+  const finaleId = Object.keys(nodes).find((id) => nodes[id].caseId === "final" && nodes[id].choices?.some((choice) => choice.next === CASE_RESULT_NODES.final));
+  const earlier = CASE_SEQUENCE.filter((caseId) => caseId !== "final");
+  const play = (markOf) => {
+    const caseResults = Object.fromEntries(earlier.map((caseId, index) => [caseId, { burstScore: 60, rank: "B", gauntlet: { logicStreak: 0, tableRules: markOf(index) } }]));
+    const { context, did } = sceneContext(finaleId, { completedCases: earlier, caseResults });
+    const card = context.node.choices.find((choice) => choice.next === CASE_RESULT_NODES.final);
+    mount(context).choose(card, closedWindow("cash"));
+    return did.queued.map((item) => item.id);
+  };
+  assert.ok(play(() => 19).includes("season-final-run-unit"), "a season of 19");
+  assert.ok(!play((index) => (index === 3 ? 20 : 19)).includes("season-final-run-unit"), "cases of 19 and 20");
+  assert.ok(!play(() => 6).includes("season-final-run-unit"), "a season of 6, below the last wipe's mark");
+});
+
 test("the season row is ranked on the mean of its cases' scores, and the finale's own row keeps the finale's (사용자 10-22 Q7 (1))", () => {
   const finaleId = Object.keys(nodes).find((id) => nodes[id].caseId === "final" && nodes[id].choices?.some((choice) => choice.next === CASE_RESULT_NODES.final));
   const earlier = CASE_SEQUENCE.filter((caseId) => caseId !== "final");
