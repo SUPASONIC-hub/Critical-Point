@@ -1,5 +1,5 @@
 import { rulesNextOn, rulesTrialOn } from "./rulesNext.js";
-import { FRONT_PAGE_STEP, HOT_CASH_MULTIPLIER, STEADY_LINE_COOL, STEADY_LINE_WALL } from "./tableRules.js";
+import { FRONT_PAGE_STEP, HOT_CASH_MULTIPLIER, LOGIC_CAP, LOGIC_HELD_CAP, STEADY_LINE_COOL, STEADY_LINE_WALL } from "./tableRules.js";
 
 /**
  * G1·G2·G3·G6·G7 (2026-11-19, 「전부 1」): the numbers of the next table rules
@@ -1115,3 +1115,70 @@ export function isScoutFree(log = []) {
 
 /** The first look's price under `rules` on a case's nth look (`scoutTrustAt`), 0 when the case's record made it free (`free`, `isScoutFree`). */
 export const scoutPriceUnder = (rules, count, free = false) => (free && isMarkNineteenOn(rules) ? 0 : scoutTrustAt(count));
+
+/* ------------------------------------------ RULES_MARK 20 (게임성 11차 11-a) */
+
+/**
+ * 11-a (게임성 11차, the user's 「1」 of 2026-12-02, Q-E): rules that ship as
+ * RULES_MARK 20, after 19. A row is rechecked under them only when its mark is
+ * `RULES_TWENTY_MARK` or later (rankingRecheck.js `getRowRules`), so a row of
+ * 19 or before is played again as it was. They ride on the marks before.
+ * `TWENTY_RULE` in a set plays them, `BEFORE_TWENTY_RULE` the rules before,
+ * and a set with neither what this page plays. `RULES_MARK20=0` turns them off
+ * in a script.
+ */
+export const RULES_TWENTY_MARK = 20;
+export const TWENTY_RULE = "mark20";
+export const BEFORE_TWENTY_RULE = "before20";
+
+/** Whether this page (or this script) plays RULES_MARK 20's rules: `RULES_MARK20=0` turns them off in a script. */
+export function wantsMarkTwenty(scope = globalThis) {
+  return scope.process?.env?.RULES_MARK20 !== "0";
+}
+
+/** What a rule set that names neither plays: this page's (or script's) choice, read once. It rides on 19. */
+let twentyChoice;
+export const twentyByDefault = () => (twentyChoice ??= wantsMarkTwenty() && isMarkNineteenOn(undefined));
+
+/** Whether `rules` plays RULES_MARK 20's rules (and so those before it too). */
+export function isMarkTwentyOn(rules) {
+  if (!isMarkNineteenOn(rules)) return false;
+  if (rules?.has?.(BEFORE_TWENTY_RULE)) return false;
+  if (rules?.has?.(TWENTY_RULE)) return true;
+  return twentyByDefault();
+}
+
+const twentySets = new WeakMap();
+const beforeTwentySets = new WeakMap();
+/** `rules` playing RULES_MARK 20's rules (`on`) or those before; the same set back when it already does. */
+export function withMarkTwenty(rules, on = twentyByDefault()) {
+  if (!rules || typeof rules.has !== "function") return rules;
+  if (isMarkTwentyOn(rules) === Boolean(on) || (on && !isMarkNineteenOn(rules))) return rules;
+  const mark = on ? TWENTY_RULE : BEFORE_TWENTY_RULE;
+  const drop = on ? BEFORE_TWENTY_RULE : TWENTY_RULE;
+  if (!(rules instanceof Set)) return { has: (id) => id === mark || (id !== drop && rules.has(id)) };
+  const cache = on ? twentySets : beforeTwentySets;
+  if (!cache.has(rules)) cache.set(rules, Object.freeze(new Set([...[...rules].filter((id) => id !== drop), mark])));
+  return cache.get(rules);
+}
+
+/**
+ * Whether a run plays RULES_MARK 20: a season stamped with `rulesMark` 20 or
+ * later (gauntletEngine.js `RUN_INITIAL_STATE`), or a run that says nothing of
+ * it, as this page plays. A season begun under 19 (or before) keeps the rules
+ * it began under to its end.
+ */
+export function runPlaysTwenty(run) {
+  const mark = run?.rulesMark;
+  if (mark !== undefined && mark !== null && !(Number(mark) >= RULES_TWENTY_MARK)) return false;
+  return twentyByDefault();
+}
+
+/**
+ * 11-a (RULES_MARK 20): where a streak's bonus stops. A streak with a change of
+ * direction in it that answered the pressure (`logic.answered`, the move
+ * "switch": the heat rose, or METRONOME's longer reach) goes to `LOGIC_CAP`
+ * (x1.6); one built only by holding its direction stops at `LOGIC_HELD_CAP`
+ * (x1.3). Before 20 every streak goes to `LOGIC_CAP`.
+ */
+export const getLogicCapFor = (logic, rules) => (isMarkTwentyOn(rules) && logic?.answered !== true ? LOGIC_HELD_CAP : LOGIC_CAP);

@@ -54,7 +54,8 @@ import { LATE_BILL_CHIPS, LATE_BILL_KEEP, MERGER_EIGHT, PASSED_DOWN_HARM, readSi
 import { COLD_BLOOD_WALL, listRefinable, NEXT_REROLL_COST, readRelicBoost, REFINE_COST, RELIC_BOOST_CAP } from "./relicsNext.js";
 import { BEFORE_EIGHT_RULE, BEFORE_SEVEN_RULE, COIN_GAIN_KEYS, COIN_GAIN_WEIGHT, getHotCashMultiplier, HOT_CASH_BPM, isHotCash, isMarkNineOn, isMarkTwelveOn, readEdgeCash, withEdgeBonus, BREATH_GAUGE, BREATH_HOT_FROM, BREATH_HOT_GAUGE, BREATH_HOT_WALL, BREATH_SECONDS, BREATH_WALL, CHARGE_LEAK_GRACE, CHARGE_LEAK_STEP, EIGHT_RULE, isMarkEightOn, isRefineOn, isOpeningCase, METRONOME_HOLD, OPEN_BIG_CHIPS, OPEN_BIG_WALL, OPEN_WAYS, trialByDefault, EXPOSURE_HEAT, getCatchChance, getExposure, isMarkSevenOn, isNextOn, narrowTrustAt, NEXT_RULE, OLD_RULE, SEVEN_RULE, SIGN_CHIPS, SIGN_MARK, STEADY_NEXT, STRIKE_HOT_GAUGE } from "./nextTableRules.js";
 import { getExposeCarry, getSteadyLine, getStrikeHotCap, isMarkSixteenOn, STEADY_LINE_SIXTEEN } from "./nextTableRules.js";
-import { getFrontPageStep, RULES_NINETEEN_MARK, RULES_SEVENTEEN_MARK, runPlaysSeventeen, scoutPriceUnder, START_HEAT_DRAW } from "./nextTableRules.js";
+import { getFrontPageStep, RULES_SEVENTEEN_MARK, runPlaysSeventeen, scoutPriceUnder, START_HEAT_DRAW } from "./nextTableRules.js";
+import { getLogicCapFor, isMarkTwentyOn, RULES_TWENTY_MARK } from "./nextTableRules.js";
 import { CASCADE_MUTATION, CASCADE_MUTATION_TOP, describeLinkMade, getLinkShift, normalizeLinks } from "./cascadeRisk.js";
 import mutationsCopy from "../copy/mutations.js";
 import runLines from "../copy/runLines.js";
@@ -525,8 +526,9 @@ export const LOCK_CAP = 1.5;
  * the pot that window's player saw does not shrink; every other window holds
  * none.
  */
-export function getHandBonus(groove, focus, mode = "strike", streak = 0, { next = false, gauge = 0, rules = undefined } = {}) {
-  const logic = Math.max(getLogicBonus(streak), getGrooveBonus(groove));
+export function getHandBonus(groove, focus, mode = "strike", streak = 0, { next = false, gauge = 0, rules = undefined, logicCap = LOGIC_CAP } = {}) {
+  // 11-a (RULES_MARK 20): `logicCap`, where the streak stops (nextTableRules.js `getLogicCapFor`); LOCK still lifts it to its own cap.
+  const logic = Math.max(getLogicBonus(streak, { cap: logicCap }), getGrooveBonus(groove));
   return round2(Math.min(HAND_CAP, Math.max(logic, Math.min(getLockCap(mode, gauge, next, rules), logic * getFocusBonus(focus, mode, next).pot))));
 }
 
@@ -540,6 +542,8 @@ export function getLockCap(mode, gauge = 0, next = false, rules = undefined) {
 }
 
 /** G3: the streak a board is dealt with already fills LOCK's cap, so LOCK is shut on it (a rule, not a display). */
+// 11-a (RULES_MARK 20): read on the streak's count against the full cap, as before 20: a streak of 8 or more
+// shuts LOCK whether it was held or switched, so a held streak at x1.3 is not lifted back by LOCK (check:pressure 12-02).
 function isLockShutBy(streak) {
   return getLogicBonus(streak) >= LOCK_CAP;
 }
@@ -1227,9 +1231,9 @@ export const RUN_INITIAL_STATE = Object.freeze({
   // The RULES_MARK the season was begun under (RULES_MARK 17, 9-a and 9-e):
   // stamped once at its start and carried to its end, so a season begun
   // before a mark plays that mark's ladder and start heat off to its end
-  // (nextTableRules.js `runPlaysSeventeen`, 18's FRONT PAGE `runPlaysEighteen`, 19's free look `runPlaysNineteen`). A save from before 17 has none
+  // (nextTableRules.js `runPlaysSeventeen`, 18's FRONT PAGE `runPlaysEighteen`, 19's free look `runPlaysNineteen`, 20's streak caps `runPlaysTwenty`). A save from before 17 has none
   // and is read as 16 (`withSeasonMark`, as the save is read). The page's mark, `RULES_MARK`.
-  rulesMark: RULES_NINETEEN_MARK,
+  rulesMark: RULES_TWENTY_MARK,
   // B2's links across a case's close (cascadeRisk.js, SAVE_SCHEMA_VERSION 4):
   // those the case on the table opened with, and those its close hands the
   // next real case. Empty on a table without links.
@@ -2279,6 +2283,8 @@ export function resolveWindow({ run, window: closedWindow, card, forced, offered
     reach: hasRelic(relics, "metronome"),
     hold: hasRelic(relics, "fieldNote") ? LOGIC_HOLD - 1 : LOGIC_HOLD,
     halve: next,
+    // 11-a (RULES_MARK 20): the streak remembers a switch in it, which lets it past LOGIC_HELD_CAP.
+    answers: isMarkTwentyOn(rules),
   });
   const focusHits = Math.trunc(Number(window?.focusHits) || 0);
   // G1 눈에 띔: the points this card's direction holds now, and whether this cash
@@ -2289,11 +2295,16 @@ export function resolveWindow({ run, window: closedWindow, card, forced, offered
   const shielded = next && ((earnedStance(focusMode, focusCharge, focusHits, outcome) && focusMode === "expose") || hasRelic(relics, "auditContact"));
   const catchChance = getCatchChance(exposure);
   const caught = outcome === "cash" && exposure > 0 && !shielded && gauge < EXPOSURE_HEAT && seededUnit(`exposure:${window?.seed ?? current.windowIndex}`) < catchChance;
-  if (caught) streak.logic = { ...streak.logic, streak: Math.floor(streak.logic.streak / 2) };
+  if (caught) {
+    const { answered, ...halved } = streak.logic;
+    const left = Math.floor(streak.logic.streak / 2);
+    streak.logic = { ...halved, streak: left, ...(answered && left > 0 ? { answered } : null) };
+  }
   // What the hand earned before LOCK: the streak this card made (or the groove
   // a window put down before 2026-10-10 still holds, see `getHandBonus`).
   const paidStreak = logicOn ? streak.logic.streak : 0;
-  const handRule = { next, gauge, rules };
+  // 11-a (RULES_MARK 20): a streak that only held its direction stops at LOGIC_HELD_CAP (`getLogicCapFor`).
+  const handRule = { next, gauge, rules, logicCap: getLogicCapFor(streak.logic, rules) };
   const earnedBonus = outcome === "cash" ? getHandBonus(reachedGroove, 0, focusMode, paidStreak, handRule) : 1;
   const handBonus = outcome === "cash" ? getHandBonus(reachedGroove, focusCharge, focusMode, paidStreak, handRule) : 1;
   // Practice builds no mastery, so it cannot be repeated into a stance relic either.
@@ -2735,7 +2746,11 @@ export function createTableRecord(log = []) {
 }
 
 /**
- * The mark of a case closed at the table of RULES_MARK 19 (10-b 1안 of the
+ * The mark of a case closed at the table of RULES_MARK 20 (11-a of the
+ * eleventh gameplay notes, the user's 「1」 of 2026-12-02 (Q-E): a streak built
+ * only by holding one direction stops at x1.3, one with a change of direction
+ * that answered the pressure in it at x1.6; nextTableRules.js `getLogicCapFor`,
+ * for a row marked 20 or later only). 19 was 10-b 1안 of the
  * tenth gameplay notes, the user's 「1」 of 2026-12-01: a case in which the run
  * opened a record gives its next first look free of 믿음, once; nextTableRules.js
  * `isMarkNineteenOn` and `isScoutFree`, for a row marked 19 or later only). 18 was 9-g 1안 of the
@@ -2799,7 +2814,7 @@ export function createTableRecord(log = []) {
  * ranking only (src/state/useLocalRanking.js).
  */
 export const RULES_MARK_KEY = "tableRules";
-export const RULES_MARK = 19;
+export const RULES_MARK = 20;
 
 export function createRunSummary(run) {
   const state = normalizeRunState(run);

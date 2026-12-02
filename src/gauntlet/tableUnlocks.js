@@ -22,6 +22,7 @@ import { LOCK_CAP, PEAK_CASES, PEAK_CHIPS, PEAK_MARK, PEAK_WALL, STANCE_CHARGE }
 import { fill } from "../locale.js";
 import unlocksCopy from "../copy/unlocks.js";
 import { eighteenByDefault, isMarkNineOn, isMarkTenOn, isMarkTwelveOn, nineteenByDefault, runPlaysEighteen, runPlaysNineteen, runPlaysSeventeen, seventeenByDefault, withMarkEighteen, withMarkNineteen, withMarkSeventeen } from "./nextTableRules.js";
+import { runPlaysTwenty, twentyByDefault, withMarkTwenty } from "./nextTableRules.js";
 
 /**
  * The switch, on since 2026-10-09. Off, every case plays under every rule and
@@ -378,7 +379,8 @@ function findStep(caseId, { veteran = false, staged = STAGED, seventeen = sevent
  * other one than this page's default has its set marked so (`withMarkSeventeen`),
  * so the engine plays that season's mark (9-a's start heat) too. `eighteen`
  * (RULES_MARK 18, 9-g) marks a season begun before 18 the same way, and
- * `nineteen` (RULES_MARK 19, 10-b) one begun before 19.
+ * `nineteen` (RULES_MARK 19, 10-b) one begun before 19, and `twenty`
+ * (RULES_MARK 20, 11-a) one begun before 20.
  */
 export function rulesFor(caseId, options) {
   const step = findStep(caseId, options);
@@ -390,7 +392,10 @@ export function rulesFor(caseId, options) {
   const markedEighteen = eighteen === eighteenByDefault() ? marked : withMarkEighteen(marked, eighteen);
   // RULES_MARK 19 (10-b): a season begun before it pays for every first look to its end.
   const nineteen = options?.nineteen ?? nineteenByDefault();
-  const rules = nineteen === nineteenByDefault() ? markedEighteen : withMarkNineteen(markedEighteen, nineteen);
+  const markedNineteen = nineteen === nineteenByDefault() ? markedEighteen : withMarkNineteen(markedEighteen, nineteen);
+  // RULES_MARK 20 (11-a): a season begun before it pays every streak to x1.6 to its end.
+  const twenty = options?.twenty ?? twentyByDefault();
+  const rules = twenty === twentyByDefault() ? markedNineteen : withMarkTwenty(markedNineteen, twenty);
   return PEAK_CASES.includes(caseId) ? withPeak(rules) : rules;
 }
 
@@ -435,7 +440,7 @@ export function introFor(caseId, options) {
  * mark its case was opened with and the RULES_MARK its season began under
  * (`rulesMark`, read by `runPlaysSeventeen`).
  */
-const runOptions = (run, staged) => ({ veteran: run?.veteran === true, story: run?.story === true, staged, seventeen: runPlaysSeventeen(run), eighteen: runPlaysEighteen(run), nineteen: runPlaysNineteen(run) });
+const runOptions = (run, staged) => ({ veteran: run?.veteran === true, story: run?.story === true, staged, seventeen: runPlaysSeventeen(run), eighteen: runPlaysEighteen(run), nineteen: runPlaysNineteen(run), twenty: runPlaysTwenty(run) });
 
 export function getTableRules(caseId, run, staged = STAGED) {
   return rulesFor(caseId, runOptions(run, staged));
