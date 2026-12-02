@@ -1,5 +1,7 @@
+import { useState } from "react";
 import { fill } from "../locale.js";
 import tableCopy from "../copy/table.js";
+import { readCaseSteps, readStepsOption } from "./caseSteps.js";
 import { SIGN_CHIPS } from "./nextTableRules.js";
 
 /**
@@ -53,5 +55,32 @@ export function SignBand({ steps, staked, option }) {
       {staked && <span>{stakeText()}</span>}
       {option === 2 && <span className="gx-sign-band-step">{fill("{at}/{of}", steps)}</span>}
     </p>
+  );
+}
+
+/**
+ * The stage's one call: the table's place, read once as it is dealt (the
+ * settle moves the run under a verdict still up), the temporary option, and
+ * whether the board was dealt as the 결재 판 (`mark`, `getBoardMark`).
+ */
+export function useCaseSteps(run, scene, mark) {
+  const [steps] = useState(() => readCaseSteps({ run, node: scene.node, nodeId: scene.nodeId }));
+  const [option] = useState(() => readStepsOption());
+  return { steps, option, staked: mark === "sign" };
+}
+
+/** What goes over the HUD: 2안's boxes, 2안·3안's band. */
+export function OverHud(props) {
+  return <><StepBoxes {...props} /><SignBand {...props} /></>;
+}
+
+/** The pot's label (`children`), with 1안·3안's step under it; 1안 fills the 결재 판's label. */
+export function PotHead({ steps, option, staked, children }) {
+  if (!steps || (option !== 1 && option !== 3)) return children;
+  return (
+    <span className={`gx-pot-head${option === 1 && steps.sign && staked ? " is-filled" : ""}`}>
+      {children}
+      <StepLine steps={steps} staked={staked} option={option} />
+    </span>
   );
 }

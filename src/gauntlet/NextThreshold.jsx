@@ -2,6 +2,8 @@ import { fill } from "../locale.js";
 import tableCopy from "../copy/table.js";
 import { flagAnchor } from "./nextThreshold.js";
 import { formatMultiplier } from "./tableReadout.js";
+// 11-e: the case's steps ride this namespace into the stage (check:runtime-budget's import count).
+export * as Steps from "./CaseSteps.jsx";
 
 /**
  * 9-f 「다음 문턱」 (3안, picked 2026-11-30; nextThreshold.js reads the numbers):
