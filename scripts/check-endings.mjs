@@ -335,7 +335,7 @@ if (isMarkThirteenOn() && !process.env.ENDING_BASELINE) assert.ok(marginTally.de
     return formatDraftRow(name, toolCombos(ofArchetype(populationBuilds, name)), swaps);
   });
   const all = populationLateSwaps.reduce((sum, row) => ({ closes: sum.closes + row.closes, swapped: sum.swapped + row.swapped }), { closes: 0, swapped: 0 });
-  console.log(`Late tool draft (11-d, measured; these seasons draft from the ${DEFAULT_RELIC_POOL.length} tools that need no unlock, so one set is the pool itself -- report:endings has the same line for the codex rows): five-tool sets at the season's end ${toolCombos(populationBuilds).kinds} kinds over ${populationBuilds.length} seasons; ${formatDraftRow("all", toolCombos(populationBuilds), all)}; by archetype ${draftRows.join("; ")}`);
+  console.log(`Late tool draft (11-d, measured; these seasons draft from the ${DEFAULT_RELIC_POOL.length} tools that need no unlock and a full hand puts down the weakest by a fixed order (RELIC_DROP_ORDER) -- report:endings has the same line for the codex rows and the hands that put down the least needed): five-tool sets at the season's end ${toolCombos(populationBuilds).kinds} kinds over ${populationBuilds.length} seasons; ${formatDraftRow("all", toolCombos(populationBuilds), all)}; by archetype ${draftRows.join("; ")}`);
 }
 // WEEK_RULE (season-bot.mjs): every season above and below was a season begun in that week.
 if (WEEK_RULE) console.log(`Week rule (measured): every season under ${WEEK_RULE}, values ${WEEK_VALUES}`);
