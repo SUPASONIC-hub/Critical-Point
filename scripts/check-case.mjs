@@ -1,7 +1,7 @@
 import { existsSync, readFileSync } from "node:fs";
 import path from "node:path";
 import { pathToFileURL } from "node:url";
-import { caseSource, compareWords, sideSource } from "./locale-words.mjs";
+import { caseSource, compareWords, flatten, sideSource } from "./locale-words.mjs";
 import {
   CASE_DOCS,
   allStrings,
@@ -16,6 +16,7 @@ import {
   speakersOf,
   unnamedSpeakers,
 } from "./case-kit.mjs";
+import { staleTranslations } from "./season-at.mjs";
 
 /**
  * `npm run check:case -- [ids...] [--docs-only] [--summary | --json]`: writing-a-case.md's
@@ -43,7 +44,7 @@ const warn = (unit, kind, items) => {
   for (const item of items) warnings.push({ unit, kind, item });
 };
 
-async function checkCase(id, runtime) {
+async function checkCase(id, runtime, base) {
   const side = sideNumber(id) !== null;
   let nodes;
   let words;
@@ -76,6 +77,12 @@ async function checkCase(id, runtime) {
       continue;
     }
     const compared = compareWords(words, answer, lang);
+    // F3 X2: Korean changed on this branch, the translation of the same path did not.
+    const was = base ? (side ? base.sides[id] && sideSource(base.sides[id]) : base.runtime.cases[id] && caseSource(base.runtime, id)) : null;
+    if (was && base.locales[lang][id]) {
+      const stale = staleTranslations({ koBefore: flatten(was), koAfter: flatten(words), before: flatten(base.locales[lang][id]), after: flatten(answer) });
+      warn(id, `${lang} 다시 볼 것`, stale.map((entry) => `한국어가 바뀜 ${entry}`));
+    }
     warn(id, `${lang} 키`, compared.missing.map((entry) => `빠짐 ${entry}`));
     warn(id, `${lang} 키`, compared.stale.map((entry) => `원문에 없음 ${entry}`));
     const answered = allStrings(answer);
@@ -96,15 +103,31 @@ const runtime = async () => {
   return runtimeData;
 };
 
+/**
+ * F3 X2 (2026-12-02): the season at the merge-base (scripts/season-at.mjs),
+ * for the 「[en 다시 볼 것]」/「[ja 다시 볼 것]」 warnings. No merge-base, or a
+ * copy that will not load, and the warnings are simply not given.
+ */
+async function baseSeason(ids) {
+  try {
+    const { loadSeasonAt, mergeBase } = await import("./season-at.mjs");
+    const sha = mergeBase(root);
+    return sha ? await loadSeasonAt(root, sha, { localeIds: ids }) : null;
+  } catch {
+    return null;
+  }
+}
+
 let ids = argv.filter((arg) => !arg.startsWith("--"));
 if (!ids.length && !docsOnly) {
   const { SIDE_CASES } = await import(pathToFileURL(path.join(root, "src/nodes/sidePacks.js")).href);
   ids = SIDE_CASES.map((entry) => entry.id);
 }
 if (!docsOnly) {
+  const base = await baseSeason(ids);
   for (const id of ids) {
     try {
-      await checkCase(id, runtime);
+      await checkCase(id, runtime, base);
     } catch (error) {
       warn(id, "읽기", [String(error?.message ?? error).split("\n")[0]]);
     }
