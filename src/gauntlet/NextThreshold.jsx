@@ -133,7 +133,7 @@ export function SelfTraceRow({ marks, run, scene, place = othersTracePlace() }) 
       <div className={`gx-self-row${joined ? " has-others" : ""}`}>
         <span className={`gx-self-flag is-${newest.kind}`} data-testid="self-trace-flag" data-side={anchor.side} aria-hidden="true"
           style={joined ? undefined : { left: `${newest.heat}%`, transform: `translateX(-${anchor.shift}%)` }}>
-          {parts.join(" · ")}{joined && <span data-testid="others-trace"> · {others.text}</span>}
+          {parts.join(" · ")}{joined && <> · <span className="gx-self-others" data-testid="others-trace">{others.text}</span></>}
         </span>
         <span className="sr-only">{fill(words.spoken, { list: marks.map(pastWhat).join(", ") })}{joined && ` ${others.spoken}`}</span>
       </div>

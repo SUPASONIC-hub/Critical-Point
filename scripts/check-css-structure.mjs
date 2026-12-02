@@ -601,9 +601,9 @@ const fileBudgets = {
   "unlock-cards.css": { lines: 188, bytes: 3808 },
   // 92 / 1533 -> 141 / 2353 on 2026-12-01 (g10ce, 10-c 지난 회차 손): the past runs' marks rising from the bar's lower edge
   // and their words in a row above it (dropped on a phone on its side with the flag's row). Measured 137 / 2349 +4.
-  // 141 / 2353 -> 179 / 3042 on 2026-12-02 (d2d3-1202, D3 1안): the other players' BUST rate in words, in 10-c's box (place 1),
-  // a row of its own (2) or the reading row (3) while the user picks one; the rows dropped on a phone on its side. Measured 175 / 3038 +4.
-  "threshold.css": { lines: 179, bytes: 3042 },
+  // 141 / 2353 -> 183 / 3086 on 2026-12-02 (d2d3-1202, D3 1안): the other players' BUST rate in words, in 10-c's box (place 1),
+  // a row of its own (2) or the reading row (3) while the user picks one; the rows dropped on a phone on its side. Measured 179 / 3082 +4.
+  "threshold.css": { lines: 183, bytes: 3086 },
 };
 
 /** Every rule, in cascade order, tagged with the at-rules it sits inside. */

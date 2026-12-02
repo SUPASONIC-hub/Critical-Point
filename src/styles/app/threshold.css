@@ -145,6 +145,11 @@
   white-space: normal;
 }
 
+/* The rate moves to the second line whole, never broken inside its count. */
+.gx-self-others {
+  white-space: nowrap;
+}
+
 .gx-others-row {
   position: relative;
   height: 15px;
