@@ -21,6 +21,9 @@ export const COLD_OPENING_SEEN_KEY = "critical-point-cold-opening-seen-v1";
 // (src/sideCases.js). No reset, no server row; the online save carries the
 // marks alone, beside the season's device records (cloudSave.js).
 export const SIDE_CASES_KEY = "critical-point-side-cases-v1";
+// 재방문 (src/returnVisit.js): when a story between cases was last played, ISO.
+// The story never writes the season save; device only.
+export const LAST_PLAY_KEY = "critical-point-last-play-v1";
 export const OPERATOR_ORIGIN_KEY = "critical-point-operator-origin";
 export const NEXT_PARTICIPANT_MESSAGE_KEY = "critical-point-next-participant-message";
 // The random id telemetry rows carry for this device (telemetry.getSessionId).

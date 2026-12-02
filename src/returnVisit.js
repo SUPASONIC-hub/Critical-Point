@@ -14,7 +14,12 @@
  *
  * "Last play" is the save's own `savedAt`: the runtime writes it on each
  * choice and when the page is hidden or goes away. A save without one, or
- * with one from the future (a clock moved back), is not a return.
+ * with one from the future (a clock moved back), is not a return. A story
+ * between cases (사건 17-1, screens/SideCaseScreen.jsx) never writes the
+ * season save, so it stamps `LAST_PLAY_KEY` instead, as it opens, at each
+ * step and when the page is hidden or goes away; the later of the two is the
+ * last play (#725 리뷰 1, 12-02: 35 minutes into a story, a reload opened the
+ * start screen as a return to the case before it).
  *
  * Funnel (scripts/report-funnel.mjs): a tally in this device's storage of the
  * start screens a return opened (`home`), the 이어하기 presses after them
@@ -24,7 +29,7 @@
  * server keeps the summary as any object under 4,096 bytes, so no migration.
  * Numbers only.
  */
-import { readStoredValue, removeStoredValue, writeStoredValue } from "./appConfig.js";
+import { LAST_PLAY_KEY, readStoredValue, removeStoredValue, writeStoredValue } from "./appConfig.js";
 
 export const RETURN_AWAY_MS = 30 * 60 * 1000;
 export const RETURN_TALLY_KEY = "critical-point-return-tally-v1";
@@ -40,10 +45,20 @@ export function kstDay(ms) {
   return new Date(ms + KST_OFFSET_MS).toISOString().slice(0, 10);
 }
 
-/** When the save was last written, in ms, or null for none that reads. */
+/** A story between cases was just played (or the page left it): the moment, for `lastPlayedAt`. */
+export function noteLastPlay(now = Date.now()) {
+  return writeStoredValue(LAST_PLAY_KEY, new Date(now).toISOString());
+}
+
+/**
+ * When the run was last played, in ms: the save's own `savedAt`, or a story's
+ * stamp after it. Null for a save without a time that reads.
+ */
 export function lastPlayedAt(saved) {
   const at = Date.parse(saved?.savedAt ?? "");
-  return Number.isFinite(at) ? at : null;
+  if (!Number.isFinite(at)) return null;
+  const story = Date.parse(readStoredValue(LAST_PLAY_KEY, "") ?? "");
+  return Number.isFinite(story) && story > at ? story : at;
 }
 
 /** Whether a run last written at `savedAt` is being come back to: 30 minutes on, or another day in Seoul. */
