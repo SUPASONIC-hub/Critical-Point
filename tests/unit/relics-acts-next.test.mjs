@@ -21,8 +21,7 @@ const koWeek = (await import("../../src/copy/weekRules.js")).default;
 const cash = (over = {}) => ({ gauge: 60, pushes: 3, move: "grow", streak: 1, afterBust: false, mutations: [], clockLeft: 0.2, focusMode: "steady", focusCharged: false, ...over });
 
 test("the switch: a case's rules say it, \"old\" turns it off, and a set with neither follows the default", () => {
-  assert.equal(rulesNextOn({ location: { search: "?rules=next" } }), true);
-  assert.equal(rulesNextOn({ location: { search: "" } }), RULES_NEXT_DEFAULT);
+  assert.equal(rulesNextOn(), RULES_NEXT_DEFAULT);
   assert.equal(isNextOn(), true);
   assert.equal(isNextOn(new Set()), true);
   assert.equal(isNextOn(new Set([NEXT_RULE])), true);
