@@ -2764,7 +2764,8 @@ const budgets = [
   // 64,562 / 22,016 -> 64,674 / 22,137 다국적 인물 over main e43f7bf6: the renamed profiles' names in katakana and kanji on top of 번외 4~7's. Measured ja 64670 / 22133 in the e2e build, the plus 4.
   // 64,674 / 22,137 -> 66,283 / 22,623 번외 8 over main 29120d32: 새 화자 셋(설경민, 심재만, 비노드 타파) 프로필. Measured ja 66279 / 22619 in the e2e build, the plus 4.
   // 66,283 / 22,623 -> 66,869 / 22,815 season-1214-sides over main 0d83f9fb (번외 10·11 목록·사전·프로필 en/ja·Season 예고). Measured 66865 / 22811 (ja) in the e2e build (local matched CI verify-quick on 11-20), the plus 4.
-  { pattern: /^locale-(en|ja)-late-gameDialogue-.*\.js$/, maxBytes: 66_869, maxGzip: 22_815 },
+  // 66,869 / 22,815 -> 66,869 / 22,822 on 2026-12-02, bundle-1202b (#757: #759 반재욱 ja 僕) over main 60035548, CI verify-quick run 46809247039 measured ja 22,818 gzip, the plus 4.
+  { pattern: /^locale-(en|ja)-late-gameDialogue-.*\.js$/, maxBytes: 66_869, maxGzip: 22_822 },
   // 자리 비운 사이 온 톡 (src/awayMessages.js, 2026-11-30 away-msgs-1130): the away messages in English and Japanese, fetched only when that module loads (no screen imports it yet), never before the first paint. Japanese the larger, measured 9959 / 3530 in a Windows build, the plus 4 (the gzip plus Linux's 4 too).
   { pattern: /^locale-(en|ja)-late-awayMessages-.*\.js$/, maxBytes: 9_963, maxGzip: 3_538 },
   // 6,589 / 2,026 -> 8,013 / 2,344 on 2026-10-26, 일본어 1단계: the Japanese files in the overlay's import maps and its
