@@ -389,12 +389,15 @@ summary:focus-visible {
 /* It wraps so 오늘의 1면 (.today-front, home-reading.css) takes a line of its
    own under the copy below 1240px; above, it stands absolute in the right column. */
 .intro-hero {
+  /* The photograph is a band above the title in its own colour (12-01 2안);
+     the copy reads on plain paper under it. Short screens get a lower band so
+     the start button stays on the first screen (360x740, 1366x768). */
+  --photo-band: min(44vh, 340px);
   position: relative;
   isolation: isolate;
   display: flex;
   flex-wrap: wrap;
   align-items: stretch;
-  min-height: min(100svh, 940px);
   overflow: hidden;
 }
 /* The art's box is the viewport's, never the copy's (static shell, decision 13
@@ -407,7 +410,7 @@ summary:focus-visible {
   position: absolute;
   inset: 0;
   z-index: -1;
-  height: min(100svh, 940px);
+  height: var(--photo-band);
 }
 .intro-visual {
   position: relative;
@@ -419,20 +422,19 @@ summary:focus-visible {
 }
 .intro-visual picture,
 .intro-visual img {
+  /* Sized to the band: without a box the img painted at its 1672x941
+     attributes from the top-left corner and object-position never applied. */
+  display: block;
+  width: 100%;
+  height: 100%;
   object-fit: cover;
-  object-position: 72% 36%;
-  /* Printed in its own colour on the paper (12-01: the grey print at 0.35
-     all but vanished on the light paper); the paper wash over it
-     (.intro-hero-art::after) keeps the title and the copy readable. */
-  filter: saturate(0.92) contrast(1.02);
-  mix-blend-mode: multiply;
-  opacity: 0.72;
+  object-position: 70% 46%;
   transform-origin: 70% 40%;
   animation: intro-art-drift 28s ease-in-out infinite alternate;
 }
 .intro-visual img {
   object-fit: cover;
-  object-position: 72% 36%;
+  object-position: 70% 46%;
   transform-origin: 70% 40%;
   animation: intro-art-drift 28s ease-in-out infinite alternate;
 }
@@ -451,17 +453,10 @@ summary:focus-visible {
   position: absolute;
   inset: 0;
   pointer-events: none;
+  /* A lid of paper under the brand pills and a short fade into the page. */
   background:
-    radial-gradient(55% 60% at 16% 46%, rgb(22 96 62 / 0.04), transparent 70%),
-    linear-gradient(0deg, var(--ui-bg), transparent 30%),
-    linear-gradient(rgb(247 242 230 / 0.7), transparent 20%),
-    linear-gradient(
-      90deg,
-      var(--ui-bg),
-      rgb(247 242 230 / 0.94) 28%,
-      rgb(247 242 230 / 0.55) 52%,
-      rgb(247 242 230 / 0.08) 78%
-    );
+    linear-gradient(rgb(247 242 230 / 0.38), transparent 30%),
+    linear-gradient(0deg, var(--ui-bg), transparent 7%);
 }
 .intro-visual figcaption {
   position: absolute;
@@ -501,11 +496,12 @@ summary:focus-visible {
 }
 .intro .brand-row {
   flex-wrap: wrap;
+  align-content: flex-start;
   justify-content: flex-start;
   gap: 8px;
   width: 100%;
-  margin-bottom: auto;
-  padding-bottom: clamp(32px, 7vh, 72px);
+  /* The pills ride the photo band; the title starts under it. */
+  min-height: calc(var(--photo-band) - clamp(18px, 3vw, 32px));
 }
 .intro .top-actions {
   justify-content: flex-start;
@@ -663,7 +659,7 @@ summary:focus-visible {
   grid-template-columns: minmax(0, 1fr);
   justify-items: start;
   gap: 0;
-  margin: 0;
+  margin: clamp(20px, 3.4vh, 32px) 0 0;
   font-size: clamp(2.5rem, 6.1vw, 6rem);
   line-height: 0.92;
 }
@@ -3093,41 +3089,23 @@ body {
   /* The stage turns portrait: the photograph fills the top of the screen and
      fades to ink, and the copy settles onto the floor under it. */
   .intro-hero {
-    min-height: 100svh;
+    --photo-band: 34svh;
   }
-  .intro-hero-art {
-    height: 82svh;
-  }
-  /* The sunset and the two on the roof, not the empty sky above them (12-01). */
+  /* The sunset and the one on the roof, not the clouds above them (12-01). */
   .intro-visual img {
-    object-position: 70% 62%;
+    object-position: 96% 50%;
   }
   .intro-hero-art::after {
     background:
-      linear-gradient(
-        rgb(247 242 230 / 0.72),
-        rgb(247 242 230 / 0.12) 20%,
-        rgb(247 242 230 / 0.55) 48%,
-        rgb(247 242 230 / 0.9) 72%,
-        var(--ui-bg) 90%
-      ),
-      radial-gradient(80% 50% at 30% 70%, rgb(22 96 62 / 0.04), transparent 70%);
+      linear-gradient(rgb(247 242 230 / 0.38), transparent 36%),
+      linear-gradient(0deg, var(--ui-bg), transparent 8%);
   }
   .intro-hero-copy {
     width: 100%;
     padding: 64px var(--ui-gutter) 28px;
   }
-  /* The reading line stands on the photograph's bright band, so it carries
-     a shade down the copy, no wider. */
-  .wordmark-reading::before {
-    content: "";
-    position: absolute;
-    inset: auto 0;
-    z-index: -1;
-    height: 100%;
-    margin-top: -80px;
-    background: linear-gradient(transparent, var(--ui-glass) 72px);
-    mask: linear-gradient(90deg, black 28rem, transparent 43rem);
+  .intro .brand-row {
+    min-height: calc(var(--photo-band) - 64px);
   }
   .wordmark-reading i {
     color: var(--ui-text-2);
@@ -3485,5 +3463,18 @@ body {
      (production, 10-30): the door sits closer to the premise there. */
   .intro .intro-launch {
     margin-top: clamp(16px, 2vh, 24px);
+  }
+}
+
+/* Short screens: a lower photo band, so the start button stays on the first
+   screen (360x740 phone, 1366x768 laptop). Height only. */
+@media (max-width: 860px) and (max-height: 760px) {
+  .intro-hero {
+    --photo-band: 29svh;
+  }
+}
+@media (min-width: 861px) and (max-height: 800px) {
+  .intro-hero {
+    --photo-band: 27vh;
   }
 }
