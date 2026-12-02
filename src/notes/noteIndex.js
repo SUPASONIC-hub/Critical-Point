@@ -219,6 +219,18 @@ export const NOTES = [
     title: "처음부터 위험한 판, 하나씩 여는 규칙: 규칙 표시 17~19를 재고 바꾼 이유",
     summary: "첫 밀기가 너무 안전했고, 규칙은 한꺼번에 열렸고, FRONT PAGE는 정답이었습니다. 봇으로 재서 바꾼 셋과, 재 보니 원인이 달라 넣지 않은 둘을 적었습니다.",
   },
+  {
+    slug: "matching-the-case-text",
+    published: "2026-12-02",
+    title: "사건 글을 맞춘 하루: 고친 것과 그대로 둔 것",
+    summary: "사건이 늘면서 앞뒤 사건의 사실과 말투가 어긋났습니다. 정본을 기준으로 맞춘 것과, 판단이 필요해 그대로 둔 것을 적었습니다.",
+  },
+  {
+    slug: "hall-of-fame-and-stamps",
+    published: "2026-12-02",
+    title: "명예의 전당과 사건 도장: 점수 밖의 기록",
+    summary: "사건 도장은 이 기기에만, 명예의 전당은 검사를 거친 시즌만 남깁니다. 둘을 점수 밖에 둔 이유와 다섯 시즌 문턱을 적었습니다.",
+  },
 ];
 
 /** The notes' byline, the makers' names as every plain page's foot prints them (src/credits.js). */
