@@ -7,6 +7,7 @@ import { savedRunAt, seedSave } from "./helpers/seededSave.js";
 import { seasonCasesBase } from "../src/gameCases.js";
 import { nodes } from "../src/gameData.js";
 import { createCaseSummary } from "../src/gameLogic.js";
+import { RULES_MARK } from "../src/gauntlet/gauntletEngine.js";
 import { createLogicReport, getRankedLogicHold, LOGIC_REPORT_COPY, readStanding } from "../src/logicReport.js";
 
 /**
@@ -56,7 +57,8 @@ test.beforeEach(async ({ page }) => {
 function closedCase(caseId, logicRecord, extra = {}) {
   const summary = createCaseSummary({}, {}, [{ caseId }], { resources: { time: 72, capital: 100, trust: 50, legitimacy: 50, humanCost: 0, fatigue: 10 }, schemaVersion: 2 });
   // RULES_MARK 7 (G11b·c, G13, G16, G18 with the 11-25 wipe): a case closed at 6 is from the table before and keeps the season off the ranking.
-  const atLogicTable = { gauntlet: { logicStreak: 0, tableRules: 24 }, logicRecord: { windows: 6, heat: 3, peak: 1, top: ["position", 2], grows: 0, switches: 0, breaks: 0, busts: 0, keeps: 0, best: 0, ...logicRecord } };
+  // The table of today's mark, read from the engine, so a new mark does not leave this season one mark behind the save (13-a, 2026-12-03).
+  const atLogicTable = { gauntlet: { logicStreak: 0, tableRules: RULES_MARK }, logicRecord: { windows: 6, heat: 3, peak: 1, top: ["position", 2], grows: 0, switches: 0, breaks: 0, busts: 0, keeps: 0, best: 0, ...logicRecord } };
   return { ...summary, ...(logicRecord ? atLogicTable : {}), ...extra };
 }
 
