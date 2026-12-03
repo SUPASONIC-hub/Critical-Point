@@ -18,7 +18,7 @@ const openIn = (caseId, extra = {}) => engine.stampCaseOpen(engine.normalizeRunS
 
 test("RULES_MARK 24: on by default, off in a script with RULES_MARK24=0, riding on 23, and a row of 23 or before played without it", () => {
   assert.equal(RULES_TWENTY_FOUR_MARK, 24);
-  assert.equal(engine.RULES_MARK, 24);
+  assert.ok(engine.RULES_MARK >= 24, "RULES_MARK 25 keeps 24's rules");
   assert.equal(wantsMarkTwentyFour({}), true);
   assert.equal(wantsMarkTwentyFour({ process: { env: { RULES_MARK24: "0" } } }), false);
   assert.equal(isMarkTwentyFourOn(TWENTY_FOUR), true);
@@ -53,14 +53,14 @@ test("12-b: with conditions the band stays (0 further) in a season begun at 24 a
   }
 });
 
-test("12-b: 8막's line says the band this page plays, and a new season is stamped 24", () => {
+test("12-b: 8막's line says the band this page plays, and a new season is stamped 24 or later", () => {
   assert.match(getActTwist("signedByName").text, /조건을 달면 벽 띠는 그대로 서고 칩이 0.9배다./);
   assert.doesNotMatch(getActTwist("signedByName").text, /{/);
   const fresh = engine.normalizeRunState(engine.RUN_INITIAL_STATE);
   const old = engine.normalizeRunState({ ...engine.RUN_INITIAL_STATE, rulesMark: 23 });
-  assert.equal(fresh.rulesMark, 24);
+  assert.ok(fresh.rulesMark >= 24);
   assert.equal(runPlaysTwentyFour(fresh), true);
   assert.equal(runPlaysTwentyFour(old), false);
-  assert.equal(engine.createRunSummary(fresh)[engine.RULES_MARK_KEY], 24);
+  assert.equal(engine.createRunSummary(fresh)[engine.RULES_MARK_KEY], engine.RULES_MARK);
   assert.equal(engine.createRunSummary(old)[engine.RULES_MARK_KEY], 23);
 });
