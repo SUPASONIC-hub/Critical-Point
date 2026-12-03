@@ -616,6 +616,11 @@ test("NEW GAME+ names the last season on the intro and opens the next one on its
   await expect
     .poll(async () => (await page.evaluate(() => JSON.parse(localStorage.getItem("trigger-prototype-v2") || "null")))?.echo, { timeout: TRANSITION_TIMEOUT_MS })
     .toMatch(/^지난 시즌의 기록은 봉인되었지만/);
+  // 15-d (RULES_MARK 29): the last ending placed one group of the act twists, and the line says which acts.
+  await expect(echo).toContainText("지난 시즌 결말 「보호와 은폐」에 따라 이번 시즌은 1·2막의 판이 자리를 바꿉니다.");
+  await expect
+    .poll(async () => (await page.evaluate(() => JSON.parse(localStorage.getItem("trigger-prototype-v2") || "null")))?.dynamics?.lastEnding, { timeout: TRANSITION_TIMEOUT_MS })
+    .toBe("quiet-cover");
 });
 
 /**

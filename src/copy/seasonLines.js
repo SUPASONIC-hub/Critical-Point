@@ -17,6 +17,11 @@ const seasonLinesCopy = {
     ending_expose: "지난 시즌의 기록은 이미 바깥에 나가 있습니다. 이번에는 무엇을 먼저 지킬지 보겠습니다.",
     collapse: "지난 시즌은 사람이 치른 값을 감당하지 못하고 멈췄습니다. 보존된 그 기록이 이번 첫 질문 옆에 놓여 있습니다.",
   },
+  // 15-d (RULES_MARK 29): after the opening echo, the acts the last ending moved (getTwistEcho): two or three of them.
+  twistEcho: {
+    two: "지난 시즌 결말 「{ending}」에 따라 이번 시즌은 {a}·{b}막의 판이 자리를 바꿉니다.",
+    three: "지난 시즌 결말 「{ending}」에 따라 이번 시즌은 {a}·{b}·{c}막의 판이 자리를 바꿉니다.",
+  },
   // The finale's comparison line (getSeasonComparison) and a case result's (getCaseComparison).
   comparison: {
     same: "지난 시즌과 같은 결말 {ending}에 다시 닿았습니다.",

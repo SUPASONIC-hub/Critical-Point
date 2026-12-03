@@ -7,7 +7,7 @@ import { DEFAULT_RELIC_POOL, getRelicPool, getRelicUnlocks, RELIC_IDS, RELIC_SLO
 import { SCOUT_NARROW_TRUST, SCOUT_TRUST } from "../src/gauntlet/tableRules.js";
 import { STAGED } from "../src/gauntlet/tableUnlocks.js";
 import { getQuietClueRate } from "../src/seasonStanding.js";
-import { isMarkFifteenOn, isMarkFourteenOn, isMarkNineOn, isMarkTenOn, isMarkThirteenOn } from "../src/gauntlet/nextTableRules.js";
+import { isMarkFifteenOn, isMarkFourteenOn, isMarkNineOn, isMarkTenOn, isMarkThirteenOn, twentyNineByDefault } from "../src/gauntlet/nextTableRules.js";
 import { PAIRED as PAIR_RUN, pairSeed } from "./sim/round-twelve.mjs";
 import { formatSideLine } from "./sim/side-play.mjs";
 import { cascadeSeason, formatCascadeSplit, formatDraftRow, lateSwaps, newCascadeSplit, toolCombos, topHeldTool } from "./sim/round-eleven.mjs";
@@ -682,14 +682,27 @@ if (!process.env.ENDING_BASELINE) {
 // 80 so the run stays inside verify:static's eight minutes beside the other checks; 160 measured collapse 21.9% (11-25).
 const VETERAN_SEASONS = Number(process.env.ENDING_VETERAN_SEASONS) || 80;
 if (!process.env.ENDING_BASELINE && VETERAN_SEASONS > 0) {
-  const veteranBot = createSeasonBot({ seed: 20261125, staged, veteran: true });
+  // 15-d (RULES_MARK 29): each season follows one of the nine endings in turn (`lastEnding`), which places one group of its twists.
+  const lastEndingOf = (index) => EXPECTED[index % EXPECTED.length];
+  const veteranBot = createSeasonBot({ seed: 20261125, staged, veteran: true, lastEndingFor: (seasonIndex) => lastEndingOf(Number(String(seasonIndex).split(":")[1]) || 0) });
   const veteranCounts = new Map();
+  const byLast = new Map();
   for (let index = 0; index < VETERAN_SEASONS; index += 1) {
     const season = veteranBot.playSeason(`veteran:${index}`, POPULATION[index % POPULATION.length]);
     veteranCounts.set(season.ending.id, (veteranCounts.get(season.ending.id) ?? 0) + 1);
+    const last = lastEndingOf(index);
+    if (!byLast.has(last)) byLast.set(last, new Map());
+    byLast.get(last).set(season.ending.id, (byLast.get(last).get(season.ending.id) ?? 0) + 1);
   }
   const veteranSpread = EXPECTED.map((id) => `${id} ${(share(veteranCounts, id, VETERAN_SEASONS) * 100).toFixed(1)}%`).join(", ");
-  console.log(`NEW GAME+ seasons (G36, ${VETERAN_SEASONS} replayed, act twists ${isMarkNineOn() ? "placed by each season's seed" : "in the first season's places"}): ${veteranSpread}`);
+  console.log(`NEW GAME+ seasons (G36, ${VETERAN_SEASONS} replayed, act twists ${isMarkNineOn() ? "placed by each season's seed" : "in the first season's places"}${twentyNineByDefault() ? ", one group by the last ending (15-d)" : ""}): ${veteranSpread}`);
+  // 15-d: the same seasons by the ending the season before reached; with RULES_MARK29=0 the rows differ only by their seeds.
+  for (const last of EXPECTED) {
+    const counts = byLast.get(last);
+    if (!counts) continue;
+    const seasons = [...counts.values()].reduce((sum, count) => sum + count, 0);
+    console.log(`  after ${last.padEnd(18)} n ${String(seasons).padStart(3)}: ${EXPECTED.map((id) => `${id} ${(share(counts, id, seasons) * 100).toFixed(1)}%`).join(", ")}`);
+  }
 }
 
 /**

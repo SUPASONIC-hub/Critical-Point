@@ -1594,3 +1594,41 @@ export function countPaidScouts(log = []) {
 
 /** 14-a: the paid first looks a case has left under `rules` (`paid` bought already), or null where no cap holds. */
 export const scoutsLeftUnder = (rules, paid = 0) => (isMarkTwentySevenOn(rules) ? Math.max(0, SCOUT_CASE_CAP - (Number(paid) || 0)) : null);
+
+/* ------------------------------------------ RULES_MARK 29 (게임성 15차 15-d) */
+
+/**
+ * 15-d (게임성 15차, the user's 「전부 1」 of 2026-12-03, Q15-4 (1)): RULES_MARK
+ * 29: the ending a NEW GAME+ season follows picks one group of its act
+ * twists' places (actTwists.js `ENDING_TWIST_ORDERS`), the other groups drawn
+ * from the season's seed as G36 has them. The last ending rides on the run
+ * (`lastEnding`, stamped at the start with `twistSeed`), so the next season's
+ * table is a consequence of the last one's ending, not of its seed alone. A
+ * first season is as it was, byte for byte. A season begun before 29 keeps
+ * G36's seed-only places to its end (`runPlaysTwentyNine`). The twists ride on
+ * the boards (`chipsScale` and the rest) and the recheck reads the boards
+ * (rankingRecheck.js moves nothing, as for G36). `RULES_MARK29=0` turns it off
+ * in a script. 28 is 14-b's; the number is the next free one at the time of
+ * writing, renumbered in merge order.
+ */
+export const RULES_TWENTY_NINE_MARK = 29;
+
+/** Whether this page (or this script) plays RULES_MARK 29: `RULES_MARK29=0` turns it off in a script. */
+export function wantsMarkTwentyNine(scope = globalThis) {
+  return scope.process?.env?.RULES_MARK29 !== "0";
+}
+
+/** This page's (or script's) choice, read once. It rides on 27. */
+let twentyNineChoice;
+export const twentyNineByDefault = () => (twentyNineChoice ??= wantsMarkTwentyNine() && twentySevenByDefault());
+
+/**
+ * Whether a run plays RULES_MARK 29's ending-placed twists: a season stamped
+ * with `rulesMark` 29 or later (gauntletEngine.js `RUN_INITIAL_STATE`), or a
+ * run that says nothing of it, as this page plays.
+ */
+export function runPlaysTwentyNine(run) {
+  const mark = run?.rulesMark;
+  if (mark !== undefined && mark !== null && !(Number(mark) >= RULES_TWENTY_NINE_MARK)) return false;
+  return twentyNineByDefault();
+}

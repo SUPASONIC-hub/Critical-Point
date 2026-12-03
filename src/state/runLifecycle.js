@@ -75,10 +75,14 @@ export function createRunLifecycle({
    * `echo` is the line NEW GAME+ carries from the last season
    * (newGamePlusCarry.getSeasonCarry); it is read only with `veteran`, so a
    * plain start always opens on `OPENING_ECHO`.
+   *
+   * `lastEnding` is the ending id the last season reached (the carry's
+   * `endingId`), read only with `veteran`: under RULES_MARK 29 it places one
+   * group of the season's act twists (15-d, caseRules.js `readTwistShuffle`).
    */
   // The start screen's boxes (state/weeklyRuleChoice.js: 결정 27, and E-8 for a
   // device's first season) unless the caller says. NEW GAME+ is never a first season.
-  function startGame({ veteran = false, declineWeekRule, takeUpWeekRule, echo = null } = {}) {
+  function startGame({ veteran = false, declineWeekRule, takeUpWeekRule, echo = null, lastEnding = null } = {}) {
     const choice = weekRuleChoice();
     // A run of one's own ends a replay; from here the tab writes its save again.
     leaveReplaySession();
@@ -89,6 +93,7 @@ export function createRunLifecycle({
       playerName: normalizePlayerName(run.playerName) || DEFAULT_PLAYER_NAME,
       veteran: veteran === true,
       echo: veteran === true && typeof echo === "string" ? echo : null,
+      lastEnding: veteran === true && typeof lastEnding === "string" ? lastEnding : null,
       story,
       // 이번 주의 규칙, read off the weekly clock (held still in test builds).
       weekRule: pickSeasonWeekRule(weeklyRuleNow(), {

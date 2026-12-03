@@ -624,8 +624,8 @@ export function GameRuntime({ onSuppressSaves, saveControls, initialStartState =
     // What NEW GAME+ is: the season again, with the last one's record on the
     // intro. The line used to promise hidden authority and extra clues.
     setSaveStatus(noticesCopy.run.newGamePlus);
-    // The season opens on a line answering how the last one ended (newGamePlusCarry.js).
-    lifecycle.startGame({ veteran: true, echo: readSeasonCarry()?.echo ?? null });
+    // The season opens on a line answering how the last one ended (newGamePlusCarry.js); 15-d: the ending places a group of twists.
+    lifecycle.startGame({ veteran: true, echo: readSeasonCarry()?.echo ?? null, lastEnding: readSeasonCarry()?.endingId ?? null });
   }
   /**
    * A case opened from the result page, by button or by key. Opening the one

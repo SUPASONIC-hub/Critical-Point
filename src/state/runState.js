@@ -3,6 +3,11 @@ import { SEASON_ENTRY_CASE, SEASON_ENTRY_NODE } from "../gameCases.js";
 import { cognitionLabels, initialResources, triggerLabels } from "../gameConstants.js";
 import { makeEmptyScores } from "../gameLogic.js";
 import { layCasePeak, normalizeRunState, RUN_INITIAL_STATE, serializeRunState, stampCaseOpen } from "../gauntlet/gauntletEngine.js";
+import { fill } from "../locale.js";
+import seasonLines from "../copy/seasonLines.js";
+import { getEndingTwistActs } from "../gauntlet/actTwists.js";
+import { twentyNineByDefault } from "../gauntlet/nextTableRules.js";
+import { ENDING_NAMES } from "../runtimeSystems.js";
 import { normalizeWeekRuleId, pickSeasonWeekRule } from "../gauntlet/weeklyRules.js";
 import { getAccessibility } from "./accessibilitySettings.js";
 import { createOpeningResources, OPENING_ECHO, openingEcho } from "./openingState.js";
@@ -50,12 +55,28 @@ const emptyCognition = () => makeEmptyScores(cognitionLabels);
  * (`veteran`) and story mode (`story`, the comfort setting as it stood at the
  * start). The engine's own opening table when it has neither.
  */
-const openingTable = (veteran, story, weekRule = null, runId = null) => {
+const openingTable = (veteran, story, weekRule = null, runId = null, lastEnding = null) => {
   const week = story ? null : normalizeWeekRuleId(weekRule);
   // G36: a NEW GAME+ season's act twists are placed by its run id (caseRules.js `readTwistShuffle`).
-  const seed = veteran && typeof runId === "string" && runId ? { twistSeed: runId } : null;
+  // 15-d (RULES_MARK 29): and one group of them by the ending the season before reached.
+  const ending = typeof lastEnding === "string" && lastEnding && twentyNineByDefault() ? { lastEnding } : null;
+  const seed = veteran && typeof runId === "string" && runId ? { twistSeed: runId, ...ending } : null;
   return veteran || story || week ? { ...RUN_INITIAL_STATE, veteran, story, weekRule: week, ...seed } : RUN_INITIAL_STATE;
 };
+/**
+ * 15-d (RULES_MARK 29): the line after a NEW GAME+ season's opening echo that
+ * says which acts the last ending moved (actTwists.js `ENDING_TWIST_ORDERS`),
+ * or null where it moves none or the page does not play 29. The ending is
+ * named in the page's language (src/copy/seasonLines.js `twistEcho`).
+ */
+export function getTwistEcho(lastEnding) {
+  const acts = twentyNineByDefault() ? getEndingTwistActs(lastEnding) : [];
+  // Every ending moves two twists or three (ENDING_TWIST_ORDERS).
+  const line = acts.length === 3 ? seasonLines.twistEcho.three : acts.length === 2 ? seasonLines.twistEcho.two : null;
+  if (!line) return null;
+  const [a, b, c] = acts;
+  return fill(line, { ending: ENDING_NAMES[lastEnding] ?? lastEnding, a, b, c });
+}
 /** The route a case opened on with no case before it (F1 step 2): its scene, or the season's first. */
 const seasonRoute = (nodeId = SEASON_ENTRY_NODE) => ({ after: null, rank: null, nodeId: nodeId || SEASON_ENTRY_NODE });
 
@@ -248,7 +269,12 @@ export const RUN_FIELDS = {
     // A season begun with NEW GAME+ opens on the line its caller chose from
     // how the last season ended (newGamePlusCarry.getOpeningEcho); every other
     // start, and a NEW GAME+ with nothing to carry, on the opening line.
-    newGame: (event) => (event.veteran === true && normalizeSavedText(event.echo).trim()) || openingEcho(),
+    // 15-d: and the line that says which acts the last ending moved (`getTwistEcho`), after it.
+    newGame: (event) => {
+      const echo = (event.veteran === true && normalizeSavedText(event.echo).trim()) || openingEcho();
+      const twist = event.veteran === true ? getTwistEcho(event.lastEnding) : null;
+      return twist ? `${echo} ${twist}` : echo;
+    },
     openCase: given("echo"),
     jumpToNode: given("echo"),
     reset: FRESH,
@@ -295,7 +321,7 @@ export const RUN_FIELDS = {
     // season's end, across a week's end (D3).
     // The season's first case opens here, so its opening snapshot (S3) is
     // stamped here, on the hand the `resources` row deals it.
-    newGame: (event, run) => stampCaseOpen(openingTable(event.veteran === true, event.story === true, event.weekRule, event.runId), { caseId: SEASON_ENTRY_CASE, resources: createOpeningResources(run.operatorOrigin), route: seasonRoute() }),
+    newGame: (event, run) => stampCaseOpen(openingTable(event.veteran === true, event.story === true, event.weekRule, event.runId, event.lastEnding), { caseId: SEASON_ENTRY_CASE, resources: createOpeningResources(run.operatorOrigin), route: seasonRoute() }),
     // A closed case keeps its REBOOT board and its relic draft; an abandoned
     // one forfeits its pot (gauntletEngine.openCaseRun, done by the caller).
     openCase: given("gauntletRun"),

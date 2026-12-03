@@ -147,6 +147,20 @@ test("a NEW GAME+ that carries a line opens the season on it", async () => {
   assert.equal(harness.saved().echo, CARRIED_ECHO, "the line is the run's, so a save moved to another device opens on it too");
 });
 
+// 15-d (RULES_MARK 29): the ending the last season reached rides on the NEW GAME+ table (and places one group of its twists).
+test("a NEW GAME+ carries the last ending onto its table; a plain start does not", async () => {
+  const harness = await createRunHarness({ saved: pausedRun() });
+  harness.act("startGame", { veteran: true, echo: CARRIED_ECHO, lastEnding: "collapse" });
+  assert.equal(harness.run.gauntletRun.lastEnding, "collapse");
+  assert.equal(harness.saved().dynamics.lastEnding, "collapse");
+  // The opening line, then the acts the ending moved (runState.js `getTwistEcho`).
+  const { getTwistEcho } = await import("../../src/state/runState.js");
+  assert.equal(harness.run.echo, `${CARRIED_ECHO} ${getTwistEcho("collapse")}`);
+  const plainStart = await createRunHarness({ saved: pausedRun() });
+  plainStart.act("startGame", { lastEnding: "collapse" });
+  assert.equal(plainStart.saved().dynamics.lastEnding, undefined);
+});
+
 test("a plain start, and a NEW GAME+ with nothing to carry, open on the opening line", async () => {
   const { OPENING_ECHO } = await import("../../src/state/runState.js");
   for (const options of [{ echo: CARRIED_ECHO }, { veteran: true }, { veteran: true, echo: "   " }, { veteran: true, echo: 7 }]) {

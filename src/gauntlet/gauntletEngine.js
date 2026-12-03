@@ -60,7 +60,7 @@ import { getFrontPageStep, RULES_SEVENTEEN_MARK, runPlaysSeventeen, scoutPriceUn
 import { runPlaysTwentyFour } from "./nextTableRules.js";
 import { isMarkTwentyThreeOn, SHALLOW_BLACKOUT_CASES, SHALLOW_BLACKOUT_WALL } from "./nextTableRules.js";
 import { getLogicCapFor, isMarkTwentyOn } from "./nextTableRules.js";
-import { runPlaysTwentyOne, runPlaysTwentySix, RULES_TWENTY_SEVEN_MARK } from "./nextTableRules.js";
+import { runPlaysTwentyNine, runPlaysTwentyOne, runPlaysTwentySix, RULES_TWENTY_NINE_MARK } from "./nextTableRules.js";
 import { CASCADE_MUTATION, CASCADE_MUTATION_TOP, describeLinkMade, getLinkShift, normalizeLinks } from "./cascadeRisk.js";
 import mutationsCopy from "../copy/mutations.js";
 import runLines from "../copy/runLines.js";
@@ -1250,9 +1250,9 @@ export const RUN_INITIAL_STATE = Object.freeze({
   // The RULES_MARK the season was begun under (RULES_MARK 17, 9-a and 9-e):
   // stamped once at its start and carried to its end, so a season begun
   // before a mark plays that mark's ladder and start heat off to its end
-  // (nextTableRules.js `runPlaysSeventeen`, 18's FRONT PAGE `runPlaysEighteen`, 19's free look `runPlaysNineteen`, 20's streak caps `runPlaysTwenty`, 21's hearing clock `runPlaysTwentyOne`, 26's climbing act chips `runPlaysTwentySix`, 27's six looks a case `runPlaysTwentySeven`). A save from before 17 has none
+  // (nextTableRules.js `runPlaysSeventeen`, 18's FRONT PAGE `runPlaysEighteen`, 19's free look `runPlaysNineteen`, 20's streak caps `runPlaysTwenty`, 21's hearing clock `runPlaysTwentyOne`, 26's climbing act chips `runPlaysTwentySix`, 27's six looks a case `runPlaysTwentySeven`, 29's ending-placed twists `runPlaysTwentyNine`). A save from before 17 has none
   // and is read as 16 (`withSeasonMark`, as the save is read). The page's mark, `RULES_MARK`.
-  rulesMark: RULES_TWENTY_SEVEN_MARK,
+  rulesMark: RULES_TWENTY_NINE_MARK,
   // B2's links across a case's close (cascadeRisk.js, SAVE_SCHEMA_VERSION 4):
   // those the case on the table opened with, and those its close hands the
   // next real case. Empty on a table without links.
@@ -1396,6 +1396,8 @@ export function normalizeRunState(value) {
   run.veteran = source.veteran === true;
   // G36: the NEW GAME+ season's seed for its act twists' places (its run id); only ever written when set.
   if (run.veteran && typeof source.twistSeed === "string" && source.twistSeed) run.twistSeed = source.twistSeed.slice(0, 80);
+  // 15-d (RULES_MARK 29): the ending the season before reached, which places one group of its twists; only ever written when set.
+  if (run.veteran && typeof source.lastEnding === "string" && /^[a-z-]{1,40}$/.test(source.lastEnding)) run.lastEnding = source.lastEnding;
   run.story = source.story === true;
   run.weekRule = normalizeWeekRuleId(source.weekRule);
   // A run that says no mark is this page's; a save from before RULES_MARK 17 is marked 16 as it is read (`withSeasonMark`).
@@ -2595,6 +2597,9 @@ export function resolveWindow({ run, window: closedWindow, card, forced, offered
   const settled = {
     practice: current.practice,
     veteran: current.veteran,
+    // 15-d (RULES_MARK 29): a NEW GAME+ season's twist seed and last ending go on with the run. Before 29 they were
+    // left behind at the first close, so G36's places held for the season's first window only (15차-측정 15-d).
+    ...(current.veteran && current.twistSeed && runPlaysTwentyNine(current) ? { twistSeed: current.twistSeed, ...(current.lastEnding ? { lastEnding: current.lastEnding } : {}) } : {}),
     story: current.story,
     weekRule: current.weekRule,
     rulesMark: current.rulesMark,
@@ -2908,7 +2913,7 @@ export function createTableRecord(log = []) {
  * ranking only (src/state/useLocalRanking.js).
  */
 export const RULES_MARK_KEY = "tableRules";
-export const RULES_MARK = 27;
+export const RULES_MARK = 29;
 /**
  * The lowest mark a season may rank at (the user's 「1」 of 2026-12-02, Q-V):
  * the mark the last ranking wipe asked for (*_ranking_reset_1130.sql, `>= 7`,

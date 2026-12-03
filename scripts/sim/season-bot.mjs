@@ -436,7 +436,7 @@ export const WEEK_VALUES = (() => {
  * Left null -- every check -- the bot never answers and the case reads as
  * conditions, as before. SIGN_POLICY=<one of them> sets it from outside.
  */
-export function createSeasonBot({ seed: start, staged, archetypes = { ...ARCHETYPES }, reduce = reduceWindow, windowSeed = ({ seasonIndex, windowIndex }) => `season:${seasonIndex}:${windowIndex}`, weekRule = WEEK_RULE, snap = false, reads = false, spend = "never", veteran = false, storyPlayAll = process.env.STORY_PLAY_ALL === "1", drop = null, sign = SIGN_POLICY, side = SIDE_KIT }) {
+export function createSeasonBot({ seed: start, staged, archetypes = { ...ARCHETYPES }, reduce = reduceWindow, windowSeed = ({ seasonIndex, windowIndex }) => `season:${seasonIndex}:${windowIndex}`, weekRule = WEEK_RULE, snap = false, reads = false, spend = "never", veteran = false, storyPlayAll = process.env.STORY_PLAY_ALL === "1", drop = null, sign = SIGN_POLICY, side = SIDE_KIT, lastEndingFor = null }) {
   const stamped = weekRule === undefined ? null : weeklyRules.normalizeWeekRuleId(weekRule);
   const seasonStamp = (story) => (!story && stamped ? { weekRule: stamped } : {});
   let seed = start;
@@ -863,8 +863,10 @@ export function createSeasonBot({ seed: start, staged, archetypes = { ...ARCHETY
   }
 
   // `veteran`: every season begun with NEW GAME+ (every rule from its first case; G36 places its act twists by its seed).
+  // `lastEndingFor(seasonIndex)`: the ending the season before reached (15-d, RULES_MARK 29 places one group of the twists by it).
   function normalizeStart(story = false, seasonIndex = 0) {
-    return { ...RUN_INITIAL_STATE, story, ...(veteran && !story ? { veteran: true, twistSeed: `ng:${seasonIndex}` } : {}), ...seasonStamp(story) };
+    const lastEnding = veteran && !story && lastEndingFor ? lastEndingFor(seasonIndex) : null;
+    return { ...RUN_INITIAL_STATE, story, ...(veteran && !story ? { veteran: true, twistSeed: `ng:${seasonIndex}`, ...(lastEnding ? { lastEnding } : {}) } : {}), ...seasonStamp(story) };
   }
 
   return { random, pick, reseed, archetypes, makePolicy, scoreCard, playWindow, playSeason, pickByType };

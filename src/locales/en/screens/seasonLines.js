@@ -6,6 +6,10 @@ export default {
     ending_expose: "Last season’s record is already out in the world. This time, we’ll see what you protect first.",
     collapse: "Last season stopped, unable to bear what people paid. That preserved record now sits beside this season’s first question.",
   },
+  twistEcho: {
+    two: "Because last season ended in “{ending},” the tables of acts {a} and {b} trade places this season.",
+    three: "Because last season ended in “{ending},” the tables of acts {a}, {b} and {c} trade places this season.",
+  },
   comparison: {
     same: "You reached the same ending as last season again: {ending}.",
     versus: "Last season {before} · This season {now}",

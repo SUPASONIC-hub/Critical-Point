@@ -220,16 +220,66 @@ function unitOf(seed) {
   return (hash >>> 0) / 4294967296;
 }
 
+/**
+ * 15-d (RULES_MARK 29, the user's 「전부 1」 of 2026-12-03, Q15-4 (1)): the
+ * group a NEW GAME+ season's last ending places, and how: the twist each of
+ * the group's slots deals (in `TWIST_SHUFFLE_GROUPS` order). Every order here
+ * moves at least one twist, so a season that follows an ending always has a
+ * moved group. Told by the ending:
+ *
+ * - collapse (압박과 붕괴), quiet-cover (보호와 은폐): the bill comes first --
+ *   뒤늦은 청구서 in 1막, the loss handed down in 2막.
+ * - open-oversight (공개와 개입), open-question (질문과 계승): what was said
+ *   in the open is held early -- 진술 고정 in 4막, the learned wall in 6막.
+ * - evidence-reform (증거와 개혁): the hearing opens the season's middle
+ *   (청문회 in 3막, 흩어진 자리 5막, 합병 7막).
+ * - cold-justice (절차와 책임): 청문회 3막, 합병 5막, 흩어진 자리 7막.
+ * - human-record (사람과 기록): the people scatter first (흩어진 자리 3막,
+ *   합병 5막, 청문회 7막).
+ * - field-pact (현장과 협약): 흩어진 자리 3막, 청문회 5막, 합병 7막.
+ * - profitable-silence (성과와 침묵): the merger stays, the hearing comes
+ *   sooner (청문회 5막, 흩어진 자리 7막).
+ *
+ * The other groups are drawn from the season's seed, as G36 draws them.
+ */
+export const ENDING_TWIST_ORDERS = Object.freeze({
+  collapse: Object.freeze({ group: 1, order: Object.freeze(["lateBill", "passedDown"]) }),
+  "quiet-cover": Object.freeze({ group: 1, order: Object.freeze(["lateBill", "passedDown"]) }),
+  "open-oversight": Object.freeze({ group: 2, order: Object.freeze(["onRecord", "trainedWall"]) }),
+  "open-question": Object.freeze({ group: 2, order: Object.freeze(["onRecord", "trainedWall"]) }),
+  "evidence-reform": Object.freeze({ group: 0, order: Object.freeze(["hearing", "scattered", "merger"]) }),
+  "cold-justice": Object.freeze({ group: 0, order: Object.freeze(["hearing", "merger", "scattered"]) }),
+  "human-record": Object.freeze({ group: 0, order: Object.freeze(["scattered", "merger", "hearing"]) }),
+  "field-pact": Object.freeze({ group: 0, order: Object.freeze(["scattered", "hearing", "merger"]) }),
+  "profitable-silence": Object.freeze({ group: 0, order: Object.freeze(["merger", "hearing", "scattered"]) }),
+});
+
+/** The acts (1-8, ascending) whose twist the ending `ending` moves (15-d), or [] for an ending that places none. */
+export function getEndingTwistActs(ending) {
+  if (typeof ending !== "string" || !Object.hasOwn(ENDING_TWIST_ORDERS, ending)) return [];
+  const { group, order } = ENDING_TWIST_ORDERS[ending];
+  return TWIST_SHUFFLE_GROUPS[group]
+    .filter((slot, at) => order[at] !== slot)
+    .map((slot) => ALL_ACT_TWIST_RULES[slot].act)
+    .sort((a, b) => a - b);
+}
+
 const shuffles = new Map();
-/** The twist each slot deals in a season of seed `seed`: { slot: twist }, only the slots that moved. */
-export function getTwistShuffle(seed) {
-  const key = String(seed);
+/**
+ * The twist each slot deals in a season of seed `seed`: { slot: twist }, only
+ * the slots that moved. 15-d: with `ending` (the last season's, under RULES_MARK
+ * 29) the group that ending places is laid as `ENDING_TWIST_ORDERS` has it; the
+ * rest as the seed draws them. With none it is G36's, as it was.
+ */
+export function getTwistShuffle(seed, ending = null) {
+  const placed = typeof ending === "string" && Object.hasOwn(ENDING_TWIST_ORDERS, ending) ? ENDING_TWIST_ORDERS[ending] : null;
+  const key = placed ? `${seed}|${ending}` : String(seed);
   if (!shuffles.has(key)) {
     let moved = {};
     for (let attempt = 0; attempt < 16 && !Object.keys(moved).length; attempt += 1) {
       moved = {};
       GROUP_ORDERS.forEach((orders, group) => {
-        const order = orders[Math.floor(unitOf(`${key}:${group}:${attempt}`) * orders.length)];
+        const order = placed?.group === group ? placed.order : orders[Math.floor(unitOf(`${seed}:${group}:${attempt}`) * orders.length)];
         TWIST_SHUFFLE_GROUPS[group].forEach((slot, at) => {
           if (order[at] !== slot) moved[slot] = order[at];
         });
