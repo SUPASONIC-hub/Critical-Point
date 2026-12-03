@@ -406,7 +406,7 @@ export default {
           "label": "Have the answer recorded with the perjury complaint criteria"
         },
         "c41_final_system_route_c": {
-          "label": "Spend the 1 minute reading the names of the 212 without papers"
+          "label": "Read the names of the 212 victims without papers for 1 minute"
         }
       },
       "place": "National Assembly Policy Committee Room · Unsworn Witness Seat",
@@ -646,7 +646,7 @@ export default {
     "c41_route_system_skip": "Saying numbers won’t change the hearing’s 1 minute, you give the statistics to the press and keep the hearing as planned.",
     "c41_final_system_route_a": "So paper answers instead of memory, you lay down that day’s paper, one sheet at a time, for every claim of no memory.",
     "c41_final_system_route_b": "So it doesn’t end as one more line on the table, you have that answer entered into the transcript along with the criteria for a perjury complaint.",
-    "c41_final_system_route_c": "Saying if there is no paper you’ll ask about people, you spend the 1 minute reading the names of the 212 without papers.",
+    "c41_final_system_route_c": "Saying if there is no paper you’ll ask about people, you spend the 1 minute reading the names of the 212 victims who have no papers.",
     "c41_evidence_turn_submit": "Trusting the words that signature records don’t get erased, you give the whole date table to the chair and request a perjury complaint.",
     "c41_evidence_turn_one": "You can’t read the whole table in 1 minute, so you pick 1 of the 19 lines and load it into one question.",
     "c41_evidence_turn_court": "Saying the place to argue over e-signatures is a courtroom, you send the date table straight to next month’s breach-of-trust trial court.",

@@ -468,7 +468,7 @@ export default {
     },
     "c22_start_record": {
       "title": "A Rejection After the Access Requests",
-      "text": "Three days after access request notices (asking to see one’s own records) went to the four in Cohort 1, a text from Assistant Manager Tak Yerin. To-the-End Precision applied for money to buy a machine, and NOAH rejected it. Reason code R-17: family history. The default of the late Moon Sungho was flagged. The exception approval button (for a manager signing off outside the rules) is grayed out. Lee Minseo speaks. 'We’ve only just opened a way for records’ owners to see them, and now a machine is pulling out a dead man’s records and using them.'",
+      "text": "Two weeks after access request notices (asking to see one’s own records) went to the four in Cohort 1, a text from Assistant Manager Tak Yerin. To-the-End Precision applied for money to buy a machine, and NOAH rejected it. Reason code R-17: family history. The default of the late Moon Sungho was flagged. The exception approval button (for a manager signing off outside the rules) is grayed out. Lee Minseo speaks. 'We’ve only just opened a way for records’ owners to see them, and now a machine is pulling out a dead man’s records and using them.'",
       "memo": [
         "4 access request notices sent to Cohort 1",
         "To-the-End Precision facility loan rejected -- related party Moon Sungho (deceased)",
@@ -493,7 +493,7 @@ export default {
       },
       "place": "Trigger Lab 4th Floor · Analyst Room · Lee Minseo’s Desk",
       "clock": "Fourth Monday of February · Internship Day 1 · 08:00",
-      "question": "The week after you opened a way for records’ owners to see them, a machine used a dead man’s records. Which record do you open first?",
+      "question": "Two weeks after you opened a way for records’ owners to see them, a machine used a dead man’s records. Which record do you open first?",
       "lead": "A Monday morning, with a reply reading 'I’ll read it slowly' stuck beside the monitor."
     },
     "c22_start_rush": {
