@@ -487,7 +487,7 @@ const budgets = [
   // -> 54,869 / 22,747 bundle-1203c (#775 + #776) over main 6e528ff5 (#786): main's 53,898 / 22,508 plus g12-24's delta over 53,874 / 22,469 (+971 / +239); CI verify-quick re-measures (+4).
   // F3 X4 merge with bundle-1203b (2026-12-03): gzip 22,508 -> 22,425, bundle-1203b's budget plus X4's hash-fixed re-measure delta over 71c239fc (22,382 -> 22,299, -83); CI verify-quick re-measures (+4).
   // F3 X4 over main db515828 (#791): main's gzip 22,747 plus X4's hash-fixed delta (-83) = 22,664; CI verify-quick re-measures (+4).
-  { pattern: /^RelicDraft-.*\.js$/, maxBytes: 55_065, maxGzip: 22_710 }, // 14-b (RULES_MARK 28) over main b0024e22: raw local build +16, gzip main + 14-b's local delta; CI re-measures
+  { pattern: /^RelicDraft-.*\.js$/, maxBytes: 55_065, maxGzip: 22_730 }, // 14-b (RULES_MARK 28) over main b0024e22: raw local build +16, gzip main + 14-b's local delta; CI re-measures
   // The season's store as the app build reads it (src/runtime/gameData.app.js
   // and virtual:season, scripts/vite-season-data.mjs), split out of the
   // runtime's chunk by Rolldown on 2026-10-24 (see GameRuntime above). It is
@@ -1147,7 +1147,7 @@ const budgets = [
   // 104,743 / 35,481 -> 104,751 / 35,481 on 2026-11-03, E-11 번외 사건 틀 (draft) over main 465ccb93. Measured 104,747 / 35,326 in the e2e build, the plus 4.
   // F3 X4 2026-12-02: gzip 35,481 -> 29,942, re-measured with the chunk names' hashes fixed (scripts/bundle-gzip.mjs): CI verify-quick run 46846552308 measured 29,938, the plus 4.
   // 105,110 / 29,942 -> 105,110 / 30,442 on 2026-12-03, F3 X4 over bundle-1203b (#788, hash-fixed gzip), CI verify-quick run 47019189315 measured - / 30,438 (over budget only), the plus 4.
-  { pattern: /^PlayScreen-.*\.js$/, maxBytes: 105_110, maxGzip: 30_457 }, // F3 X4 over db515828: CI verify-quick 30,453 +4
+  { pattern: /^PlayScreen-.*\.js$/, maxBytes: 105_110, maxGzip: 30_507 }, // F3 X4 over db515828: CI verify-quick 30,453 +4; 14-b (RULES_MARK 28): the slip handed to the act card, local 30,491 +16, CI re-measure
   // 44,024 / 13,638 on 2026-09-27.
   // 45,610 / 14,397 on 2026-10-09 with the result card's import and the
   // interlude's paragraphs, 3 gzip bytes under the ceiling; 44,365 / 13,981
@@ -2232,7 +2232,7 @@ const budgets = [
   // 4,120 / 2,299 -> 4,157 / 2,322 N32 친구 기록 넘기기 over main 705a809f. Measured 4153 / 2318 (over budget only) in the e2e build, the plus 4.
   // F3 X4 2026-12-02: gzip 2,299 -> 1,098, re-measured with the chunk names' hashes fixed (scripts/bundle-gzip.mjs): CI verify-quick run 46846552308 measured 1,094, the plus 4.
   // 4,120 / 1,098 -> 4,120 / 1,113 on 2026-12-03, F3 X4 over bundle-1203b (#788, hash-fixed gzip), CI verify-quick run 47019189315 measured - / 1,109 (over budget only), the plus 4.
-  { pattern: /^ActCard-.*\.js$/, maxBytes: 4_120, maxGzip: 1_113 },
+  { pattern: /^ActCard-.*\.js$/, maxBytes: 4_120, maxGzip: 1_375 }, // 14-b (RULES_MARK 28): the act card reads the record offer (recordBuy.js), local gzip 1,359 +16, CI re-measure
   // 14-b (RULES_MARK 28): the KD은행 slip on the act card of acts 2 to 8, a chunk of its own fetched only with an offer. Local build 2,494 / 1,290 +16.
   { pattern: /^ActRecordSlip-.*\.js$/, maxBytes: 2_510, maxGzip: 1_306 },
   // N1 막 끝 결산 카드 (src/gauntlet/ActTally.jsx, src/actTally.js), 2026-11-13: fetched by ActCard
