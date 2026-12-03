@@ -134,6 +134,7 @@ export function getRowRules(caseId, summary, mark = undefined) {
   // RULES_MARK 23 (12-a): a row of 22 or before is played again as before23.
   const twentyThree = withMarkTwentyThree(twentyTwo, Number(mark) >= RULES_TWENTY_THREE_MARK);
   // RULES_MARK 24 (12-b): a row of 23 or before is played again as before24.
+  // RULES_MARK 27 (14-d) moves no table rule: it narrows a story season's cold and pact gaps on its ending (seasonStanding.js `seasonNarrowsStoryGates`).
   return withMarkTwentyFour(twentyThree, Number(mark) >= RULES_TWENTY_FOUR_MARK);
 }
 

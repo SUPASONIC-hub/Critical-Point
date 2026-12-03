@@ -624,7 +624,7 @@ export function getSeasonStrain(caseResults = {}, pending = null) {
       ) / summaries.length
       : 0,
     seasonBestLogic: summaries.reduce((best, summary) => Math.max(best, Number(summary.logicRecord?.best) || 0, Number(summary.gauntlet?.bestLogic) || 0), 0),
-    storySeason: summaries.some((summary) => summary?.assistStory === true), // G37: ruled on story mode's gates
+    storySeason: summaries.some((summary) => summary?.assistStory === true), storyNarrow: seasonStanding.seasonNarrowsStoryGates(summaries), // G37 story gates, 14-d's at 27
   };
 }
 
@@ -666,7 +666,7 @@ export function getEndingVariant({
   sustainedPressure,
   seasonReframeRoutes,
   seasonResources = null,
-  seasonCovers = 0, storySeason = false,
+  seasonCovers = 0, storySeason = false, storyNarrow = seasonStanding.seasonNarrowsStoryGates(),
 } = {}) {
   // A caller that still passes only the old six fields (a report built before
   // `getSeasonStrain` moved here) reads as a whole season with the last case
@@ -688,9 +688,9 @@ export function getEndingVariant({
   // quote the gate that closed rather than a number of its own.
   if (cause) return { ...ENDINGS.collapse, cause: { id: cause, harmPerCase: Math.round(harm), bustRate: Math.round(bustRate * 100) / 100 } };
 
-  const cold = legitimacy >= COLD_LEGITIMACY && legitimacy - trust >= (storySeason ? STORY_COLD_GAP : COLD_GAP);
+  const cold = legitimacy >= COLD_LEGITIMACY && legitimacy - trust >= (storySeason ? seasonStanding.getStoryGap("cold", storyNarrow, STORY_COLD_GAP) : COLD_GAP); // 14-d at 27
   const silent = capital >= SILENCE_CAPITAL && trust < SILENCE_TRUST + seasonCovers * seasonStanding.COVER_SILENCE_TRUST;
-  const pact = trust - legitimacy >= PACT_GAP;
+  const pact = trust - legitimacy >= (storySeason ? seasonStanding.getStoryGap("pact", storyNarrow, PACT_GAP) : PACT_GAP);
   // Burning every record closes the endings made of records. What is left is what the season valued, or a quiet it bought by burning.
   if (finale === "burn") {
     if (silent) return ENDINGS[seasonStanding.coversBurnedSilence(seasonCovers) ? "quiet-cover" : "profitable-silence"]; // G45

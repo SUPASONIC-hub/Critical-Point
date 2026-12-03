@@ -37,7 +37,8 @@ test("story mode: a burned season that kept storyOpenTrust leaves the question o
   assert.equal(getEndingVariant(kept).id, "quiet-cover", "the table's burn still covers");
   assert.equal(getEndingVariant({ ...kept, storySeason: true }).id, "open-question");
   const lost = season({ trust: ENDING_THRESHOLDS.storyOpenTrust - 1, legitimacy: 88, answer: "burn" }); // 88 - 84 = 4: under the story cold gap (6 at RULES_MARK 11)
-  assert.equal(getEndingVariant({ ...lost, storySeason: true }).id, "quiet-cover");
+  assert.equal(getEndingVariant({ ...lost, storySeason: true, storyNarrow: false }).id, "quiet-cover", "a story season begun before 27");
+  assert.equal(getEndingVariant({ ...lost, storySeason: true }).id, "cold-justice", "14-d (RULES_MARK 27): 4 is the story cold gap");
 });
 
 test("the season strain says whether a case was played in story mode", () => {
@@ -52,7 +53,7 @@ test("the finale's nearest line reads story mode's cold gap", () => {
   const at = (legitimacy) => ({ ...season({ trust: 80, legitimacy, answer: "witness" }), endingId: "evidence-reform" });
   const gapOf = (result) => result?.gaps.find((gap) => gap.key === "coldGap")?.value ?? 0;
   const table = nearestEnding(at(88));
-  const story = nearestEnding({ ...at(80 + ENDING_THRESHOLDS.storyColdGap - 1), storySeason: true });
+  const story = nearestEnding({ ...at(80 + ENDING_THRESHOLDS.storyColdGap - 1), storySeason: true, storyNarrow: false });
   assert.equal(table?.id, "cold-justice");
   assert.equal(gapOf(table), 4);
   assert.equal(story?.id, "cold-justice");

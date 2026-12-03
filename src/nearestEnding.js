@@ -1,5 +1,5 @@
 import { ENDING_THRESHOLDS as GATE, getFinaleOutcome } from "./gameLogic.js";
-import { getSlackGates, readCollapseGate, weighFinale } from "./seasonStanding.js";
+import { getSlackGates, getStoryGap, readCollapseGate, seasonNarrowsStoryGates, weighFinale } from "./seasonStanding.js";
 
 /**
  * The ending a season came closest to and did not reach, for the finale's one
@@ -44,6 +44,7 @@ export function nearestEnding(input = {}) {
   const {
     endingId = "", resources = {}, discoveredClues = [], log = [], seasonHumanCost = 0, casesPlayed = 0, seasonBusts = 0, seasonWindows = 0,
     seasonBestMultiplier = 1, seasonVaultPerCase = 0, seasonBestLogic = 0, seasonReframeRoutes, seasonResources = null, storySeason = false,
+    storyNarrow = seasonNarrowsStoryGates(),
   } = input ?? {};
   if (!endingId || endingId === "collapse") return null;
   const finale = getFinaleOutcome(log);
@@ -61,14 +62,18 @@ export function nearestEnding(input = {}) {
   const gates = getSlackGates(GATE.clueRateSlack);
   const recordClues = share(clues, cases, slack ? gates.clueRate : GATE.clueRate);
   const oversightBar = GATE.oversightLegitimacy - (slack ? gates.oversight : 0);
+  // 14-d (RULES_MARK 27): a story season's own cold and pact gaps, as the ruling reads them.
+  const gaps = storySeason
+    ? { cold: getStoryGap("cold", storyNarrow, GATE.storyColdGap), pact: getStoryGap("pact", storyNarrow, GATE.pactGap) }
+    : { cold: GATE.coldGap, pact: GATE.pactGap };
 
   const lacks = {
     "human-record": { reframes: share(reframes, cases, GATE.recordReframeRate), clues: share(clues, cases, GATE.recordClueRate), trust: atLeast(trust, GATE.recordTrust) },
     "evidence-reform": { clues: recordClues, legitimacy: atLeast(legitimacy, GATE.reformLegitimacy) },
     "open-oversight": { clues: recordClues, legitimacy: atLeast(legitimacy, oversightBar), trust: atLeast(trust, GATE.oversightTrust - (slack ? gates.trust : 0)) },
-    "cold-justice": { legitimacy: atLeast(legitimacy, GATE.coldLegitimacy), coldGap: atLeast(legitimacy - trust, storySeason ? GATE.storyColdGap : GATE.coldGap) },
+    "cold-justice": { legitimacy: atLeast(legitimacy, GATE.coldLegitimacy), coldGap: atLeast(legitimacy - trust, gaps.cold) },
     "profitable-silence": { capital: atLeast(capital, GATE.silenceCapital), trustOver: under(trust, GATE.silenceTrust) },
-    "field-pact": { pactGap: atLeast(trust - legitimacy, GATE.pactGap) },
+    "field-pact": { pactGap: atLeast(trust - legitimacy, gaps.pact) },
   };
   const counted = new Set(["clues", "reframes"]);
   let best = null;

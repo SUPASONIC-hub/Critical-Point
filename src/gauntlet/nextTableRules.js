@@ -1475,3 +1475,42 @@ export function runPlaysTwentyFive(run) {
 }
 
 // 12-b's number, SIGN_TERMS_WALL_TWENTY_FOUR, is in actTwists.js beside SIGN_TERMS_WALL: weeklyRules.js reads it, and importing it from here put this file in the weeklyRules chunk (12,082 -> 22,758 bytes).
+
+/* ------------------------------------------ RULES_MARK 27 (게임성 14차 14-d) */
+
+/**
+ * 14-d (게임성 14차, the user's 「전부 1」 of 2026-12-03, Q14-4 (1)): RULES_MARK
+ * 27: a story season (G43, every table but the 결재 판 cashed at heat 70, no
+ * bust to speak of) is ruled on two narrower gates of its own -- COLD JUSTICE
+ * at 공정함 4 over 믿음 (STORY_COLD_GAP_NARROW, not 6) and FIELD PACT at 믿음
+ * 12 over 공정함 (STORY_PACT_GAP, not the table's 15) -- for its two thin
+ * endings (304 story seasons at 24: cold-justice 3.0%, field-pact 4.9%). A
+ * table season is ruled as it was, byte for byte. No table rule moves, so a
+ * row is rechecked with the table rules before it (rankingRecheck.js
+ * `getRowRules`); a story season is ruled by the mark its own rows carry
+ * (seasonStanding.js `seasonNarrowsStoryGates`), so one begun before 27 keeps
+ * its gates. `RULES_MARK27=0` turns it off in a script. It rides on 25 (26 is
+ * 13-e's draft beside it).
+ */
+export const RULES_TWENTY_SEVEN_MARK = 27;
+export const STORY_COLD_GAP_NARROW = 4;
+export const STORY_PACT_GAP = 12;
+
+/** Whether this page (or this script) plays RULES_MARK 27 (14-d's story gates): `RULES_MARK27=0` turns them off in a script. */
+export function wantsMarkTwentySeven(scope = globalThis) {
+  return scope.process?.env?.RULES_MARK27 !== "0";
+}
+
+/** This page's (or script's) choice, read once. It rides on 25. */
+let twentySevenChoice;
+export const twentySevenByDefault = () => (twentySevenChoice ??= wantsMarkTwentySeven() && twentyFiveByDefault());
+
+/**
+ * Whether a story season whose rows carry `mark` (the lowest of them; null or
+ * undefined when none says) is ruled on 14-d's narrower story gates: 27 or
+ * later, or a season that says nothing of it, as this page plays.
+ */
+export function narrowsStoryGates(mark) {
+  if (mark !== undefined && mark !== null && !(Number(mark) >= RULES_TWENTY_SEVEN_MARK)) return false;
+  return twentySevenByDefault();
+}

@@ -1,6 +1,6 @@
 import { CASE_SEQUENCE } from "./gameCases.js";
 import { ENDING_GATES, initialResources } from "./gameConstants.js";
-import { cashOpensClue, CLUE_CASH_MULTIPLIER, FINALE_WEIGHT_FOURTEEN, getUpkeep, isMarkEightOn, isMarkElevenOn, isMarkFourteenOn, isMarkTenOn, isMarkThirteenOn, readSoft, SOFT_KEYS, BURN_COVER_QUIET, REFORM_LEGITIMACY_TWENTY_FIVE, twentyFiveByDefault } from "./gauntlet/nextTableRules.js";
+import { cashOpensClue, CLUE_CASH_MULTIPLIER, FINALE_WEIGHT_FOURTEEN, getUpkeep, isMarkEightOn, isMarkElevenOn, isMarkFourteenOn, isMarkTenOn, isMarkThirteenOn, readSoft, SOFT_KEYS, BURN_COVER_QUIET, REFORM_LEGITIMACY_TWENTY_FIVE, twentyFiveByDefault, narrowsStoryGates, STORY_COLD_GAP_NARROW, STORY_PACT_GAP } from "./gauntlet/nextTableRules.js";
 
 /**
  * Where a season stands against SYSTEM COLLAPSE, read the one way the ending
@@ -304,3 +304,17 @@ export function readSeasonStandingMark({ caseResults = {}, resources = {}, closi
   const { level } = getSeasonStanding({ caseResults, resources });
   return readHeldLine({ level, closing }) ? "held" : level;
 }
+
+/** The lowest table mark the season's rows carry (`gauntlet.tableRules`), or null when none says. */
+export function readSeasonMark(summaries = []) {
+  const marks = summaries.map((summary) => Number(summary?.gauntlet?.tableRules)).filter(Number.isFinite);
+  return marks.length ? Math.min(...marks) : null;
+}
+/** 14-d: whether the story season these summaries make is ruled on 27's narrower story gates (nextTableRules.js `narrowsStoryGates`). */
+export const seasonNarrowsStoryGates = (summaries = []) => narrowsStoryGates(readSeasonMark(summaries));
+/**
+ * 14-d (RULES_MARK 27): the COLD JUSTICE ("cold") or FIELD PACT ("pact") gap a
+ * story season is ruled on -- 27's narrower one when `narrow`, else `before`
+ * (G37's story cold gap or the table's pact gap, gameLogic.js).
+ */
+export const getStoryGap = (gate, narrow, before) => (narrow ? { cold: STORY_COLD_GAP_NARROW, pact: STORY_PACT_GAP }[gate] : before);

@@ -7,7 +7,7 @@ import { DEFAULT_RELIC_POOL, getRelicPool, getRelicUnlocks, RELIC_IDS, RELIC_SLO
 import { SCOUT_NARROW_TRUST, SCOUT_TRUST } from "../src/gauntlet/tableRules.js";
 import { STAGED } from "../src/gauntlet/tableUnlocks.js";
 import { getQuietClueRate } from "../src/seasonStanding.js";
-import { isMarkFifteenOn, isMarkFourteenOn, isMarkNineOn, isMarkTenOn, isMarkThirteenOn } from "../src/gauntlet/nextTableRules.js";
+import { isMarkFifteenOn, isMarkFourteenOn, isMarkNineOn, isMarkTenOn, isMarkThirteenOn, twentySevenByDefault } from "../src/gauntlet/nextTableRules.js";
 import { PAIRED as PAIR_RUN, pairSeed } from "./sim/round-twelve.mjs";
 import { cascadeSeason, formatCascadeSplit, formatDraftRow, lateSwaps, newCascadeSplit, toolCombos, topHeldTool } from "./sim/round-eleven.mjs";
 import { AUDIT_VALUES, AUDIT_ON, CASCADE_ON, CHIP_MARGIN, createSeasonBot, LINK_VALUES, newLinkTally, POPULATION, RELICS_HELD_AT, SCOUT_EXTRA_TIMINGS, SCOUT_TIMINGS, WEEK_RULE, WEEK_VALUES } from "./sim/season-bot.mjs";
@@ -630,12 +630,14 @@ if (AUDIT_ON) console.log(`Audit (measured, values ${AUDIT_VALUES}): ${auditTall
  * 83 -> 87 (quiet cover 0.5% -> 3.0%, cold 2.7% -> 3.2% on the sim's 600).
  * RULES_MARK 11 (G38 (1), 유지비 on the season's means) reads them after 유지비: 9 -> 6 (a gap over 80 counts
  * two thirds) and 87 -> 85: on 9/87 cold 0.5% and open question 1.7% of the 600 story seasons, on 6/85 2.3% / 3.0% (11-27).
+ * RULES_MARK 27 (14-d, the user's 「전부 1」 of 2026-12-03, Q14-4 (1)): a story season's cold gap 6 -> 4 and its
+ * pact gap 15 -> 12 (the table's stays 15), and the floor 2% -> 4% (304 story seasons at 24: cold 3.0%, field pact 4.9%).
  *
  * Played after everything above, on the same seeded stream, so the seasons
  * above are the ones they always were.
  */
 const STORY_SEASONS = Number(process.env.ENDING_STORY_SEASONS) || SEASONS;
-const STORY_ENDING_FLOOR = 0.02;
+const STORY_ENDING_FLOOR = twentySevenByDefault() ? 0.04 : 0.02;
 if (!process.env.ENDING_BASELINE) {
   const storyCounts = new Map();
   const collapseCauses = new Map();
@@ -659,8 +661,8 @@ if (!process.env.ENDING_BASELINE) {
   assert.deepEqual(storyUnexpected, [], `unlisted ending ids reached in story mode: ${storyUnexpected.join(", ")}`);
   assert.ok((collapseCauses.get("harm") ?? 0) > 0, `no story season collapsed on the people it spent in ${STORY_SEASONS} replayed seasons`);
   const storyThin = EXPECTED.filter((id) => share(storyCounts, id, STORY_SEASONS) < STORY_ENDING_FLOOR);
-  if (STORY_SEASONS >= SEASONS) assert.deepEqual(storyThin, [], `G37: story-mode endings under ${STORY_ENDING_FLOOR * 100}% of ${STORY_SEASONS} seasons: ${storyThin.join(", ")}`);
   const storySpread = EXPECTED.map((id) => `${id} ${(share(storyCounts, id, STORY_SEASONS) * 100).toFixed(1)}%`).join(", ");
+  if (STORY_SEASONS >= SEASONS) assert.deepEqual(storyThin, [], `G37: story-mode endings under ${STORY_ENDING_FLOOR * 100}% of ${STORY_SEASONS} seasons: ${storyThin.join(", ")} (${storySpread})`);
   console.log(
     `Story-mode ending checks passed (${STORY_SEASONS} replayed seasons: ${storySpread}; collapse by harm ${collapseCauses.get("harm") ?? 0}, by overreach ${collapseCauses.get("overreach") ?? 0}; busts ${band(storySamples.busts)}, windows ${band(storySamples.windows)}, by hand ${band(storySamples.hands)}, vault a case ${band(storySamples.vaultPerCase)})`,
   );
