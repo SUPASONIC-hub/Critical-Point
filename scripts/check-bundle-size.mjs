@@ -480,8 +480,13 @@ const budgets = [
   // -> 53,881 / 22,486 bundle-1203 (+ #784 review-fix-1202 +7 / +8 over 71c239fc) over bundle-1202f: both sides' deltas; CI verify-quick re-measures (+4).
   // bundle-1203 (from #783 CI run 46997853064): CI verify-quick measured 53876 bytes / 22496 gzip (over budget only), the plus 4.
   // bundle-1203 (#786 CI run 47003702324): CI verify-quick measured 53894 bytes (over budget only), the plus 4.
+  // -> 54,759 / 22,657 g12-24 (RULES_MARK 22·23·24) over main: g12's local delta over g11a 12a6ad25 (53,597 / 22,354 -> 54,482 / 22,542, +885 / +188) added to main's; CI verify-quick re-measures.
+  // -> 54,845 / 22,687 g12-24: local e2e build (Windows) after the merge with main and SIGN_TERMS_WALL_TWENTY_FOUR moved to actTwists.js, measured plus 4; CI verify-quick re-measures.
+  // gzip 22,687 -> 22,708 g12-24: CI verify-quick run 47005543767 measured 22704 (over budget only), the plus 4.
+  // -> 54,869 / 22,747 bundle-1203c (#775 + #776) over main 6e528ff5 (#786): main's 53,898 / 22,508 plus g12-24's delta over 53,874 / 22,469 (+971 / +239); CI verify-quick re-measures (+4).
   // F3 X4 merge with bundle-1203b (2026-12-03): gzip 22,508 -> 22,425, bundle-1203b's budget plus X4's hash-fixed re-measure delta over 71c239fc (22,382 -> 22,299, -83); CI verify-quick re-measures (+4).
-  { pattern: /^RelicDraft-.*\.js$/, maxBytes: 53_898, maxGzip: 22_425 },
+  // F3 X4 over main db515828 (#791): main's gzip 22,747 plus X4's hash-fixed delta (-83) = 22,664; CI verify-quick re-measures (+4).
+  { pattern: /^RelicDraft-.*\.js$/, maxBytes: 54_876, maxGzip: 22_664 },
   // The season's store as the app build reads it (src/runtime/gameData.app.js
   // and virtual:season, scripts/vite-season-data.mjs), split out of the
   // runtime's chunk by Rolldown on 2026-10-24 (see GameRuntime above). It is
@@ -1896,8 +1901,13 @@ const budgets = [
   // bundle-1203 (#786 CI run 47003702324): CI verify-quick measured 28567 gzip (over budget only), the plus 4.
   // 77,809 / 28,472 -> 78,601 / 28,741 on 2026-12-03 (side-bank-1203, 사건 사이 이야기의 KD은행 계좌): carrySideCase, the side carry kept on the run and on the open snapshot (sideCarry.js normalizeSideCarry). Measured 78597 / 28737 in the local build, the plus 4; provisional until CI verify-quick re-measures.
   // -> 78,807 / 28,840 bundle-1203b: #786 CI measured +4 plus side-bank-1203 (#789) delta +792 / +269 over 1babbf3f; CI verify-quick re-measures (+4).
+  // -> 79,750 / 28,935 g12-24 (RULES_MARK 22·23·24) over main: g12's local delta over g11a 12a6ad25 (76,826 / 28,055 -> 78,767 / 28,518, +1,941 / +463) added to main's; CI verify-quick re-measures.
+  // -> 80,465 / 29,079 g12-24: local e2e build (Windows) after the merge with main and SIGN_TERMS_WALL_TWENTY_FOUR moved to actTwists.js, measured plus 4; CI verify-quick re-measures.
+  // -> 80,671 / 29,178 bundle-1203c (#775 + #776) over main 6e528ff5 (#786): main's 78,015 / 28,571 plus g12-24's delta over 77,809 / 28,472 (+2,656 / +607); CI verify-quick re-measures (+4).
+  // -> 81,463 / 29,447 bundle-1203c (+ #790 case-text-1203b over bundle-1203b #788): bundle-1203b's 78,807 / 28,840 plus g12-24's delta (+2,656 / +607); CI verify-quick re-measures (+4).
   // F3 X4 merge with bundle-1203b (2026-12-03): gzip 28,840 -> 28,809, bundle-1203b's budget plus X4's hash-fixed re-measure delta over 71c239fc (28,055 -> 28,024, -31); CI verify-quick re-measures (+4).
-  { pattern: /^gauntletEngine-.*\.js$/, maxBytes: 78_807, maxGzip: 28_809 },
+  // F3 X4 over main db515828 (#791): main's gzip 29,447 plus X4's hash-fixed delta (-31) = 29,416; CI verify-quick re-measures (+4).
+  { pattern: /^gauntletEngine-.*\.js$/, maxBytes: 81_463, maxGzip: 29_416 },
   // The season's result card: the two buttons at the ending, the card's
   // model and the canvas code that draws it, in one chunk the ending asks for
   // when it opens. 8,271 / 3,996 on 2026-10-09, plus 5%. The buttons are in
@@ -2111,8 +2121,10 @@ const budgets = [
   // 11,109 / 4,513 -> 11,891 / 4,879 gameplay-g4a (RULES_MARK 9: G29 G30 G32 G35 G36) over main 49d84be5: measured 11891 / 4871 (over budget only) in the e2e build on Windows, plus Linux's 4 and the plus 4. CI re-measures.
   // gzip 4,879 -> 4,888 board-notice over main d5d79552 (만든 사람 공지: boardNotice.js, fetchBoardNotice, 관리 막대 공지 보기). Measured locally (Windows e2e build); provisional until CI verify-quick, then CI plus 4. 4,884 (hashed imports).
   // -> 11,909 / 4,900 g11a (RULES_MARK 20·21: 11-a 연속 상한, 11-f 청문회 시계) over main de177267: measured locally (Windows e2e build) plus 4; CI verify-quick re-measures.
+  // 12,086 / 4,986 -> 12,104 / 4,997 g12-24 (RULES_MARK 24, 8막 조건부 서명 벽 줄): the band read from actTwists.js and rulesSwitch.js, not nextTableRules.js (which made this chunk 22,758); local e2e build (Windows) after the merge with main and SIGN_TERMS_WALL_TWENTY_FOUR moved to actTwists.js, measured plus 4; CI verify-quick re-measures.
   // F3 X4 2026-12-02: gzip 4,986 -> 4,981, re-measured with the chunk names' hashes fixed (scripts/bundle-gzip.mjs): CI verify-quick run 46846552308 measured 4,977, the plus 4.
-  { pattern: /^weeklyRules-.*\.js$/, maxBytes: 12_086, maxGzip: 4_981 }, // g11a 11-f 청문회 줄 ko/en/ja: local e2e build 12,082 / 4,982 +4, CI re-measures
+  // F3 X4 over main db515828 (#791): main's gzip 5,060 plus X4's hash-fixed delta (-5) = 5,055; CI verify-quick re-measures (+4).
+  { pattern: /^weeklyRules-.*\.js$/, maxBytes: 12_271, maxGzip: 5_055 },
   // WeeklyRuleViews 1,662 / 913 -> 1,796 / 966 on 2026-10-22, the test week
   // moved to W47 right after W46's NEAR WALL: this week's line says the next
   // week's rule after it (gauntlet/weeklyRuleLine.js, in this chunk so the
@@ -2396,8 +2408,10 @@ const budgets = [
   // 2,477 / 1,186 -> 10,636 / 4,805: away-msgs-1130 (#718, the return block reads the lines written for returns): CI verify-quick (73dcd5ed) measured 10,632 / 4,801 (awayMessages.js's Korean table rides in this chunk, fetched on a return only), the plus 4.
   // 2026-12-01 side-into-story over main 2eb5a572 (vite 8.4.0): CI verify-quick measured gzip 4,806, the plus 4.
   // 10,636 / 4,810 -> 10,762 / 4,871 on 2026-12-02, bundle-1202c (#764: #763 재방문 2차) over main de177267, CI verify-quick run 46819245267. Measured 10758 / 4867 (over budget only) in CI verify-quick, the plus 4.
+  // gzip 4,871 -> 4,877 g12-24: local e2e build (Windows) after the merge with main and SIGN_TERMS_WALL_TWENTY_FOUR moved to actTwists.js, measured plus 4; CI verify-quick re-measures.
   // F3 X4 2026-12-02: gzip 4,871 -> 4,826, re-measured with the chunk names' hashes fixed (scripts/bundle-gzip.mjs): CI verify-quick run 46846552308 measured 4,822, the plus 4.
-  { pattern: /^ReturnHome-.*\.js$/, maxBytes: 10_762, maxGzip: 4_826 },
+  // F3 X4 over main db515828 (#791): main's gzip 4,877 plus X4's hash-fixed delta (-45) = 4,832; CI verify-quick re-measures (+4).
+  { pattern: /^ReturnHome-.*\.js$/, maxBytes: 10_762, maxGzip: 4_832 },
   // 받은 메시지 (components/MessageInbox.jsx, PR B) as a chunk of its own: the play header and the return block share it. Measured 5,301 / 2,532, the plus 4.
   // F3 X4 2026-12-02: gzip 2,536 -> 2,254, re-measured with the chunk names' hashes fixed (scripts/bundle-gzip.mjs): CI verify-quick run 46846552308 measured 2,250, the plus 4.
   { pattern: /^MessageInbox-.*\.js$/, maxBytes: 5_305, maxGzip: 2_254 },
@@ -2695,8 +2709,13 @@ const budgets = [
   // bundle-1203 (from #783 CI run 46997853064): CI verify-quick measured 231763 bytes (over budget only), the plus 4.
   // 231,174 / 77,711 -> 231,218 / 77,728 on 2026-12-03 (side-bank-1203, 사건 사이 이야기의 KD은행 계좌): the Japanese `banked` line. Measured 231214 / 77724 in the local build, the plus 4; provisional until CI verify-quick re-measures.
   // -> 231,811 / 77,855 bundle-1203b: #786 CI measured +4 plus side-bank-1203 (#789) delta +44 / +17 over 1babbf3f; CI verify-quick re-measures (+4).
+  // -> 231,960 / 77,804 g12-24 (RULES_MARK 22·23·24) over main: g12's local delta over g11a 12a6ad25 (231,096 / 77,652 -> 231,882 / 77,745, +786 / +93) added to main's; CI verify-quick re-measures.
+  // -> 232,048 / 77,811 g12-24: local e2e build (Windows) after the merge with main and SIGN_TERMS_WALL_TWENTY_FOUR moved to actTwists.js, measured plus 4; CI verify-quick re-measures.
+  // -> 232,641 / 77,938 bundle-1203c (#775 + #776) over main 6e528ff5 (#786): main's 231,767 / 77,838 plus g12-24's delta over 231,174 / 77,711 (+874 / +100); CI verify-quick re-measures (+4).
+  // -> 232,685 / 77,955 bundle-1203c (+ #790 case-text-1203b over bundle-1203b #788): bundle-1203b's 231,811 / 77,855 plus g12-24's delta (+874 / +100); CI verify-quick re-measures (+4).
   // F3 X4 merge with bundle-1203b (2026-12-03): gzip 77,855 -> 77,887, bundle-1203b's budget plus X4's hash-fixed re-measure delta over 71c239fc (77,652 -> 77,684, 32); CI verify-quick re-measures (+4).
-  { pattern: /^locale-ja-index-.*\.js$/, maxBytes: 231_811, maxGzip: 77_887 },
+  // F3 X4 over main db515828 (#791): main's gzip 77,961 plus X4's hash-fixed delta (+32) = 77,993; CI verify-quick re-measures (+4).
+  { pattern: /^locale-ja-index-.*\.js$/, maxBytes: 232_809, maxGzip: 77_993 },
   // index 91,605 / 33,973 -> 93,179 / 34,900 and overlay 2,894 / 1,183 -> 6,589 / 2,026 on 2026-10-26, en-speakers
   // (사건 11~최종 화자 63명의 영어 이름과 시범 범위 previewThrough: 범위 밖 사건은 영어 파일이 있어도 한국어로).
   // Both load on the English page only. Measured in the e2e build, the gzip plus 4.
@@ -2882,8 +2901,13 @@ const budgets = [
   // bundle-1203 (from #783 CI run 46997853064): CI verify-quick measured 69519 gzip (over budget only), the plus 4.
   // 193,836 / 69,429 -> 193,887 / 69,454 on 2026-12-03 (side-bank-1203, 사건 사이 이야기의 KD은행 계좌): the English `banked` line. Measured 193883 / 69450 in the local build, the plus 4; provisional until CI verify-quick re-measures.
   // -> 194,445 / 69,548 bundle-1203b: #786 CI measured +4 plus side-bank-1203 (#789) delta +51 / +25 over 1babbf3f; CI verify-quick re-measures (+4).
+  // -> 194,607 / 69,533 g12-24 (RULES_MARK 22·23·24) over main: g12's local delta over g11a 12a6ad25 (193,706 / 69,394 -> 194,477 / 69,498, +771 / +104) added to main's; CI verify-quick re-measures.
+  // gzip -> 69,540 g12-24: local e2e build (Windows) after the merge with main and SIGN_TERMS_WALL_TWENTY_FOUR moved to actTwists.js, measured plus 4; CI verify-quick re-measures.
+  // -> 195,165 / 69,634 bundle-1203c (#775 + #776) over main 6e528ff5 (#786): main's 194,394 / 69,523 plus g12-24's delta over 193,836 / 69,429 (+771 / +111); CI verify-quick re-measures (+4).
+  // -> 195,216 / 69,659 bundle-1203c (+ #790 case-text-1203b over bundle-1203b #788): bundle-1203b's 194,445 / 69,548 plus g12-24's delta (+771 / +111); CI verify-quick re-measures (+4).
   // F3 X4 merge with bundle-1203b (2026-12-03): gzip 69,548 -> 69,557, bundle-1203b's budget plus X4's hash-fixed re-measure delta over 71c239fc (69,394 -> 69,403, 9); CI verify-quick re-measures (+4).
-  { pattern: /^locale-en-index-.*\.js$/, maxBytes: 194_445, maxGzip: 69_557 },
+  // F3 X4 over main db515828 (#791): main's gzip 69,691 plus X4's hash-fixed delta (+9) = 69,700; CI verify-quick re-measures (+4).
+  { pattern: /^locale-en-index-.*\.js$/, maxBytes: 195_298, maxGzip: 69_700 },
   // The board's blocked words and how far each is matched (src/boardBlockedTerms.js, 2026-11-03; the scopes and guards
   // 2026-11-04, board-auto-hide over main 2bd9a8ba; 시발점 passed 11-04): fetched only when 글 남기기 is pressed, so nothing at first paint carries them. Measured 3,093 / 1,717, the plus 4.
   // 128,593 / 46,483 -> 128,682 / 46,495 on 2026-10-30, E-11 번외 사건 틀 (draft) over main 430dda1e (#373 #374 #375 #376 #378): the side slot's, the finale line's and the side screen's words in English. Measured 128,678 / 46,491, the plus 4.

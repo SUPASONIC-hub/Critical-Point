@@ -464,7 +464,7 @@ export default {
       "place": "Trigger Lab, 4th-floor analyst room",
       "clock": "January 26 · ECHO replacement in D-5",
       "question": "You come back from staying beside a person, and now it is ECHO’s turn to go. Whose side do you stand by first?",
-      "lead": "Three days back from the hospital room. Snow that hasn’t melted still clings to the 4th-floor window frames."
+      "lead": "Four days since the night in the hospital room. Snow that hasn’t melted still clings to the 4th-floor window frames."
     },
     "c20_start_record": {
       "title": "A Replacement Notice for the One Who Left a List",

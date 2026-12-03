@@ -73,6 +73,12 @@ export default {
   lateBill: {
     text: "高い倍率で確定した代償。今回の熱の4分の3を抱えて始まり、{seconds}秒を失う。",
   },
+  shallow: {
+    blackout: {
+      title: "壁が迫ってきた",
+      text: "臨界点を越えた代償。次の勝負は壁が{wall}近づく。事件04からはカードも伏せられる。",
+    },
+  },
   lifted: {
     blackout: {
       title: "壁が迫ってきた",
