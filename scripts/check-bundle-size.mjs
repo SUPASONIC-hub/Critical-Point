@@ -1563,7 +1563,7 @@ const budgets = [
   // bundle-1203 (from #783 CI run 46997853064): CI verify-quick measured 238377 bytes / 45987 gzip (over budget only), the plus 4.
   // F3 X4 merge with bundle-1203b (2026-12-03): gzip 46,061 -> 45,983, bundle-1203b's budget plus X4's hash-fixed re-measure delta over 71c239fc (45,812 -> 45,734, -78); CI verify-quick re-measures (+4).
   // 238,541 / 45,983 -> 238,541 / 46,021 on 2026-12-03, F3 X4 over bundle-1203b (#788, hash-fixed gzip), CI verify-quick run 47019189315 measured - / 46,017 (over budget only), the plus 4.
-  { pattern: /^index-.*.css$/, maxBytes: 238_958, maxGzip: 46_099 }, // #810 가로 폰 신호 줄 flex: CI verify-quick 238,954 / 46,095 +4 (전: 묶음 12-03g 238,561 / 46,025 +4)
+  { pattern: /^index-.*\.css$/, maxBytes: 238_958, maxGzip: 46_099 }, // #810 가로 폰 신호 줄 flex: CI verify-quick 238,954 / 46,095 +4 (전: 묶음 12-03g 238,561 / 46,025 +4)
   // The one font file (scripts/build-fonts.mjs), already compressed, so the raw
   // size is the transfer size. 270,000 bytes on 2026-09-27; it replaced 92
   // dynamic subsets, of which the intro alone pulled ~537KB.
