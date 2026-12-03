@@ -51,6 +51,8 @@ const nearest = (input) => nearestEnding({ ...input, endingId: ruled(input) });
 
 // PROFITABLE SILENCE's 돈: 97, and 91 from RULES_MARK 11 (G38, the mean's 97 reads as 91).
 const SILENCE = ENDING_THRESHOLDS.silenceCapital;
+// PROFITABLE SILENCE's 믿음: under 45, and under 49 from RULES_MARK 29 (Q-S1).
+const SILENCE_TRUST = ENDING_THRESHOLDS.silenceTrust;
 // Each ending, a season one step under one of its gates, and the step.
 const ROWS = [
   // EVIDENCE REFORM's 공정함: 86, and 84 from RULES_MARK 25 (13-d).
@@ -58,8 +60,8 @@ const ROWS = [
   { ending: "open-oversight", below: { legitimacy: 82, trust: 84, clues: 9 }, gap: { key: "trust", value: 1 }, at: { trust: 85 } },
   { ending: "human-record", below: { trust: 75, clues: 10, reframes: 6 }, gap: { key: "reframes", value: 1 }, at: { reframes: 7 } },
   { ending: "cold-justice", below: { legitimacy: 88, trust: 77 }, gap: { key: "coldGap", value: 1 }, at: { trust: 76 } },
-  { ending: "profitable-silence", below: { capital: SILENCE - 1, trust: 44, legitimacy: 50 }, gap: { key: "capital", value: 1 }, at: { capital: SILENCE } },
-  { ending: "profitable-silence", below: { capital: SILENCE, trust: 45, legitimacy: 50 }, gap: { key: "trustOver", value: 1 }, at: { trust: 44 } },
+  { ending: "profitable-silence", below: { capital: SILENCE - 1, trust: SILENCE_TRUST - 1, legitimacy: 50 }, gap: { key: "capital", value: 1 }, at: { capital: SILENCE } },
+  { ending: "profitable-silence", below: { capital: SILENCE, trust: SILENCE_TRUST, legitimacy: 50 }, gap: { key: "trustOver", value: 1 }, at: { trust: SILENCE_TRUST - 1 } },
   { ending: "field-pact", below: { trust: 74, legitimacy: 60 }, gap: { key: "pactGap", value: 1 }, at: { trust: 75 } },
 ];
 

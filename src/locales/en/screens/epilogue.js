@@ -25,6 +25,7 @@ export default {
   },
   open: "The question you could not close stays in the folder as it is. The next analyst starts the case not from an answer but from that question.",
   recovery: {
+    reckless: "Next season, this door stays shut if you keep the hands that hit the Wall under {bust}% of the total.",
     overreach: "Next season, the season holds if you keep the hands that hit the Wall under {bust}% of the total, or close each case with average {harm} under {gate}.",
     harm: "Next season, the season holds if you close each case with average {harm} under {gate}.",
   },

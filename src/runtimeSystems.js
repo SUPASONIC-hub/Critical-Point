@@ -66,11 +66,13 @@ export function getDelayedConsequences(caseResults = {}) {
  */
 export function getFailureObjectives(variant = {}) {
   if (!variant.failure) return [];
-  const { collapseHarmPerCase, collapseBustRate, collapseOverreachHarm } = ENDING_GATES;
+  const { collapseHarmPerCase, collapseBustRate, collapseOverreachHarm, collapseRecklessRate } = ENDING_GATES;
   return [
     fill(W.failureObjectives.harm, { harm: HARM, particle: objectParticle(HARM), gate: collapseHarmPerCase }),
     fill(W.failureObjectives.overreach, { bust: percent(collapseBustRate), harm: HARM, particle: objectParticle(HARM), gate: collapseOverreachHarm }),
-  ];
+    // 15-a (RULES_MARK 30): the BUST rate alone.
+    collapseRecklessRate !== null && fill(W.failureObjectives.reckless, { bust: percent(collapseRecklessRate) }),
+  ].filter(Boolean);
 }
 
 export function getRankingComparison(summary = {}) {
@@ -122,6 +124,7 @@ export function getFailureCause(variant = {}) {
   const { id = "harm", harmPerCase = 0, bustRate = 0 } = variant.cause ?? {};
   const words = W.failureCause;
   const harm = fill(words.harm, { harm: HARM, particle: subjectParticle(HARM), perCase: harmPerCase, direction: directionParticle(String(harmPerCase)) });
+  if (id === "reckless") return { id, value: percent(bustRate), text: fill(words.reckless, { bust: percent(bustRate) }), recovery: words.overreachRecovery }; // 15-a (RULES_MARK 30)
   return id === "overreach"
     ? { id, value: percent(bustRate), text: fill(words.overreach, { bust: percent(bustRate), harmLine: harm }), recovery: words.overreachRecovery }
     : { id: "human-cost", value: harmPerCase, text: harm, recovery: fill(words.harmRecovery, { harm: HARM, particle: objectParticle(HARM) }) };
