@@ -574,7 +574,6 @@ export function isPeopleFirstEffect(effect = {}) {
   return Boolean(largest) && (largest[0] === "trust" || largest[0] === "humanCost");
 }
 
-const mean = (values) => (values.length ? values.reduce((sum, value) => sum + value, 0) / values.length : 0);
 const quantile = (values, share) => {
   if (!values.length) return 0;
   const sorted = [...values].sort((a, b) => a - b);
@@ -591,14 +590,13 @@ const quantile = (values, share) => {
  */
 export function getSeasonStrain(caseResults = {}, pending = null) {
   // The cases, and the four sums the collapse gate reads, are `seasonStanding.js`'s.
-  const summaries = seasonStanding.readClosedCases(caseResults, pending).map(([, summary]) => summary);
+  const closed = seasonStanding.readClosedCases(caseResults, pending);
+  const summaries = closed.map(([, summary]) => summary);
   const collapse = seasonStanding.readCollapseTally(summaries);
   const peaks = summaries.map((summary) => Number(summary.peakRiskPressure)).filter(Number.isFinite);
-  const closings = summaries.map((summary) => summary.finalResources).filter((value) => value && typeof value === "object");
   const covered = (key) => (key === "legitimacy" ? collapse.seasonCovers * seasonStanding.COVER_LEGITIMACY : 0); // G34: a cover takes 공정함
-  const seasonResources = closings.length
-    ? Object.fromEntries(RESOURCE_KEYS.map((key) => [key, Math.round(mean(closings.map((closing) => Number(closing[key]) || 0))) - covered(key)]))
-    : null;
+  const means = seasonStanding.readClosingMeans(closed, RESOURCE_KEYS); // 13-a (RULES_MARK 26): 7막·8막 weigh x1.5
+  const seasonResources = means ? Object.fromEntries(RESOURCE_KEYS.map((key) => [key, Math.round(means[key]) - covered(key)])) : null;
   return {
     casesPlayed: collapse.casesPlayed,
     seasonWindows: collapse.seasonWindows,

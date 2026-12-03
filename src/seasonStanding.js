@@ -1,6 +1,6 @@
 import { CASE_SEQUENCE } from "./gameCases.js";
 import { ENDING_GATES, initialResources } from "./gameConstants.js";
-import { cashOpensClue, CLUE_CASH_MULTIPLIER, FINALE_WEIGHT_FOURTEEN, getUpkeep, isMarkEightOn, isMarkElevenOn, isMarkFourteenOn, isMarkTenOn, isMarkThirteenOn, readSoft, SOFT_KEYS, BURN_COVER_QUIET } from "./gauntlet/nextTableRules.js";
+import { cashOpensClue, CLUE_CASH_MULTIPLIER, FINALE_WEIGHT_FOURTEEN, getUpkeep, isMarkEightOn, isMarkElevenOn, isMarkFourteenOn, isMarkTenOn, isMarkThirteenOn, readSoft, SOFT_KEYS, BURN_COVER_QUIET, LATE_ACT_WEIGHT, marksLateActs } from "./gauntlet/nextTableRules.js";
 
 /**
  * Where a season stands against SYSTEM COLLAPSE, read the one way the ending
@@ -133,6 +133,39 @@ export const coversBeforeSilence = (seasonCovers) => isMarkTenOn() && seasonCove
  * G45: spend-people 3 endings, collapse 60.0 / silence 21.3 / quiet cover 18.7).
  */
 export const coversBurnedSilence = (seasonCovers) => isMarkThirteenOn() && seasonCovers >= BURN_COVER_QUIET;
+
+/**
+ * 13-a (RULES_MARK 26): the first case of 7막, from which a case weighs
+ * LATE_ACT_WEIGHT on the season's mean standing (the finale included).
+ */
+export const LATE_ACT_START = "case37";
+const LATE_ACT_AT = CASE_SEQUENCE.indexOf(LATE_ACT_START);
+/** The lowest table mark the season's rows carry (`gauntlet.tableRules`), or null when none says. */
+export function readSeasonMark(summaries = []) {
+  const marks = summaries.map((summary) => Number(summary?.gauntlet?.tableRules)).filter(Number.isFinite);
+  return marks.length ? Math.min(...marks) : null;
+}
+/** 13-a: whether the season these summaries make weighs 7막·8막 on its mean (nextTableRules.js `marksLateActs`). */
+export const seasonWeighsLateActs = (summaries = []) => marksLateActs(readSeasonMark(summaries));
+/** 13-a: what a case weighs on the season's mean standing: LATE_ACT_WEIGHT from 7막 on when `late`, 1 otherwise. */
+export function getCaseWeight(caseId, late) {
+  return late && CASE_SEQUENCE.indexOf(caseId) >= LATE_ACT_AT ? LATE_ACT_WEIGHT : 1;
+}
+/**
+ * The mean of `keys` over the closing resources of `closed` (`[caseId,
+ * summary]`, as `readClosedCases` gives them), each case weighed by
+ * `getCaseWeight` (13-a: 7막·8막 x1.5 in a season of 26 or later; an equal
+ * share before it). Null when no case closed with its resources.
+ */
+export function readClosingMeans(closed = [], keys = []) {
+  const late = seasonWeighsLateActs(closed.map(([, summary]) => summary));
+  const rows = closed
+    .filter(([, summary]) => summary?.finalResources && typeof summary.finalResources === "object")
+    .map(([caseId, summary]) => ({ values: summary.finalResources, weight: getCaseWeight(caseId ?? summary.caseId, late) }));
+  if (!rows.length) return null;
+  const total = rows.reduce((sum, row) => sum + row.weight, 0);
+  return Object.fromEntries(keys.map((key) => [key, rows.reduce((sum, row) => sum + row.weight * (Number(row.values[key]) || 0), 0) / total]));
+}
 
 /**
  * The season's closed cases as `[caseId, summary]`, the case that is closing

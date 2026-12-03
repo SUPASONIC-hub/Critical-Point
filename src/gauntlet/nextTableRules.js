@@ -1240,3 +1240,40 @@ export function runPlaysTwentyOne(run) {
   if (mark !== undefined && mark !== null && !(Number(mark) >= RULES_TWENTY_ONE_MARK)) return false;
   return twentyOneByDefault();
 }
+
+/* ------------------------------------------ RULES_MARK 26 (게임성 13차 13-a) */
+
+/**
+ * 13-a (게임성 13차, the user's 「전부 1」 of 2026-12-03, Q13-1 (1)): RULES_MARK
+ * 26: the season's mean 믿음·공정함·돈 the ending reads count a case of 7막 and
+ * 8막 (사건 37 to the finale) LATE_ACT_WEIGHT times (gameLogic.js
+ * `getSeasonStrain`, seasonStanding.js `getCaseWeight`), so the season's last
+ * fourteen cases can still move its ending (the ending ruled at 사건 36 was the
+ * final one in 72.5% of 400 seasons at 21). The collapse gate's harm and busts
+ * stay a plain count. No table rule moves, so a row is rechecked with the
+ * table rules before it (rankingRecheck.js `getRowRules`); a season's mean is
+ * weighed by the mark its own rows carry (`seasonWeighsLateActs`), so a
+ * season begun before 26 is ruled as it was. `RULES_MARK26=0` turns it off in
+ * a script. 22 to 25 are the drafts beside it (12-a·12-b·12-c, 13-d).
+ */
+export const RULES_TWENTY_SIX_MARK = 26;
+export const LATE_ACT_WEIGHT = 1.5;
+
+/** Whether this page (or this script) plays RULES_MARK 26: `RULES_MARK26=0` turns it off in a script. */
+export function wantsMarkTwentySix(scope = globalThis) {
+  return scope.process?.env?.RULES_MARK26 !== "0";
+}
+
+/** This page's (or script's) choice, read once. It rides on 21. */
+let twentySixChoice;
+export const twentySixByDefault = () => (twentySixChoice ??= wantsMarkTwentySix() && twentyOneByDefault());
+
+/**
+ * Whether a season whose rows carry `mark` (the lowest of them; null or
+ * undefined when none says) weighs 7막·8막 LATE_ACT_WEIGHT on its mean: 26 or
+ * later, or a season that says nothing of it, as this page plays.
+ */
+export function marksLateActs(mark) {
+  if (mark !== undefined && mark !== null && !(Number(mark) >= RULES_TWENTY_SIX_MARK)) return false;
+  return twentySixByDefault();
+}

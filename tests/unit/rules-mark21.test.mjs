@@ -15,7 +15,7 @@ const inCase = (caseId, extra = {}) => normalizeRunState({ ...RUN_INITIAL_STATE,
 
 test("RULES_MARK 21: on by default, off in a script with RULES_MARK21=0, riding on 20, and a row of 20 or before played without it", () => {
   assert.equal(RULES_TWENTY_ONE_MARK, 21);
-  assert.equal(RULES_MARK, 21);
+  assert.ok(RULES_MARK >= 21, "RULES_MARK 26 keeps 21's rules");
   assert.equal(wantsMarkTwentyOne({}), true);
   assert.equal(wantsMarkTwentyOne({ process: { env: { RULES_MARK21: "0" } } }), false);
   assert.equal(isMarkTwentyOneOn(ALL_RULES), true);
@@ -56,13 +56,13 @@ test("11-f: a hearing case's board carries the cut in a season begun at 21, not 
 test("11-f: a new season is stamped 21; one begun under 20 keeps its rules and its rows say 20", () => {
   const fresh = normalizeRunState(RUN_INITIAL_STATE);
   const twenty = normalizeRunState({ ...RUN_INITIAL_STATE, rulesMark: 20 });
-  assert.equal(fresh.rulesMark, 21);
+  assert.ok(fresh.rulesMark >= 21);
   assert.equal(runPlaysTwentyOne(fresh), true);
   assert.equal(runPlaysTwentyOne(twenty), false);
   assert.equal(runPlaysTwentyOne({}), true, "a run that says nothing is this page's");
   assert.equal(isMarkTwentyOneOn(getTableRules("case20", fresh)), true);
   assert.equal(isMarkTwentyOneOn(getTableRules("case20", twenty)), false);
-  assert.equal(createRunSummary(fresh)[RULES_MARK_KEY], 21);
+  assert.ok(createRunSummary(fresh)[RULES_MARK_KEY] >= 21);
   assert.equal(createRunSummary(twenty)[RULES_MARK_KEY], 20, "rechecked by 20 (before21), as it played");
 });
 

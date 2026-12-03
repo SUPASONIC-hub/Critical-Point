@@ -57,7 +57,7 @@ import { BEFORE_EIGHT_RULE, BEFORE_SEVEN_RULE, COIN_GAIN_KEYS, COIN_GAIN_WEIGHT,
 import { getExposeCarry, getSteadyLine, getStrikeHotCap, isMarkSixteenOn, STEADY_LINE_SIXTEEN } from "./nextTableRules.js";
 import { getFrontPageStep, RULES_SEVENTEEN_MARK, runPlaysSeventeen, scoutPriceUnder, START_HEAT_DRAW } from "./nextTableRules.js";
 import { getLogicCapFor, isMarkTwentyOn } from "./nextTableRules.js";
-import { RULES_TWENTY_ONE_MARK, runPlaysTwentyOne } from "./nextTableRules.js";
+import { runPlaysTwentyOne, RULES_TWENTY_SIX_MARK } from "./nextTableRules.js";
 import { CASCADE_MUTATION, CASCADE_MUTATION_TOP, describeLinkMade, getLinkShift, normalizeLinks } from "./cascadeRisk.js";
 import mutationsCopy from "../copy/mutations.js";
 import runLines from "../copy/runLines.js";
@@ -1238,9 +1238,9 @@ export const RUN_INITIAL_STATE = Object.freeze({
   // The RULES_MARK the season was begun under (RULES_MARK 17, 9-a and 9-e):
   // stamped once at its start and carried to its end, so a season begun
   // before a mark plays that mark's ladder and start heat off to its end
-  // (nextTableRules.js `runPlaysSeventeen`, 18's FRONT PAGE `runPlaysEighteen`, 19's free look `runPlaysNineteen`, 20's streak caps `runPlaysTwenty`, 21's hearing clock `runPlaysTwentyOne`). A save from before 17 has none
+  // (nextTableRules.js `runPlaysSeventeen`, 18's FRONT PAGE `runPlaysEighteen`, 19's free look `runPlaysNineteen`, 20's streak caps `runPlaysTwenty`, 21's hearing clock `runPlaysTwentyOne`, 26's late acts on the ending's mean `marksLateActs`). A save from before 17 has none
   // and is read as 16 (`withSeasonMark`, as the save is read). The page's mark, `RULES_MARK`.
-  rulesMark: RULES_TWENTY_ONE_MARK,
+  rulesMark: RULES_TWENTY_SIX_MARK,
   // B2's links across a case's close (cascadeRisk.js, SAVE_SCHEMA_VERSION 4):
   // those the case on the table opened with, and those its close hands the
   // next real case. Empty on a table without links.
@@ -2758,7 +2758,11 @@ export function createTableRecord(log = []) {
 }
 
 /**
- * The mark of a case closed at the table of RULES_MARK 21 (11-f of the
+ * The mark of a case closed at the table of RULES_MARK 26 (13-a of the
+ * thirteenth gameplay notes, the user's 「전부 1」 of 2026-12-03 (Q13-1): the
+ * ending's mean 믿음·공정함·돈 count a case of 7막·8막 x1.5, in a season whose
+ * rows say 26 or later; nextTableRules.js `LATE_ACT_WEIGHT`, gameLogic.js
+ * `getSeasonStrain`. No table rule moves. 22 to 25 are drafts beside it). 21 was (11-f of the
  * eleventh gameplay notes, the user's 「1」 of 2026-12-02 (Q-I): on 7막 청문회's
  * boards the stake clock takes 3 seconds a tier, not 5; actTwists.js
  * `HEARING_STAKE_CUT`, for a season begun at 21 or later). 20 was 11-a of the
@@ -2829,7 +2833,7 @@ export function createTableRecord(log = []) {
  * ranking only (src/state/useLocalRanking.js).
  */
 export const RULES_MARK_KEY = "tableRules";
-export const RULES_MARK = 21;
+export const RULES_MARK = 26;
 /**
  * The lowest mark a season may rank at (the user's 「1」 of 2026-12-02, Q-V):
  * the mark the last ranking wipe asked for (*_ranking_reset_1130.sql, `>= 7`,
