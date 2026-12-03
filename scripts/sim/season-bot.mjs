@@ -83,6 +83,10 @@ import { describeCaseOpening, getBlackoutSkip, getReframeTarget, keepsSceneOnBus
 import { isSignScene } from "../../src/state/settleChoice.js";
 import { isAutoCashTable, planAutoCash } from "../../src/gauntlet/storyAutoCash.js";
 import { createChoiceReaders } from "../../src/state/useDecision.js";
+import { loadSideKit, newSideTally, playSideStory, SIDE_PLAY, sideSeed } from "./side-play.mjs";
+
+/** 13-b: the stories between cases, loaded only under SIDE_PLAY=1 (side-play.mjs); null, and no season plays one. */
+export const SIDE_KIT = SIDE_PLAY ? await loadSideKit() : null;
 
 // G4·G5 (2026-11-19): RULES_NEXT=0 plays the table before the next rules, 1 the
 // next ones; unset, whatever rulesNext.js says (nextTableRules.js `wantsNextRules`).
@@ -431,7 +435,7 @@ export const WEEK_VALUES = (() => {
  * Left null -- every check -- the bot never answers and the case reads as
  * conditions, as before. SIGN_POLICY=<one of them> sets it from outside.
  */
-export function createSeasonBot({ seed: start, staged, archetypes = { ...ARCHETYPES }, reduce = reduceWindow, windowSeed = ({ seasonIndex, windowIndex }) => `season:${seasonIndex}:${windowIndex}`, weekRule = WEEK_RULE, snap = false, reads = false, spend = "never", veteran = false, storyPlayAll = process.env.STORY_PLAY_ALL === "1", drop = null, sign = SIGN_POLICY }) {
+export function createSeasonBot({ seed: start, staged, archetypes = { ...ARCHETYPES }, reduce = reduceWindow, windowSeed = ({ seasonIndex, windowIndex }) => `season:${seasonIndex}:${windowIndex}`, weekRule = WEEK_RULE, snap = false, reads = false, spend = "never", veteran = false, storyPlayAll = process.env.STORY_PLAY_ALL === "1", drop = null, sign = SIGN_POLICY, side = SIDE_KIT }) {
   const stamped = weekRule === undefined ? null : weeklyRules.normalizeWeekRuleId(weekRule);
   const seasonStamp = (story) => (!story && stamped ? { weekRule: stamped } : {});
   let seed = start;
@@ -605,6 +609,8 @@ export function createSeasonBot({ seed: start, staged, archetypes = { ...ARCHETY
     // B4, under WEEK_RULE=idle-erosion: what the closes took from the vault.
     let eroded = 0;
     const links = newLinkTally();
+    // 13-b (side-play.mjs): the stories played between cases, when `side` is set.
+    const sideTally = side ? newSideTally() : null;
     for (const caseId of CASE_SEQUENCE) {
       // The opening route, the legacy and the hand, as `runLifecycle.startCaseNow` opens the case.
       const opening = describeCaseOpening(caseId, { caseResults, operatorOrigin: policy.origin });
@@ -804,6 +810,21 @@ export function createSeasonBot({ seed: start, staged, archetypes = { ...ARCHETY
           }
           casePeaks.push(summary.peakRiskPressure);
           if (caseId === "final") final = { resources, log };
+          // 13-b: the story after this case, on its own stream, and its net into the vault once (sideRun.js, carrySideCase).
+          for (const story of side && !run.story ? side.after.get(caseId) ?? [] : []) {
+            const held = seed;
+            seed = sideSeed(seasonIndex, story.entry.id);
+            const closed = playSideStory(side, story, { seasonIndex, vault: run.vault, closing: resources, hand: { policy, scoreCard, playWindow, playedRules }, tally: sideTally });
+            seed = held;
+            const carry = side.sideCarryOf(closed, caseId);
+            if (!carry) continue;
+            const carried = side.carrySideCase(run, carry);
+            if (carried === run) sideTally.refused += 1;
+            else {
+              run = carried;
+              sideTally.carries.push(carried.side);
+            }
+          }
         }
         nodeId = nextNode;
       }
@@ -812,7 +833,7 @@ export function createSeasonBot({ seed: start, staged, archetypes = { ...ARCHETY
     // cases' burst scores (getSeasonScore), where it used to take the finale's.
     const strain = getSeasonStrain(caseResults);
     const ending = getEndingVariant({ resources: final.resources, discoveredClues, log: final.log, ...strain });
-    return { ending, policy, strain, discoveredClues, clues: discoveredClues.length, windows, handWindows, skipped, casePeaks, final, caseResults, caseLogs, caseDynamics, logic: getSeasonLogic(caseResults), score: getSeasonScore(caseResults), relics: run.relics, relicsAt, audits, links, eroded, covers };
+    return { ending, policy, strain, discoveredClues, clues: discoveredClues.length, windows, handWindows, skipped, casePeaks, final, caseResults, caseLogs, caseDynamics, logic: getSeasonLogic(caseResults), score: getSeasonScore(caseResults), relics: run.relics, relicsAt, audits, links, eroded, covers, side: sideTally };
   }
 
   /**
