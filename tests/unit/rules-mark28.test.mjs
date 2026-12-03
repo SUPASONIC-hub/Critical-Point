@@ -15,14 +15,14 @@ const closed = (vault) => ({ gauntlet: { vault } });
 const caseResults = { case12: closed(100_000), case13: closed(126_000), case14: closed(152_000), case15: closed(178_000), case16: closed(204_000), case17: closed(230_000), case18: closed(256_000) };
 const run = (over = {}) => engine.normalizeRunState({ ...engine.RUN_INITIAL_STATE, vault: 256_000, handVault: 40_000, ...over });
 
-test("RULES_MARK 28: on by default, off in a script with RULES_MARK28=0, and a new season stamped 28", () => {
+test("RULES_MARK 28: on by default, off in a script with RULES_MARK28=0, and a new season stamped 28 or later", () => {
   assert.equal(RULES_TWENTY_EIGHT_MARK, 28);
-  assert.equal(engine.RULES_MARK, 28);
+  assert.ok(engine.RULES_MARK >= 28);
   assert.equal(wantsMarkTwentyEight({}), true);
   assert.equal(wantsMarkTwentyEight({ process: { env: { RULES_MARK28: "0" } } }), false);
   assert.equal(twentyEightByDefault(), true);
   const fresh = engine.normalizeRunState(engine.RUN_INITIAL_STATE);
-  assert.equal(fresh.rulesMark, 28);
+  assert.ok(fresh.rulesMark >= 28);
   assert.equal(runPlaysTwentyEight(fresh), true);
   assert.equal(runPlaysTwentyEight(run({ rulesMark: 25 })), false);
   // No table rule moves: a row of 28 is rechecked with 27's table rules.
