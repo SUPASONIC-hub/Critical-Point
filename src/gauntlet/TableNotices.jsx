@@ -8,7 +8,7 @@ import { getLogicDirection, getLogicType } from "./logicStreak.js";
 import { SCOUT_NARROW_REACH, SCOUT_NARROW_TRUST, SCOUT_SECONDS, SCOUT_TRUST } from "./tableRules.js";
 import { useDialogFocus } from "./useDialogFocus.js";
 import { useTableVoice } from "./tableVoice.js";
-import { BREATH_SECONDS, EDGE_CASH_BONUS, isMarkNineOn, readEdgeCash } from "./nextTableRules.js";
+import { BREATH_SECONDS, EDGE_CASH_BONUS, isMarkNineOn, readEdgeCash, SCOUT_CASE_CAP } from "./nextTableRules.js";
 import { EdgeNotice } from "./EdgeNotice.jsx";
 import { MoneyBurst } from "./MoneyBurst.jsx";
 import { readBurst } from "./moneyFeedback.js";
@@ -191,6 +191,21 @@ export function RelicChips({ relics, pulse, run = null }) {
 }
 
 /**
+ * 14-a (RULES_MARK 27, Q14a-3 (1)): the case's paid looks seen on the row --
+ * six ticks on SCOUT's lower edge, lit for each look left. Drawn, not said:
+ * the button's name already ends 「이 사건 조회 N번 남음」, and words on the
+ * pill would have to start its name (axe label-in-name) and widen a row that
+ * has no room at 360px. Out of the flow, so the row is no wider or taller.
+ */
+function ScoutTicks({ left }) {
+  return (
+    <span className="gx-scout-ticks" data-testid="scout-ticks" data-left={left} aria-hidden="true">
+      {Array.from({ length: SCOUT_CASE_CAP }, (_, index) => <i key={index} className={index < left ? "is-left" : undefined} />)}
+    </span>
+  );
+}
+
+/**
  * The wall band in the gauge's read row, and SCOUT on it. SCOUT sits on the
  * band it narrows: no fourth button in the dock at 360px. Spent, the button
  * stays where it was, aria-disabled, so a focus on it is not dropped to the
@@ -203,9 +218,13 @@ export function ScoutBand({ band, canScout, onScout, shortcut, narrowTrust = SCO
   const shown = <>{band.shown !== undefined && <span className="gx-band-label" data-testid="gauntlet-sign-cell">{fill(tableCopy.stage.signCell, { cell: band.shown })}</span>}
     {onBreathe && <button type="button" className="gx-scout" data-testid="commit-breathe" onClick={onBreathe}
       aria-label={fill(tableCopy.stage.breathLabel, { seconds: BREATH_SECONDS, gauge: getBreathGauge(board), wall: getBreathWall(board) })}>{tableCopy.stage.breath} −{BREATH_SECONDS}s</button>}</>;
-  // 14-a (RULES_MARK 27): the case's paid looks left (`left`, null where no cap holds) are said in the button's name only:
-  // the gauge row has no room for more words on a small phone or one on its side (@layout), and its name starts with what it shows (axe label-in-name).
-  if (!canScout && !band.scouted) return <><span className="gx-band-label" aria-hidden="true">{fill(tableCopy.stage.wallRange, { min: band.wallMin, max: band.wallMax })}</span>{shown}</>;
+  // 14-a (RULES_MARK 27): the case's paid looks left (`left`, null where no cap holds) are said in the button's name, and seen
+  // as ticks on its edge (ScoutTicks); spent, six dark ticks under the plain band. Not on a look the case's record made free.
+  const ticks = left !== null && !band.scouted && scoutTrust !== 0 ? <ScoutTicks left={left} /> : null;
+  if (!canScout && !band.scouted) {
+    const spent = ticks && left === 0;
+    return <><span className={`gx-band-label${spent ? " has-ticks" : ""}`} aria-hidden="true">{fill(tableCopy.stage.wallRange, { min: band.wallMin, max: band.wallMax })}{spent && ticks}</span>{shown}</>;
+  }
   // After the first look the same button offers the second, which narrows the band (B1, 11-18), while the run can pay for it.
   const narrows = band.scouted && canScout;
   // 10-b (RULES_MARK 19): a first look the case's record made free says so (its price is 0).
@@ -221,6 +240,7 @@ export function ScoutBand({ band, canScout, onScout, shortcut, narrowTrust = SCO
     <><button type="button" className={`gx-band-label gx-scout${band.scouted && !narrows ? " is-scouted" : ""}`} data-testid="commit-scout" onClick={onScout} aria-disabled={!canScout}
       aria-keyshortcuts={shortcut} aria-label={label}>
       {fill(tableCopy.stage.wallRange, { min: band.wallMin, max: band.wallMax })} · {narrows ? say.narrow : band.scouted ? say.scouted : free ? say.scoutFree : say.scout}
+      {ticks}
     </button>{shown}</>
   );
 }

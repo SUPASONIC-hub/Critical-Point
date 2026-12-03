@@ -1,3 +1,4 @@
+import AxeBuilder from "@axe-core/playwright";
 import { expect, test } from "./helpers/network.js";
 import { ACCESSIBILITY_SETTINGS_KEY, INSTALL_HINT_DISMISSED_KEY, PLAYER_NAME_MAX_LENGTH } from "../src/appConfig.js";
 import { seasonCasesBase } from "../src/gameCases.js";
@@ -463,6 +464,54 @@ test("the heartbeat number fits beside the gauge on a small phone and a phone on
     expect(row.lines, `${width}x${height}: the row is one line`).toBe(1);
     expect(row.gap, `${width}x${height}: the number does not touch the clock's rate`).toBeGreaterThanOrEqual(8);
     expect(row.right, `${width}x${height}: the number is on the screen`).toBeLessThanOrEqual(row.innerWidth);
+  }
+});
+
+// 14-a (RULES_MARK 27, Q14a-3 (1)): the case's paid looks left are six ticks on
+// SCOUT's lower edge -- seen on a phone upright and on its side in all three
+// languages, said only in the button's name, and the row no wider for them.
+test("SCOUT's six ticks show the case's looks left, drawn and not said, and the row stays inside the gauge", { tag: "@layout" }, async ({ page }) => {
+  // Six tables, each opened by the debug jump.
+  test.setTimeout(300_000);
+  for (const [width, height] of [[360, 740], [740, 360]]) {
+    for (const lang of ["ko", "en", "ja"]) {
+      const at = `${width}x${height} ${lang}`;
+      await page.setViewportSize({ width, height });
+      await page.goto(lang === "ko" ? "/?debug=1" : `/?debug=1&lang=${lang}`);
+      await startDebugNode(page, "case05", "c5_voice", { navigate: false });
+      await page.addStyleTag({ content: ".debug-overlay { display: none !important; }" });
+      await page.keyboard.press("1");
+      const scout = page.getByTestId("commit-scout");
+      const ticks = scout.getByTestId("scout-ticks");
+      await expect(ticks, `${at}: the ticks are on SCOUT`).toBeVisible();
+      await expect(ticks, `${at}: drawn, not said`).toHaveAttribute("aria-hidden", "true");
+      await expect(ticks.locator("i"), `${at}: one a paid look of the case`).toHaveCount(6);
+      const left = Number(await ticks.getAttribute("data-left"));
+      await expect(ticks.locator("i.is-left"), `${at}: lit for each look left`).toHaveCount(left);
+      // The name says the same count; its start is still what the pill shows (label-in-name).
+      await expect(scout, at).toHaveAccessibleName(new RegExp(`${left}`));
+      const row = await page.evaluate(() => {
+        const read = document.querySelector(".gx-gauge-read");
+        const box = (element) => element.getBoundingClientRect();
+        const strip = box(read.querySelector("[data-testid='scout-ticks']"));
+        const pill = box(read.querySelector("[data-testid='commit-scout']"));
+        const lit = read.querySelector("[data-testid='scout-ticks'] i.is-left");
+        return {
+          overflow: read.scrollWidth - read.clientWidth,
+          pageOverflow: document.documentElement.scrollWidth - document.documentElement.clientWidth,
+          insidePill: strip.left >= pill.left - 0.5 && strip.right <= pill.right + 0.5,
+          tall: Math.round(strip.height),
+          litOpacity: lit ? Number(getComputedStyle(lit).opacity) : 1,
+        };
+      });
+      expect(row.overflow, `${at}: the row is not wider than the gauge`).toBeLessThanOrEqual(0);
+      expect(row.pageOverflow, `${at}: the page does not scroll sideways`).toBeLessThanOrEqual(0);
+      expect(row.insidePill, `${at}: the ticks lie under the pill`).toBe(true);
+      expect(row.tall, `${at}: thick enough to see`).toBeGreaterThanOrEqual(3);
+      expect(row.litOpacity, `${at}: a look left is drawn solid`).toBe(1);
+      const axe = await new AxeBuilder({ page }).include(".gx-gauge-read").analyze();
+      expect(axe.violations.map((violation) => `${violation.id}: ${violation.nodes.map((node) => node.target.join(" ")).join(", ")}`), at).toEqual([]);
+    }
   }
 });
 
