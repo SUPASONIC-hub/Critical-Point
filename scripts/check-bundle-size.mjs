@@ -470,7 +470,7 @@ const budgets = [
   // -> 54,845 / 22,687 g12-24: local e2e build (Windows) after the merge with main and SIGN_TERMS_WALL_TWENTY_FOUR moved to actTwists.js, measured plus 4; CI verify-quick re-measures.
   // gzip 22,687 -> 22,708 g12-24: CI verify-quick run 47005543767 measured 22704 (over budget only), the plus 4.
   // -> 54,869 / 22,747 bundle-1203c (#775 + #776) over main 6e528ff5 (#786): main's 53,898 / 22,508 plus g12-24's delta over 53,874 / 22,469 (+971 / +239); CI verify-quick re-measures (+4).
-  { pattern: /^RelicDraft-.*\.js$/, maxBytes: 54_869, maxGzip: 22_747 },
+  { pattern: /^RelicDraft-.*\.js$/, maxBytes: 54_876, maxGzip: 22_747 }, // bundle-1203c: CI verify-quick 54,872 +4
   // The season's store as the app build reads it (src/runtime/gameData.app.js
   // and virtual:season, scripts/vite-season-data.mjs), split out of the
   // runtime's chunk by Rolldown on 2026-10-24 (see GameRuntime above). It is
@@ -2073,7 +2073,7 @@ const budgets = [
   // gzip 4,879 -> 4,888 board-notice over main d5d79552 (만든 사람 공지: boardNotice.js, fetchBoardNotice, 관리 막대 공지 보기). Measured locally (Windows e2e build); provisional until CI verify-quick, then CI plus 4. 4,884 (hashed imports).
   // -> 11,909 / 4,900 g11a (RULES_MARK 20·21: 11-a 연속 상한, 11-f 청문회 시계) over main de177267: measured locally (Windows e2e build) plus 4; CI verify-quick re-measures.
   // 12,086 / 4,986 -> 12,104 / 4,997 g12-24 (RULES_MARK 24, 8막 조건부 서명 벽 줄): the band read from actTwists.js and rulesSwitch.js, not nextTableRules.js (which made this chunk 22,758); local e2e build (Windows) after the merge with main and SIGN_TERMS_WALL_TWENTY_FOUR moved to actTwists.js, measured plus 4; CI verify-quick re-measures.
-  { pattern: /^weeklyRules-.*\.js$/, maxBytes: 12_104, maxGzip: 4_997 }, // g11a 11-f 청문회 줄 ko/en/ja: local e2e build 12,082 / 4,982 +4, CI re-measures
+  { pattern: /^weeklyRules-.*\.js$/, maxBytes: 12_271, maxGzip: 5_060 }, // bundle-1203c(#775 #776 #790): CI verify-quick 12,267 / 5,056 +4
   // WeeklyRuleViews 1,662 / 913 -> 1,796 / 966 on 2026-10-22, the test week
   // moved to W47 right after W46's NEAR WALL: this week's line says the next
   // week's rule after it (gauntlet/weeklyRuleLine.js, in this chunk so the
@@ -2631,7 +2631,7 @@ const budgets = [
   // -> 232,048 / 77,811 g12-24: local e2e build (Windows) after the merge with main and SIGN_TERMS_WALL_TWENTY_FOUR moved to actTwists.js, measured plus 4; CI verify-quick re-measures.
   // -> 232,641 / 77,938 bundle-1203c (#775 + #776) over main 6e528ff5 (#786): main's 231,767 / 77,838 plus g12-24's delta over 231,174 / 77,711 (+874 / +100); CI verify-quick re-measures (+4).
   // -> 232,685 / 77,955 bundle-1203c (+ #790 case-text-1203b over bundle-1203b #788): bundle-1203b's 231,811 / 77,855 plus g12-24's delta (+874 / +100); CI verify-quick re-measures (+4).
-  { pattern: /^locale-ja-index-.*\.js$/, maxBytes: 232_685, maxGzip: 77_955 },
+  { pattern: /^locale-ja-index-.*\.js$/, maxBytes: 232_809, maxGzip: 77_961 }, // bundle-1203c: CI verify-quick 232,805 / 77,957 +4
   // index 91,605 / 33,973 -> 93,179 / 34,900 and overlay 2,894 / 1,183 -> 6,589 / 2,026 on 2026-10-26, en-speakers
   // (사건 11~최종 화자 63명의 영어 이름과 시범 범위 previewThrough: 범위 밖 사건은 영어 파일이 있어도 한국어로).
   // Both load on the English page only. Measured in the e2e build, the gzip plus 4.
@@ -2821,7 +2821,7 @@ const budgets = [
   // gzip -> 69,540 g12-24: local e2e build (Windows) after the merge with main and SIGN_TERMS_WALL_TWENTY_FOUR moved to actTwists.js, measured plus 4; CI verify-quick re-measures.
   // -> 195,165 / 69,634 bundle-1203c (#775 + #776) over main 6e528ff5 (#786): main's 194,394 / 69,523 plus g12-24's delta over 193,836 / 69,429 (+771 / +111); CI verify-quick re-measures (+4).
   // -> 195,216 / 69,659 bundle-1203c (+ #790 case-text-1203b over bundle-1203b #788): bundle-1203b's 194,445 / 69,548 plus g12-24's delta (+771 / +111); CI verify-quick re-measures (+4).
-  { pattern: /^locale-en-index-.*\.js$/, maxBytes: 195_216, maxGzip: 69_659 },
+  { pattern: /^locale-en-index-.*\.js$/, maxBytes: 195_298, maxGzip: 69_691 }, // bundle-1203c: CI verify-quick 195,294 / 69,687 +4
   // The board's blocked words and how far each is matched (src/boardBlockedTerms.js, 2026-11-03; the scopes and guards
   // 2026-11-04, board-auto-hide over main 2bd9a8ba; 시발점 passed 11-04): fetched only when 글 남기기 is pressed, so nothing at first paint carries them. Measured 3,093 / 1,717, the plus 4.
   // 128,593 / 46,483 -> 128,682 / 46,495 on 2026-10-30, E-11 번외 사건 틀 (draft) over main 430dda1e (#373 #374 #375 #376 #378): the side slot's, the finale line's and the side screen's words in English. Measured 128,678 / 46,491, the plus 4.
