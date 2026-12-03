@@ -381,7 +381,9 @@ function getOverdriveCopy({ streak, hot, cashMutations, hotCash, hotBpm }) {
   // G42 (RULES_MARK 10): the chain's multiplier is the rules' (×32, ×4 before).
   // G46 (RULES_MARK 12): the chain's heartbeat (HOT_CASH_BPM) instead, in its own lines.
   const pick = (id) => (hotBpm && say.overdriveBpm[id]) || say.overdrive[id];
-  const line = (id, progress) => ({ id, label: pick(id).label, text: fill(pick(id).text, { multiplier: hotCash, bpm: hotBpm }), progress });
+  // `short`: the phone's line (play.css, responsive.css), where the sentence would be cut.
+  const values = { multiplier: hotCash, bpm: hotBpm };
+  const line = (id, progress) => ({ id, label: pick(id).label, text: fill(pick(id).text, values), short: fill(pick(id).short, values), progress });
   if (willOverdrive) return line("ready", 100);
   if (streak > 0 && hot) return line("live", 75);
   if (streak > 0) return line("held", 50);

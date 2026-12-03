@@ -393,6 +393,47 @@ for (const lang of ["ko", "en", "ja"]) {
   });
 }
 
+// 3안 of oc-shots (12-03): the chain's sentence was cut to half or less on a
+// phone (360x740 Linux: ko 75px, en 160px, ja 109px) and had no room at all
+// on one on its side, where STEADY and EXPOSE lost 3px too. Held upright the
+// chain has a line of its own; on its side it reads its short words. Nothing
+// of either is cut, nor a stance's name.
+test.describe("the chain's line on a phone", () => {
+  test.use({ hasTouch: true, isMobile: true, viewport: { width: 740, height: 360 } });
+  for (const lang of ["ko", "en", "ja"]) {
+    test(`the chain's words and the stance names are whole at 740x360 and 360x740 in ${lang} @once`, async ({ page }) => {
+      await page.addInitScript(([key, code]) => localStorage.setItem(key, code), [LOCALE_KEY, lang]);
+      await openTable(page, "case01", "c1_aftershock");
+      await page.locator(".choices .choice:not([aria-disabled='true'])").first().click();
+      await page.getByTestId("commit-push").click();
+      await page.getByTestId("commit-confirm").click();
+      await page.getByTestId("decision-next").click();
+      await page.locator(".next-case-panel button").click();
+      await expect(page.getByTestId("relic-draft")).toBeVisible({ timeout: TRANSITION_TIMEOUT_MS });
+      await page.getByTestId("relic-skip").click();
+      await dismissProtocolBreach(page);
+      await page.locator(".choices .choice:not([aria-disabled='true'])").first().click();
+      await expect(page.locator("html")).toHaveAttribute("lang", lang);
+      await expect(page.getByTestId("gauntlet-overdrive")).toBeVisible();
+      const read = () =>
+        page.evaluate(async () => {
+          await document.fonts.ready;
+          await new Promise((resolve) => requestAnimationFrame(() => requestAnimationFrame(resolve)));
+          const shown = (el) => getComputedStyle(el).display !== "none" && el.getBoundingClientRect().width > 0;
+          const cut = (el) => ({ text: el.textContent.trim(), by: el.scrollWidth - el.clientWidth });
+          const chain = [...document.querySelectorAll("[data-testid='gauntlet-overdrive'] > span")].filter(shown).map(cut);
+          const stances = [...document.querySelectorAll(".gx-focus-modes button > span")].filter(shown).map(cut);
+          return { chain, cut: [...chain, ...stances].filter((part) => part.by > 0) };
+        });
+      for (const size of [{ width: 740, height: 360 }, { width: 360, height: 740 }]) {
+        await page.setViewportSize(size);
+        const seen = await read();
+        expect(seen.chain, `${size.width}x${size.height}`).toHaveLength(1);
+        expect(seen.cut, `${size.width}x${size.height} ${JSON.stringify(seen.chain)}`).toEqual([]);
+      }
+    });
+  }
+});
 test("a closed case deals a relic draft that holds the clock and re-deals the table", async ({ page }) => {
   await page.setViewportSize({ width: 390, height: 844 });
   // Installed before the page loads so the clock proof below controls time.

@@ -574,7 +574,7 @@ export function GauntletStage({
           <div className="gx-signals">
             {chainOn && (
             <span className={`gx-overdrive od-${overdrive.id}`} data-testid="gauntlet-overdrive">
-              <b>{overdrive.label}</b> <span>{overdrive.text}</span>
+              <b>{overdrive.label}</b> <span>{overdrive.text}</span><span className="od-short">{overdrive.short}</span>
               <i aria-hidden="true"><em style={{ width: `${overdrive.progress}%` }} /></i>
             </span>
             )}

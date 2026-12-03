@@ -329,8 +329,9 @@
   }
 
   .gx-focus-modes button {
+    column-gap: 4px;
     min-height: 30px;
-    padding: 4px 7px 6px;
+    padding: 4px 6px 6px;
   }
 
   .gx-hand {
@@ -418,21 +419,33 @@
 
   /* The signals row as on an English phone (play.css): on 740x360 the
      streak kept its whole width and LOCK's STRIKE 0 ran under it, in every
-     language (E1, 2026-12-03). LOCK keeps its width, the chain's word stays,
-     and the streak's direction line is the one cut with an ellipsis. */
+     language (E1, 2026-12-03). The chain reads its short words and keeps
+     their room (the row is 315px; its sentence had none, 3안 of oc-shots),
+     LOCK goes without its crosshair, the streak reads 콤보 n, and the
+     streak's direction line and note are what give way. */
   .gauntlet-stage .gx-signals {
     display: flex;
-    column-gap: 8px;
+    column-gap: 6px;
   }
 
   .gauntlet-stage .gx-overdrive {
-    flex: 1 1 0;
-    min-width: min-content;
+    flex: 0 0 auto;
+    max-width: 100%;
+    min-width: 0;
+  }
+
+  .gauntlet-stage .gx-overdrive > span:not(.od-short),
+  .gauntlet-stage :is(.gx-focus-signal svg, .gx-streak b > i) {
+    display: none;
+  }
+
+  .gauntlet-stage .gx-overdrive > .od-short {
+    display: block;
   }
 
   .gauntlet-stage .gx-focus-signal {
     flex: none;
-    grid-template-columns: auto auto;
+    grid-template-columns: auto;
   }
 
   .gauntlet-stage .gx-focus-signal:first-child {
@@ -440,15 +453,21 @@
   }
 
   .gauntlet-stage .gx-streak {
-    flex: 0 1 auto;
+    flex: 1 100 auto;
     gap: 5px;
     min-width: 0;
   }
 
-  .gauntlet-stage .gx-streak > span {
+  .gauntlet-stage .gx-streak > :is(span, em) {
     min-width: 0;
     overflow: hidden;
     text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+
+  /* STEADY and EXPOSE whole: 3px short at 0.1em (Linux, 740x360). */
+  .gauntlet-stage .gx-focus-modes span {
+    letter-spacing: 0.03em;
   }
 }
 

@@ -377,7 +377,8 @@ const fileBudgets = {
   // -> 3286 lines / 62997 bytes on 2026-11-30 (pc-ui-1130): one 20px gap above the reveal's 다음 판, whatever box ends the sheet. Measured.
   // -> 3291 / 63067 on 2026-11-30 (pc-ux-1130 over #719): the laptop height rule's second query (861px with a mouse). Measured 3287 / 63063 +4.
   // -> 3318 / 63637 on 2026-12-01 (g9b-final, 9-b 3안): the line on each last answer's card. Measured 3314 / 63633 +4.
-  "play.css": { lines: 3318, bytes: 63637 },
+  // -> 3352 / 64302 on 2026-12-03 (oc-line, 3안): a phone held upright gives the overclock chain a line of its own under LOCK and the streak. Measured 3348 / 64298 +4.
+  "play.css": { lines: 3352, bytes: 64302 },
   // plate.css arrived on 2026-09-22: the drawn room's palette, its two layers
   // of effects (flash, rays, steam, lightning; snow, stage light, LEDs, bokeh,
   // the price board, the near-plane sway, the mood grade, the light leak).
@@ -509,7 +510,8 @@ const fileBudgets = {
   // and the unlock cards' bars in forced colours. Measured 430 / 8438 +4.
   // -> 447 / 8647 bundle-1202f (+ #780 a11y) over 71c239fc: both sides' deltas over 422 / 8254 (#769+#782 +13 / +205, a11y +12 / +188); CI re-measures (+4).
   // 447 / 8,647 -> 474 / 9,172 on 2026-12-03 (E1 e1-table-1203): the signals row on a phone on its side as on an English phone, so LOCK no longer runs under the streak at 740x360; measured 470 / 9,168 locally, the plus 4.
-  "responsive.css": { lines: 474, bytes: 9172 },
+  // 474 / 9,172 -> 490 / 9,526 on 2026-12-03 (oc-line, 3안): on its side the chain reads its short words and STEADY/EXPOSE keep their letters. Measured 486 / 9,522 locally, the plus 4.
+  "responsive.css": { lines: 490, bytes: 9526 },
   // 1225 / 25700 -> 1750 / 43100 on 2026-09-15: the result screen stopped
   // mixing white report cards into a dark page. The hero card and rank ring, the
   // tool dock, the lead row, the metric tile grid, and dark surfaces for about
