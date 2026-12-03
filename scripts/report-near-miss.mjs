@@ -6,6 +6,7 @@ import { coldCashShare, pushIndexRates } from "./sim/round-nine.mjs";
 import { ACT_HEADER, actOf, actVaultGains, formatActRow, timeoutShare, TIMEOUT_FLAG } from "./sim/round-eleven.mjs";
 import { createSeasonBot, POPULATION, SIGN_POLICY } from "./sim/season-bot.mjs";
 import { addAfterBust, FIRST_HOUR_CASES, FIRST_HOUR_LAST, longestBustRun, PAIRED, pairSeed } from "./sim/round-twelve.mjs";
+import { addCaseGain, addCaseWindow, CASE_VAULT_HEADER, caseTwistOf, caseVaultGains, formatCaseVaultRow, newCaseTally, sumCaseTallies, valleyReadings } from "./sim/round-fifteen.mjs";
 
 /**
  * Where the simulated players stop, and how close they were.
@@ -37,6 +38,8 @@ import { addAfterBust, FIRST_HOUR_CASES, FIRST_HOUR_LAST, longestBustRun, PAIRED
 
 const SEASONS = Number(process.env.NEAR_MISS_SEASONS) || 240;
 const SEED = 20261015;
+// 게임성 15차 15-c: the case vault lines at the end, only when asked (the default output stays byte for byte).
+const CASE_VAULT = process.env.NEAR_MISS_CASE_VAULT === "1";
 const bot = createSeasonBot({ seed: SEED, staged: STAGED });
 const { pick, playSeason, reseed } = bot;
 
@@ -87,8 +90,13 @@ function watchSeason() {
       harmByAct.set(act, (harmByAct.get(act) ?? 0) + delta);
     },
   };
+  // 15-c: every settled window's chips, board scale and pot, by case (the mismatched ones too: the vault has them).
+  const caseWindows = new Map();
   const watch = ({ verdict, table: board, seed }) => {
     sequence.push({ caseNumber: tools.caseNumber, bust: verdict.outcome === "bust" });
+    const caseId = CASE_SEQUENCE[tools.caseNumber - 1];
+    if (!caseWindows.has(caseId)) caseWindows.set(caseId, newCaseTally());
+    addCaseWindow(caseWindows.get(caseId), verdict, normalizeSchema(board).chipsScale);
     if (createWindow({ schema: board, seed }).wall !== verdict.wall) {
       mismatched += 1;
       return;
@@ -120,7 +128,7 @@ function watchSeason() {
       tally.forgone.push(getMultiplier(Math.max(0, before)));
     }
   };
-  return { watch, tools, byCase, byAct, total, sequence, harmByAct };
+  return { watch, tools, byCase, byAct, total, sequence, harmByAct, caseWindows };
 }
 
 const groups = new Map();
@@ -142,6 +150,8 @@ const afterBust = new Map();
 const firstHour = { seasons: 0, twice: 0, thrice: 0 };
 const firstHourAfter = new Map();
 const actHarm = new Map();
+// 15-c.
+const caseVault = new Map();
 
 for (let index = 0; index < SEASONS; index += 1) {
   const archetype = POPULATION[index % POPULATION.length];
@@ -173,6 +183,15 @@ for (let index = 0; index < SEASONS; index += 1) {
     row.gain += gain;
     row.cases += cases;
     actVault.set(act, row);
+  }
+  for (const [caseId, tally] of seen.caseWindows) {
+    if (!caseVault.has(caseId)) caseVault.set(caseId, newCaseTally());
+    const into = caseVault.get(caseId);
+    for (const key of ["windows", "chips", "scale", "cashes", "multiplier", "pot"]) into[key] += tally[key];
+  }
+  for (const [caseId, gain] of caseVaultGains(season.caseDynamics, season.caseResults)) {
+    if (!caseVault.has(caseId)) caseVault.set(caseId, newCaseTally());
+    addCaseGain(caseVault.get(caseId), gain);
   }
 }
 
@@ -286,3 +305,32 @@ for (const act of [...afterBust.keys()].sort((a, b) => a - b)) {
 }
 const { after: firstAfter, fresh: firstFresh } = firstHourAfter.get("first") ?? { after: { boards: 0, busts: 0 }, fresh: { boards: 0, busts: 0 } };
 console.log(`First hour (프롤로그 01 to ${FIRST_HOUR_LAST}, cases 1-${FIRST_HOUR_CASES}): seasons with 2+ BUSTs in a row ${pct(firstHour.twice, firstHour.seasons)}, 3+ ${pct(firstHour.thrice, firstHour.seasons)} of ${firstHour.seasons}; after a BUST ${pct(firstAfter.busts, firstAfter.boards)} of ${firstAfter.boards}, the rest ${pct(firstFresh.busts, firstFresh.boards)} of ${firstFresh.boards}`);
+
+// 게임성 15차 15-c, only with NEAR_MISS_CASE_VAULT=1, after every line above (which stay as they were).
+if (CASE_VAULT) {
+  const pctOf = (value) => (value === null ? "-" : `${(value * 100).toFixed(1)}%`);
+  const round = (value) => (value === null ? "-" : String(Math.round(value)));
+  console.log("");
+  console.log("By case, the vault's parts (게임성 15차 15-c): closes, settled windows a case, paid chips a window, the board's chip scale (twist x case rule x the rest), card chips before it (chips / scale), cash share, multiplier a cash, pot a cash, vault banked a case (보상금 left in, as the act line).");
+  console.log(CASE_VAULT_HEADER);
+  const ids = CASE_SEQUENCE.filter((caseId) => caseVault.has(caseId));
+  let act = null;
+  for (const caseId of ids) {
+    if (actOf(caseId) !== act) {
+      if (act !== null) {
+        const inAct = ids.filter((id) => actOf(id) === act);
+        console.log(formatCaseVaultRow(act === 0 ? "prologue" : `act ${act}`, `(${inAct.length} cases)`, sumCaseTallies(inAct.map((id) => caseVault.get(id)))));
+      }
+      act = actOf(caseId);
+    }
+    console.log(formatCaseVaultRow(caseId, caseTwistOf(caseId), caseVault.get(caseId)));
+  }
+  const last = ids.filter((id) => actOf(id) === act);
+  console.log(formatCaseVaultRow(`act ${act}`, `(${last.length} cases)`, sumCaseTallies(last.map((id) => caseVault.get(id)))));
+  const readings = valleyReadings(caseVault);
+  console.log("");
+  console.log("8막 against 3막, vault a case (15-c's causes): as played; 8막 without the rest cases 45·47; 3막 with the merger's chips taken off (its twist cases over x1.35); both.");
+  for (const [name, { eight, three, ratio }] of Object.entries(readings)) {
+    console.log(`${name.padEnd(9)} 8막 ${round(eight).padStart(6)} / 3막 ${round(three).padStart(6)} = ${pctOf(ratio).padStart(6)}`);
+  }
+}

@@ -623,6 +623,11 @@
   text-overflow: ellipsis;
 }
 
+/* The chain's short line, for a phone on its side (responsive.css). */
+.gx-overdrive > .od-short {
+  display: none;
+}
+
 .gx-focus-signal small {
   font-size: 0.6875rem;
 }
@@ -2600,6 +2605,41 @@
   .gauntlet-stage .hand-5 .gx-card {
     gap: 3px;
     padding-block: 5px;
+  }
+
+  /* The chain on a line of its own under LOCK and the streak, its sentence
+     whole: on one line it showed half of it or less (360x740, Linux: ko 75px,
+     en 160px, ja 109px cut; 2026-12-03, 3안 of oc-shots). A phone held upright
+     has the 24px. With the audit count beside it the sentence still goes
+     (the max-width: 360px block). */
+  .gauntlet-stage .gx-hud:not(.has-audit) .gx-signals {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 5px 8px;
+  }
+
+  .gauntlet-stage .gx-hud:not(.has-audit) .gx-overdrive {
+    order: 9;
+    flex: 1 0 100%;
+    min-width: 0;
+  }
+
+  .gauntlet-stage .gx-hud:not(.has-audit) .gx-focus-signal {
+    flex: 1 1 auto;
+    min-width: 0;
+  }
+
+  .gauntlet-stage .gx-hud:not(.has-audit) .gx-streak {
+    flex: 0 1 auto;
+    justify-content: flex-end;
+    gap: 5px;
+    min-width: 0;
+  }
+
+  .gauntlet-stage .gx-hud:not(.has-audit) .gx-streak > span {
+    min-width: 0;
+    overflow: hidden;
+    text-overflow: ellipsis;
   }
 }
 
