@@ -268,7 +268,8 @@ const budgets = [
   // 172,321 / 64,303 -> 172,606 / 64,446 g10a (10-a 사건 사이 이야기 잇기, over side-into-story 23276aa5): echo 33줄 × ko/en/ja(sideCase copy), SIDE_GIVERS·storyJustClosedBefore, 결말 그림 SideEndingPlate; local e2e build measured + 4, provisional until CI verify-quick re-measures. Measured 172602 / 64442 (over budget only) in the e2e build, the plus 4.
   // -> 174,010 / 64,980 bundle-1202 (+ #736 g10a) over main 5eb16b82: this bundle's budget plus g10a's delta over 5df38e18 (+285 / +143); CI re-measures (+4).
   // F3 X4 2026-12-02: gzip 64,980 -> 64,024, re-measured with the chunk names' hashes fixed (scripts/bundle-gzip.mjs): CI verify-quick run 46846552308 measured 64,020, the plus 4.
-  { pattern: /^GameRuntime-.*\.js$/, maxBytes: 174_010, maxGzip: 64_024 },
+  // 174,010 / 64,024 -> 174,318 / 64,775 on 2026-12-03, F3 X4 over bundle-1203b (#788, hash-fixed gzip), CI verify-quick run 47019189315 measured 174,314 / 64,771 (over budget only), the plus 4.
+  { pattern: /^GameRuntime-.*\.js$/, maxBytes: 174_318, maxGzip: 64_775 },
   // src/gameLogic.js and the code it brings, shared by the runtime's chunk and
   // the table's settlement (settleChoice.js, #233), split out by Rolldown on
   // 2026-10-24 (see GameRuntime above). It loads with whichever of the two
@@ -333,7 +334,8 @@ const budgets = [
   // 40,191 / 15,676 -> 40,198 / 15,676 g9b-final over main 93a047da (Windows e2e build 실측 +4, CI가 다시 잼). Measured 40194 / - (over budget only) in the e2e build, the plus 4.
   // -> 40,205 / 15,676 bundle-1201b (#733 #741 #731 #742 #739) over main 2eb5a572: main's budget plus each PR's own delta; CI re-measures (+4) (main 40,191 / 15,670 + #731 +7 / 0, #742 +7 / +6).
   // F3 X4 2026-12-02: gzip 15,676 -> 15,647, re-measured with the chunk names' hashes fixed (scripts/bundle-gzip.mjs): CI verify-quick run 46846552308 measured 15,643, the plus 4.
-  { pattern: /^gameLogic-.*\.js$/, maxBytes: 40_205, maxGzip: 15_647 },
+  // 40,205 / 15,647 -> 40,205 / 15,654 on 2026-12-03, F3 X4 over bundle-1203b (#788, hash-fixed gzip), CI verify-quick run 47019189315 measured - / 15,650 (over budget only), the plus 4.
+  { pattern: /^gameLogic-.*\.js$/, maxBytes: 40_205, maxGzip: 15_654 },
   // Rolldown names this shared file after src/gauntlet/RelicDraft.jsx: the
   // modules the table and the runtime both import since #233, split out on
   // 2026-10-24 like gameLogic above.
@@ -548,7 +550,8 @@ const budgets = [
   // 91,677 / 23,336 -> 91,893 / 23,370 on 2026-11-06, mood-boost over main 6f58cbb8: 95 early scenes tagged by review (prologues 01-05, cases 01-05), their `"mood"` written on each; case01 the largest. Measured 91,889 / 23,366 in the e2e build, the plus 4.
   // 91,893 / 23,370 unchanged on 2026-11-06, mood-tags-2 over main d7dadd92: 413 more scenes set by review (cases 06-49 and the finale; 692 of 1,129 tagged), each with its `"mood"` in its case's file; the largest of those, case45, 69,502 / 18,516, so case01 (91,889 / 23,366, untouched) still sets the line. Measured in the e2e build, the plus 4.
   // 91,893 / 23,370 -> 91,893 / 23,377 on 2026-12-02, bundle-1202b (#757: the case text fixes #752 #756) over main 60035548, CI verify-quick run 46801524423 measured - / 23,373 (case01), the plus 4.
-  { pattern: /^(prologue0[1-5]|case[0-9]{2}|side[0-9]{2}|final)-.*\.js$/, maxBytes: 91_893, maxGzip: 23_377 },
+  // 91,893 / 23,377 -> 91,900 / 23,377 on 2026-12-03, F3 X4 over bundle-1203b (#788, hash-fixed gzip), CI verify-quick run 47019189315 measured 91,896 / - (case01) (over budget only), the plus 4.
+  { pattern: /^(prologue0[1-5]|case[0-9]{2}|side[0-9]{2}|final)-.*\.js$/, maxBytes: 91_900, maxGzip: 23_377 },
   // The shell: what the intro needs to boot, now including the intro screen
   // itself, which stopped being a lazy chunk the entry had to fetch before it
   // could paint. 161,674 / 57,486 on 2026-09-27.
@@ -1134,7 +1137,8 @@ const budgets = [
   // 102,528 / 35,480.
   // 104,743 / 35,481 -> 104,751 / 35,481 on 2026-11-03, E-11 번외 사건 틀 (draft) over main 465ccb93. Measured 104,747 / 35,326 in the e2e build, the plus 4.
   // F3 X4 2026-12-02: gzip 35,481 -> 29,942, re-measured with the chunk names' hashes fixed (scripts/bundle-gzip.mjs): CI verify-quick run 46846552308 measured 29,938, the plus 4.
-  { pattern: /^PlayScreen-.*\.js$/, maxBytes: 105_110, maxGzip: 29_942 },
+  // 105,110 / 29,942 -> 105,110 / 30,442 on 2026-12-03, F3 X4 over bundle-1203b (#788, hash-fixed gzip), CI verify-quick run 47019189315 measured - / 30,438 (over budget only), the plus 4.
+  { pattern: /^PlayScreen-.*\.js$/, maxBytes: 105_110, maxGzip: 30_442 },
   // 44,024 / 13,638 on 2026-09-27.
   // 45,610 / 14,397 on 2026-10-09 with the result card's import and the
   // interlude's paragraphs, 3 gzip bytes under the ceiling; 44,365 / 13,981
@@ -1549,7 +1553,8 @@ const budgets = [
   // -> 237,925 / 45,812 bundle-1202f (+ #782 phone-fix) over 71c239fc: both sides' deltas over 237,135 (#769+d2d3 +468, phone-fix +322); CI re-measures (+4).
   // bundle-1203 (from #783 CI run 46997853064): CI verify-quick measured 238377 bytes / 45987 gzip (over budget only), the plus 4.
   // F3 X4 merge with bundle-1203b (2026-12-03): gzip 46,061 -> 45,983, bundle-1203b's budget plus X4's hash-fixed re-measure delta over 71c239fc (45,812 -> 45,734, -78); CI verify-quick re-measures (+4).
-  { pattern: /^index-.*\.css$/, maxBytes: 238_541, maxGzip: 45_983 },
+  // 238,541 / 45,983 -> 238,541 / 46,021 on 2026-12-03, F3 X4 over bundle-1203b (#788, hash-fixed gzip), CI verify-quick run 47019189315 measured - / 46,017 (over budget only), the plus 4.
+  { pattern: /^index-.*\.css$/, maxBytes: 238_541, maxGzip: 46_021 },
   // The one font file (scripts/build-fonts.mjs), already compressed, so the raw
   // size is the transfer size. 270,000 bytes on 2026-09-27; it replaced 92
   // dynamic subsets, of which the intro alone pulled ~537KB.
@@ -2209,7 +2214,8 @@ const budgets = [
   // 4,089 / 2,280 -> 4,120 / 2,299 묶음 1113. Measured 4116 / 2295 (over budget only) in the e2e build, the plus 4.
   // 4,120 / 2,299 -> 4,157 / 2,322 N32 친구 기록 넘기기 over main 705a809f. Measured 4153 / 2318 (over budget only) in the e2e build, the plus 4.
   // F3 X4 2026-12-02: gzip 2,299 -> 1,098, re-measured with the chunk names' hashes fixed (scripts/bundle-gzip.mjs): CI verify-quick run 46846552308 measured 1,094, the plus 4.
-  { pattern: /^ActCard-.*\.js$/, maxBytes: 4_120, maxGzip: 1_098 },
+  // 4,120 / 1,098 -> 4,120 / 1,113 on 2026-12-03, F3 X4 over bundle-1203b (#788, hash-fixed gzip), CI verify-quick run 47019189315 measured - / 1,109 (over budget only), the plus 4.
+  { pattern: /^ActCard-.*\.js$/, maxBytes: 4_120, maxGzip: 1_113 },
   // N1 막 끝 결산 카드 (src/gauntlet/ActTally.jsx, src/actTally.js), 2026-11-13: fetched by ActCard
   // only when an act ends with a tally, so nothing at first paint carries it. Measured 5,041 / 2,493 in the e2e build, the plus 4.
   // 5,045 / 2,497 -> 5,054 / 2,504 유입 1(공유 주소 언어별·게임 이름): 실측 +4 over main bded5a33. Measured 5050 / 2500 (over budget only) in the e2e build, the plus 4.
@@ -2476,7 +2482,8 @@ const budgets = [
   // A side case's words (E-11, src/locales/en/nodes/sideNN.js) share this ceiling, like its Korean chunk above: 번외 1 measured 15,378 / 5,679 on 2026-10-29.
   // 73,845 / 21,517 -> 67,659 / 19,653 on 2026-11-03, prose-trim-1 (#394): the English of the shorter scenes. 사건 01 measured 67,655 / 19,649 in the e2e build, the plus 4.
   // 67,659 / 19,653 -> 67,668 / 19,658 on 2026-12-02, bundle-1202b (#757: the case text fixes #752 #756) over main 60035548, CI verify-quick run 46801524423 measured 67,664 / 19,654 (locale-en-case01), the plus 4.
-  { pattern: /^locale-en-(prologue0[1-5]|case[0-9]{2}|side[0-9]{2}|final)-.*\.js$/, maxBytes: 67_668, maxGzip: 19_658 },
+  // 67,668 / 19,658 -> 67,677 / 19,658 on 2026-12-03, F3 X4 over bundle-1203b (#788, hash-fixed gzip), CI verify-quick run 47019189315 measured 67,673 / - (locale-en-case01) (over budget only), the plus 4.
+  { pattern: /^locale-en-(prologue0[1-5]|case[0-9]{2}|side[0-9]{2}|final)-.*\.js$/, maxBytes: 67_677, maxGzip: 19_658 },
   // Japanese (일본어 1단계, 2026-10-26; hidden, ?lang=ja only): kana and kanji are three bytes each in UTF-8, so a case
   // is larger raw than its English though shorter to read. 사건 01 the largest, 82,376 / 23,101; the dictionary
   // (screen copy, 1,537 lines, and the page's system-font style) 109,813 / 38,565. Measured in the e2e build, the gzip plus 4.
@@ -2485,7 +2492,8 @@ const budgets = [
   // A side case's words (E-11, src/locales/ja/nodes/sideNN.js) share this ceiling, like its Korean chunk above: 번외 1 measured 18,491 / 6,313 on 2026-10-29.
   // 82,383 / 23,105 -> 75,270 / 21,047 on 2026-11-03, prose-trim-1 (#394): the Japanese of the shorter scenes. 사건 01 measured 75,266 / 21,043 in the e2e build, the plus 4.
   // 75,270 / 21,047 -> 75,270 / 21,052 on 2026-12-02, bundle-1202b (#757: the case text fixes #752 #756) over main 60035548, CI verify-quick run 46801524423 measured - / 21,048 (locale-ja-case01), the plus 4.
-  { pattern: /^locale-ja-(prologue0[1-5]|case[0-9]{2}|side[0-9]{2}|final)-.*\.js$/, maxBytes: 75_270, maxGzip: 21_052 },
+  // 75,270 / 21,052 -> 75,276 / 21,058 on 2026-12-03, F3 X4 over bundle-1203b (#788, hash-fixed gzip), CI verify-quick run 47019189315 measured 75,272 / 21,054 (locale-ja-case01) (over budget only), the plus 4.
+  { pattern: /^locale-ja-(prologue0[1-5]|case[0-9]{2}|side[0-9]{2}|final)-.*\.js$/, maxBytes: 75_276, maxGzip: 21_058 },
   // 110,001 / 38,601 -> 152,779 / 51,777 on 2026-10-28, lang-full: the Japanese screen copy of English steps three and four
   // (endings, verdicts, board, ranking, week rules, table variants, narration) and 63 more speakers. Measured 152,775 / 51,773.
   // 51,777 -> 51,787 gzip on 2026-10-29, lang-terms (일본어판 표기 맞춤): measured 152,775 / 51,783, the gzip plus 4.
