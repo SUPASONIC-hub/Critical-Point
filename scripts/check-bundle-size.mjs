@@ -464,7 +464,8 @@ const budgets = [
   // -> 53,685 / 22,390 review-fix-1202 (relicOf, 첫 보기 무료 SCOUT 조건) over main 71c239fc: main's budget plus this branch's delta in a Windows e2e build of both (+7 / +8); CI verify-quick re-measures (+4).
   // -> 53,881 / 22,486 bundle-1203 (+ #784 review-fix-1202 +7 / +8 over 71c239fc) over bundle-1202f: both sides' deltas; CI verify-quick re-measures (+4).
   // bundle-1203 (from #783 CI run 46997853064): CI verify-quick measured 53876 bytes / 22496 gzip (over budget only), the plus 4.
-  { pattern: /^RelicDraft-.*\.js$/, maxBytes: 53_887, maxGzip: 22_508 },
+  // bundle-1203 (#786 CI run 47003702324): CI verify-quick measured 53894 bytes (over budget only), the plus 4.
+  { pattern: /^RelicDraft-.*\.js$/, maxBytes: 53_898, maxGzip: 22_508 },
   // The season's store as the app build reads it (src/runtime/gameData.app.js
   // and virtual:season, scripts/vite-season-data.mjs), split out of the
   // runtime's chunk by Rolldown on 2026-10-24 (see GameRuntime above). It is
@@ -1209,7 +1210,8 @@ const budgets = [
   // -> 53,151 / 17,471 review-fix-1202 (Q-V V1 순위 하한, V2 도장) over main 71c239fc: main's budget plus this branch's delta in a Windows e2e build of both (+33 / +29); CI verify-quick re-measures (+4).
   // -> 53,177 / 17,479 bundle-1203 (+ #784 review-fix-1202 +33 / +29 over 71c239fc) over bundle-1202f: both sides' deltas; CI verify-quick re-measures (+4).
   // bundle-1203 (from #783 CI run 46997853064): CI verify-quick measured 53221 bytes / 17465 gzip (over budget only), the plus 4.
-  { pattern: /^ResultScreen-.*\.js$/, maxBytes: 53_258, maxGzip: 17_498 },
+  // bundle-1203 (#786 CI run 47003702324): CI verify-quick measured 53263 bytes (over budget only), the plus 4.
+  { pattern: /^ResultScreen-.*\.js$/, maxBytes: 53_267, maxGzip: 17_498 },
   // ScenePlate (src/components/ScenePlate.jsx) became its own chunk on 2026-11-02, plate-story over main 9be94346 (#392): scene plates place the sound beside its source (src/plateStory.js), mark the player figure, and draw the case ending on the result screen. The briefing and ResultScreen both import it. Measured 47,057 / 14,458 in the e2e build, the plus 4.
   // 47,061 / 14,462 -> 47,091 / 14,478 on 2026-11-03, plate-room-locale over main 16b6d349: a translated scene keeps its Korean place and clock for the plate (src/locales/overlay.js, src/scenePlate.js), and the sound tries 17 and 14 before it gives up (src/plateStory.js). Measured 47,087 / 14,474 in the e2e build, the plus 4.
   // 50,356 / 16,517 -> 50,367 / 16,517 on 2026-11-03, #224 merged with main cb904fb6 (#392 #398): #224's personal bests beside main's plate story. Measured 50,367 raw (gzip under 16,517) in the e2e build.
@@ -1247,7 +1249,8 @@ const budgets = [
   // -> 53,151 / 17,471 review-fix-1202 (Q-V V1 순위 하한, V2 도장) over main 71c239fc: main's budget plus this branch's delta in a Windows e2e build of both (+33 / +29); CI verify-quick re-measures (+4).
   // -> 53,177 / 17,479 bundle-1203 (+ #784 review-fix-1202 +33 / +29 over 71c239fc) over bundle-1202f: both sides' deltas; CI verify-quick re-measures (+4).
   // bundle-1203 (from #783 CI run 46997853064): CI verify-quick measured 53221 bytes / 17465 gzip (over budget only), the plus 4.
-  { pattern: /^ResultScreen-.*\.js$/, maxBytes: 53_258, maxGzip: 17_498 },
+  // bundle-1203 (#786 CI run 47003702324): CI verify-quick measured 53263 bytes (over budget only), the plus 4.
+  { pattern: /^ResultScreen-.*\.js$/, maxBytes: 53_267, maxGzip: 17_498 },
   // 47,091 / 14,478 -> 47,091 / 14,480 on 2026-11-23: this chunk's size moves with the day's notes (hashed imports). Largest of 26 note days, plus Linux's 4 and the plus 4.
   { pattern: /^ScenePlate-.*\.js$/, maxBytes: 47_091, maxGzip: 14_481 },
   // The whole stylesheet (the intro's share is also inlined; see
@@ -1613,7 +1616,8 @@ const budgets = [
   // 12,339 / 5,114 -> 12,339 / 5,117 on 2026-11-23: this chunk's size moves with the day's notes (hashed imports). Largest of 26 note days, plus Linux's 4 and the plus 4.
   // 12,339 / 5,117 -> 13,375 / 5,493 board-notice over main d5d79552 (만든 사람 공지: boardNotice.js, fetchBoardNotice, 관리 막대 공지 보기). Measured locally (Windows e2e build); provisional until CI verify-quick, then CI plus 4. 13,371 / 5,489.
   // -> 13,375 / 5,499 gameplay-g7b (RULES_MARK 15) over main 130acf1e: measured on Windows gzip 5,495, the plus 4; CI re-measures.
-  { pattern: /^BoardScreen-.*\.js$/, maxBytes: 13_375, maxGzip: 5_499 },
+  // bundle-1203 (#786 CI run 47003702324): CI verify-quick measured 5500 gzip (over budget only), the plus 4.
+  { pattern: /^BoardScreen-.*\.js$/, maxBytes: 13_375, maxGzip: 5_504 },
   // The makers' notice's reader (src/boardNotice.js), shared by the board and the admin bar. board-notice over main d5d79552 (만든 사람 공지: boardNotice.js, fetchBoardNotice, 관리 막대 공지 보기). Measured locally (Windows e2e build); provisional until CI verify-quick, then CI plus 4. 670 / 421.
   { pattern: /^boardNotice-.*\.js$/, maxBytes: 674, maxGzip: 425 },
   // The board's admin sheet and bar (src/components/BoardAdmin.jsx, src/boardAdmin.js, BoardAdmin.css), fetched only
@@ -1847,7 +1851,8 @@ const budgets = [
   // 76,826 / 28,055 -> 77,809 / 28,472 on 2026-12-02, bundle #769 (runtime fix, #767, #770, #771, #779) over main 71c239fc (#766), CI verify-quick run 46846692408. Measured 77805 / 28468 (over budget only) in CI verify-quick, the plus 4.
   // -> 77,032 / 28,148 review-fix-1202 (RANKED_RULES_FLOOR·isRankedRulesMark, relics 시즌별 설명) over main 71c239fc: main's budget plus this branch's delta in a Windows e2e build of both (+206 / +93); CI verify-quick re-measures (+4).
   // -> 78,015 / 28,565 bundle-1203 (+ #784 review-fix-1202 +206 / +93 over 71c239fc) over bundle-1202f: both sides' deltas; CI verify-quick re-measures (+4).
-  { pattern: /^gauntletEngine-.*\.js$/, maxBytes: 78_015, maxGzip: 28_565 },
+  // bundle-1203 (#786 CI run 47003702324): CI verify-quick measured 28567 gzip (over budget only), the plus 4.
+  { pattern: /^gauntletEngine-.*\.js$/, maxBytes: 78_015, maxGzip: 28_571 },
   // The season's result card: the two buttons at the ending, the card's
   // model and the canvas code that draws it, in one chunk the ending asks for
   // when it opens. 8,271 / 3,996 on 2026-10-09, plus 5%. The buttons are in
@@ -2304,7 +2309,8 @@ const budgets = [
   // 4,600 / 2,081 -> 4,600 / 2,088 on 2026-11-23: this chunk's size moves with the day's notes (hashed imports). Largest of 26 note days, plus Linux's 4 and the plus 4.
   // 4,600 / 2,088 -> 4,958 / 2,088 g10a (10-a 사건 사이 이야기 잇기) over side-into-story a8bf81ea: echo 33줄 × ko/en/ja, SIDE_GIVERS·storyJustClosedBefore, 결말 그림 SideEndingPlate; local e2e build measured + 4, provisional until CI verify-quick re-measures. Measured 4954 / - (over budget only) in the e2e build, the plus 4.
   // 4,958 / 2,088 -> 5,247 / 2,149 on 2026-12-02, bundle-1202b (#757: #750 #752 #756 #755 #754) over main 60035548, CI verify-quick run 46801524423 (01d52768). Measured 5243 / 2145 (over budget only) in CI verify-quick, the plus 4.
-  { pattern: /^SideCaseScreen-.*\.js$/, maxBytes: 5_247, maxGzip: 2_149 },
+  // bundle-1203 (#786 CI run 47003702324): CI verify-quick measured 5259 bytes / 2152 gzip (over budget only), the plus 4.
+  { pattern: /^SideCaseScreen-.*\.js$/, maxBytes: 5_263, maxGzip: 2_156 },
   // #729 (12-01): src/copy/sideCase.js, a chunk of its own now the report's door (StoryLinkPanel.jsx) reads it beside the side screen. Measured 5,378 / 2,622 in the local e2e build, the plus 4; provisional until CI verify-quick re-measures.
   // 5,382 / 2,626 -> 9,189 / 4,109 g10a (10-a 사건 사이 이야기 잇기) over side-into-story a8bf81ea: echo 33줄 × ko/en/ja, SIDE_GIVERS·storyJustClosedBefore, 결말 그림 SideEndingPlate; local e2e build measured + 4, provisional until CI verify-quick re-measures. Measured 9185 / 4105 (over budget only) in the e2e build, the plus 4.
   { pattern: /^sideCase-.*\.js$/, maxBytes: 9_189, maxGzip: 4_109 },
