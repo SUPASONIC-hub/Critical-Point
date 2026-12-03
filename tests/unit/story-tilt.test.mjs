@@ -7,9 +7,10 @@ import { withMarkNine } from "../../src/gauntlet/nextTableRules.js";
 import { getStoryTilt, listStoryTilt, readStoryTilt, TILT_AUDIT, TILT_CLOCK, TILT_TELL, TILT_THIRDS } from "../../src/gauntlet/storyTilt.js";
 import { ALL_RULES } from "../../src/gauntlet/tableUnlocks.js";
 
-// G31 (RULES_MARK 9): what a case opens on tilts its boards.
+// G31 (RULES_MARK 9): what a case opens on tilts its boards. These are G31's own
+// numbers, so the season is one begun at 26 (13-c's heavier ends are rules-mark27.test.mjs's).
 const NEUTRAL = { fatigue: 18, time: 68, legitimacy: 52 };
-const open = (resources, extra = {}) => openCaseRun(extra, { caseId: "case05", resources });
+const open = (resources, extra = {}) => openCaseRun({ rulesMark: 26, ...extra }, { caseId: "case05", resources });
 
 test("the thirds: each end moves the table, the middle does not", () => {
   assert.equal(readStoryTilt(NEUTRAL), null);

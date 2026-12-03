@@ -1,4 +1,4 @@
-import { isMarkNineOn } from "./nextTableRules.js";
+import { isMarkNineOn, runPlaysTwentySeven } from "./nextTableRules.js";
 
 /**
  * G31 (게임성 개선점 4차, the user's 「전부 1」 of 2026-11-25; RULES_MARK 9):
@@ -20,6 +20,11 @@ import { isMarkNineOn } from "./nextTableRules.js";
  * p67 69; 정당성 39..65, p33 50, p67 54). Never in story mode, whose wall
  * and clock are its own, and never before RULES_MARK 9 (a row of 8 or less is
  * replayed as it was).
+ *
+ * 13-c (RULES_MARK 27): the hard ends cost more -- 피로 in the top third lies by
+ * up to TILT_TELL_HEAVY, 시간 in the bottom third is TILT_CLOCK_SHORT seconds
+ * shorter -- in a season begun at 27 or later (nextTableRules.js
+ * `runPlaysTwentySeven`). The easy ends stay as they were.
  */
 export const TILT_THIRDS = Object.freeze({
   fatigue: Object.freeze({ low: 14, high: 21 }),
@@ -29,6 +34,8 @@ export const TILT_THIRDS = Object.freeze({
 export const TILT_TELL = Object.freeze({ high: 20, low: 16 });
 export const TILT_CLOCK = 2;
 export const TILT_AUDIT = 1;
+export const TILT_TELL_HEAVY = 24;
+export const TILT_CLOCK_SHORT = 4;
 
 const thirdOf = (value, { low, high }) => {
   if (value === null || value === undefined || value === "") return null;
@@ -37,16 +44,20 @@ const thirdOf = (value, { low, high }) => {
   return number <= low ? "low" : number >= high ? "high" : null;
 };
 
-/** The tilt a case opened on `resources` plays, or null when none of the three is in a third that moves the table. */
-export function readStoryTilt(resources) {
+/**
+ * The tilt a case opened on `resources` plays, or null when none of the three
+ * is in a third that moves the table; `heavy` (RULES_MARK 27) for 13-c's
+ * harder tired and hurried ends.
+ */
+export function readStoryTilt(resources, heavy = false) {
   if (!resources || typeof resources !== "object") return null;
   const fatigue = thirdOf(resources.fatigue, TILT_THIRDS.fatigue);
   const time = thirdOf(resources.time, TILT_THIRDS.time);
   const legitimacy = thirdOf(resources.legitimacy, TILT_THIRDS.legitimacy);
   if (!fatigue && !time && !legitimacy) return null;
   return {
-    ...(fatigue ? { fatigue, tellError: TILT_TELL[fatigue] } : null),
-    ...(time ? { time, clock: time === "low" ? -TILT_CLOCK : TILT_CLOCK } : null),
+    ...(fatigue ? { fatigue, tellError: heavy && fatigue === "high" ? TILT_TELL_HEAVY : TILT_TELL[fatigue] } : null),
+    ...(time ? { time, clock: time === "low" ? -(heavy ? TILT_CLOCK_SHORT : TILT_CLOCK) : TILT_CLOCK } : null),
     ...(legitimacy ? { legitimacy, audit: legitimacy === "low" ? -TILT_AUDIT : TILT_AUDIT } : null),
   };
 }
@@ -64,7 +75,7 @@ export function listStoryTilt(run, nodeId = undefined) {
   const value = (key) => Math.round(Number(run.open.resources[key]));
   return [
     ...(tilt.fatigue ? [[tilt.fatigue === "high" ? "fatigueHigh" : "fatigueLow", { value: value("fatigue"), error: tilt.tellError }]] : []),
-    ...(tilt.time ? [[tilt.time === "low" ? "timeLow" : "timeHigh", { value: value("time"), seconds: TILT_CLOCK }]] : []),
+    ...(tilt.time ? [[tilt.time === "low" ? "timeLow" : "timeHigh", { value: value("time"), seconds: Math.abs(tilt.clock) }]] : []),
     ...(tilt.legitimacy ? [[tilt.legitimacy === "low" ? "legitimacyLow" : "legitimacyHigh", { value: value("legitimacy"), limit: TILT_AUDIT }]] : []),
   ];
 }
@@ -72,5 +83,5 @@ export function listStoryTilt(run, nodeId = undefined) {
 /** The tilt the case open on `run` plays under `rules` (the page's when not given), or null. */
 export function getStoryTilt(run, rules = undefined) {
   if (!run || run.story === true || !isMarkNineOn(rules)) return null;
-  return readStoryTilt(run.open?.resources);
+  return readStoryTilt(run.open?.resources, runPlaysTwentySeven(run));
 }

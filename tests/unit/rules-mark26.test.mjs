@@ -20,13 +20,13 @@ const season = (early, late, mark) => {
 
 test("RULES_MARK 26: on by default, off in a script with RULES_MARK26=0, a new season stamped with it, no table rule moved", () => {
   assert.equal(RULES_TWENTY_SIX_MARK, 26);
-  assert.equal(RULES_MARK, 26);
+  assert.ok(RULES_MARK >= 26, "RULES_MARK 27 keeps 26's weight");
   assert.equal(LATE_ACT_WEIGHT, 1.5);
   assert.equal(wantsMarkTwentySix({}), true);
   assert.equal(wantsMarkTwentySix({ process: { env: { RULES_MARK26: "0" } } }), false);
   const fresh = normalizeRunState(RUN_INITIAL_STATE);
-  assert.equal(fresh.rulesMark, 26);
-  assert.equal(createRunSummary(fresh)[RULES_MARK_KEY], 26);
+  assert.ok(fresh.rulesMark >= 26);
+  assert.ok(createRunSummary(fresh)[RULES_MARK_KEY] >= 26);
   assert.equal(createRunSummary(normalizeRunState({ ...RUN_INITIAL_STATE, rulesMark: 21 }))[RULES_MARK_KEY], 21, "a season begun at 21 keeps its rows at 21");
   // The recheck plays a row of 26 on the same table rules as one of 21.
   assert.equal(isMarkTwentyOneOn(getRowRules("case40", {}, 26)), true);

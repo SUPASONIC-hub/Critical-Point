@@ -125,6 +125,7 @@ export function getRowRules(caseId, summary, mark = undefined) {
   // RULES_MARK 20 (11-a): a row of 19 or before is played again with every streak to x1.6 (`before20`).
   // RULES_MARK 21 (11-f): a row of 20 or before is played again as before21 (the hearing's own board carries its cut).
   // RULES_MARK 26 (13-a) moves no table rule: it weighs 7막·8막 on the ending's mean, by the marks the season's rows carry (seasonStanding.js `seasonWeighsLateActs`).
+  // RULES_MARK 27 (13-c) moves no rule set either: its heavier story tilt rides on the board (`tellError`, `seconds`), replayed as dealt.
   const twenty = withMarkTwenty(withMarkNineteen(eighteen, Number(mark) >= RULES_NINETEEN_MARK), Number(mark) >= RULES_TWENTY_MARK);
   return withMarkTwentyOne(twenty, Number(mark) >= RULES_TWENTY_ONE_MARK);
 }

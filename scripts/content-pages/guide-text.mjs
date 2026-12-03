@@ -67,7 +67,7 @@ export const GUIDE_BODY = {
 
 <h2>여섯 가지 자원</h2>
 <p>남은 시간, 현금, 믿음, 공정함은 높을수록 좋고, 사람 피해와 피로는 오를수록 손해입니다. 사건은 남은 시간 72, 현금 100, 믿음 50, 공정함 50, 사람 피해 0, 피로 10에서 출발하되 앞 사건의 결과만큼 달라집니다. S 랭크 뒤에는 믿음 +4와 공정함 +3, C 랭크 뒤에는 공정함 −2와 피로 +4를 안고 시작하고, 시즌 후반의 사건일수록 더 지친 채 열립니다. 카드의 이득은 열기에 따라 커져 열기 60에서 1.9배, 100에서 2.5배가 되지만, 비용은 커지지 않습니다.</p>
-<p><strong>사건을 연 자원이 판을 기울입니다.</strong> 피로 21 이상으로 열린 사건은 그 사건 동안 심박 오차가 18에서 20으로 커지고, 14 이하면 16으로 줍니다. 남은 시간 66 이하면 판 시계가 2초 짧고 70 이상이면 2초 길며, 공정함 49 이하면 감사 한도가 1 낮고 55 이상이면 1 높습니다. 사건을 여는 장면의 브리핑에 한 줄로 나옵니다. 스토리 모드에는 없습니다.</p>
+<p><strong>사건을 연 자원이 판을 기울입니다.</strong> 피로 21 이상으로 열린 사건은 그 사건 동안 심박 오차가 18에서 24로 커지고, 14 이하면 16으로 줍니다. 남은 시간 66 이하면 판 시계가 4초 짧고 70 이상이면 2초 길며, 공정함 49 이하면 감사 한도가 1 낮고 55 이상이면 1 높습니다. 사건을 여는 장면의 브리핑에 한 줄로 나옵니다. 스토리 모드에는 없습니다.</p>
 <p><strong>보상금.</strong> 사람 피해가 난 사건의 결과 화면에서 금고의 돈으로 그 사건의 사람 피해를 지울 수 있습니다. 보상금은 9,000에서 시작해 낼 때마다 1.5배가 되고, 시즌에 열 번까지입니다. 대신 덮은 기록이 남아, 하나마다 공정함이 1 내려갑니다. 많이 덮으면 시즌이 끝나는 모습이 달라질 수 있습니다.</p>
 
 <h2>이번 주의 규칙</h2>
@@ -200,7 +200,7 @@ export const GUIDE_BODY = {
 
 <h2>The six resources</h2>
 <p>Time left, Cash, Trust and Fairness are better high; Human cost and Fatigue hurt as they rise. A case starts from Time left 72, Cash 100, Trust 50, Fairness 50, Human cost 0 and Fatigue 10, shifted by your last case: after an S rank you start with Trust +4 and Fairness +3, after a C with Fairness −2 and Fatigue +4, and cases late in the season open more worn down. A card’s gains grow with Heat, ×1.9 at 60 and ×2.5 at 100, but its costs never do.</p>
-<p><strong>What a case opens on tilts its table.</strong> A case that opens at Fatigue 21 or more has the heartbeat off by up to 20 instead of 18 for the whole case, and at 14 or less by up to 16. At Time left 66 or less every table clock is 2 seconds shorter, at 70 or more 2 seconds longer; at Fairness 49 or less the audit limit is 1 lower, at 55 or more 1 higher. The briefing of the scene that opens the case says so in one line. Story Mode has none of this.</p>
+<p><strong>What a case opens on tilts its table.</strong> A case that opens at Fatigue 21 or more has the heartbeat off by up to 24 instead of 18 for the whole case, and at 14 or less by up to 16. At Time left 66 or less every table clock is 4 seconds shorter, at 70 or more 2 seconds longer; at Fairness 49 or less the audit limit is 1 lower, at 55 or more 1 higher. The briefing of the scene that opens the case says so in one line. Story Mode has none of this.</p>
 <p><strong>Compensation.</strong> On the result page of a case that closed with human cost, you can pay from the Vault to wipe that case’s human cost. It starts at 9,000, costs 1.5× more each time, and can be paid ten times a Season. Each one leaves a covered record that takes 1 Fairness, and covering many can change how the Season ends.</p>
 
 <h2>Rule of the Week</h2>
@@ -333,7 +333,7 @@ export const GUIDE_BODY = {
 
 <h2>六つのリソース</h2>
 <p>残り時間、現金、信頼、公正さは高いほど良く、人的被害と疲労は上がるほど損です。事件は残り時間72、現金100、信頼50、公正さ50、人的被害0、疲労10から出発し、前の事件の結果の分だけ変わります。Sランクのあとは信頼+4と公正さ+3、Cランクのあとは公正さ−2と疲労+4を抱えて始まり、シーズンの後半の事件ほど疲れた状態で開きます。カードの利益は熱に応じて大きくなり、熱60で1.9倍、100で2.5倍になりますが、コストは大きくなりません。</p>
-<p><strong>事件を開いたときのリソースが卓を傾けます。</strong>疲労21以上で開いた事件は、その事件のあいだ鼓動の誤差が18から20に広がり、14以下なら16に縮みます。残り時間66以下なら時計が2秒短く、70以上なら2秒長くなり、公正さ49以下なら監査上限が1下がり、55以上なら1上がります。事件を開く場面のブリーフィングに一行で出ます。ストーリーモードにはありません。</p>
+<p><strong>事件を開いたときのリソースが卓を傾けます。</strong>疲労21以上で開いた事件は、その事件のあいだ鼓動の誤差が18から24に広がり、14以下なら16に縮みます。残り時間66以下なら時計が4秒短く、70以上なら2秒長くなり、公正さ49以下なら監査上限が1下がり、55以上なら1上がります。事件を開く場面のブリーフィングに一行で出ます。ストーリーモードにはありません。</p>
 <p><strong>補償金。</strong>人的被害が出た事件の結果画面で、金庫のお金でその事件の人的被害を消せます。補償金は9,000から始まり、払うたびに1.5倍になり、シーズンに十回までです。そのかわり隠した記録が残り、一つごとに公正さが1下がります。多く隠すと、シーズンの終わり方が変わることがあります。</p>
 
 <h2>今週のルール</h2>

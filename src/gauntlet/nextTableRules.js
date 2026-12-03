@@ -1277,3 +1277,39 @@ export function marksLateActs(mark) {
   if (mark !== undefined && mark !== null && !(Number(mark) >= RULES_TWENTY_SIX_MARK)) return false;
   return twentySixByDefault();
 }
+
+/* ------------------------------------------ RULES_MARK 27 (게임성 13차 13-c) */
+
+/**
+ * 13-c (게임성 13차, the user's 「전부 1」 of 2026-12-03, Q13-3 (1)): RULES_MARK
+ * 27: G31's story tilt (storyTilt.js) costs more at its hard ends, so the
+ * people-first road is felt on the table: a case opened with 피로 in the top
+ * third lies by up to TILT_TELL_HEAVY (24, not 20), one opened with 시간 in the
+ * bottom third plays TILT_CLOCK_SHORT (4, not 2) seconds shorter. The easy
+ * ends stay. The tilt rides on the board (`tellError`, `seconds`), so a row is
+ * rechecked on the board it was dealt (rankingRecheck.js `getRowRules` moves
+ * nothing); a season begun before 27 keeps the old tilt to its end
+ * (`runPlaysTwentySeven`). `RULES_MARK27=0` turns it off in a script. A draft:
+ * folded if the money pair's gap (Q7) falls under 40p.
+ */
+export const RULES_TWENTY_SEVEN_MARK = 27;
+
+/** Whether this page (or this script) plays RULES_MARK 27: `RULES_MARK27=0` turns it off in a script. */
+export function wantsMarkTwentySeven(scope = globalThis) {
+  return scope.process?.env?.RULES_MARK27 !== "0";
+}
+
+/** This page's (or script's) choice, read once. It rides on 26. */
+let twentySevenChoice;
+export const twentySevenByDefault = () => (twentySevenChoice ??= wantsMarkTwentySeven() && twentySixByDefault());
+
+/**
+ * Whether a run plays RULES_MARK 27's heavier tilt: a season stamped with
+ * `rulesMark` 27 or later (gauntletEngine.js `RUN_INITIAL_STATE`), or a run
+ * that says nothing of it, as this page plays.
+ */
+export function runPlaysTwentySeven(run) {
+  const mark = run?.rulesMark;
+  if (mark !== undefined && mark !== null && !(Number(mark) >= RULES_TWENTY_SEVEN_MARK)) return false;
+  return twentySevenByDefault();
+}
