@@ -27,7 +27,7 @@ export const GUIDE_BODY = {
 <h3>심박</h3>
 <p>벽을 듣는 것은 심박뿐입니다. 열기가 벽에서 44 안으로 들어오면 가까워질수록 빨라지고, 최대 190까지 오릅니다. 다만 심박이 듣는 벽은 실제와 최대 18까지 어긋나고, 열기가 높거나 시계가 거의 다 되면 벽과 상관없이 빨라집니다. BUST 뒤에는 벽이 실제로 어디 있었는지와 심박이 어디로 들었는지가 함께 나오니, 귀를 맞추는 데 쓰십시오.</p>
 <h3>조회</h3>
-<p>프롤로그 03부터 「조회」로 믿음 1과 시간 3초를 내고 벽 구간을 20칸 폭으로 좁힐 수 있습니다. 판마다 한 번이고, 벽이 그 한가운데 있다는 뜻은 아닙니다. 한 번 더 누르면 시간 3초로 14칸까지 좁힙니다. 이 둘째 조회의 믿음은 한 사건 안에서 2, 2, 3, 3, 4, 4…로 오르고, 버튼에 이번 값이 나옵니다. 첫 조회도 한 사건 안에서 처음 세 번만 믿음 1이고, 그 뒤로 2, 2, 3, 3…으로 오릅니다. 우리는 「이번 판은 심박만 믿고 간다」도 고를 만한 선택이 되기를 바랐습니다.</p>
+<p>프롤로그 03부터 「조회」로 믿음 1과 시간 3초를 내고 벽 구간을 20칸 폭으로 좁힐 수 있습니다. 판마다 한 번이고, 벽이 그 한가운데 있다는 뜻은 아닙니다. 한 번 더 누르면 시간 3초로 14칸까지 좁힙니다. 이 둘째 조회의 믿음은 한 사건 안에서 2, 2, 3, 3, 4, 4…로 오르고, 버튼에 이번 값이 나옵니다. 첫 조회는 한 사건에 여섯 번까지, 한 번에 믿음 1입니다(그 사건에서 기록을 열면 무료 조회 한 번이 더). 우리는 「이번 판은 심박만 믿고 간다」도 고를 만한 선택이 되기를 바랐습니다.</p>
 <h3>판돈, 확정, BUST</h3>
 <p>「확정」을 누르면 칩 × 배율 × 콤보와 LOCK 보너스가 사건의 판돈에 더해집니다. 실제 벽까지 3 이하에서 확정하면 그 판의 판돈이 1.25배가 되고, 결과에 「아슬아슬」이 뜹니다(도구 배수 위에 곱함). 판돈은 사건이 닫힐 때까지 금고 밖에 있으므로, 사건 도중 한 번의 BUST가 그때까지의 판돈을 모두 지웁니다. 사건의 마지막 장면이거나 열기가 이미 벽 구간 안이라면, 확정을 약 0.6초 꾹 누르거나 3초 안에 「한 번 더」를 눌러야 합니다.</p>
 <p>BUST는 밀어붙여 벽에 닿거나, 시계가 올린 열기가 벽에 닿거나, 시간이 다 될 때 납니다. 판돈은 0이 되고, 카드는 이득 없이 비용만 치르며, 믿음 6, 공정함 6, 남은 시간 4를 잃고 피로가 8 오릅니다. 이야기는 다음 장면을 건너뜁니다(프롤로그 01·02는 빼고). 금고는 건드리지 않습니다.</p>
@@ -81,14 +81,14 @@ export const GUIDE_BODY = {
 <li><strong>MARKET SHOCK (시장 충격)</strong>: 사건마다 한 번, 4번째 판에 벽 구간이 열기 4만큼 앞당겨지고, 그때까지 쌓은 판돈이 최대 20% 오르거나 내립니다.</li>
 </ul>
 <p>시즌은 시작한 주의 규칙을 끝까지 지니고, 따로 순위가 쌓입니다. 스토리 모드에는 붙지 않습니다.</p>
-<p><strong>이번 사건만.</strong> 몇몇 사건은 그 사건 동안만 규칙이 하나 섭니다. 사건 09는 SHORT CLOCK, 11은 NEAR WALL, 14는 HEAVY FRACTURE, 16은 CRISIS WEEK입니다. 3막(사건 13~18)은 「합병」으로 칩 1.35배에 벽 구간이 열기 3 앞당겨지고, 5막(사건 25~30)은 「흩어진 자리」로 벽 구간이 양쪽으로 4씩 넓어지며(칩은 그대로), 7막(사건 37~42)은 「청문회」로 판마다 시간이 30% 짧고 칩이 1.2배입니다. 규칙이 벽 구간을 당긴 판에는 열기 막대에 원래 구간 자리가 눈금으로 남습니다. 사건 14·16은 그 사건의 규칙이 막의 규칙보다 먼저입니다. 이번 주의 규칙으로 시작한 시즌과 스토리 모드에는 이 규칙들이 없습니다.</p>
+<p><strong>이번 사건만.</strong> 몇몇 사건은 그 사건 동안만 규칙이 하나 섭니다. 사건 09는 SHORT CLOCK, 11은 NEAR WALL, 14는 HEAVY FRACTURE, 16은 CRISIS WEEK입니다. 3막(사건 13~18)은 「합병」으로 칩 1.35배에 벽 구간이 열기 3 앞당겨지고, 5막(사건 25~30)은 「흩어진 자리」로 벽 구간이 양쪽으로 4씩 넓어지며(칩은 그대로), 7막(사건 37~42)은 「청문회」로 판마다 시간이 30% 짧고 칩이 1.3배입니다. 규칙이 벽 구간을 당긴 판에는 열기 막대에 원래 구간 자리가 눈금으로 남습니다. 사건 14·16은 그 사건의 규칙이 막의 규칙보다 먼저입니다. 이번 주의 규칙으로 시작한 시즌과 스토리 모드에는 이 규칙들이 없습니다.</p>
 <p><strong>나머지 막의 규칙.</strong> 우리는 1·2·4·6·8막에도 그 막의 이야기를 판의 규칙 하나로 옮겼습니다. 이 다섯은 판이 닫힐 때 내가 한 일을 읽으니, 이번 판만이 아니라 다음 판까지 생각하고 확정하십시오. 브리핑의 「이번 사건만」 패널에 그 사건의 규칙이 나옵니다. NEW GAME+ 시즌에는 3·5·7막, 1·2막, 4·6막의 규칙이 시즌마다 서로 자리를 바꿀 수 있고(8막의 서명은 그대로), 바뀐 막의 패널에는 「NEW GAME+ · 이번 시즌은 이 막에 선 규칙」이 붙습니다.</p>
 <dl>
 <dt>떠넘겨진 손실 (1막, 사건 04~06)</dt><dd>판돈이 걸린 첫 BUST에도 판돈의 3분의 1이 남습니다. 대신 그 판의 사람 피해가 3 더 오릅니다. 보험을 들었다면 보험이 먼저 쓰이고, 둘을 합쳐 한 사건에 한 번만 지켜 줍니다.</dd>
 <dt>뒤늦은 청구서 (2막, 사건 10)</dt><dd>열기 60 이상에서 확정하면 HEAT DEBT가 열기의 3분의 1이 아니라 4분의 3을 안고 다음 판을 시작하게 합니다(방열판을 들었다면 방열판의 값). 60 밑에서 확정하면 모든 카드의 칩이 1.25배입니다. 크게 확정할지, 깨끗하게 챙길지를 고르는 사건입니다.</dd>
 <dt>학습된 벽 (4막, 사건 20·22·23)</dt><dd>판이 내가 확정한 열기를 배웁니다. 다음 판의 벽 구간은 그 열기보다 10 아래부터 18 위까지(폭은 34 이상)로 서되, 구간의 가운데가 원래 구간의 가운데보다 아래로 내려가지는 않습니다. 이렇게 선 판의 조회는 처음부터 14칸으로 좁히고, 한 번뿐입니다. BUST 다음 판은 평소 구간입니다.</dd>
-<dt>진술 고정 (6막, 사건 32~35)</dt><dd>사건에서 처음 확정한 자세가 사건 끝까지 남고 바꿀 수 없습니다. 대신 확정할 때마다 충전이 모자라도 그 자세가 다음 판으로 이어집니다. 시즌 숙련은 평소처럼 충전 70 이상의 확정만 셉니다.</dd>
-<dt>실명 서명 (8막, 사건 44·46·48·49)</dt><dd>첫 판 전에 브리핑에서 서명 방식을 고릅니다. 「이름만 쓴다」는 모든 카드의 칩이 1.25배이고 벽 구간이 1~3 앞당겨지며, 「조건을 단다」는 벽 구간은 그대로이고 칩이 0.9배입니다. 고르지 않으면 조건을 단 것으로 칩니다.</dd>
+<dt>진술 고정 (6막, 사건 32~35)</dt><dd>사건에서 처음 확정한 자세가 사건 끝까지 남고 바꿀 수 없습니다. 대신 확정할 때마다 충전이 모자라도 그 자세가 다음 판으로 이어집니다. 판돈이 오르는 막이라 모든 카드의 칩이 1.05배입니다. 시즌 숙련은 평소처럼 충전 70 이상의 확정만 셉니다.</dd>
+<dt>실명 서명 (8막, 사건 44·46·48·49)</dt><dd>첫 판 전에 브리핑에서 서명 방식을 고릅니다. 「이름만 쓴다」는 모든 카드의 칩이 1.25배이고 벽 구간이 1~3 앞당겨지며, 「조건을 단다」는 벽 구간은 그대로이고 칩이 0.9배입니다. 어느 쪽이든 판돈이 오르는 막이라 칩이 한 번 더 1.1배입니다. 고르지 않으면 조건을 단 것으로 칩니다.</dd>
 </dl>
 <p>이 다섯 규칙도 이번 주의 규칙으로 시작한 시즌과 스토리 모드에는 없습니다.</p>
 <p>어느 주에 어떤 규칙이 서는지는 <a href="/weekly.html">주간 규칙 달력</a>에 미리 적어 둡니다.</p>
@@ -160,7 +160,7 @@ export const GUIDE_BODY = {
 <h3>The heartbeat</h3>
 <p>Only the heartbeat listens for the Wall. Within 44 Heat of it, the beat speeds up as you close in, up to 190. But the Wall it hears can be off by up to 18, and high Heat or a nearly empty clock make it race anyway. After a BUST the game shows where the Wall was and where the heartbeat heard it, so use that to tune your ear.</p>
 <h3>Scout</h3>
-<p>From Prologue 03, “Scout” narrows the Wall band to 20 wide for 1 Trust and 3 seconds, once per hand. The Wall is not necessarily in the middle of it. Press again to narrow it to 14 for 3 more seconds. Within a case this second look costs 2, 2, 3, 3, 4, 4… Trust, and the button shows this time’s price. The first look climbs too: within a case only the first three cost 1 Trust, then 2, 2, 3, 3… Trust. We wanted “this hand I trust the heartbeat alone” to be a choice worth making.</p>
+<p>From Prologue 03, “Scout” narrows the Wall band to 20 wide for 1 Trust and 3 seconds, once per hand. The Wall is not necessarily in the middle of it. Press again to narrow it to 14 for 3 more seconds. Within a case this second look costs 2, 2, 3, 3, 4, 4… Trust, and the button shows this time’s price. The first look is sold six times a case, 1 Trust each (one free look more once you open a record in that case). We wanted “this hand I trust the heartbeat alone” to be a choice worth making.</p>
 <h3>Stake, Commit and BUST</h3>
 <p>“Commit” adds chips × multiplier × your combo and LOCK bonus to the case’s stake. Commit 3 or less under the real Wall and that hand’s stake is ×1.25, shown as “Close call” (on top of any tool’s boost). That stake sits outside the Vault until the case closes, so one BUST anywhere in the case wipes all of it. In a case’s last scene, or once Heat is inside the band, Commit must be held for about 0.6 seconds or pressed again (“Once more”) within 3 seconds.</p>
 <p>You BUST by pushing into the Wall, letting the clock’s Heat creep into it, or running out of time. The stake drops to zero, the card pays its costs without its gains, and you lose 6 Trust, 6 Fairness and 4 Time left and gain 8 Fatigue. The story skips the next scene (except in Prologues 01 and 02). The Vault is never touched.</p>
@@ -214,14 +214,14 @@ export const GUIDE_BODY = {
 <li><strong>MARKET SHOCK (Market shock)</strong>: once in every case, on hand 4, the Wall band stands 4 Heat earlier and the stake stacked so far moves up or down by as much as 20%.</li>
 </ul>
 <p>A season keeps the rule of the week it started in until it ends, on a ranking of its own. Story Mode never gets one.</p>
-<p><strong>This case only.</strong> Some cases set a rule for themselves alone: Case 09 SHORT CLOCK, 11 NEAR WALL, 14 HEAVY FRACTURE and 16 CRISIS WEEK. Act 3 (Cases 13 to 18) is “The Merger”, chips ×1.35 with the Wall band 3 Heat earlier; Act 5 (Cases 25 to 30) is “Scattered Desks”, the Wall band 4 wider on each side (chips unchanged); Act 7 (Cases 37 to 42) is “The Hearing”, 30% less time each hand with chips ×1.2. On a hand where a rule pulls the Wall band closer, the Heat bar keeps a tick where the usual band starts. In Cases 14 and 16 the case’s own rule comes before the act’s. A season started with the Rule of the Week, and Story Mode, get none of these.</p>
+<p><strong>This case only.</strong> Some cases set a rule for themselves alone: Case 09 SHORT CLOCK, 11 NEAR WALL, 14 HEAVY FRACTURE and 16 CRISIS WEEK. Act 3 (Cases 13 to 18) is “The Merger”, chips ×1.35 with the Wall band 3 Heat earlier; Act 5 (Cases 25 to 30) is “Scattered Desks”, the Wall band 4 wider on each side (chips unchanged); Act 7 (Cases 37 to 42) is “The Hearing”, 30% less time each hand with chips ×1.3. On a hand where a rule pulls the Wall band closer, the Heat bar keeps a tick where the usual band starts. In Cases 14 and 16 the case’s own rule comes before the act’s. A season started with the Rule of the Week, and Story Mode, get none of these.</p>
 <p><strong>The other acts’ rules.</strong> We gave Acts 1, 2, 4, 6 and 8 a table rule of their own too, each taken from its act’s story. These five read what you did when a hand closes, so commit with the next hand in mind, not only this one. The briefing’s “This case only” panel shows the case’s rule. In a NEW GAME+ season the rules of Acts 3, 5 and 7, of Acts 1 and 2, and of Acts 4 and 6 can trade places, season by season (Act 8’s signature stays), and a moved act’s panel says “NEW GAME+ · this act’s rule this season”.</p>
 <dl>
 <dt>Passed Down (Act 1, Cases 04 to 06)</dt><dd>The first BUST with a stake on it still leaves a third of the stake. In return, that hand’s Human cost goes up by 3 more. If you hold Insurance it goes first, and the two together save a case only once.</dd>
 <dt>The Late Bill (Act 2, Case 10)</dt><dd>Commit at Heat 60 or more and HEAT DEBT starts the next hand with three quarters of that Heat, not a third (Heat Sink’s own share if you hold it). Commit under 60 and every card’s chips are ×1.25. The case asks whether you commit big or bank clean.</dd>
 <dt>The Trained Wall (Act 4, Cases 20, 22 and 23)</dt><dd>The table learns the Heat you commit at. On the next hand the Wall band stands from 10 below that Heat to 18 above it (at least 34 wide), but its middle never sits lower than the middle of its usual band. On such a hand, Scout narrows straight to 14 wide, once. The hand after a BUST has the usual band.</dd>
-<dt>On the Record (Act 6, Cases 32 to 35)</dt><dd>The Stance of the case’s first commit stays until the case ends and can’t change. In return, every commit carries that Stance into the next hand, even without a full charge. Season mastery still counts only commits with a charge of 70 or more.</dd>
-<dt>Signed by Name (Act 8, Cases 44, 46, 48 and 49)</dt><dd>Before the first hand, choose on the briefing how to sign. “Name only” makes every card’s chips ×1.25 and moves the Wall band 1 to 3 closer; “With conditions” leaves the Wall band where it is and makes chips ×0.9. Choose nothing and you sign with conditions.</dd>
+<dt>On the Record (Act 6, Cases 32 to 35)</dt><dd>The Stance of the case’s first commit stays until the case ends and can’t change. In return, every commit carries that Stance into the next hand, even without a full charge. It is a rising act, so every card’s chips are ×1.05. Season mastery still counts only commits with a charge of 70 or more.</dd>
+<dt>Signed by Name (Act 8, Cases 44, 46, 48 and 49)</dt><dd>Before the first hand, choose on the briefing how to sign. “Name only” makes every card’s chips ×1.25 and moves the Wall band 1 to 3 closer; “With conditions” leaves the Wall band where it is and makes chips ×0.9. Either way it is a rising act, so chips are ×1.1 on top. Choose nothing and you sign with conditions.</dd>
 </dl>
 <p>A season started with the Rule of the Week, and Story Mode, get none of these five either.</p>
 <p>Which week brings which rule is written ahead on the <a href="/en/weekly.html">Rule of the Week calendar</a>.</p>
@@ -293,7 +293,7 @@ export const GUIDE_BODY = {
 <h3>心拍</h3>
 <p>壁を聞き取るのは心拍だけです。熱が壁から44以内に入ると、近づくほど速くなり、最大190まで上がります。ただし心拍が聞いている壁は実際と最大18ずれ、熱が高いときや時計がほとんど残っていないときは、壁と関係なく速くなります。BUSTのあとには、壁が実際にどこにあったかと、心拍がどこに聞いていたかが一緒に示されるので、耳を合わせるのに使ってください。</p>
 <h3>照会</h3>
-<p>プロローグ03から、「照会」で信頼1と時間3秒を払い、壁の区間を20マス幅に絞れます。勝負ごとに一回で、壁がその真ん中にあるという意味ではありません。もう一度押すと、時間3秒で14マスまで絞ります。この二度目の照会の信頼は、一つの事件の中で2、2、3、3、4、4…と上がり、ボタンに今回の値が出ます。最初の照会も、一つの事件の中で信頼1なのは最初の三回だけで、その後は2、2、3、3…と上がります。私たちは「この勝負は心拍だけを信じる」も選ぶ価値のある選択にしたいと考えました。</p>
+<p>プロローグ03から、「照会」で信頼1と時間3秒を払い、壁の区間を20マス幅に絞れます。勝負ごとに一回で、壁がその真ん中にあるという意味ではありません。もう一度押すと、時間3秒で14マスまで絞ります。この二度目の照会の信頼は、一つの事件の中で2、2、3、3、4、4…と上がり、ボタンに今回の値が出ます。最初の照会は一つの事件で六回まで、一回につき信頼1です（その事件で記録を開くと無料の照会がもう一回）。私たちは「この勝負は心拍だけを信じる」も選ぶ価値のある選択にしたいと考えました。</p>
 <h3>賭け金、確定、BUST</h3>
 <p>「確定」を押すと、チップ × 倍率 × コンボとLOCKのボーナスが事件の賭け金に加わります。実際の壁まで3以下で確定すると、その勝負の賭け金が1.25倍になり、結果に「ギリギリ」が出ます(ツールの倍率にさらに掛かる)。賭け金は事件が閉じるまで金庫の外にあるので、事件の途中の一度のBUSTが、それまでの賭け金をすべて消します。事件の最後のシーンや、熱がすでに壁の区間に入っているときは、確定を約0.6秒長押しするか、3秒以内に「もう一度」を押す必要があります。</p>
 <p>BUSTは、押し切って壁に触れる、時計が上げた熱が壁に触れる、時間切れになる、のいずれかで起こります。賭け金は0になり、カードは利益なしにコストだけを払い、信頼6、公正さ6、残り時間4を失って疲労が8上がります。物語は次のシーンを飛ばします(プロローグ01・02を除く)。金庫には手を付けられません。</p>
@@ -347,14 +347,14 @@ export const GUIDE_BODY = {
 <li><strong>MARKET SHOCK（市場ショック）</strong>: 事件ごとに一度、4回目の勝負で壁の区間が熱4だけ手前に立ち、それまで積んだ賭け金が最大20%上下します。</li>
 </ul>
 <p>シーズンは始めた週のルールを最後まで持ち続け、記録は別のランキングに積まれます。ストーリーモードには付きません。</p>
-<p><strong>この事件だけ。</strong>いくつかの事件には、その事件のあいだだけのルールが一つ立ちます。事件09はSHORT CLOCK、11はNEAR WALL、14はHEAVY FRACTURE、16はCRISIS WEEKです。第3幕（事件13〜18）は「合併」でチップ1.35倍、壁の区間が熱3手前に、第5幕（事件25〜30）は「散らばった席」で壁の区間が両側に4ずつ広がり（チップはそのまま）、第7幕（事件37〜42）は「公聴会」で勝負ごとの時間が30%短くチップ1.2倍です。ルールが壁の区間を手前に寄せた勝負では、熱のバーにいつもの区間の位置が目盛りとして残ります。事件14・16では事件のルールが幕のルールより先です。今週のルールで始めたシーズンとストーリーモードには、これらのルールはありません。</p>
+<p><strong>この事件だけ。</strong>いくつかの事件には、その事件のあいだだけのルールが一つ立ちます。事件09はSHORT CLOCK、11はNEAR WALL、14はHEAVY FRACTURE、16はCRISIS WEEKです。第3幕（事件13〜18）は「合併」でチップ1.35倍、壁の区間が熱3手前に、第5幕（事件25〜30）は「散らばった席」で壁の区間が両側に4ずつ広がり（チップはそのまま）、第7幕（事件37〜42）は「公聴会」で勝負ごとの時間が30%短くチップ1.3倍です。ルールが壁の区間を手前に寄せた勝負では、熱のバーにいつもの区間の位置が目盛りとして残ります。事件14・16では事件のルールが幕のルールより先です。今週のルールで始めたシーズンとストーリーモードには、これらのルールはありません。</p>
 <p><strong>残りの幕のルール。</strong>私たちは第1・2・4・6・8幕にも、その幕の物語を勝負のルール一つに移しました。この五つは勝負が閉じるときにあなたがしたことを読むので、この勝負だけでなく次の勝負まで考えて確定してください。ブリーフィングの「この事件だけ」のパネルに、その事件のルールが出ます。NEW GAME+のシーズンでは、第3・5・7幕、第1・2幕、第4・6幕のルールがシーズンごとに入れ替わることがあり(第8幕の署名はそのまま)、入れ替わった幕のパネルには「NEW GAME+ · 今シーズンこの幕に立つ規則」が付きます。</p>
 <dl>
 <dt>押しつけられた損失（第1幕、事件04〜06）</dt><dd>賭け金がかかった最初のBUSTでも、賭け金の3分の1が残ります。そのかわり、その勝負の人的被害がさらに3上がります。「保険」を持っていれば保険が先に使われ、二つ合わせて一つの事件で一度だけ守ってくれます。</dd>
 <dt>遅れてきた請求書（第2幕、事件10）</dt><dd>熱60以上で確定すると、HEAT DEBTが熱の3分の1ではなく4分の3を抱えて次の勝負を始めさせます（「放熱板」を持っていれば放熱板の値）。60未満で確定すると、すべてのカードのチップが1.25倍です。大きく確定するか、きれいに取るかを選ぶ事件です。</dd>
 <dt>学習された壁（第4幕、事件20・22・23）</dt><dd>卓があなたの確定した熱を学びます。次の勝負の壁の区間は、その熱の10下から18上まで（幅は34以上）に立ちますが、区間の真ん中がいつもの区間の真ん中より下に下がることはありません。こうして立った勝負の照会は、最初から14マスに絞り、一度だけです。BUSTの次の勝負はいつもの区間です。</dd>
-<dt>供述の固定（第6幕、事件32〜35）</dt><dd>事件で最初に確定した構えが事件の終わりまで残り、変えられません。そのかわり、確定するたびにチャージが足りなくても、その構えが次の勝負に続きます。シーズンの熟練は、いつもどおりチャージ70以上の確定だけを数えます。</dd>
-<dt>実名の署名（第8幕、事件44・46・48・49）</dt><dd>最初の勝負の前に、ブリーフィングで署名のしかたを選びます。「名前だけ書く」はすべてのカードのチップが1.25倍で壁の区間が1〜3手前に立ち、「条件をつける」は壁の区間はそのままでチップが0.9倍です。選ばなければ、条件をつけたことになります。</dd>
+<dt>供述の固定（第6幕、事件32〜35）</dt><dd>事件で最初に確定した構えが事件の終わりまで残り、変えられません。そのかわり、確定するたびにチャージが足りなくても、その構えが次の勝負に続きます。賭け金が上がる幕なので、すべてのカードのチップが1.05倍です。シーズンの熟練は、いつもどおりチャージ70以上の確定だけを数えます。</dd>
+<dt>実名の署名（第8幕、事件44・46・48・49）</dt><dd>最初の勝負の前に、ブリーフィングで署名のしかたを選びます。「名前だけ書く」はすべてのカードのチップが1.25倍で壁の区間が1〜3手前に立ち、「条件をつける」は壁の区間はそのままでチップが0.9倍です。どちらでも賭け金が上がる幕なので、チップがさらに1.1倍です。選ばなければ、条件をつけたことになります。</dd>
 </dl>
 <p>この五つのルールも、今週のルールで始めたシーズンとストーリーモードにはありません。</p>
 <p>どの週にどのルールが立つかは、<a href="/ja/weekly.html">今週のルール カレンダー</a>に前もって書いておきます。</p>

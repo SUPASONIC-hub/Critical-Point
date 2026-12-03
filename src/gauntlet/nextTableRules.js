@@ -1113,8 +1113,16 @@ export function isScoutFree(log = []) {
   return countCaseClues(log) > 0 && countFreeScouts(log) === 0;
 }
 
-/** The first look's price under `rules` on a case's nth look (`scoutTrustAt`), 0 when the case's record made it free (`free`, `isScoutFree`). */
-export const scoutPriceUnder = (rules, count, free = false) => (free && isMarkNineteenOn(rules) ? 0 : scoutTrustAt(count));
+/**
+ * The first look's price under `rules` on a case's nth look (`scoutTrustAt`), 0 when the case's record made it free (`free`, `isScoutFree`).
+ * 14-a (RULES_MARK 27): 1 for each of the case's first SCOUT_CASE_CAP paid looks (`paid`, `countPaidScouts`), and none past them
+ * (Infinity: no 믿음 pays it, so the table does not sell it).
+ */
+export const scoutPriceUnder = (rules, count, free = false, paid = count) => {
+  if (free && isMarkNineteenOn(rules)) return 0;
+  if (isMarkTwentySevenOn(rules)) return scoutsLeftUnder(rules, paid) > 0 ? 1 : Infinity;
+  return scoutTrustAt(count);
+};
 
 /* ------------------------------------------ RULES_MARK 20 (게임성 11차 11-a) */
 
@@ -1476,6 +1484,117 @@ export function runPlaysTwentyFive(run) {
 
 // 12-b's number, SIGN_TERMS_WALL_TWENTY_FOUR, is in actTwists.js beside SIGN_TERMS_WALL: weeklyRules.js reads it, and importing it from here put this file in the weeklyRules chunk (12,082 -> 22,758 bytes).
 
+/* ------------------------------------------ RULES_MARK 26 (게임성 13차 13-e) */
+
+/**
+ * 13-e (게임성 13차, the user's 「전부 1」 of 2026-12-03, Q13-5 (1)): RULES_MARK
+ * 26: the act twists' chips climb gently from 6막 on, so the season's last
+ * tables are its biggest (사건당 금고 peaked at 3막, 33.3k, and 8막 was 27.3k):
+ * 6막 진술 고정 x1.05, 7막 청문회 x1.3 (not x1.2), 8막 실명 서명 x1.1 over
+ * either way of signing (actTwists.js `CLIMB_CHIPS`). G10·G11a's 「each act's
+ * vault within ±15% of the act mean」 becomes 「a gentle climb」. The chips ride
+ * on the board (`chipsScale`), so a row is rechecked on the board it was dealt
+ * (rankingRecheck.js `getRowRules` moves nothing); a season begun before 26
+ * keeps the old chips to its end (`runPlaysTwentySix`). `RULES_MARK26=0`
+ * turns it off in a script. (13-c's storyTilt draft and 13-a's late-act
+ * weight were folded on 2026-12-03, Q7 and Q13a-1.)
+ */
+export const RULES_TWENTY_SIX_MARK = 26;
+
+/** Whether this page (or this script) plays RULES_MARK 26: `RULES_MARK26=0` turns it off in a script. */
+export function wantsMarkTwentySix(scope = globalThis) {
+  return scope.process?.env?.RULES_MARK26 !== "0";
+}
+
+/** This page's (or script's) choice, read once. It rides on 25. */
+let twentySixChoice;
+export const twentySixByDefault = () => (twentySixChoice ??= wantsMarkTwentySix() && twentyFiveByDefault());
+
+/**
+ * Whether a run plays RULES_MARK 26's climbing act chips: a season stamped
+ * with `rulesMark` 26 or later (gauntletEngine.js `RUN_INITIAL_STATE`), or a
+ * run that says nothing of it, as this page plays.
+ */
+export function runPlaysTwentySix(run) {
+  const mark = run?.rulesMark;
+  if (mark !== undefined && mark !== null && !(Number(mark) >= RULES_TWENTY_SIX_MARK)) return false;
+  return twentySixByDefault();
+}
+
+/* ------------------------------------------ RULES_MARK 27 (게임성 14차 14-a) */
+
+/**
+ * 14-a (게임성 14차, the user's 「전부 1」 of 2026-12-03, Q14-1 (1)): rules that
+ * ship as RULES_MARK 27, after 26: a case sells SCOUT_CASE_CAP (6) first looks
+ * at 믿음 1 each (SCOUT_TRUST; G13's ladder 1·1·1·2·2·3… is gone) and no more,
+ * so when to look is the choice (check:pressure z0: looking always +42% over
+ * never, and at any timing within 32.6k~34.2k). 10-b's free look after a
+ * record (RULES_MARK 19) is one more, outside the six. The second look
+ * (narrow) keeps G2's price and is bought on a board already looked at. A row
+ * is rechecked under them only when its mark is `RULES_TWENTY_SEVEN_MARK` or
+ * later (rankingRecheck.js `getRowRules`; settlementRecheck.js counts the
+ * case's paid looks). `TWENTY_SEVEN_RULE` in a set plays them,
+ * `BEFORE_TWENTY_SEVEN_RULE` the rules before. `RULES_MARK27=0` turns them off
+ * in a script. The user's Q14a-1 (1): 6, not 3 -- at 3 a look was worth 2~4% over
+ * the heartbeat (check:pressure 12-03: 3 +2.2%, 4 +6.5~10.1%, 6 +18.1~23.7%, looking late best).
+ */
+export const RULES_TWENTY_SEVEN_MARK = 27;
+export const TWENTY_SEVEN_RULE = "mark27";
+export const BEFORE_TWENTY_SEVEN_RULE = "before27";
+/** 14-a: the paid first looks a case sells (Q14a-1 (1): 6). `SCOUT_CAP` in a script measures another. */
+export const SCOUT_CASE_CAP = Number(globalThis.process?.env?.SCOUT_CAP) || 6;
+
+/** Whether this page (or this script) plays RULES_MARK 27's rules: `RULES_MARK27=0` turns them off in a script. */
+export function wantsMarkTwentySeven(scope = globalThis) {
+  return scope.process?.env?.RULES_MARK27 !== "0";
+}
+
+/** What a rule set that names neither plays: this page's (or script's) choice, read once. It rides on 26 (and 24's rule set). */
+let twentySevenChoice;
+export const twentySevenByDefault = () => (twentySevenChoice ??= wantsMarkTwentySeven() && twentySixByDefault() && isMarkTwentyFourOn(undefined));
+
+/** Whether `rules` plays RULES_MARK 27's rules (and so those before it too). */
+export function isMarkTwentySevenOn(rules) {
+  if (!isMarkTwentyFourOn(rules)) return false;
+  if (rules?.has?.(BEFORE_TWENTY_SEVEN_RULE)) return false;
+  if (rules?.has?.(TWENTY_SEVEN_RULE)) return true;
+  return twentySevenByDefault();
+}
+
+const twentySevenSets = new WeakMap();
+const beforeTwentySevenSets = new WeakMap();
+/** `rules` playing RULES_MARK 27's rules (`on`) or those before; the same set back when it already does. */
+export function withMarkTwentySeven(rules, on = twentySevenByDefault()) {
+  if (!rules || typeof rules.has !== "function") return rules;
+  if (isMarkTwentySevenOn(rules) === Boolean(on) || (on && !isMarkTwentyFourOn(rules))) return rules;
+  const mark = on ? TWENTY_SEVEN_RULE : BEFORE_TWENTY_SEVEN_RULE;
+  const drop = on ? BEFORE_TWENTY_SEVEN_RULE : TWENTY_SEVEN_RULE;
+  if (!(rules instanceof Set)) return { has: (id) => id === mark || (id !== drop && rules.has(id)) };
+  const cache = on ? twentySevenSets : beforeTwentySevenSets;
+  if (!cache.has(rules)) cache.set(rules, Object.freeze(new Set([...[...rules].filter((id) => id !== drop), mark])));
+  return cache.get(rules);
+}
+
+/**
+ * Whether a run plays RULES_MARK 27: a season stamped with `rulesMark` 27 or
+ * later (gauntletEngine.js `RUN_INITIAL_STATE`), or a run that says nothing of
+ * it, as this page plays. A season begun under 26 (or before) keeps the
+ * ladder to its end.
+ */
+export function runPlaysTwentySeven(run) {
+  const mark = run?.rulesMark;
+  if (mark !== undefined && mark !== null && !(Number(mark) >= RULES_TWENTY_SEVEN_MARK)) return false;
+  return twentySevenByDefault();
+}
+
+/** 14-a: the first looks a case's log paid 믿음 for (its free look, 10-b's, not among them). */
+export function countPaidScouts(log = []) {
+  return countScouts(log) - countFreeScouts(log);
+}
+
+/** 14-a: the paid first looks a case has left under `rules` (`paid` bought already), or null where no cap holds. */
+export const scoutsLeftUnder = (rules, paid = 0) => (isMarkTwentySevenOn(rules) ? Math.max(0, SCOUT_CASE_CAP - (Number(paid) || 0)) : null);
+
 /* ------------------------------------------ RULES_MARK 28 (게임성 14차 14-b) */
 
 /**
@@ -1484,8 +1603,7 @@ export function runPlaysTwentyFive(run) {
  * closed left shut, out of the KD은행 계좌 (src/gauntlet/recordBuy.js). No
  * table rule moves, so a row is rechecked with the table rules before it. A
  * season stamped before 28 is never offered one. `RULES_MARK28=0` turns it
- * off in a script. (Numbered 28 after 13-e 26 and 14-a 27; it rides
- * on the mark before it on this branch, 25, until those land.)
+ * off in a script. (After 13-e 26 and 14-a 27; it rides on 27.)
  */
 export const RULES_TWENTY_EIGHT_MARK = 28;
 
@@ -1496,7 +1614,7 @@ export function wantsMarkTwentyEight(scope = globalThis) {
 
 /** This page's (or script's) choice, read once. It rides on the mark before it. */
 let twentyEightChoice;
-export const twentyEightByDefault = () => (twentyEightChoice ??= wantsMarkTwentyEight() && twentyFiveByDefault());
+export const twentyEightByDefault = () => (twentyEightChoice ??= wantsMarkTwentyEight() && twentySevenByDefault());
 
 /**
  * Whether a run plays RULES_MARK 28: a season stamped with `rulesMark` 28 or

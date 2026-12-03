@@ -25,8 +25,8 @@ test("RULES_MARK 28: on by default, off in a script with RULES_MARK28=0, and a n
   assert.equal(fresh.rulesMark, 28);
   assert.equal(runPlaysTwentyEight(fresh), true);
   assert.equal(runPlaysTwentyEight(run({ rulesMark: 25 })), false);
-  // No table rule moves: a row of 28 is rechecked with 25's table rules.
-  assert.deepEqual([...getRowRules("case44", {}, 28)].sort(), [...getRowRules("case44", {}, 25)].sort());
+  // No table rule moves: a row of 28 is rechecked with 27's table rules.
+  assert.deepEqual([...getRowRules("case44", {}, 28)].sort(), [...getRowRules("case44", {}, 27)].sort());
 });
 
 test("14-b: the offer is the act's shut records, priced at the act's vault a case × 2, once an act", () => {

@@ -83,7 +83,7 @@ const BOARD_MARK_LABELS = { peak: say.markPeak, breather: say.markBreather, sign
 export function GauntletStage({
   seed,
   run,
-  auditCount = 0, narrowCount = 0, scoutCount = 0, scoutFree = false,
+  auditCount = 0, narrowCount = 0, scoutCount = 0, scoutFree = false, scoutPaid = scoutCount,
   links = null,
   cards,
   reframeChoice,
@@ -191,8 +191,8 @@ export function GauntletStage({
   const heldCard = cards.find((card) => card.id === win.selectedId) ?? null;
   const selectedCard = reframeSelected ? reframeChoice : heldCard && isCardOpen(heldCard) ? heldCard : null;
   const { selectedChips, multiplier, focusBonus, remaining, bpm, nextLow, nextHigh, nextMultiplierLow, nextMultiplierHigh, dangerLine, belowRelief, band, audit, safe, auditBand,
-    canPayScout, canPayNarrow, nextClock, next, narrowPrice, scoutPrice, lockSeconds, lockShut, breathable,
-  } = readTableMeters({ win, schema, selectedCard, run, audit: auditCount, resources, caseId: scene.node.caseId, narrowCount, scoutCount, scoutFree }); // G1~G7, MARK 7, 19 (tableMeters.js).
+    canPayScout, canPayNarrow, nextClock, next, narrowPrice, scoutPrice, scoutLeft, lockSeconds, lockShut, breathable,
+  } = readTableMeters({ win, schema, selectedCard, run, audit: auditCount, resources, caseId: scene.node.caseId, narrowCount, scoutCount, scoutFree, scoutPaid }); // G1~G7, MARK 7, 19, 27 (tableMeters.js).
   const stanceMastery = useMemo(() => getStanceMasteryProfile(run?.stanceMastery), [run?.stanceMastery]);
   const live = win.status === "live";
   // G17: one cash under the audit's line from its limit, the token's label says so in words (in place of 감사: E1g, a phrase beside it overflowed).
@@ -662,7 +662,7 @@ export function GauntletStage({
             <span aria-hidden="true">
               {say.heat} <b data-testid="gauntlet-gauge">{Math.round(win.gauge)}</b>
             </span>
-            <ScoutBand band={band} canScout={canScout} onScout={scout} shortcut={canScout ? keys("R") : undefined} narrowTrust={narrowPrice} scoutTrust={scoutPrice}
+            <ScoutBand band={band} canScout={canScout} onScout={scout} shortcut={canScout ? keys("R") : undefined} narrowTrust={narrowPrice} scoutTrust={scoutPrice} left={scoutLeft}
               board={win.schema} onBreathe={!paused && !locked && breathable ? () => dispatch({ type: "BREATHE" }) : null} />
             {/* G15: where the BUST before this board went, an item of the row (it wraps with the row, #644): under it, it pushed the hand under the action bar (E1g, en 390x844). */}
             {breathable && win.schema.bustHeat > 0 && (

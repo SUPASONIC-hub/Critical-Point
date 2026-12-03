@@ -132,6 +132,7 @@ export default {
     scoutFree: "Free scout",
     scoutFreeLabel: "Free scout, thanks to the record you opened · Wall {min}–{max} · costs {seconds} seconds",
     scoutLabel: "Wall {min}–{max} · Scout, costs {trust} Trust and {seconds} seconds",
+    scoutLeftLabel: "{left} scouts left this case",
     narrow: "Narrow",
     narrowLabel: "Wall {min}–{max} · Narrow, to {width} wide · costs {trust} Trust and {seconds} seconds",
     glossaryCard: "Card {number}: {label} ({type})",
