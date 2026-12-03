@@ -51,6 +51,9 @@ import { RELIC_IDS } from "./gauntlet/relics.js";
 import { getTableRules } from "./gauntlet/tableUnlocks.js";
 import { isMarkNineOn, isNextOn, RULES_EIGHT_MARK, RULES_NEXT_MARK, RULES_NINE_MARK, RULES_SEVEN_MARK, RULES_TEN_MARK, withMarkEight, withMarkNine, withMarkSeven, withMarkTen, withNextRules } from "./gauntlet/nextTableRules.js";
 import { isMarkSeventeenOn, RULES_EIGHTEEN_MARK, RULES_NINETEEN_MARK, RULES_SEVENTEEN_MARK, START_HEAT_DRAW, withMarkEighteen, withMarkNineteen, withMarkSeventeen } from "./gauntlet/nextTableRules.js";
+import { RULES_TWENTY_TWO_MARK, withMarkTwentyTwo } from "./gauntlet/nextTableRules.js";
+import { RULES_TWENTY_THREE_MARK, withMarkTwentyThree } from "./gauntlet/nextTableRules.js";
+import { RULES_TWENTY_FOUR_MARK, withMarkTwentyFour } from "./gauntlet/nextTableRules.js";
 import { RULES_TWENTY_MARK, RULES_TWENTY_ONE_MARK, withMarkTwenty, withMarkTwentyOne } from "./gauntlet/nextTableRules.js";
 import { isMarkFifteenOn, RULES_ELEVEN_MARK, RULES_FIFTEEN_MARK, RULES_FOURTEEN_MARK, RULES_SIXTEEN_MARK, RULES_THIRTEEN_MARK, RULES_TWELVE_MARK, withMarkEleven, withMarkFifteen, withMarkFourteen, withMarkSixteen, withMarkThirteen, withMarkTwelve } from "./gauntlet/nextTableRules.js";
 import { recheckWindow } from "./gauntlet/windowReplay.js";
@@ -125,7 +128,13 @@ export function getRowRules(caseId, summary, mark = undefined) {
   // RULES_MARK 20 (11-a): a row of 19 or before is played again with every streak to x1.6 (`before20`).
   // RULES_MARK 21 (11-f): a row of 20 or before is played again as before21 (the hearing's own board carries its cut).
   const twenty = withMarkTwenty(withMarkNineteen(eighteen, Number(mark) >= RULES_NINETEEN_MARK), Number(mark) >= RULES_TWENTY_MARK);
-  return withMarkTwentyOne(twenty, Number(mark) >= RULES_TWENTY_ONE_MARK);
+  const twentyOne = withMarkTwentyOne(twenty, Number(mark) >= RULES_TWENTY_ONE_MARK);
+  // RULES_MARK 22 (12-c): a row of 21 or before is played again as before22.
+  const twentyTwo = withMarkTwentyTwo(twentyOne, Number(mark) >= RULES_TWENTY_TWO_MARK);
+  // RULES_MARK 23 (12-a): a row of 22 or before is played again as before23.
+  const twentyThree = withMarkTwentyThree(twentyTwo, Number(mark) >= RULES_TWENTY_THREE_MARK);
+  // RULES_MARK 24 (12-b): a row of 23 or before is played again as before24.
+  return withMarkTwentyFour(twentyThree, Number(mark) >= RULES_TWENTY_FOUR_MARK);
 }
 
 /**

@@ -12,7 +12,7 @@ import {
   readCashBpm,
   SKILL_HARM_MULTIPLIER,
   SKILL_HARM_QUARTER,
-  STRIKE_HOT_GAUGE,
+  getStrikeHotGauge,
 } from "./nextTableRules.js";
 import tableCopy from "../copy/table.js";
 import { fill } from "../locale.js";
@@ -66,7 +66,9 @@ export function listHeatThresholds({ rules, run = null, win, audit = null, card 
   // The audit's line of 40 only before RULES_MARK 9 (G35 counts how smooth the cashes run instead: tableMeters.js `auditBand`).
   if (audit && audit.smooth === undefined) out.push({ id: "audit", heat: AUDIT_HEAT, multiplier: null, reached: (gauge) => Math.round(gauge) >= AUDIT_HEAT });
   if (isNextOn(rules) && rules?.has?.("lock") && rules?.has?.("stance") && win?.focusMode === "strike") {
-    out.push({ id: "strike", heat: STRIKE_HOT_GAUGE, multiplier: null, reached: (gauge) => gauge >= STRIKE_HOT_GAUGE });
+    // 12-c (RULES_MARK 22): the line STRIKE's hot cap opens at under the table's rules.
+    const strikeHeat = getStrikeHotGauge(rules);
+    out.push({ id: "strike", heat: strikeHeat, multiplier: null, reached: (gauge) => gauge >= strikeHeat });
   }
   return out;
 }
