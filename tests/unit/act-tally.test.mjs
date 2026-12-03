@@ -251,7 +251,7 @@ test("9-d: under the line, the nearest ending's gaps read as a pace over the mai
 
 test("9-c·9-d words are there in every language", () => {
   for (const words of [actTallyCopy, enScreens.actTally, jaScreens.actTally]) {
-    assert.deepEqual(Object.keys(words.collapse), ["title", "short", "under", "over", "shut", "covers", "nextPay", "bust", "bustOpen", "bustShut"]);
+    assert.deepEqual(Object.keys(words.collapse), ["title", "short", "under", "over", "shut", "covers", "nextPay", "bust", "bustSpoken", "bustOpen", "bustShut"]);
     assert.deepEqual(Object.keys(words.pace.items), Object.keys(actTallyCopy.pace.items));
   }
 });
@@ -270,6 +270,7 @@ test("사건 18 회복 1안: the collapse line says how near the BUST door is an
   assert.equal(line.covers, PAY_MOST);
   const open = buildStandingLine("case19", near);
   assert.equal(open.bust, "BUST 문 16% / 20% · 사건당 10 이상에서 BUST가 20%에 닿으면 붕괴");
+  assert.equal(open.bustSpoken, "BUST 문: 이번 시즌 BUST 16%, 한계 20% · 사건당 10 이상에서 BUST가 20%에 닿으면 붕괴", "said with the two percents named");
   assert.ok(open.sentence.endsWith(` · 다음 보상금 ${PAY_LADDER[0].toLocaleString("en-US")} (남은 ${PAY_MOST}번)`), open.sentence);
   // A fifth of the tables or more: the door is reached.
   const reached = buildStandingLine("case19", season(closed, () => summary({ harm: 11, busts: 1, cashes: 4 })));
@@ -289,6 +290,7 @@ test("사건 18 회복 1안: the collapse line says how near the BUST door is an
   const calm = buildStandingLine("case19", season(closed, () => summary({ harm: 2 })), { id: "evidence-reform", label: "EVIDENCE REFORM", gaps: [{ key: "legitimacy", value: 4 }] });
   assert.equal(calm.kind, "pace");
   assert.equal(calm.bust, "");
+  assert.equal(calm.bustSpoken, "");
 });
 
 test("사건 18 회복 1안: the BUST door reads the ruling's own gate, and is not there under 10 a case", async () => {

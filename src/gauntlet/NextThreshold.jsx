@@ -1,12 +1,13 @@
 import { fill } from "../locale.js";
 import tableCopy from "../copy/table.js";
-import { flagAnchor } from "./nextThreshold.js";
+import { flagAnchor, readTail, sayThreshold } from "./nextThreshold.js";
+export { statusMore } from "./nextThreshold.js";
 import { formatMultiplier } from "./tableReadout.js";
 import { useEffect, useState } from "react";
-import { noteSelfTrace, readSelfTrace } from "./selfTrace.js";
-import { runOfSeed } from "./actCardGate.js";
+import { noteSelfTrace, readSelfTrace, traceRunOf } from "./selfTrace.js";
 import { isAutoCashTable } from "./storyAutoCash.js";
 import { getAccessibility } from "../state/accessibilitySettings.js";
+import { useTableTraceLine } from "../state/useSceneBustRates.js";
 // 11-e: the case's steps ride this namespace into the stage (check:runtime-budget's import count).
 export * as Steps from "./CaseSteps.jsx";
 
@@ -33,10 +34,9 @@ export function ThresholdTick({ threshold }) {
 /** The flag under the tick: a row of its own under the track. */
 export function ThresholdFlag({ threshold }) {
   if (!threshold) return null;
-  const words = say();
   const anchor = flagAnchor(threshold.heat);
   const head = threshold.multiplier ? formatMultiplier(threshold.multiplier) : String(threshold.heat);
-  const tail = threshold.sure ? words.reach : threshold.inReach ? words.reachMaybe : fill(words.gap, { gap: threshold.gap });
+  const tail = readTail(threshold);
   return (
     <div className="gx-th-row">
       <span
@@ -49,7 +49,7 @@ export function ThresholdFlag({ threshold }) {
       >
         <b>{head}</b> {threshold.short} · {tail}
       </span>
-      <span className="sr-only">{fill(words.spoken, { heat: threshold.heat, what: threshold.long, gap: threshold.gap })}</span>
+      <span className="sr-only">{sayThreshold(threshold)}</span>
     </div>
   );
 }
@@ -74,15 +74,35 @@ export function SelfTraceTicks({ marks }) {
  * a practice table; a table the story cashes for the player notes nothing.
  */
 export function useSelfTrace({ run, seed, scene, win, closed }) {
-  const [marks] = useState(() => (run?.practice ? [] : readSelfTrace({ runId: runOfSeed(seed), nodeId: scene.nodeId })));
+  const [marks] = useState(() => (run?.practice ? [] : readSelfTrace({ runId: traceRunOf(seed), nodeId: scene.nodeId })));
   useEffect(() => {
     if (!closed || run?.practice || isAutoCashTable({ run, caseId: scene.node.caseId, node: scene.node, playAll: getAccessibility().playAllTables })) return;
-    noteSelfTrace({ runId: runOfSeed(seed), nodeId: scene.nodeId, status: win.status, cause: win.cause, gauge: win.status === "bust" ? Math.min(win.gauge, win.wall ?? win.gauge) : win.gauge });
+    noteSelfTrace({ runId: traceRunOf(seed), nodeId: scene.nodeId, status: win.status, cause: win.cause, gauge: win.status === "bust" ? Math.min(win.gauge, win.wall ?? win.gauge) : win.gauge });
   }, [closed]); // eslint-disable-line react-hooks/exhaustive-deps
   return marks;
 }
 
 const pastWhat = (mark) => fill(say().past[mark.kind], { heat: mark.heat });
+
+/**
+ * D3 3안 (12-02, the user's pick): the other players' BUST rate on this
+ * table (sceneTraces.js getSceneTraceShort), heard from the briefing's ask,
+ * as a line of its own at the foot of the reading row under the heat bar.
+ * Words only, no mark on the bar. None on a practice table or one the story
+ * cashes for the player, none offline, none under the floor (「모으는 중」 is
+ * the briefing's); threshold.css drops it on a phone on its side.
+ */
+export function OthersRead({ run, scene }) {
+  const hidden = Boolean(run?.practice) || isAutoCashTable({ run, caseId: scene.node.caseId, node: scene.node, playAll: getAccessibility().playAllTables });
+  const others = useTableTraceLine(scene.node.caseId, scene.nodeId, hidden);
+  if (!others) return null;
+  return (
+    <span className="gx-others-read" data-testid="others-trace">
+      <span aria-hidden="true">{others.text}</span>
+      <span className="sr-only">{others.spoken}</span>
+    </span>
+  );
+}
 
 /** The row above the bar: 「지난번 71 확정 · 그전 64 BUST」, hung from the newest mark. */
 export function SelfTraceRow({ marks }) {
@@ -97,7 +117,7 @@ export function SelfTraceRow({ marks }) {
         style={{ left: `${newest.heat}%`, transform: `translateX(-${anchor.shift}%)` }}>
         {parts.join(" · ")}
       </span>
-      <span className="sr-only">{fill(words.spoken, { list: marks.map(pastWhat).join(", ") })}</span>
+      <span className="sr-only">{fill(words.spoken, { list: parts.join(", ") })}</span>
     </div>
   );
 }

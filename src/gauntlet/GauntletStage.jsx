@@ -566,7 +566,7 @@ export function GauntletStage({
               {links?.live > 0 && <> <span className={links.atRisk ? "gx-at-risk" : undefined} data-testid="gauntlet-links"><small>{say.links}</small> <b>{links.live}</b></span></>}
               <i aria-hidden="true"><em style={{ width: `${runTension}%` }} /></i>
             </span>
-            <RelicChips relics={relics} />
+            <RelicChips relics={relics} run={run} />
           </div>
           {/* Rendered or not, never `hidden`: both signals set their own display,
               and the row's padding would stand over nothing. */}
@@ -668,8 +668,8 @@ export function GauntletStage({
               <span className="gx-breath-bust" data-testid="breath-bust" style={{ color: "var(--c-danger-81)", whiteSpace: "nowrap" }}>{readBreathBust(win.schema)}</span>
             )}
             {/* 9-a (RULES_MARK 17): the heat this window's own start added, before the first push; an item of the row like G15's. */}
-            {live && !win.pushes && win.startHeat > 0 && <span className="gx-start-heat" data-testid="start-heat" style={{ whiteSpace: "nowrap" }}
-              aria-label={fill(say.startHeatLabel, { heat: Math.round(win.gauge) })}>{fill(say.startHeat, { heat: win.startHeat })}</span>}
+            {live && !win.pushes && win.startHeat > 0 && <span className="gx-start-heat" style={{ whiteSpace: "nowrap" }}><span aria-hidden="true" data-testid="start-heat">{fill(say.startHeat, { heat: win.startHeat })}</span>
+              <span className="sr-only">{fill(say.startHeatLabel, { start: win.startHeat, heat: Math.round(win.gauge) })}</span></span>}
             {canPush && !win.pushes && safe.pushes > 0 && <button type="button" className="gx-scout" data-testid="commit-safe" onClick={pushToSafe} aria-keyshortcuts={keys("S")}
               aria-label={fill(say.safeLabel, { count: safe.pushes, gauge: Math.round(safe.gauge) })}>{fill(say.safe, { count: safe.pushes })}</button>}
             {/* Each push makes the clock heat the gauge faster; said once it is.
@@ -686,7 +686,7 @@ export function GauntletStage({
               <button type="button" className="gx-listen" data-testid="table-listen" onClick={live ? askStatus : undefined} aria-disabled={!live}
                 aria-label={say.listen} title={say.listen} aria-keyshortcuts={keys("I")}><HeartPulse size={14} aria-hidden="true" /></button>
               {say.bpm} <b>{schema.sedated ? say.sedated : bpm}</b>
-            </span>
+            </span><Threshold.OthersRead run={run} scene={scene} />
           </div>
         </div>
 
@@ -725,7 +725,7 @@ export function GauntletStage({
                 <li>{fill(say.briefPot, { pot: formatMoney(run.runPot) })}</li>
                 <li>{fill(say.briefRules, { rules: currentRules })}</li>
                 <li>{fill(say.briefNext, { gauge: Math.round(win.gauge), low: Math.round(nextLow), high: Math.round(nextHigh), clock: nextClock })}</li>
-                {briefOpen && <TableGlossary question={scene.question} cards={reframeChoice ? [...cards, reframeChoice] : cards} mutations={tableRules} relics={relics} stanceMastery={stanceOn ? stanceMastery : null} />}
+                {briefOpen && <TableGlossary question={scene.question} cards={reframeChoice ? [...cards, reframeChoice] : cards} mutations={tableRules} relics={relics} stanceMastery={stanceOn ? stanceMastery : null} run={run} />}
               </ul>
             </details>
           </div>
@@ -845,7 +845,7 @@ export function GauntletStage({
           {...(holdsCash ? cashHold.buttonProps : { onClick: cash })}
           disabled={!canCash}
           aria-keyshortcuts="Enter"
-          aria-describedby={[holdsCash && "gx-cash-hold", logic && "gx-logic-detail", audit && "gx-audit-detail"].filter(Boolean).join(" ") || undefined}
+          aria-describedby={[holdsCash && "gx-cash-hold", logic && "gx-logic-detail", audit?.spoken && "gx-audit-detail"].filter(Boolean).join(" ") || undefined}
         >
           <span>{cashLabel}</span>
           <b>{live && selectedCard && !sealedLock ? formatMoney(livePot) : ""}</b>
@@ -853,7 +853,7 @@ export function GauntletStage({
         </button>
         {/* Outside the button, so neither is read into its name. */}
         {holdsCash && <span id="gx-cash-hold" className="sr-only">{say.holdHelp}</span>}
-        {audit && <span id="gx-audit-detail" className="sr-only">{audit.spoken}</span>}
+        {audit?.spoken && <span id="gx-audit-detail" className="sr-only">{audit.spoken}</span>}
       </div>
 
       {act.card}
@@ -894,7 +894,7 @@ export function GauntletStage({
         caseId={scene.node.caseId}
         // What the table says aloud, in one polite region (tableVoice.js), the held 확정's hint included.
         voice={{ win, live, speaking: live && !paused, asked, pulse: schema.sedated ? say.sedated : bpm, dangerLine, cashMutations, run, band, scoutTrust: scoutPrice, audit, links, logic, lockRefused,
-          hold: holdsCash ? cashHold.phase : "idle", clock: { remaining, elapsed: win.elapsed, openedByClock: clockOpenedSeed === seed } }}
+          more: Threshold.statusMore(ahead.heat, caseSteps, win), hold: holdsCash ? cashHold.phase : "idle", clock: { remaining, elapsed: win.elapsed, openedByClock: clockOpenedSeed === seed } }}
         slam={win.status !== "live" && claimed ? { window: win, multiplier, livePot, streak: earnedBonus > 1 ? logic.after : 0, runPot: run.runPot, bustKeeps, target: purseRef } : null}
         onReload={onReload}
         onClaim={claimHeldWindow}

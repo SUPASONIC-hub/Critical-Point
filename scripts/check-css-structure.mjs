@@ -461,7 +461,8 @@ const fileBudgets = {
   // 938 / 17852 -> 954 / 18146 on 2026-12-01, g9cd, measured 950 / 18142 +4: 9-c·9-d's collapse line in the heat colour (the user's 1안), and on a desk the tallied act card wider with its rows two by two (계속 back above a 1280x800 fold).
   // 938 / 17852 -> 978 / 18640 on 2026-12-01 (#739, 10-d 1안), measured 974 / 18636 +4: the phone caption's stamp of the last table's prop.
   // -> 994 / 18934 on 2026-12-01 (bundle-1201b: g9cd + 10-d both in briefing.css), measured 990 / 18930 +4.
-  "briefing.css": { lines: 994, bytes: 18934 },
+  // -> 1003 / 19137 on 2026-12-02 (phone-fix-1202), measured 999 / 19133 +4: a short screen keeps the tallied act card's 계속 at its foot (sticky).
+  "briefing.css": { lines: 1003, bytes: 19137 },
   // 270 / 5754 -> 330 / 7100 on 2026-10-06, measured 328 / 7068: the
   // developer's overlay came here from the foot of play.css.
   // 330 / 7100 -> 324 / 6702 on 2026-10-13: comments no longer counted
@@ -477,7 +478,8 @@ const fileBudgets = {
   // (9 lines and 690 bytes of them that day), the room unchanged.
   // 473 / 9410 -> 472 / 9356 on 2026-11-05, measured (bundle-rules2): kd-spend-ui's trim moved the draft's two buys into
   // draft-spend.css and left relics.css a line shorter; the ratchet follows.
-  "relics.css": { lines: 472, bytes: 9356 },
+  // 472 / 9,356 -> 492 / 9,693 on 2026-12-02 (#767 12-d 「이번 막 n번 일함」 on the drop cards), CI verify-quick run 46832740767 measured 488 / 9,689, the plus 4.
+  "relics.css": { lines: 492, bytes: 9693 },
   // 200 / 4700 -> 204 / 4800 on 2026-09-27: reduced motion zeroes delays too.
   // 204 / 4800 -> 240 / 5850 on 2026-09-28 for the forced-colours block: an
   // edge on every bar's track and a system colour on its fill.
@@ -499,7 +501,13 @@ const fileBudgets = {
   // phone on its side keeps v1's scene padding and a 3px double rule.
   // -> 422 / 8254 on 2026-12-01, measured (gameplay-g9, #722): a phone on its
   // side hides 9-a's 시작 열기 +N, which wrapped the gauge row.
-  "responsive.css": { lines: 422, bytes: 8254 },
+  // -> 435 / 8459 on 2026-12-02, measured 431 / 8455 +4 (phone-fix-1202): a
+  // phone on its side stacks a paired card's stats under its label and a
+  // story ending's panel.
+  // -> 434 / 8442 on 2026-12-02 (a11y-1202): 시작 열기 +N hidden the way .sr-only is (its sentence stays for a screen reader)
+  // and the unlock cards' bars in forced colours. Measured 430 / 8438 +4.
+  // -> 447 / 8647 bundle-1202f (+ #780 a11y) over 71c239fc: both sides' deltas over 422 / 8254 (#769+#782 +13 / +205, a11y +12 / +188); CI re-measures (+4).
+  "responsive.css": { lines: 447, bytes: 8647 },
   // 1225 / 25700 -> 1750 / 43100 on 2026-09-15: the result screen stopped
   // mixing white report cards into a dark page. The hero card and rank ring, the
   // tool dock, the lead row, the metric tile grid, and dark surfaces for about
@@ -593,7 +601,8 @@ const fileBudgets = {
   // inline style moved here) and the header's 받은 메시지 list (MessageInbox.jsx). Measured 131 / 2682.
   // 131 / 2682 -> 211 / 4248 on 2026-11-30 (return-flow-1130, 재방문 Q4): the return block's message summary,
   // its two bubbles and the merged 「지난번 이후」 lines (ReturnHome.jsx), and the Enter hint hidden on touch. Measured.
-  "messages.css": { lines: 211, bytes: 4248 },
+  // 211 / 4248 -> 218 / 4402 on 2026-12-03 (side-exit-1203, 폰 측정 A32): the story's 나가기 kept on one line. Measured.
+  "messages.css": { lines: 218, bytes: 4402 },
   // New on 2026-11-30 (g9f-hud, 9-f 3안): the next threshold's tick on the heat bar, the flag under it,
   // the tick at the charge on LOCK's bar and the pulse's line, in a file of its own so play.css's budget is not touched. Measured 75 / 1264; 92 / 1533 with the pulse's /110 drawn after its reading (::after, not on a phone, where the row is one line), and the short-screen rule that drops the flag's row and the pulse's /110 on a phone on its side.
   // New on 2026-11-30 (gameplay-g9, RULES_MARK 17 9-e 3안): the stances and the relics as a card with a
@@ -601,11 +610,17 @@ const fileBudgets = {
   "unlock-cards.css": { lines: 188, bytes: 3808 },
   // 92 / 1533 -> 141 / 2353 on 2026-12-01 (g10ce, 10-c 지난 회차 손): the past runs' marks rising from the bar's lower edge
   // and their words in a row above it (dropped on a phone on its side with the flag's row). Measured 137 / 2349 +4.
-  "threshold.css": { lines: 141, bytes: 2353 },
+  // 141 / 2353 -> 148 / 2491 on 2026-12-02 (d2d3-1202, D3 3안): the other players' BUST rate as a line of its own at the foot of the
+  // reading row, dropped on a phone on its side with the flag's row. Measured 144 / 2487 +4.
+  // -> 161 / 2734 on 2026-12-02 (a11y-1202): the rows hidden the way .sr-only is on a phone on its side, and the
+  // past runs' marks and LOCK's tick in forced colours. Measured 157 / 2730 +4.
+  // -> 168 / 2872 bundle-1202f (+ #780 a11y) over 71c239fc: both sides' deltas over 141 / 2353 (d2d3 +7 / +138, a11y +20 / +381); CI re-measures (+4).
+  "threshold.css": { lines: 168, bytes: 2872 },
   // New on 2026-12-02 (g11e, 11-e 1안): 「결재까지 N판」 under the pot's label and the 결재 판's filled label
   // (CaseSteps.jsx), in a file of its own so play.css's budget is not touched. Measured 31 / 523 +4.
   // 35 / 527 -> 41 / 600 on 2026-12-02 (g11e): the line hidden on a phone on its side (height 500 or less, season-flow 667x375 scrolled 399 > 377 in CI run 46813627917). Measured 37 / 596 +4.
-  "case-steps.css": { lines: 41, bytes: 600 },
+  // 41 / 600 -> 47 / 728 on 2026-12-02 (a11y-1202): the line hidden the way .sr-only is, so a screen reader still reads it. Measured 43 / 724 +4.
+  "case-steps.css": { lines: 47, bytes: 728 },
 };
 
 /** Every rule, in cascade order, tagged with the at-rules it sits inside. */

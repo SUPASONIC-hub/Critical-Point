@@ -58,4 +58,11 @@ export default {
     earned: "Earned",
     missing: "Not yet",
   },
+  honour: {
+    hallBadge: "Hall of Fame · {board} #{place}",
+    hallMainBoard: "main ranking",
+    hallProvisional: " (provisional)",
+    hallProgress: "Hall of Fame · {board}: the first three places open once {min} seasons are in (now {count}/{min})",
+    stamps: "Case stamps on this device: {count} / {total}",
+  },
 };

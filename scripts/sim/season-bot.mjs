@@ -207,6 +207,19 @@ export const TURNING_HANDS = Object.freeze({
   "money→turns": { ...ARCHETYPES.money, turns: { line: SEASON_STANDING_NEAR, to: "people-first" } },
   "spend-people→turns": { ...ARCHETYPES["spend-people"], turns: { line: SEASON_STANDING_NEAR, to: "people-first" } },
 });
+/** 12-f: the ways a measuring hand may sign 8막's cases (createSeasonBot `sign`). */
+export const SIGN_POLICIES = Object.freeze(["name", "terms", "listens-name"]);
+export const SIGN_POLICY = (() => {
+  const raw = process.env.SIGN_POLICY;
+  if (!raw) return null;
+  if (!SIGN_POLICIES.includes(raw)) throw new Error(`SIGN_POLICY must be one of ${SIGN_POLICIES.join(", ")} (got ${raw})`);
+  return raw;
+})();
+/** The way a hand of `policy` signs under `sign` (SIGN_POLICIES): "listens-name" signs by name only when the hand listens to the heartbeat. */
+export function signWayOf(sign, policy) {
+  if (sign === "listens-name") return policy?.listens ? "name" : "terms";
+  return sign;
+}
 export const POPULATION = ["random", "random", "procedure", "money", "balanced", "min-risk", "people-first", "spend-people"];
 
 /** How far past the scouted band's near end a scouting hand lets the next step reach. */
@@ -413,8 +426,12 @@ export const WEEK_VALUES = (() => {
  * factory: a full hand puts down the tool it has least needed instead of the
  * weakest by RELIC_DROP_ORDER. It draws nothing. Left null -- every check --
  * the fixed order, as before.
+ * `sign` (12-f, measuring only) is how the hand signs an 8막 case (actTwists.js
+ * SIGN_WAYS) before its first board: one of SIGN_POLICIES. It draws nothing.
+ * Left null -- every check -- the bot never answers and the case reads as
+ * conditions, as before. SIGN_POLICY=<one of them> sets it from outside.
  */
-export function createSeasonBot({ seed: start, staged, archetypes = { ...ARCHETYPES }, reduce = reduceWindow, windowSeed = ({ seasonIndex, windowIndex }) => `season:${seasonIndex}:${windowIndex}`, weekRule = WEEK_RULE, snap = false, reads = false, spend = "never", veteran = false, storyPlayAll = process.env.STORY_PLAY_ALL === "1", drop = null }) {
+export function createSeasonBot({ seed: start, staged, archetypes = { ...ARCHETYPES }, reduce = reduceWindow, windowSeed = ({ seasonIndex, windowIndex }) => `season:${seasonIndex}:${windowIndex}`, weekRule = WEEK_RULE, snap = false, reads = false, spend = "never", veteran = false, storyPlayAll = process.env.STORY_PLAY_ALL === "1", drop = null, sign = SIGN_POLICY }) {
   const stamped = weekRule === undefined ? null : weeklyRules.normalizeWeekRuleId(weekRule);
   const seasonStamp = (story) => (!story && stamped ? { weekRule: stamped } : {});
   let seed = start;
@@ -609,6 +626,8 @@ export function createSeasonBot({ seed: start, staged, archetypes = { ...ARCHETY
       // table, after it opened -- where the page holds it (GauntletStage).
       dropper?.enterCase(caseId);
       if (run.relicOffer.length) run = takeDraft(run, tools, dropper);
+      // 12-f: an 8막 case signed before its first board when a signing policy is set (signCase leaves every other case as it is).
+      if (sign) run = signCase(run, signWayOf(sign, policy));
       // The tools held as an act closes (C-7), noted once its closing draft is answered here (C9 answers it at this case's open):
       // a season's end has swapped its way to the strongest, its first acts not yet.
       const closedCaseId = CASE_SEQUENCE[CASE_SEQUENCE.indexOf(caseId) - 1];
@@ -717,6 +736,8 @@ export function createSeasonBot({ seed: start, staged, archetypes = { ...ARCHETY
         // G44·G47 (RULES_MARK 13): as useChoiceCommit pays it (applySceneEffect).
         const { effect: finalEffect, resources: resourcesAfter } = applySceneEffect(resources, mergeEffects(gauntletEffect, clue ? { legitimacy: 2, fatigue: -1 } : {}, busted ? getBustEffect(verdict) : {}), busted ? 0 : verdict.multiplier, undefined, run.story === true);
         if (clue) discoveredClues = [...discoveredClues, clue];
+        // 12-f: what the window did to 사람 피해, for a measurement that asks (report-near-miss.mjs); nothing else reads it.
+        tools?.harm?.(caseId, (Number(resourcesAfter.humanCost) || 0) - (Number(resources.humanCost) || 0));
         triggers = { ...triggers };
         for (const trigger of node.triggers ?? []) triggers[trigger] = (triggers[trigger] ?? 0) + (reframe ? 10 : 6);
         cognition = { ...cognition };

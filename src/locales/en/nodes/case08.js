@@ -10,7 +10,7 @@ export default {
   "nodes": {
     "c8_start": {
       "title": "A Window 240km Away",
-      "text": "Day 9 at the branch. You are clearing out dormant corporate accounts when one line stops your hand. Haeon Partners, a consulting firm registered to a guesthouse address in Gyeongpo. For 3 years, advisory fees have come in every quarter, and on the same day the full amount goes out to a gallery in Cheongdam-dong. This morning, its liquidation application was filed. Branch Manager Na Junhyuk sets down a cup of instant coffee. 'Your predecessor sent that account up three times. All three came back rejected.'",
+      "text": "In your first month at the branch, You are clearing out dormant corporate accounts when one line stops your hand. Haeon Partners, a consulting firm registered to a guesthouse address in Gyeongpo. For 3 years, advisory fees have come in every quarter, and on the same day the full amount goes out to a gallery in Cheongdam-dong. This morning, its liquidation application was filed. Branch Manager Na Junhyuk sets down a cup of instant coffee. 'Your predecessor sent that account up three times. All three came back rejected.'",
       "memo": [
         "Haeon Partners: quarterly advisory fees withdrawn in full the day they arrive",
         "Paid in by: Novaworks, an advisory firm in the Bridge Bank group",
@@ -437,7 +437,7 @@ export default {
     },
     "c8_start_stand": {
       "title": "Branch of the One Who Went to People",
-      "text": "On day 9, what catches your eye is Haeon Partners, a consulting firm registered to a guesthouse address in Gyeongpo. For 3 years, advisory fees have come in every quarter, and on the same day the full amount goes out to Gallery On in Cheongdam-dong. This morning the company’s liquidation application was filed. The account history shows your predecessor sent it up three times, and all three times it came back rejected. Branch Manager Na Junhyuk sets down a cup of instant coffee.",
+      "text": "In your first month, what catches your eye is Haeon Partners, a consulting firm registered to a guesthouse address in Gyeongpo. For 3 years, advisory fees have come in every quarter, and on the same day the full amount goes out to Gallery On in Cheongdam-dong. This morning the company’s liquidation application was filed. The account history shows your predecessor sent it up three times, and all three times it came back rejected. Branch Manager Na Junhyuk sets down a cup of instant coffee.",
       "memo": [
         "Still in touch with the people who gave you material",
         "Odd flow found in the Haeon Partners account",
@@ -548,7 +548,7 @@ export default {
     "c8_sundae_choice_1": "A call made right away opens up the person first. Words from someone unprepared may not be accurate.",
     "c8_sundae_choice_2": "Checking the records first sharpens your questions. Meanwhile, the predecessor may lose any reason to pick up.",
     "c8_sundae_choice_3": "A lunch with no questions is easy. Why the branch manager wrote down the number stays unexplained for another day.",
-    "c8_mother_choice_1": "Having him tell her himself means that tonight he does one thing other than revenge. Whether he makes the call, no one knows.",
+    "c8_mother_choice_1": "Having him tell her himself means that tonight he does one thing other than revenge. Whether he picks up, no one knows.",
     "c8_mother_choice_2": "Confirming it by the rules involves no lie. His mother hears it alone in the lobby.",
     "c8_mother_choice_3": "Taking the containers for him keeps today quiet. That quiet piles up without Oh Jinwoo knowing.",
     "c8_clerks_choice_1": "With protection set up first, the two tell you everything. While you build it, the liquidation clock doesn’t stop.",

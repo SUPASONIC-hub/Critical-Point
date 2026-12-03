@@ -445,3 +445,66 @@ test("a scene's clock and its own words count to the same day", () => {
   // Scenes are read only in the case files.
   assert.deepEqual(findCanonViolations(caseFile({ opening, clock: "생중계까지 D-7" }), "src/caseCopy.js"), []);
 });
+
+// F3 X1 (2026-12-02): the case-text decisions of that day, the side cases'
+// years and windows, and the dated countdowns.
+const f3 = await import("../../scripts/check-canon.mjs");
+const f3ids = (file, line) => findCanonViolations(line, file).map((item) => item.id);
+
+test("the 12-02 decisions go red in their old shapes and pass in the decided ones", () => {
+  const red = [
+    ["transfer-order-after-files", "src/nodes/case07.js", 'question: "발령서 작성일이 당신의 질문 다음 날입니다."'],
+    ["transfer-order-after-files", "src/nodes/case07.js", 'label: "질문한 날과 작성일을 나란히 붙여 제출한다"'],
+    ["gangseo-tellers", "src/nodes/case07.js", 'memo: ["서류가 나가면 당시 창구 담당 4명이 함께 특정됨"]'],
+    ["gangseo-tellers-rest", "src/nodes/case07.js", "text: \"'나머지 세 사람은 저도 못 정해요.'\""],
+    ["gangseo-sold-trust", "src/nodes/case01.js", "text: \"'3년 전 강서지점 4번 창구에서 그 대출을 판 사람이 저예요.'\""],
+    ["gangseo-sold-trust", "src/nodes/case10.js", 'text: "강서지점 창구에서 팔린 대출로 무너진 사람 1,740명"'],
+    ["gangseo-sold-trust", "src/locales/ja/nodes/case01.js", '"ト・ユナはこの融資を窓口で売った担当者だった"'],
+    ["gangseo-sold-trust", "src/locales/en/nodes/case01.js", '"Do Yoonha sold this loan at the counter"'],
+    ["han-signed-twelve-years-ago", "src/gameDialogue.js", 'thought: "그때 승인란에 서명한 건 나다."'],
+    ["han-signed-twelve-years-ago", "src/locales/en/late/gameDialogue.js", '"thought": "Back then, I’m the one who signed the approval line."'],
+    ["gyeongpo-fireworks-date", "src/nodes/side11.js", 'clock: "9월 5일 (토) 05:40, 불꽃축제 다음 날"'],
+    ["prologue04-national-sales", "src/nodes/prologue04.js", 'memo: ["19일간 3,100건 · 310억"]'],
+  ];
+  for (const [id, file, line] of red) assert.ok(f3ids(file, line).includes(id), `${id}: ${line}`);
+  const green = [
+    ["src/nodes/case07.js", 'question: "발령서 작성일이 온새 심사 자료가 당신 이름으로 나간 다음 날입니다."'],
+    ["src/nodes/case07.js", 'label: "자료가 나간 날과 작성일을 나란히 붙여 제출한다"'],
+    ["src/nodes/case07.js", 'text: "창구 담당 여섯 명의 이름. 그리고 네 사람 더. 나머지 다섯 사람은 저도 못 정해요."'],
+    ["src/nodes/case10.js", 'text: "강서지점 창구에서 팔린 신탁 상품으로 무너진 사람 1,740명"'],
+    ["src/gameDialogue.js", 'thought: "열두 해 전 승인란에 서명한 건 나다."'],
+    ["src/locales/ja/late/gameDialogue.js", '"thought": "十二年前、承認欄に署名したのは私だ。"'],
+    ["src/nodes/side11.js", 'clock: "8월 29일 (토) 05:40, 불꽃축제 다음 날"'],
+    ["src/nodes/prologue04.js", 'memo: ["19일간 2,140건 · 214억"]'],
+  ];
+  for (const [file, line] of green) assert.deepEqual(f3ids(file, line), [], line);
+});
+
+test("a side case takes the years of the case it follows and the next one", () => {
+  const sideAfter = f3.sideCasesAfter('  { id: "side02", label: "사건 18-1", unlockAfter: "case18", load: () => 0 },\n  { id: "side10", unlockAfter: "case05" },');
+  assert.deepEqual(sideAfter, { side02: "case18", side10: "case05" });
+  assert.deepEqual(f3.canonYears("src/nodes/side02.js", sideAfter), [2025, 2026]);
+  assert.deepEqual(f3.canonYears("src/nodes/side10.js", sideAfter), [2025]);
+  assert.deepEqual(f3.canonYears("src/nodes/side99.js", sideAfter), [2022, 2023, 2025, 2026]);
+  assert.equal(f3.nextCase("case49"), "final");
+  // 1월 9일 (금) fits 2026, not 2025: read with side02's years it passes.
+  assert.ok(f3.canonYears("src/nodes/side02.js", sideAfter).some((year) => new Date(Date.UTC(year, 0, 9)).getUTCDay() === 5));
+});
+
+test("a side case's When sits between the case it follows and the next, and its first clock is that day", () => {
+  const canon = "## The side cases\n### 번외 2, 돌려줄 것 (side02)\n| When | 2026-01-09 (금), 19:00 |\n### 번외 9, x (side09)\n| When | 2026-03-01 (일) |\n";
+  const caseText = (id) => ({ case18: 'clock: "12월 22일 · 답변 기한 D-7"', case19: 'clock: "1월 21일 · 철거"', case40: 'clock: "8월 8일"', case41: 'clock: "8월 31일"' })[id] ?? null;
+  const sideText = (side) => (side === "side02" ? 'clock: "1월 10일 (토) 19:00"' : "");
+  const read = f3.sideWindowStatements({ canon, sideAfter: { side02: "case18", side09: "case40" }, caseText, sideText });
+  assert.deepEqual(read.map(({ id, agrees }) => [id, agrees]), [["side-window", true], ["side-when-clock", false], ["side-window", false]]);
+});
+
+test("a dated countdown reaches the canon's day of its event, or its file's first count", () => {
+  const read = (file, ...clocks) => [...f3.countdownDates(clocks.map((clock, index) => ({ number: index + 1, line: `clock: "${clock}"` })), file)].map((item) => item.agrees);
+  assert.deepEqual(read("src/nodes/case43.js", "8월 31일(월) · 이사회까지 D-7", "9월 4일 · 이사회까지 D-3 · 21시", "9월 4일 · 이사회까지 D-4"), [true, true, false]);
+  assert.deepEqual(read("src/nodes/case17.js", "12월 15일 · 눈발 · 인사위원회까지 D-4", "12월 18일 · 인사위원회까지 D-2"), [true, false]);
+  // No canon day for 사건 20's 교체: the file's first count is the day.
+  assert.deepEqual(read("src/nodes/case20.js", "1월 26일 · 에코 교체까지 D-5", "1월 27일 · 교체까지 D-4", "1월 28일 · 교체까지 D-4"), [true, true, false]);
+  // Only scene files with one year.
+  assert.deepEqual(read("src/caseCopy.js", "9월 4일 · 이사회까지 D-4"), []);
+});

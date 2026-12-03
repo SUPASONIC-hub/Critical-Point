@@ -13,6 +13,9 @@ const sceneRatesCopy = {
   rare: " · 드문 선택",
   trace: "이 장면에서 다른 분석관의 {percent}%가 벽에 닿았습니다. (판단 {windows}번 기준)",
   collecting: "이 장면에서 벽에 닿은 다른 분석관의 기록은 모으는 중입니다. (판단 {windows}번)",
+  // D3 1안 (12-02): the same rate on the table's heat bar, in words only, and what a screen reader hears of it.
+  short: "다른 분석관 {percent}% BUST (판단 {windows}번)",
+  shortSpoken: "이 판에서 다른 분석관의 {percent}%가 BUST였습니다. 판단 {windows}번 기준입니다.",
 };
 export default sceneRatesCopy;
 

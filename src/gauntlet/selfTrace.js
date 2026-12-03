@@ -19,6 +19,11 @@ import { GAUGE_MAX } from "./gauntletEngine.js";
  * the cards the last season picked (pastPicks.js). A window walked away from
  * leaves nothing, and a table the story cashes for the player leaves nothing.
  * The online save does not carry it: it is one device's hands.
+ *
+ * A table between cases (사이 이야기, sideRun.js) leaves nothing and shows
+ * nothing: its seed is `side:${runId}:...`, so every story would read as one
+ * run, "side", and hold a slot of RUNS_KEPT for good (review of 2026-12-02,
+ * 중간 2). `traceRunOf` gives no run for it, and a stored "side" run is dropped.
  */
 export const RUNS_KEPT = 3;
 /** How many runs before this one the bar shows, newest first. */
@@ -27,6 +32,15 @@ const TABLES_KEPT = 400;
 const ID = /^[A-Za-z0-9_.:-]{1,80}$/;
 
 const isPlainObject = (value) => Boolean(value) && typeof value === "object" && !Array.isArray(value);
+
+/** What a table between cases deals its seeds under (sideRun.js `sideWindowSeed`). */
+const SIDE_RUN = "side";
+
+/** The run a window's seed was dealt under (actCardGate.runOfSeed), or null for a table between cases. */
+export function traceRunOf(seed) {
+  const id = String(seed ?? "").split(":")[0];
+  return id && id !== SIDE_RUN ? id : null;
+}
 
 function readMark(value) {
   if (!Array.isArray(value)) return null;
@@ -39,7 +53,7 @@ function readMark(value) {
 export function normalizeSelfTrace(value) {
   const runs = isPlainObject(value) && Array.isArray(value.runs) ? value.runs : [];
   return runs
-    .filter((run) => isPlainObject(run) && typeof run.id === "string" && ID.test(run.id) && isPlainObject(run.at))
+    .filter((run) => isPlainObject(run) && typeof run.id === "string" && ID.test(run.id) && run.id !== SIDE_RUN && isPlainObject(run.at))
     .map((run) => ({
       id: run.id,
       at: Object.fromEntries(
@@ -63,20 +77,21 @@ function readRuns() {
 
 /**
  * The marks of the runs before `runId` on table `nodeId`, newest first, as
- * `{ heat, kind: "cash" | "bust", ago }` (`ago` 1 is the run just before).
+ * `{ heat, kind: "cash" | "bust", ago }` (`ago` 1 is the newest run before
+ * that closed this table). A run that never closed it is passed over before
+ * the count, so it neither pushes the last hand out nor dims it to 「그전」.
  * None on a first run.
  */
 export function readSelfTrace({ runId, nodeId }) {
   if (!runId || !nodeId) return [];
   return readRuns()
-    .filter((run) => run.id !== runId)
+    .filter((run) => run.id !== runId && run.at[nodeId])
     .reverse()
     .slice(0, RUNS_SHOWN)
     .map((run, index) => {
       const mark = run.at[nodeId];
-      return mark ? { heat: mark[0], kind: mark[1] === "b" ? "bust" : "cash", ago: index + 1 } : null;
-    })
-    .filter(Boolean);
+      return { heat: mark[0], kind: mark[1] === "b" ? "bust" : "cash", ago: index + 1 };
+    });
 }
 
 /**
@@ -85,7 +100,7 @@ export function readSelfTrace({ runId, nodeId }) {
  * (`cause` "abandon") or still live notes nothing. Returns whether it wrote.
  */
 export function noteSelfTrace({ runId, nodeId, status, cause, gauge }) {
-  if (!runId || !ID.test(runId) || !nodeId || !ID.test(nodeId)) return false;
+  if (!runId || runId === SIDE_RUN || !ID.test(runId) || !nodeId || !ID.test(nodeId)) return false;
   if ((status !== "cashed" && status !== "bust") || cause === "abandon" || typeof gauge !== "number" || !Number.isFinite(gauge)) return false;
   const runs = readRuns();
   const mark = readMark([gauge, status === "bust" ? "b" : "c"]);

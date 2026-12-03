@@ -296,7 +296,7 @@ export default {
     },
     "c41_recess_reaction": {
       "title": "Five Months’ File",
-      "text": "3 minutes before the recess ends, Han Seoyun comes down from the back row. On standby assignment since April, she wears a visitor’s pass around her neck. In her hand, the recording of her call with Yoon Sanghyuk on the day she returned the loan. 'Last year this file was your fight. Today, use it with my name on it. Including the fact that I’m the one who returned it. Five months without work, and this one file is all I had left.'",
+      "text": "3 minutes before the recess ends, Han Seoyun comes down from the back row. On standby assignment since April, she wears a visitor’s pass around her neck. In her hand, the recording of her call with Yoon Sanghyuk on the day she returned the dissent. 'Last year this file was your fight. Today, use it with my name on it. Including the fact that I’m the one who returned it. Five months without work, and this one file is all I had left.'",
       "memo": [
         "Five months on standby assignment, one file left",
         "The name of the one who returned it, too"
@@ -314,7 +314,7 @@ export default {
       },
       "place": "National Assembly Policy Committee Room · Back Row of the Gallery",
       "clock": "Hearing Day · 13:57",
-      "question": "The one who returned the loan hands you the recording and asks you to use her name too. How do you use this file?"
+      "question": "The one who returned the dissent hands you the recording and asks you to use her name too. How do you use this file?"
     },
     "c41_branch_study": {
       "title": "Behind the Study Door",
@@ -539,7 +539,7 @@ export default {
     "c41_corridor_cup": "You walk past, and the paper cup stays in his hand. He never finishes that coffee.",
     "c41_chamber_notebook": "Yoon Seojin puts her bag on her lap and nods. When that line comes out, the third row of the gallery will go quiet.",
     "c41_chamber_receipt": "A receipt log can’t be refuted. Except that the person who received it doesn’t remember.",
-    "c41_chamber_invest": "Bring out the 4 billion won and it will be news. The moment it is news, the 1,740 people in the gallery get pushed off the screen.",
+    "c41_chamber_invest": "Bring out the 4 billion won and it will be news. The moment it is news, the 1,740 people beyond the gallery get pushed off the screen.",
     "c41_final_name": "He answers, 'I don’t recall.' The 23rd time. In the gallery, Moon Gaeul stands and says her husband’s name clearly, syllable by syllable, and the transcript takes it down.",
     "c41_final_page": "He answers, 'I don’t recall.' The 23rd time. Given over a blank field, that answer itself becomes the first record to fill the field.",
     "c41_final_chair": "The chair hesitates, then says, 'We will consider it.' For the first time, Yoon Sanghyuk gets 1 minute with nothing to answer.",

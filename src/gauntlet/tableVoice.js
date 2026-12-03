@@ -172,12 +172,13 @@ export const findStanceCarry = (cashMutations = []) => cashMutations.find((mutat
  * built from. `clock` is called as if the table were running, so a pause and
  * a resume do not count as the clock reaching ten seconds again.
  */
-export function readTableFacts({ win, live, dangerLine, cashMutations, clock, hold = "idle", band = null, scoutTrust = SCOUT_TRUST, asked = 0, runPot = 0, pulse = "", exposure = "", lockRefused = 0, lockReason = "", breathLine = "", leakLine = "" }) {
+export function readTableFacts({ win, live, dangerLine, cashMutations, clock, hold = "idle", band = null, scoutTrust = SCOUT_TRUST, asked = 0, runPot = 0, pulse = "", exposure = "", lockRefused = 0, lockReason = "", breathLine = "", leakLine = "", more = "" }) {
   const carry = findStanceCarry(cashMutations);
   return {
     asked,
     // G1: 눈에 띔, said with the status when asked and once whenever the staked card builds or clears it.
-    status: `${describeStatus({ gauge: win.gauge, dangerLine, runPot, remaining: clock.remaining, pulse })}${exposure ? ` ${exposure}` : ""}`,
+    // `more` (NextThreshold.jsx statusMore): 결재까지 N판, the next threshold and the start's heat, where the table shows them.
+    status: `${describeStatus({ gauge: win.gauge, dangerLine, runPot, remaining: clock.remaining, pulse })}${more ? ` · ${more}` : ""}${exposure ? ` ${exposure}` : ""}`,
     exposure,
     lockRefused,
     lockReason,
@@ -324,14 +325,16 @@ export function useTableVoice({ speaking, run, audit = null, links, caseId = nul
   // The audit's reading is a fresh object every render; its count is what is heard.
   const auditCount = audit?.count ?? null;
   const auditLimit = audit?.limit ?? null;
+  // 12-e: G35's smoothness under one short of its limit is not said (`findAudit`).
+  const auditQuiet = audit?.smooth !== undefined && audit?.atRisk === false;
   useEffect(() => {
-    const dealt = { windowIndex: run.windowIndex, runPot: run.runPot, vault: run.vault, caseId, audit: auditCount === null ? null : { count: auditCount, limit: auditLimit } };
+    const dealt = { windowIndex: run.windowIndex, runPot: run.runPot, vault: run.vault, caseId, audit: auditCount === null ? null : { count: auditCount, limit: auditLimit, ...(auditQuiet ? { quiet: true } : {}) } };
     bankRef.current ??= findBank(heard, dealt);
     actRef.current ??= findActStart(heard, dealt);
     auditRef.current ??= findAudit(heard, dealt);
     linksRef.current ??= linkLine && heard?.windowIndex + 1 === dealt.windowIndex ? linkLine : null;
     heard = dealt;
-  }, [run.windowIndex, run.runPot, run.vault, caseId, auditCount, auditLimit, linkLine]);
+  }, [run.windowIndex, run.runPot, run.vault, caseId, auditCount, auditLimit, auditQuiet, linkLine]);
 
   useEffect(() => {
     const before = factsRef.current;

@@ -1,7 +1,7 @@
 import { clamp, isResourceGain } from "../gameConstants.js";
 import { objectParticle } from "../playerLanguage.js";
 import { advanceLogic, getHeatTier, getLogicBonus, getLogicDirection, LOGIC_DIRECTIONS, LOGIC_INITIAL, normalizeLogic } from "./logicStreak.js";
-import { DEFAULT_RELIC_POOL, getSofteningRelic, HANDED_RELICS, handedSideOf, hasRelic, normalizeRelicIds, RELIC_EXTRA_COST, RELIC_OFFER_SIZE, RELIC_REROLL_COST, RELIC_SLOTS } from "./relics.js";
+import { DEFAULT_RELIC_POOL, getSofteningRelic, HANDED_RELICS, handedSideOf, hasRelic, normalizeRelicIds, normalizeRelicWork, RELIC_EXTRA_COST, RELIC_OFFER_SIZE, RELIC_REROLL_COST, RELIC_SLOTS } from "./relics.js";
 import {
   AFTERSHOCK_START,
   BLACKOUT_WALL_SHIFT,
@@ -47,8 +47,10 @@ import {
 import { decisionWindowSeconds } from "./stakeClock.js";
 import { IDLE_EROSION_PERCENT, MARKET_SHOCK_BOARD, MARKET_SHOCK_WALL, MARKET_SHOCK_WOBBLE, normalizeWeekRuleId, weekRuleHasDevice, weekRuleOverlay } from "./weeklyRules.js";
 import { settleAudit } from "./auditRisk.js";
+import { addRelicWork } from "./relicWork.js";
 import { getStoryTilt } from "./storyTilt.js";
 import { normalizePaid } from "./settlementPay.js";
+import { normalizeSideCarry } from "./sideCarry.js";
 import { CASE_RULES_ON, caseRuleFor } from "./caseRules.js";
 import { HEARING_STAKE_CUT, LATE_BILL_CHIPS, LATE_BILL_KEEP, MERGER_EIGHT, PASSED_DOWN_HARM, readSignWay, SIGN_LAST_CASE, SIGN_NAME_CHIPS, SIGN_NAME_WALL, SIGN_NAME_WALL_HIGH, SIGN_NAME_WALL_LOW, SIGN_WAYS, TRAINED_ABOVE, TRAINED_BELOW, TRAINED_MIN_WIDTH, twistHasDevice } from "./actTwists.js";
 import { COLD_BLOOD_WALL, listRefinable, NEXT_REROLL_COST, readRelicBoost, REFINE_COST, RELIC_BOOST_CAP } from "./relicsNext.js";
@@ -1376,6 +1378,9 @@ export function normalizeRunState(value) {
   if (source.extraBought === true) run.extraBought = true;
   // G25: the tools this season refined; left off the record until there is one, so a save is as it was.
   if (normalizeRelicIds(source.refined).length) run.refined = normalizeRelicIds(source.refined);
+  // 12-d (display only): what the tools did this act (relicWork.js); left off the record until a window has been counted.
+  const relicWork = normalizeRelicWork(source.relicWork);
+  if (relicWork) run.relicWork = relicWork;
   run.practice = normalizePractice(source.practice);
   run.veteran = source.veteran === true;
   // G36: the NEW GAME+ season's seed for its act twists' places (its run id); only ever written when set.
@@ -1398,6 +1403,9 @@ export function normalizeRunState(value) {
   // G34 (RULES_MARK 9): a payment made as the last case closed, carried to the next case's open snapshot; only ever written when set.
   const paid = normalizePaid(source.paid);
   if (paid) run.paid = paid;
+  // 12-03: what a story between cases moved in the vault, carried to the next case's open snapshot (`carrySideCase`); only ever written when set.
+  const side = normalizeSideCarry(source.side);
+  if (side) run.side = side;
   return run;
 }
 
@@ -1939,8 +1947,15 @@ export function openCaseRun(run, { replayOf = null, rules = ALL_RULES, caseId = 
   // with the route it opened on and the board it held (F1 step 2); a caller
   // that names no case leaves the run with none.
   // G34: a payment carried from the case before goes onto this open snapshot, and off the run.
-  const { paid: _paid, ...stamped } = stampCaseOpen({
-    ...current,
+  // 12-03 (sideCarry.js): so does what a story between cases moved in the
+  // vault -- onto the next real case's snapshot, and onto it again when that
+  // case is opened again after being left half way. A replay leaves it on the
+  // run for the case it is waiting for.
+  const { side: heldSide, ...unstamped } = current;
+  const carried = replayOf ? null : heldSide ?? (caseId && current.open?.caseId === caseId ? current.open.side ?? null : null);
+  const { paid: _paid, side: _side, ...stamped } = stampCaseOpen({
+    ...unstamped,
+    ...(carried ? { side: carried } : {}),
     // B2: a real case opens on the links the last one handed on; a replay on
     // none (it holds them above), and a story case lets them lapse.
     linksIn: practice || current.story ? [] : current.linksOut,
@@ -1959,7 +1974,7 @@ export function openCaseRun(run, { replayOf = null, rules = ALL_RULES, caseId = 
       ? current.schema
       : applyPeak(applyRelics(applySeasonEscalation(applyStanceMastery(BASE_SCHEMA, current.stanceMastery, rules), getEscalationWindow(current)), current.relics, rules), rules), current.logic?.streak, rules),
   }, { caseId, resources, route, focusCarry: readFocusCarry(current) });
-  return stamped;
+  return replayOf && heldSide ? { ...stamped, side: heldSide } : stamped;
 }
 
 /**
@@ -1973,6 +1988,31 @@ export function payCaseHarm(run, offer) {
   if (!paid || current.vault < paid.cost) return current;
   const vault = current.vault - paid.cost;
   return normalizeRunState({ ...current, vault, handVault: Math.min(current.handVault, vault), seasonSpent: current.seasonSpent + paid.cost, lastChange: -paid.cost, paid });
+}
+
+/**
+ * 12-03 (sideCarry.js): `run` with what a story between cases won or lost
+ * moved into the vault, once, and carried as `side` to the next case's open
+ * snapshot. Only between the case the story follows (`after`, the run's open
+ * snapshot) and the next one, with no carry already made and no replay on the
+ * table; otherwise `run` itself, unchanged. A loss takes the vault to $0 and no
+ * further, and the record says what was moved.
+ */
+export function carrySideCase(run, carry) {
+  const side = normalizeSideCarry(carry);
+  const current = normalizeRunState(run);
+  if (!side || current.side || current.practice || current.open?.caseId !== side.after) return run;
+  const amount = Math.max(-current.vault, side.amount);
+  const vault = current.vault + amount;
+  return normalizeRunState({
+    ...current,
+    vault,
+    handVault: Math.min(current.handVault, vault),
+    seasonGained: current.seasonGained + Math.max(0, amount),
+    seasonLost: current.seasonLost + Math.max(0, -amount),
+    lastChange: amount,
+    side: { ...side, amount },
+  });
 }
 
 /** G3: a board dealt with a streak that fills LOCK's cap has LOCK shut (`lockShut`); otherwise the board has no such key. */
@@ -2563,6 +2603,8 @@ export function resolveWindow({ run, window: closedWindow, card, forced, offered
     relicDraft: drafted.relicDraft,
     insuranceSpent: !caseClosed && (current.insuranceSpent || insured || passedDown),
     ...(current.extraBought ? { extraBought: true } : null),
+    // 12-d (display only): the tools that worked on this window, counted for the act (relicWork.js).
+    relicWork: addRelicWork(current.relicWork, relicProcs, current.open?.caseId, { practice: Boolean(practice) }),
     schema: nextSchema,
   };
   return { verdict, nextRun: normalizeRunState(practice ? endPractice(settled) : settled) };
@@ -2824,6 +2866,18 @@ export function createTableRecord(log = []) {
  */
 export const RULES_MARK_KEY = "tableRules";
 export const RULES_MARK = 21;
+/**
+ * The lowest mark a season may rank at (the user's 「1」 of 2026-12-02, Q-V):
+ * the mark the last ranking wipe asked for (*_ranking_reset_1130.sql, `>= 7`,
+ * held to it by a unit test). A season begun at a mark from here to
+ * RULES_MARK keeps its rules to its end (`rulesMark`), ranks as any season,
+ * and is rechecked under the rules its rows carry (rankingRecheck.js
+ * `getRowRules`); one below it the server refuses. Raise it with the next wipe.
+ */
+export const RANKED_RULES_FLOOR = 7;
+
+/** Whether `mark` is a table mark a season may rank at: a whole number from RANKED_RULES_FLOOR to RULES_MARK. */
+export const isRankedRulesMark = (mark) => Number.isInteger(mark) && mark >= RANKED_RULES_FLOOR && mark <= RULES_MARK;
 
 export function createRunSummary(run) {
   const state = normalizeRunState(run);
@@ -2963,6 +3017,8 @@ export function normalizeCaseOpen(value) {
     ...(normalizeRelicIds(value.refined).length ? { refined: normalizeRelicIds(value.refined) } : {}),
     // G34: what was paid off between the case before and this one (settlementPay.js), written only when something was.
     ...(normalizePaid(value.paid) ? { paid: normalizePaid(value.paid) } : {}),
+    // 12-03: what the story between the case before and this one moved in the vault (sideCarry.js), written only when one was played.
+    ...(normalizeSideCarry(value.side) ? { side: normalizeSideCarry(value.side) } : {}),
   };
 }
 

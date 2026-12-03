@@ -7,6 +7,7 @@ import { loadGameRuntime } from "./IntroScreen.jsx";
 import sideCaseCopy from "../copy/sideCase.js";
 import { fill } from "../locale.js";
 import { noteLastPlay } from "../returnVisit.js";
+import { formatMoney } from "../gameConstants.js";
 
 /**
  * A story between the season's cases (사건 17-1; E-11 side cases, 「번외
@@ -17,7 +18,8 @@ import { noteLastPlay } from "../returnVisit.js";
  * through the start screen (IntroScreen), which it takes the place of. Its
  * ending sews it to the next case (`sideCase.links.<id>.after`) and leads on
  * to it (`onContinue`, IntroScreen's startCase); leaving mid-way puts the start
- * screen back, and the season save was never read or written in between. The side run is
+ * screen back, and the season save was never written in between (only a close
+ * writes it, and only its vault: see below). The side run is
  * state/sideRun.js, handed over by the runtime's chunk (`sideCaseKit`), and the
  * table is the play screen's own `GauntletStage`: this chunk is the screen
  * around them and nothing else.
@@ -25,14 +27,23 @@ import { noteLastPlay } from "../returnVisit.js";
  * What the screen does not have, on purpose: no decision reveal, no report, no
  * score, no ranking row, no telemetry (plan Q3 (1)). The ending says so in one
  * small line, so a score on the table is not read as one that ranks.
+ *
+ * The money is the season's (12-03, gauntlet/sideCarry.js): the table opens on
+ * the season's KD은행 계좌 (`bank.run.vault`, the season's run handed down by
+ * the runtime), and the close hands what it won or lost back to it once
+ * (sideRun.js `carryToSeason`) before the completion mark is written; the
+ * ending says how much. A story closed before plays on the same vault and
+ * hands nothing back; one left mid-way hands nothing back either.
  */
 // The words are src/copy/sideCase.js, read at render (a page in another
 // language lays its words over the table in place).
 
-function useSideCase(caseId, closingResources) {
+function useSideCase(caseId, closingResources, bank) {
   const [loaded, setLoaded] = useState(null);
   // The closing row is read once, as the story opens: a run under way keeps its own.
   const closingRef = useRef(closingResources);
+  // So is the season's vault (12-03): the KD은행 계좌 the story opens on.
+  const vaultRef = useRef(bank?.run?.vault ?? 0);
   const [failed, setFailed] = useState(false);
   useEffect(() => {
     const entry = SIDE_CASES.find((item) => item.id === caseId);
@@ -45,9 +56,10 @@ function useSideCase(caseId, closingResources) {
         const prepared = kit.prepareSidePack(pack);
         // The run: the one the record kept, or a new one at the first scene,
         // on the resources the case before it closed on (10-a, sideStart.js).
-        const kept = readSideRecord()[prepared.id]?.inProgress;
-        const opened = kit.resumeSideRun(prepared, kept) ?? kit.createSideRun(prepared, { resources: sideStartResources(prepared, closingRef.current) });
-        setLoaded({ kit, Stage, Plate, pack: prepared, entry, opened });
+        const mark = readSideRecord()[prepared.id];
+        const opened = kit.resumeSideRun(prepared, mark?.inProgress) ?? kit.createSideRun(prepared, { resources: sideStartResources(prepared, closingRef.current), vault: vaultRef.current });
+        // A story closed before is played again on the season's vault, and its close moves nothing (12-03).
+        setLoaded({ kit, Stage, Plate, pack: prepared, entry, opened, replay: Boolean(mark?.closedAt) });
       })
       .catch((error) => {
         console.warn(error);
@@ -60,10 +72,12 @@ function useSideCase(caseId, closingResources) {
   return { loaded, failed };
 }
 
-export function SideCaseScreen({ caseId, Music, onClose, onContinue = null, nextCase = null, closingResources = null }) {
-  const { loaded, failed } = useSideCase(caseId, closingResources);
+export function SideCaseScreen({ caseId, Music, onClose, onContinue = null, nextCase = null, closingResources = null, bank = null }) {
+  const { loaded, failed } = useSideCase(caseId, closingResources, bank);
   // The run as each step left it; null until the case has loaded.
   const [taken, setTaken] = useState(null);
+  // What the close moved into the season's vault (12-03), or null.
+  const [banked, setBanked] = useState(null);
   const titleRef = useRef(null);
   const stateRef = useRef(null);
   const kit = loaded?.kit;
@@ -146,6 +160,7 @@ export function SideCaseScreen({ caseId, Music, onClose, onContinue = null, next
             <strong>{ending.title}</strong>
             <small>{ending.text}</small>
             {link?.after && <small data-testid="side-case-link-after">{link.after}</small>}
+            {banked && <small data-testid="side-case-banked">{fill(sideCaseCopy.banked, { amount: `${banked.amount < 0 ? "−" : "+"}${formatMoney(Math.abs(banked.amount))}` })}</small>}
             <small data-testid="side-case-out-of-ranking">{sideCaseCopy.outOfRanking}</small>
           </div>
           {nextCase && onContinue && (
@@ -176,8 +191,11 @@ export function SideCaseScreen({ caseId, Music, onClose, onContinue = null, next
     if (!card || !current) return;
     const next = kit.advanceSideRun(pack, current, { choice: card, window: closedWindow, forced });
     if (next === current) return;
-    if (next.outcomeChoiceId) kit.closeSideCase(next);
-    else kit.saveSideProgress(next);
+    if (next.outcomeChoiceId) {
+      // The money first, then the mark: a close cut off between the two is played to its end again, and the season run takes the carry once.
+      if (!loaded.replay) setBanked(kit.carryToSeason(bank, next, entry.unlockAfter));
+      kit.closeSideCase(next);
+    } else kit.saveSideProgress(next);
     step(next);
   }
 
@@ -200,7 +218,7 @@ export function SideCaseScreen({ caseId, Music, onClose, onContinue = null, next
         </div>
         <div className="top-actions compact-actions">
           {/* The run is kept at every decision; leaving keeps it where it is. */}
-          <button type="button" className="ghost" data-testid="side-case-leave" onClick={onClose} title={sideCaseCopy.exitTitle}>
+          <button type="button" className="ghost side-case-leave" data-testid="side-case-leave" onClick={onClose} title={sideCaseCopy.exitTitle}>
             {sideCaseCopy.exit}
           </button>
         </div>

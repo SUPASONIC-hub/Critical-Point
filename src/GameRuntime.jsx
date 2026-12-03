@@ -873,7 +873,7 @@ export function GameRuntime({ onSuppressSaves, saveControls, initialStartState =
   const {
     renderSceneLines, renderSceneMinutes,
     renderDecisionReveal, renderRecoveryNotice, renderSaveStatus,
-    renderErrorLogPanel, renderActProgress, renderLeaveLine, renderCaseCover, renderResultTop,
+    renderErrorLogPanel, renderActProgress, renderLeaveLine, renderCaseCover, renderResultTop, renderSeasonHonour,
   } = useRuntimeRenderers({
     decisionReveal, decisionRevealRef, trapDecisionRevealFocus, simplifyPlayerText, setDecisionReveal, resourceMeta,
     lastRecoveredError, started, pauseAfterRecovery: lifecycle.pauseAfterRecovery, startFreshAfterRecovery, showRecoveryCenter, showErrorLog,
@@ -881,7 +881,7 @@ export function GameRuntime({ onSuppressSaves, saveControls, initialStartState =
     debugToolsEnabled, copyDiagnosticTrace, exportPlaytestLog: exportPlaytestLogEvent, refreshLocalErrorLog, clearLocalErrorLog,
     closeRecoveryCenter, telemetryHealth, pendingTelemetry, telemetryRetryInfo, formatSaveTime, localErrorEntries,
     startAtNode: startAtNodeEvent, saveSlots, refreshSaveSlots, restoreSaveSlot, deleteSaveSlot, restoreSaveBackup, answerPulse,
-    cover: { caseResults, run: gauntletRun, log, onApply: applyRun, locked: staleSave },
+    cover: { caseResults, run: gauntletRun, log, onApply: applyRun, locked: staleSave }, runId,
   });
 
   if (showRanking && (!started || isResult)) { // over a result page too, closing back onto it (RankingScreen returnTo)
@@ -927,7 +927,8 @@ export function GameRuntime({ onSuppressSaves, saveControls, initialStartState =
     },
   });
   if (!started) {
-    return <LazyScreen quiet><IntroScreen view={introView} renderers={{ renderSaveStatus, renderRecoveryNotice, renderErrorLogPanel }} /></LazyScreen>;
+    const sideBank = { run: gauntletRun, apply: applyRun, locked: staleSave }; // 12-03: a story's KD은행 계좌 (sideRun.js `carryToSeason`)
+    return <LazyScreen quiet><IntroScreen view={introView} renderers={{ renderSaveStatus, renderRecoveryNotice, renderErrorLogPanel, sideBank }} /></LazyScreen>;
   }
   const resultView = createResultViewModel(report, {
     AdaptiveMusic, musicModeKey, screenReaderStatus, currentCase, playerName, activeCaseMeta, renderSceneLines, renderSceneMinutes,
@@ -945,7 +946,7 @@ export function GameRuntime({ onSuppressSaves, saveControls, initialStartState =
     seasonGoals, delayedConsequences, showErrorLog, setShowErrorLog, operationsSnapshot,
   });
   if (isResult) {
-    const renderers = { renderDecisionReveal, renderRecoveryNotice, renderErrorLogPanel, renderActProgress, renderLeaveLine, renderCaseCover, renderResultTop };
+    const renderers = { renderDecisionReveal, renderRecoveryNotice, renderErrorLogPanel, renderActProgress, renderLeaveLine, renderCaseCover, renderResultTop, renderSeasonHonour };
     return (
       <LazyScreen quiet>
         <ResultScreen view={resultView} renderers={renderers} sceneTitleRef={sceneTitleRef} shortcuts={shortcutHints} />

@@ -166,6 +166,26 @@
   line-height: 1.45;
 }
 
+/* 12-d 1안 (display only): how many windows a held tool worked this act, on
+   the swap step's cards. A tool that never worked reads in the plain text
+   colour, so the least needed stands out by its number, not by a warning
+   colour. */
+.gx-relic-work {
+  justify-self: start;
+  margin-top: 2px;
+  padding: 1px 8px;
+  border: 1px solid var(--c-gx-relic-a30);
+  border-radius: 999px;
+  color: var(--c-gx-relic);
+  font: 750 0.6875rem/1.45 var(--font-sans);
+  font-style: normal;
+}
+
+.gx-relic-work.is-idle {
+  border-color: var(--ui-line-strong);
+  color: var(--ui-text-2);
+}
+
 .gx-relic-tier {
   position: absolute;
   top: 8px;

@@ -92,6 +92,9 @@ test("11-a: the table says where a held combo stops, in ko, en and ja", () => {
   assert.match(shown.spoken, /1\.3배에서 멈춘다.*1\.6배까지/);
   const open = readLogic({ logic: { ...held(8), rose: true }, card: null, offered: ["people", "position"], rules: TWENTY });
   assert.equal(open.note, "전환 가능 · 바꾸면 ×1.6까지");
+  // 12-02 접근성: the held cap's sentence already says a change of side on risen heat climbs on; the open line is not said twice.
+  assert.ok(!open.spoken.includes(koTable.readout.spokenOpen.trim()), open.spoken);
+  assert.match(open.spoken, /1\.6배까지/);
   assert.equal(readLogic({ logic: held(3), card: null, offered: ["people", "position"], rules: TWENTY }).heldCapped, false, "under the cap, nothing to say");
   const before = readLogic({ logic: held(8), card: null, offered: ["people", "position"], rules: BEFORE });
   assert.deepEqual([before.heldCapped, before.bonus, before.note], [false, 1.5, ""]);

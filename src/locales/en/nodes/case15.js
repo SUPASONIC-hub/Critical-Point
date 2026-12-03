@@ -433,7 +433,7 @@ export default {
         }
       },
       "place": "Trigger Lab Archive B2 · HR Records",
-      "clock": "Exam Day · 06:30",
+      "clock": "Exam Day · 08:15",
       "question": "12 different incidents are about to be closed with the same sentence. How do you use this record?"
     },
     "c15_start_warm": {
@@ -468,7 +468,7 @@ export default {
     },
     "c15_start_record": {
       "title": "A Document That Corrects, a Document That Erases",
-      "text": "The revised teller sales standard you wrote was formally registered as an internal document, and Lee Minseo pressed the register button. What she left in the group chat that evening -- 'They say there’s one condition' -- arrives 2 weeks later. 7 pages of permanent conversion papers from Manager Chae Yoonseul of HR; the last page is a confirmation admitting the 11-second gap as her own operating error. The interview is on her younger brother’s college entrance exam day. ECHO puts the two documents side by side. One corrects the record; the other erases it.",
+      "text": "The revised teller sales standard you wrote was formally registered as an internal document, and Lee Minseo pressed the register button. What she left that evening -- 'They say there’s one condition' -- arrives 2 weeks later. 7 pages of permanent conversion papers from Manager Chae Yoonseul of HR; the last page is a confirmation admitting the 11-second gap as her own operating error. The interview is on her younger brother’s college entrance exam day. ECHO puts the two documents side by side. One corrects the record; the other erases it.",
       "memo": [
         "Revised teller sales standard registered -- registered by Lee Minseo",
         "7 pages of conversion papers, 2 weeks later",

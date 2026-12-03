@@ -109,7 +109,7 @@ export default {
           "label": "Put the exception and a public audit condition to the chair"
         },
         "c4_vote_approve": {
-          "label": "Be first of the seven directors to vote for the exception"
+          "label": "Before the seven directors, be first to vote for the exception"
         },
         "reframe": {
           "label": "Reframe the table and propose"
@@ -481,7 +481,7 @@ export default {
     },
     "c4_route_system": {
       "title": "Copies of a Justified Violation",
-      "text": "A new box named ECHO says. 'Allowance line for justified violations' appears on the Trigger Lab terminal, and the conditions you just set go into it word for word. Below it opens a mock application run with the same conditions under another agency’s name. The box for who is harmed is empty. 'This allowance line was drawn for Onsae. But a line does not remember who it was drawn for. To the next agency, these conditions are a guide to getting past the rules.'",
+      "text": "On the Trigger Lab terminal, a new box named 'Allowance line for justified violations' appears, and the conditions you just set go into it word for word. Below it opens a mock application run with the same conditions under another agency’s name. The box for who is harmed is empty. ECHO says. 'This allowance line was drawn for Onsae. But a line does not remember who it was drawn for. To the next agency, these conditions are a guide to getting past the rules.'",
       "memo": [
         "The reframed table is recorded in the exception approval model",
         "A simulation for the next agency is generated automatically",
@@ -741,7 +741,7 @@ export default {
     "c4_leak_expose": "Knowing the loss will grow but wanting outside scrutiny, you tell the reporter about the formula dispute and the shutdown risk together.",
     "c4_leak_approve": "Sure that admitting it now brings everything down, you send out Oh Jinwoo’s three-line denial as written.",
     "c4_leak_contain": "Buying time to verify instead of blocking the story, you set an embargo and hand the reporter the formula review papers.",
-    "c4_vote_approve": "Having worked out that it beats closing the doors, you are first of the seven directors to raise a hand for the exception.",
+    "c4_vote_approve": "Having worked out that it beats closing the doors, you are the first, before the seven directors, to raise a hand for the exception.",
     "c4_vote_refuse": "Refusing to hide the loss, you send the exception back and write the loss on the board ballot.",
     "c4_vote_contain": "Granting the exception but naming its watchers in the same sentence, you put the exception and a public audit condition to the chair together.",
     "c4_after_rule": "Looking at the line of requests, you publish every exception condition and set a new standard.",
