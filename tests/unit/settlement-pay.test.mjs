@@ -1,6 +1,6 @@
 import assert from "node:assert/strict";
 import test from "node:test";
-import { getEndingVariant, getSeasonStrain } from "../../src/gameLogic.js";
+import { ENDING_THRESHOLDS, getEndingVariant, getSeasonStrain } from "../../src/gameLogic.js";
 import { normalizeRunState, openCaseRun, payCaseHarm } from "../../src/gauntlet/gauntletEngine.js";
 import { withMarkNine } from "../../src/gauntlet/nextTableRules.js";
 import { countCovers, coverCase, normalizePaid, PAY_BASE, PAY_HARM_MOST, PAY_LADDER, PAY_MOST, PAY_RISE, payPriceAt, readPayOffer } from "../../src/gauntlet/settlementPay.js";
@@ -55,11 +55,12 @@ test("the season: the harm paid is off the tally, each cover takes 공정함 and
   assert.equal(readCollapseTally(Object.values(paid)).seasonHumanCost, 30);
   assert.equal(readCollapseTally(Object.values(paid)).seasonCovers, 1);
   assert.equal(getSeasonStrain(paid).seasonResources.legitimacy, getSeasonStrain(open).seasonResources.legitimacy - COVER_LEGITIMACY);
-  // PROFITABLE SILENCE's trust bar rises a cover (a season at trust 46 is over it with none).
-  const season = (covers) => getEndingVariant({ resources: {}, discoveredClues: [], log: [], casesPlayed: 10, seasonWindows: 100, sustainedPressure: 20, seasonResources: { trust: 46, legitimacy: 60, capital: 98 }, seasonCovers: covers });
+  // PROFITABLE SILENCE's trust bar rises a cover (a season one over it, 46, or 50 from RULES_MARK 29, is over it with none).
+  const over = ENDING_THRESHOLDS.silenceTrust + 1;
+  const season = (covers) => getEndingVariant({ resources: {}, discoveredClues: [], log: [], casesPlayed: 10, seasonWindows: 100, sustainedPressure: 20, seasonResources: { trust: over, legitimacy: 60, capital: 98 }, seasonCovers: covers });
   assert.notEqual(season(0).id, "profitable-silence");
   assert.equal(season(1).id, "profitable-silence");
-  assert.ok(46 < 45 + COVER_SILENCE_TRUST);
+  assert.ok(over < ENDING_THRESHOLDS.silenceTrust + COVER_SILENCE_TRUST);
   // QUIET COVER from COVER_QUIET covers on, where the season would have fallen through.
   const fall = (covers) => getEndingVariant({ resources: {}, discoveredClues: Array.from({ length: 10 }, (_, i) => `c${i}`), log: [], casesPlayed: 10, seasonWindows: 100, sustainedPressure: 20, seasonResources: { trust: 70, legitimacy: 70, capital: 60 }, seasonCovers: covers });
   assert.equal(fall(0).id, "open-question");

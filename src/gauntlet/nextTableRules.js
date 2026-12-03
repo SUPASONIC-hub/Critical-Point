@@ -1594,3 +1594,38 @@ export function countPaidScouts(log = []) {
 
 /** 14-a: the paid first looks a case has left under `rules` (`paid` bought already), or null where no cap holds. */
 export const scoutsLeftUnder = (rules, paid = 0) => (isMarkTwentySevenOn(rules) ? Math.max(0, SCOUT_CASE_CAP - (Number(paid) || 0)) : null);
+
+/* ---------------------------------------- RULES_MARK 29 (게임성 15차 15-s) */
+
+/**
+ * Q-S1 (the user's (1) of 2026-12-03, after the PROFITABLE SILENCE probe):
+ * RULES_MARK 29, after 27 (28 is held by 14-b; the marks are numbered again in
+ * the order they merge): PROFITABLE SILENCE's 믿음 gate is
+ * SILENCE_TRUST_TWENTY_NINE (49), not 45 (gameLogic.js `SILENCE_TRUST`,
+ * through seasonStanding.js `withSilenceTrustGate`), so all nine endings stand
+ * at 5% or more (600 paired seasons: 5.0% -> 5.7%). No table rule moves, so a
+ * row is rechecked with 27's table rules; like the ending gates of RULES_MARK
+ * 11 and 25 it is the page's ruling, read once as the module loads. A new
+ * season is stamped 29 (`RULES_MARK`). `RULES_MARK29=0` turns it off in a script.
+ */
+export const RULES_TWENTY_NINE_MARK = 29;
+export const SILENCE_TRUST_TWENTY_NINE = 49;
+
+/** Whether this page (or this script) plays RULES_MARK 29: `RULES_MARK29=0` turns it off in a script. */
+export function wantsMarkTwentyNine(scope = globalThis) {
+  return scope.process?.env?.RULES_MARK29 !== "0";
+}
+
+/** This page's (or script's) choice, read once. It rides on 27. */
+let twentyNineChoice;
+export const twentyNineByDefault = () => (twentyNineChoice ??= wantsMarkTwentyNine() && twentySevenByDefault());
+
+/**
+ * Whether a run plays RULES_MARK 29: a season stamped with `rulesMark` 29 or
+ * later, or a run that says nothing of it, as this page plays.
+ */
+export function runPlaysTwentyNine(run) {
+  const mark = run?.rulesMark;
+  if (mark !== undefined && mark !== null && !(Number(mark) >= RULES_TWENTY_NINE_MARK)) return false;
+  return twentyNineByDefault();
+}
