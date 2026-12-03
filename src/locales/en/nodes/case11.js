@@ -548,7 +548,7 @@ export default {
     "c11_after_record": "The transcript isn’t cut. The 12 seconds you stumbled and the one sentence the group will quote both stay in.",
     "c11_after_summon": "Answering at once makes you look in control. The 33rd floor first records how fast you come.",
     "c11_press_choice_1": "The corrected story is stronger. From the day the correction runs, cameras come to your door too.",
-    "c11_press_choice_2": "You can hide for five days. On the day you appear, you show up as the person in a wrong story.",
+    "c11_press_choice_2": "You can hide for four days. On the day you appear, you show up as the person in a wrong story.",
     "c11_press_choice_3": "With a line drawn, the reporter writes freely. What the next story gets wrong is not yours to choose.",
     "c11_father_choice_1": "You book it for the evening before the hearing. Whether the two of them will really sit at that table, no one knows yet.",
     "c11_father_choice_2": "A seat side by side doesn’t force words. It just has them face the same way for 7 minutes.",

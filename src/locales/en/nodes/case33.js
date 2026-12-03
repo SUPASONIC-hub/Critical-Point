@@ -338,7 +338,7 @@ export default {
         }
       },
       "place": "Mapo 24-Hour Storage · 10 m² Unit",
-      "clock": "June 22 · 23:10",
+      "clock": "June 22 · 20:10",
       "question": "From a box with no label comes the objection Baek Arin wrote before the shoot. What do you do with this draft?"
     },
     "c33_branch_storage_follow": {
@@ -362,7 +362,7 @@ export default {
         }
       },
       "place": "Mapo 24-Hour Storage · In Front of the Script Box",
-      "clock": "June 23 · 00:05",
+      "clock": "June 22 · 21:05",
       "question": "Of the 431 red lines she drew in 12 years, not one sentence was cut. What do you do with those lines?"
     },
     "c33_route_system": {

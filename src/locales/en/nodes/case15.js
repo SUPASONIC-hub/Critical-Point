@@ -433,7 +433,7 @@ export default {
         }
       },
       "place": "Trigger Lab Archive B2 · HR Records",
-      "clock": "Exam Day · 06:30",
+      "clock": "Exam Day · 08:15",
       "question": "12 different incidents are about to be closed with the same sentence. How do you use this record?"
     },
     "c15_start_warm": {

@@ -431,7 +431,7 @@ export default {
         }
       },
       "place": "Trigger Lab Archive B2 · HR Records Room",
-      "clock": "March 20 · Meeting Day · 06:00",
+      "clock": "March 20 · Meeting Day · 08:50",
       "question": "Employee shareholders’ proxies were collected along with a review cooperation score. How do you use this status sheet?"
     },
     "c23_start_warm": {
