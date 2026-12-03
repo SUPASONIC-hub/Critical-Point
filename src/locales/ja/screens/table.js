@@ -132,6 +132,8 @@ export default {
     scoutFree: "照会無料",
     scoutFreeLabel: "照会無料：この事件で開いた記録のおかげ · 壁 {min}–{max} · 時間{seconds}秒",
     scoutLabel: "壁 {min}–{max} · 照会、信頼{trust}と時間{seconds}秒",
+    scoutLeftLabel: "この事件の照会 残り{left}回",
+    scoutSpent: "この事件の照会は終わり",
     narrow: "絞る",
     narrowLabel: "壁 {min}–{max} · 絞る、{width}幅へ · 信頼{trust}と時間{seconds}秒",
     glossaryCard: "カード{number}: {label}（{type}）",

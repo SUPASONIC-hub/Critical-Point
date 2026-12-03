@@ -11,12 +11,12 @@ const near = (actual, expected, label) => assert.ok(Math.abs(actual - expected) 
 
 test("RULES_MARK 26: on by default, off in a script with RULES_MARK26=0, a new season stamped with it, no rule set moved", () => {
   assert.equal(RULES_TWENTY_SIX_MARK, 26);
-  assert.equal(engine.RULES_MARK, 26);
+  assert.ok(engine.RULES_MARK >= 26, "RULES_MARK 27 keeps 26's chips");
   assert.equal(wantsMarkTwentySix({}), true);
   assert.equal(wantsMarkTwentySix({ process: { env: { RULES_MARK26: "0" } } }), false);
   const fresh = engine.normalizeRunState(engine.RUN_INITIAL_STATE);
-  assert.equal(fresh.rulesMark, 26);
-  assert.equal(engine.createRunSummary(fresh)[engine.RULES_MARK_KEY], 26);
+  assert.ok(fresh.rulesMark >= 26);
+  assert.ok(engine.createRunSummary(fresh)[engine.RULES_MARK_KEY] >= 26);
   assert.equal(engine.createRunSummary(engine.normalizeRunState({ ...engine.RUN_INITIAL_STATE, rulesMark: 25 }))[engine.RULES_MARK_KEY], 25);
   assert.equal(runPlaysTwentySix(fresh), true);
   assert.equal(runPlaysTwentySix({ rulesMark: 25 }), false);

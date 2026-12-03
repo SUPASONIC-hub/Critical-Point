@@ -54,6 +54,7 @@ import { isMarkSeventeenOn, RULES_EIGHTEEN_MARK, RULES_NINETEEN_MARK, RULES_SEVE
 import { RULES_TWENTY_TWO_MARK, withMarkTwentyTwo } from "./gauntlet/nextTableRules.js";
 import { RULES_TWENTY_THREE_MARK, withMarkTwentyThree } from "./gauntlet/nextTableRules.js";
 import { RULES_TWENTY_FOUR_MARK, withMarkTwentyFour } from "./gauntlet/nextTableRules.js";
+import { RULES_TWENTY_SEVEN_MARK, withMarkTwentySeven } from "./gauntlet/nextTableRules.js";
 import { RULES_TWENTY_MARK, RULES_TWENTY_ONE_MARK, withMarkTwenty, withMarkTwentyOne } from "./gauntlet/nextTableRules.js";
 import { isMarkFifteenOn, RULES_ELEVEN_MARK, RULES_FIFTEEN_MARK, RULES_FOURTEEN_MARK, RULES_SIXTEEN_MARK, RULES_THIRTEEN_MARK, RULES_TWELVE_MARK, withMarkEleven, withMarkFifteen, withMarkFourteen, withMarkSixteen, withMarkThirteen, withMarkTwelve } from "./gauntlet/nextTableRules.js";
 import { recheckWindow } from "./gauntlet/windowReplay.js";
@@ -135,7 +136,9 @@ export function getRowRules(caseId, summary, mark = undefined) {
   const twentyThree = withMarkTwentyThree(twentyTwo, Number(mark) >= RULES_TWENTY_THREE_MARK);
   // RULES_MARK 24 (12-b): a row of 23 or before is played again as before24.
   // RULES_MARK 26 (13-e) moves no rule set: 6막·7막·8막's climbing chips ride on the board (`chipsScale`), paid and replayed as dealt.
-  return withMarkTwentyFour(twentyThree, Number(mark) >= RULES_TWENTY_FOUR_MARK);
+  const twentyFour = withMarkTwentyFour(twentyThree, Number(mark) >= RULES_TWENTY_FOUR_MARK);
+  // RULES_MARK 27 (14-a): a row of 26 or before is played again as before27 (G13's ladder, no cap on looks).
+  return withMarkTwentySeven(twentyFour, Number(mark) >= RULES_TWENTY_SEVEN_MARK);
 }
 
 /**
