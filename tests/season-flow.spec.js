@@ -503,6 +503,26 @@ test("N1: the card after 사건 18 carries the 중간 결산, waits for 계속, 
   expect(saved.caseResults).toEqual(caseResults);
 });
 
+// E1 (12-03, Linux CI): with the collapse line at its longest (다음 보상금 and
+// the BUST door's 도달 line) 계속 sat 46 to 75px under a 390x844 and a 412x839
+// phone in en and ja. On the tall phones the button holds the screen's foot, as
+// it does on the short ones, while the card scrolls.
+for (const size of [{ width: 390, height: 844 }, { width: 412, height: 839 }]) {
+  test(`N1: the tallied card keeps 계속 at the screen's foot on a ${size.width}x${size.height} phone`, async ({ page }) => {
+    test.setTimeout(90_000);
+    await page.setViewportSize(size);
+    await page.emulateMedia({ reducedMotion: "reduce" });
+    const closed = CASE_SEQUENCE.slice(0, CASE_SEQUENCE.indexOf("case19"));
+    await resumeAtAct(page, "case19", { caseResults: Object.fromEntries(closed.map((caseId, index) => [caseId, tallySummary(100 * index)])) });
+    await expect(page.getByTestId("act-tally")).toBeVisible({ timeout: TRANSITION_TIMEOUT_MS });
+    const go = page.getByTestId("act-card-continue");
+    expect(await go.evaluate((element) => getComputedStyle(element).position)).toBe("sticky");
+    // Two lines more than the longest collapse line can take, and 계속 is still on the screen.
+    await page.getByTestId("act-tally").evaluate((tally) => tally.append(Object.assign(document.createElement("p"), { style: "height: 160px; margin: 0" })));
+    await expect(go).toBeInViewport({ ratio: 1 });
+  });
+}
+
 test("B-11(1): a debug jump to an act's first case opens on its briefing, with no title card", { tag: "@once" }, async ({ page }) => {
   await startDebugNodeFromHelper(page, "case08", CASE_START_NODES.case08, { openTable: false });
   await expect(page.getByTestId("scene-briefing")).toBeVisible({ timeout: TRANSITION_TIMEOUT_MS });
