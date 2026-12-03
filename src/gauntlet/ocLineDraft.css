@@ -63,6 +63,11 @@
     column-gap: 6px;
   }
 
+  /* 콤보 n as on a phone held upright: the streak's 논리/Logic word goes. */
+  .gauntlet-stage .gx-hud:is(.oc-draft-1, .oc-draft-3):not(.has-audit) .gx-streak b > i {
+    display: none;
+  }
+
   .gauntlet-stage .gx-hud:is(.oc-draft-1, .oc-draft-3):not(.has-audit) .gx-overdrive {
     flex: 0 1 auto;
     min-width: 0;
