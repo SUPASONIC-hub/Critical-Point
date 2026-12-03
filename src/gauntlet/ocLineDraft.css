@@ -59,6 +59,10 @@
 }
 
 @media (max-height: 480px) and (orientation: landscape) and (pointer: coarse) {
+  .gauntlet-stage .gx-hud:is(.oc-draft-1, .oc-draft-3):not(.has-audit) .gx-signals {
+    column-gap: 6px;
+  }
+
   .gauntlet-stage .gx-hud:is(.oc-draft-1, .oc-draft-3):not(.has-audit) .gx-overdrive {
     flex: 0 1 auto;
     min-width: 0;
