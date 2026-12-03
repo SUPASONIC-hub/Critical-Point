@@ -1852,7 +1852,9 @@ const budgets = [
   // -> 77,032 / 28,148 review-fix-1202 (RANKED_RULES_FLOOR·isRankedRulesMark, relics 시즌별 설명) over main 71c239fc: main's budget plus this branch's delta in a Windows e2e build of both (+206 / +93); CI verify-quick re-measures (+4).
   // -> 78,015 / 28,565 bundle-1203 (+ #784 review-fix-1202 +206 / +93 over 71c239fc) over bundle-1202f: both sides' deltas; CI verify-quick re-measures (+4).
   // bundle-1203 (#786 CI run 47003702324): CI verify-quick measured 28567 gzip (over budget only), the plus 4.
-  { pattern: /^gauntletEngine-.*\.js$/, maxBytes: 78_015, maxGzip: 28_571 },
+  // 77,809 / 28,472 -> 78,601 / 28,741 on 2026-12-03 (side-bank-1203, 사건 사이 이야기의 KD은행 계좌): carrySideCase, the side carry kept on the run and on the open snapshot (sideCarry.js normalizeSideCarry). Measured 78597 / 28737 in the local build, the plus 4; provisional until CI verify-quick re-measures.
+  // -> 78,807 / 28,840 bundle-1203b: #786 CI measured +4 plus side-bank-1203 (#789) delta +792 / +269 over 1babbf3f; CI verify-quick re-measures (+4).
+  { pattern: /^gauntletEngine-.*\.js$/, maxBytes: 78_807, maxGzip: 28_840 },
   // The season's result card: the two buttons at the ending, the card's
   // model and the canvas code that draws it, in one chunk the ending asks for
   // when it opens. 8,271 / 3,996 on 2026-10-09, plus 5%. The buttons are in
@@ -2310,10 +2312,13 @@ const budgets = [
   // 4,600 / 2,088 -> 4,958 / 2,088 g10a (10-a 사건 사이 이야기 잇기) over side-into-story a8bf81ea: echo 33줄 × ko/en/ja, SIDE_GIVERS·storyJustClosedBefore, 결말 그림 SideEndingPlate; local e2e build measured + 4, provisional until CI verify-quick re-measures. Measured 4954 / - (over budget only) in the e2e build, the plus 4.
   // 4,958 / 2,088 -> 5,247 / 2,149 on 2026-12-02, bundle-1202b (#757: #750 #752 #756 #755 #754) over main 60035548, CI verify-quick run 46801524423 (01d52768). Measured 5243 / 2145 (over budget only) in CI verify-quick, the plus 4.
   // bundle-1203 (#786 CI run 47003702324): CI verify-quick measured 5259 bytes / 2152 gzip (over budget only), the plus 4.
-  { pattern: /^SideCaseScreen-.*\.js$/, maxBytes: 5_263, maxGzip: 2_156 },
+  // 5,247 / 2,149 -> 5,523 / 2,296 on 2026-12-03 (side-bank-1203, 사건 사이 이야기의 KD은행 계좌): the story opens on the season's vault and hands its money back once, the ending's banked line. Measured 5519 / 2292 in the local build, the plus 4; provisional until CI verify-quick re-measures.
+  // -> 5,539 / 2,303 bundle-1203b: #786 CI measured +4 plus side-bank-1203 (#789) delta +276 / +147 over 1babbf3f; CI verify-quick re-measures (+4).
+  { pattern: /^SideCaseScreen-.*\.js$/, maxBytes: 5_539, maxGzip: 2_303 },
   // #729 (12-01): src/copy/sideCase.js, a chunk of its own now the report's door (StoryLinkPanel.jsx) reads it beside the side screen. Measured 5,378 / 2,622 in the local e2e build, the plus 4; provisional until CI verify-quick re-measures.
   // 5,382 / 2,626 -> 9,189 / 4,109 g10a (10-a 사건 사이 이야기 잇기) over side-into-story a8bf81ea: echo 33줄 × ko/en/ja, SIDE_GIVERS·storyJustClosedBefore, 결말 그림 SideEndingPlate; local e2e build measured + 4, provisional until CI verify-quick re-measures. Measured 9185 / 4105 (over budget only) in the e2e build, the plus 4.
-  { pattern: /^sideCase-.*\.js$/, maxBytes: 9_189, maxGzip: 4_109 },
+  // 9,189 / 4,109 -> 9,234 / 4,138 on 2026-12-03 (side-bank-1203, 사건 사이 이야기의 KD은행 계좌): the ending's `banked` line. Measured 9230 / 4134 in the local build, the plus 4; provisional until CI verify-quick re-measures.
+  { pattern: /^sideCase-.*\.js$/, maxBytes: 9_234, maxGzip: 4_138 },
   // 2,114 / 1,169 -> 2,114 / 1,177 on 2026-11-23: this chunk's size moves with the day's notes (hashed imports). Largest of 26 note days, plus Linux's 4 and the plus 4.
   // 2,114 / 1,177 -> 2,478 / 1,230 on 2026-11-30 (return-flow-1130 over PR B pc-ui-1130b: 재방문 동선; Windows e2e build). Measured 2474 / 1226 (over budget only) in the e2e build, the plus 4.
   { pattern: /^SinceLastCard-.*\.js$/, maxBytes: 2_478, maxGzip: 1_230 },
@@ -2606,7 +2611,9 @@ const budgets = [
   // phone-fix-1202 (12-02 phone probe fixes) over main 71c239fc: measured in a local build, plus 4; provisional until this PR's CI re-measures.
   // -> 231,673 / 77,838 bundle-1202f (+ #782 phone-fix) over 71c239fc: both sides' deltas over 231,096 / 77,652 (#769+d2d3 +577 / +154, phone-fix +0 / +32); CI re-measures (+4).
   // bundle-1203 (from #783 CI run 46997853064): CI verify-quick measured 231763 bytes (over budget only), the plus 4.
-  { pattern: /^locale-ja-index-.*\.js$/, maxBytes: 231_767, maxGzip: 77_838 },
+  // 231,174 / 77,711 -> 231,218 / 77,728 on 2026-12-03 (side-bank-1203, 사건 사이 이야기의 KD은행 계좌): the Japanese `banked` line. Measured 231214 / 77724 in the local build, the plus 4; provisional until CI verify-quick re-measures.
+  // -> 231,811 / 77,855 bundle-1203b: #786 CI measured +4 plus side-bank-1203 (#789) delta +44 / +17 over 1babbf3f; CI verify-quick re-measures (+4).
+  { pattern: /^locale-ja-index-.*\.js$/, maxBytes: 231_811, maxGzip: 77_855 },
   // index 91,605 / 33,973 -> 93,179 / 34,900 and overlay 2,894 / 1,183 -> 6,589 / 2,026 on 2026-10-26, en-speakers
   // (사건 11~최종 화자 63명의 영어 이름과 시범 범위 previewThrough: 범위 밖 사건은 영어 파일이 있어도 한국어로).
   // Both load on the English page only. Measured in the e2e build, the gzip plus 4.
@@ -2790,7 +2797,9 @@ const budgets = [
   // phone-fix-1202 (12-02 phone probe fixes) over main 71c239fc: measured in a local build, plus 4; provisional until this PR's CI re-measures.
   // -> 194,394 / 69,506 bundle-1202f (+ #782 phone-fix) over 71c239fc: both sides' deltas over 193,706 / 69,394 (#769+d2d3 +622 / +103, phone-fix +66 / +9); CI re-measures (+4).
   // bundle-1203 (from #783 CI run 46997853064): CI verify-quick measured 69519 gzip (over budget only), the plus 4.
-  { pattern: /^locale-en-index-.*\.js$/, maxBytes: 194_394, maxGzip: 69_523 },
+  // 193,836 / 69,429 -> 193,887 / 69,454 on 2026-12-03 (side-bank-1203, 사건 사이 이야기의 KD은행 계좌): the English `banked` line. Measured 193883 / 69450 in the local build, the plus 4; provisional until CI verify-quick re-measures.
+  // -> 194,445 / 69,548 bundle-1203b: #786 CI measured +4 plus side-bank-1203 (#789) delta +51 / +25 over 1babbf3f; CI verify-quick re-measures (+4).
+  { pattern: /^locale-en-index-.*\.js$/, maxBytes: 194_445, maxGzip: 69_548 },
   // The board's blocked words and how far each is matched (src/boardBlockedTerms.js, 2026-11-03; the scopes and guards
   // 2026-11-04, board-auto-hide over main 2bd9a8ba; 시발점 passed 11-04): fetched only when 글 남기기 is pressed, so nothing at first paint carries them. Measured 3,093 / 1,717, the plus 4.
   // 128,593 / 46,483 -> 128,682 / 46,495 on 2026-10-30, E-11 번외 사건 틀 (draft) over main 430dda1e (#373 #374 #375 #376 #378): the side slot's, the finale line's and the side screen's words in English. Measured 128,678 / 46,491, the plus 4.
