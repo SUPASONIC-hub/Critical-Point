@@ -211,6 +211,7 @@
   },
   "unloaded": [
     "src/gauntlet/gauntletAudio.js",
+    "src/gauntlet/ocLineDraft.js",
     "src/gauntlet/useDialogFocus.js",
     "src/gauntlet/useGauntletWindow.js",
     "src/gauntlet/useHoldConfirm.js",

@@ -63,6 +63,7 @@ import { readThresholds } from "./nextThreshold.js";
 import * as Threshold from "./NextThreshold.jsx";
 import { isAutoCashTable, planAutoCash } from "./storyAutoCash.js";
 import { getAccessibility } from "../state/accessibilitySettings.js";
+import { OC_LINE_DRAFT, ocShortText } from "./ocLineDraft.js";
 
 const RESOLVE_DELAY_MS = { cashed: 760, bust: 1350 };
 // C-9: the audit's 40 to HEAT DEBT's 60, where the audit counts: the wall band's box in green (no sheet had room for a rule).
@@ -528,7 +529,7 @@ export function GauntletStage({
             pane and the hand is the right one, so the table is as tall as the
             taller of the two rather than their sum. */}
         <div className="gx-read">
-        <div className={`gx-hud${audit ? " has-audit" : ""}`}>
+        <div className={`gx-hud${audit ? " has-audit" : ""}${OC_LINE_DRAFT ? ` oc-draft-${OC_LINE_DRAFT}` : ""}`}>
           <div className="gx-pot" aria-live="off">
             {/* 「고점 판」 (C-10) and 「숨 고르기」 (C-7) name the board in the label's place: no line more on a phone. */}
             <Threshold.Steps.PotHead {...caseSteps}><span className={`gx-label${boardMark ? ` gx-mark-${boardMark}` : ""}`} data-testid="gauntlet-board-mark" data-mark={boardMark ?? undefined}>
@@ -574,7 +575,7 @@ export function GauntletStage({
           <div className="gx-signals">
             {chainOn && (
             <span className={`gx-overdrive od-${overdrive.id}`} data-testid="gauntlet-overdrive">
-              <b>{overdrive.label}</b> <span>{overdrive.text}</span>
+              <b>{overdrive.label}</b> <span>{overdrive.text}</span>{OC_LINE_DRAFT > 0 && ocShortText(overdrive) && <span className="od-short">{ocShortText(overdrive)}</span>}
               <i aria-hidden="true"><em style={{ width: `${overdrive.progress}%` }} /></i>
             </span>
             )}
