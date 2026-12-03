@@ -56,7 +56,7 @@ import { COLD_BLOOD_WALL, listRefinable, NEXT_REROLL_COST, readRelicBoost, REFIN
 import { BEFORE_EIGHT_RULE, BEFORE_SEVEN_RULE, COIN_GAIN_KEYS, COIN_GAIN_WEIGHT, getHotCashMultiplier, HOT_CASH_BPM, isHotCash, isMarkNineOn, isMarkTwelveOn, readEdgeCash, withEdgeBonus, BREATH_GAUGE, BREATH_HOT_FROM, BREATH_HOT_GAUGE, BREATH_HOT_WALL, BREATH_SECONDS, BREATH_WALL, CHARGE_LEAK_GRACE, CHARGE_LEAK_STEP, EIGHT_RULE, isMarkEightOn, isRefineOn, isOpeningCase, METRONOME_HOLD, OPEN_BIG_CHIPS, OPEN_BIG_WALL, OPEN_WAYS, trialByDefault, EXPOSURE_HEAT, getCatchChance, getExposure, isMarkSevenOn, isNextOn, narrowTrustAt, NEXT_RULE, OLD_RULE, SEVEN_RULE, SIGN_CHIPS, SIGN_MARK, STEADY_NEXT } from "./nextTableRules.js";
 import { getExposeCarry, getSteadyLine, getStrikeHotCap, getStrikeHotGauge, isMarkSixteenOn, STEADY_LINE_SIXTEEN } from "./nextTableRules.js";
 import { getFrontPageStep, RULES_SEVENTEEN_MARK, runPlaysSeventeen, scoutPriceUnder, START_HEAT_DRAW } from "./nextTableRules.js";
-import { RULES_TWENTY_FOUR_MARK, runPlaysTwentyFour } from "./nextTableRules.js";
+import { runPlaysTwentyFour, RULES_TWENTY_FIVE_MARK } from "./nextTableRules.js";
 import { isMarkTwentyThreeOn, SHALLOW_BLACKOUT_CASES, SHALLOW_BLACKOUT_WALL } from "./nextTableRules.js";
 import { getLogicCapFor, isMarkTwentyOn } from "./nextTableRules.js";
 import { runPlaysTwentyOne } from "./nextTableRules.js";
@@ -1247,7 +1247,7 @@ export const RUN_INITIAL_STATE = Object.freeze({
   // before a mark plays that mark's ladder and start heat off to its end
   // (nextTableRules.js `runPlaysSeventeen`, 18's FRONT PAGE `runPlaysEighteen`, 19's free look `runPlaysNineteen`, 20's streak caps `runPlaysTwenty`, 21's hearing clock `runPlaysTwentyOne`). A save from before 17 has none
   // and is read as 16 (`withSeasonMark`, as the save is read). The page's mark, `RULES_MARK`.
-  rulesMark: RULES_TWENTY_FOUR_MARK,
+  rulesMark: RULES_TWENTY_FIVE_MARK,
   // B2's links across a case's close (cascadeRisk.js, SAVE_SCHEMA_VERSION 4):
   // those the case on the table opened with, and those its close hands the
   // next real case. Empty on a table without links.
@@ -2778,7 +2778,9 @@ export function createTableRecord(log = []) {
 }
 
 /**
- * The mark of a case closed at the table of RULES_MARK 24 (12-b of the
+ * The mark of a case closed at the table of RULES_MARK 25 (13-d of the
+ * thirteenth gameplay notes, the user's 「전부 1」 of 2026-12-03 (Q13-4): EVIDENCE REFORM's 공정함 gate 84, not 86;
+ * the page's ruling, as the gates of 11; nextTableRules.js `REFORM_LEGITIMACY_TWENTY_FIVE`). 24 was (12-b of the
  * twelfth gameplay notes, the user's 「전부 1」 of 2026-12-02 (Q-N): a case of 8막 signed with conditions (or not signed) stands the wall band SIGN_TERMS_WALL_TWENTY_FOUR (0, the user's Q1 (1) of 2026-12-03) further, not 3: the band stays, the chips ×0.9 as before.
  * For a season begun at 24 or later). 23 was (12-a of the
  * twelfth gameplay notes, the user's 「전부 1」 of 2026-12-02 (Q-N): after a BUST in 프롤로그 02 to 사건 03 the next board is BLACKOUT's wall only, SHALLOW_BLACKOUT_WALL (3) closer and the cards face up; from 사건 04 as before.
@@ -2855,7 +2857,7 @@ export function createTableRecord(log = []) {
  * ranking only (src/state/useLocalRanking.js).
  */
 export const RULES_MARK_KEY = "tableRules";
-export const RULES_MARK = 24;
+export const RULES_MARK = 25;
 /**
  * The lowest mark a season may rank at (the user's 「1」 of 2026-12-02, Q-V):
  * the mark the last ranking wipe asked for (*_ranking_reset_1130.sql, `>= 7`,

@@ -1441,4 +1441,37 @@ export function runPlaysTwentyFour(run) {
   return twentyFourByDefault();
 }
 
+/* ------------------------------------------ RULES_MARK 25 (게임성 13차 13-d) */
+
+/**
+ * 13-d (게임성 13차, the user's 「전부 1」 of 2026-12-03, Q13-4 (1)): RULES_MARK
+ * 25, after 24: EVIDENCE REFORM's 공정함 gate is REFORM_LEGITIMACY_TWENTY_FIVE
+ * (84), not 86 (gameLogic.js `REFORM_LEGITIMACY`, through seasonStanding.js
+ * `withReformGate`). No table rule moves, so a row is rechecked with 24's
+ * table rules; like the ending gates of RULES_MARK 11 it is the page's ruling,
+ * read once as the module loads. A new season is stamped 25 (`RULES_MARK`).
+ * `RULES_MARK25=0` turns it off in a script.
+ */
+export const RULES_TWENTY_FIVE_MARK = 25;
+export const REFORM_LEGITIMACY_TWENTY_FIVE = 84;
+
+/** Whether this page (or this script) plays RULES_MARK 25: `RULES_MARK25=0` turns it off in a script. */
+export function wantsMarkTwentyFive(scope = globalThis) {
+  return scope.process?.env?.RULES_MARK25 !== "0";
+}
+
+/** This page's (or script's) choice, read once. It rides on 24. */
+let twentyFiveChoice;
+export const twentyFiveByDefault = () => (twentyFiveChoice ??= wantsMarkTwentyFive() && twentyFourByDefault());
+
+/**
+ * Whether a run plays RULES_MARK 25: a season stamped with `rulesMark` 25 or
+ * later, or a run that says nothing of it, as this page plays.
+ */
+export function runPlaysTwentyFive(run) {
+  const mark = run?.rulesMark;
+  if (mark !== undefined && mark !== null && !(Number(mark) >= RULES_TWENTY_FIVE_MARK)) return false;
+  return twentyFiveByDefault();
+}
+
 // 12-b's number, SIGN_TERMS_WALL_TWENTY_FOUR, is in actTwists.js beside SIGN_TERMS_WALL: weeklyRules.js reads it, and importing it from here put this file in the weeklyRules chunk (12,082 -> 22,758 bytes).
