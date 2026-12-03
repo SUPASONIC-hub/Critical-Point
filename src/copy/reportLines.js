@@ -64,7 +64,7 @@ const reportLinesCopy = {
   // C2-1 (1), 2026-11-11: the finale's line on the ending the season came
   // closest to and did not reach (src/nearestEnding.js), by what it lacked.
   // {label} in a gap is the resource's own word (easyResourceLabels).
-  // 15-b (RULES_MARK 32): the finale's line on what the season's signatures laid on the last answer (`endingSigned`).
+  // 15-b (RULES_MARK 33): the finale's line on what the season's signatures laid on the last answer (`endingSigned`).
   signLean: {
     name: "이번 시즌 서명란에 이름만 {count}번 써서, 마지막 답이 올리는 {label}{particle} {k} 더 올라간 채 결말이 정해졌습니다.",
     terms: "이번 시즌 서명란에 조건을 {count}번 달아서, {label}{particle} {k} 내려간 채 결말이 정해졌습니다.",

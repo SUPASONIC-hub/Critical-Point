@@ -1,12 +1,12 @@
-// 15-b (RULES_MARK 32): the season's 8막 signatures, counted, lean on the last answer (the user's Q15b-3 (1) of 2026-12-03).
+// 15-b (RULES_MARK 33): the season's 8막 signatures, counted, lean on the last answer (the user's Q15b-3 (1) of 2026-12-03).
 process.env.RULES_NEXT = "1";
 const assert = (await import("node:assert/strict")).default;
 const { test } = await import("node:test");
 const { marksOnByDefault } = await import("../../src/gauntlet/rulesSwitch.js");
 const engine = await import("../../src/gauntlet/gauntletEngine.js");
-const { runPlaysThirtyTwo } = await import("../../src/gauntlet/nextTableRules.js");
+const { runPlaysThirtyThree } = await import("../../src/gauntlet/nextTableRules.js");
 const { getRowRules } = await import("../../src/rankingRecheck.js");
-const { RULES_THIRTY_TWO_MARK, SIGN_ENDING_WEIGHT, SIGN_NAME_ENDING, SIGN_TERMS_ENDING, thirtyTwoByDefault, wantsMarkThirtyTwo } = await import("../../src/gauntlet/nextTableRules.js");
+const { RULES_THIRTY_THREE_MARK, SIGN_ENDING_WEIGHT, SIGN_NAME_ENDING, SIGN_TERMS_ENDING, thirtyThreeByDefault, wantsMarkThirtyThree } = await import("../../src/gauntlet/nextTableRules.js");
 const { leanBySigns, readSignLean, readSignTally, weighFinale } = await import("../../src/seasonStanding.js");
 const { ENDING_THRESHOLDS, getEndingVariant, getSeasonStrain } = await import("../../src/gameLogic.js");
 const { nearestEnding } = await import("../../src/nearestEnding.js");
@@ -17,13 +17,13 @@ const clues = Array.from({ length: 10 }, (_, index) => `c${index}`);
 // A season read on its mean standing (as the runtime reads it), with the last answer `way` and the signatures `signs`.
 const season = (mean, way, signs = {}) => getEndingVariant({ resources: mean, seasonResources: mean, discoveredClues: clues, log: after(way), casesPlayed: 10, seasonWindows: 100, sustainedPressure: 20, seasonReframeRoutes: 0, ...signs });
 
-test("RULES_MARK 32: on by default, off in a script with RULES_MARK32=0, riding on the marks before", () => {
-  assert.equal(RULES_THIRTY_TWO_MARK, 32);
-  assert.equal(wantsMarkThirtyTwo({}), true);
-  assert.equal(wantsMarkThirtyTwo({ process: { env: { RULES_MARK32: "0" } } }), false);
-  assert.equal(thirtyTwoByDefault(), true);
-  assert.equal(marksOnByDefault(32), thirtyTwoByDefault());
-  assert.equal(marksOnByDefault(32, { process: { env: { RULES_MARK30: "0" } } }), false, "32 rides on the marks before");
+test("RULES_MARK 33: on by default, off in a script with RULES_MARK33=0, riding on the marks before", () => {
+  assert.equal(RULES_THIRTY_THREE_MARK, 33);
+  assert.equal(wantsMarkThirtyThree({}), true);
+  assert.equal(wantsMarkThirtyThree({ process: { env: { RULES_MARK33: "0" } } }), false);
+  assert.equal(thirtyThreeByDefault(), true);
+  assert.equal(marksOnByDefault(33), thirtyThreeByDefault());
+  assert.equal(marksOnByDefault(33, { process: { env: { RULES_MARK30: "0" } } }), false, "33 rides on the marks before");
 });
 
 test("15-b: the signatures are counted off the summaries; the lean is +6 on the answer's own key at 4 by name, -6 믿음 at 4 with conditions", () => {
@@ -113,25 +113,25 @@ test("15-b: the finale's line says what the signatures laid on the last answer, 
   }
   const { readFileSync } = await import("node:fs");
   const panel = readFileSync(new URL("../../src/gauntlet/WeekRulePanel.jsx", import.meta.url), "utf8");
-  assert.match(panel, /runPlaysThirtyTwo\(run\) && <p data-testid="sign-ending">/);
+  assert.match(panel, /runPlaysThirtyThree\(run\) && <p data-testid="sign-ending">/);
   const screen = readFileSync(new URL("../../src/screens/ResultScreen.jsx", import.meta.url), "utf8");
   assert.match(screen, /data-testid="ending-signed"/);
 });
 
-test("RULES_MARK 32: a new season is stamped 32, a season before plays as it was, and a row is rechecked with the table rules before", () => {
-  assert.ok(engine.RULES_MARK >= 32);
+test("RULES_MARK 33: a new season is stamped 33, a season before plays as it was, and a row is rechecked with the table rules before", () => {
+  assert.ok(engine.RULES_MARK >= 33);
   const fresh = engine.normalizeRunState(engine.RUN_INITIAL_STATE);
   const old = engine.normalizeRunState({ ...engine.RUN_INITIAL_STATE, rulesMark: 30 });
-  assert.ok(fresh.rulesMark >= 32);
-  assert.equal(runPlaysThirtyTwo(fresh), true);
-  assert.equal(runPlaysThirtyTwo(old), false);
+  assert.ok(fresh.rulesMark >= 33);
+  assert.equal(runPlaysThirtyThree(fresh), true);
+  assert.equal(runPlaysThirtyThree(old), false);
   assert.equal(engine.createRunSummary(fresh)[engine.RULES_MARK_KEY], engine.RULES_MARK);
   assert.equal(engine.createRunSummary(old)[engine.RULES_MARK_KEY], 30);
-  assert.equal(engine.isRankedRulesMark(32), true);
-  assert.deepEqual([...getRowRules("case44", {}, 32)].sort(), [...getRowRules("case44", {}, 30)].sort());
+  assert.equal(engine.isRankedRulesMark(33), true);
+  assert.deepEqual([...getRowRules("case44", {}, 33)].sort(), [...getRowRules("case44", {}, 30)].sort());
 });
 
-test("15-b: an 8막 signing case writes the way it was signed on its summary in a season of 32, none before or elsewhere", () => {
+test("15-b: an 8막 signing case writes the way it was signed on its summary in a season of 33, none before or elsewhere", () => {
   const opened = engine.stampCaseOpen(engine.normalizeRunState({ windowIndex: 7 }), { caseId: "case46" });
   assert.equal(engine.asksToSign(opened), true);
   assert.equal(engine.createRunSummary(opened).signed, "terms", "not choosing is conditions");
@@ -139,7 +139,7 @@ test("15-b: an 8막 signing case writes the way it was signed on its summary in 
   assert.equal(engine.createRunSummary(engine.signCase(opened, "terms")).signed, "terms");
   assert.equal(engine.createRunSummary({ ...engine.signCase(opened, "name"), windowIndex: 12 }).signed, "name", "still written once the boards are played");
   const before = engine.stampCaseOpen(engine.normalizeRunState({ windowIndex: 7, rulesMark: 30 }), { caseId: "case46" });
-  assert.equal("signed" in engine.createRunSummary(engine.signCase(before, "name")), false, "a season begun before 32");
+  assert.equal("signed" in engine.createRunSummary(engine.signCase(before, "name")), false, "a season begun before 33");
   const rest = engine.stampCaseOpen(engine.normalizeRunState({ windowIndex: 7 }), { caseId: "case45" });
   assert.equal("signed" in engine.createRunSummary(rest), false, "a rest case");
   assert.equal("signed" in engine.createRunSummary(engine.normalizeRunState({})), false, "no case open");

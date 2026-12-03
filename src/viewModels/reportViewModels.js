@@ -111,7 +111,7 @@ export function describeNearestEnding(nearest) {
   return nearest.door ? `${line} ${NEAREST.door}` : line;
 }
 
-/** 15-b (RULES_MARK 32): the finale's line on what the season's signatures laid on the last answer (`readSignLean`), or null. */
+/** 15-b (RULES_MARK 33): the finale's line on what the season's signatures laid on the last answer (`readSignLean`), or null. */
 export function describeSignLean(lean) {
   if (!lean) return null;
   const label = easyResourceLabels[lean.key];

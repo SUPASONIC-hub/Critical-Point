@@ -72,7 +72,7 @@ export const getFinaleWeight = (rules) => (isMarkFourteenOn(rules) ? FINALE_WEIG
 const FINALE_KEYS = Object.freeze({ witness: "trust", control: "legitimacy" });
 /**
  * The season's mean standing with the finale's answer on it, as the ruling (gameLogic.js) and the finale's line
- * (nearestEnding.js) read it; `signs` (`readSignTally`, RULES_MARK 32) lean on it after (`leanBySigns`).
+ * (nearestEnding.js) read it; `signs` (`readSignTally`, RULES_MARK 33) lean on it after (`leanBySigns`).
  */
 export function weighFinale(seasonResources, finale, signs) {
   const standing = weighUpkeep(seasonResources);
@@ -82,17 +82,17 @@ export function weighFinale(seasonResources, finale, signs) {
 }
 
 /**
- * 15-b (RULES_MARK 32): the season's 8막 signatures, counted off the case
- * summaries (`gauntlet.signed`, written only in a season of 32): how many cases
+ * 15-b (RULES_MARK 33): the season's 8막 signatures, counted off the case
+ * summaries (`gauntlet.signed`, written only in a season of 33): how many cases
  * were signed by name, and how many with conditions (not choosing is
- * conditions). A season before 32 has none, and its ending stays as it was.
+ * conditions). A season before 33 has none, and its ending stays as it was.
  */
 export function readSignTally(summaries = []) {
   const ways = summaries.map((summary) => summary?.gauntlet?.signed);
   return { seasonSignedByName: ways.filter((way) => way === "name").length, seasonSignedTerms: ways.filter((way) => way === "terms").length };
 }
 /**
- * 15-b (RULES_MARK 32, the user's Q15b-3 (1) of 2026-12-03): what the counted
+ * 15-b (RULES_MARK 33, the user's Q15b-3 (1) of 2026-12-03): what the counted
  * signatures lay on the last answer, or null. SIGN_NAME_ENDING cases or more
  * by name: SIGN_ENDING_WEIGHT more on the key the answer raises (증언 믿음,
  * 개혁 공정함; 봉인 raises none, so nothing); else SIGN_TERMS_ENDING or more

@@ -50,7 +50,7 @@ export function nearestEnding(input = {}) {
   const finale = getFinaleOutcome(log);
   if (finale === "burn") return { burn: true };
   const { cases } = readCollapseGate({ seasonHumanCost, resources, casesPlayed, seasonBusts, seasonWindows });
-  // G40 (RULES_MARK 10): the mean with the last answer on it, and 15-b's signatures (RULES_MARK 32), as the ruling reads it.
+  // G40 (RULES_MARK 10): the mean with the last answer on it, and 15-b's signatures (RULES_MARK 33), as the ruling reads it.
   const standing = (seasonResources ? weighFinale(seasonResources, finale, { seasonSignedByName, seasonSignedTerms }) : resources) ?? {};
   const trust = Number(standing.trust) || 0;
   const legitimacy = Number(standing.legitimacy) || 0;

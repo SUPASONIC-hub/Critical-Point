@@ -1701,11 +1701,11 @@ export function runPlaysThirty(run) {
   return thirtyByDefault();
 }
 
-/* ---------------------------------------- RULES_MARK 32 (게임성 15차 15-b) */
+/* ---------------------------------------- RULES_MARK 33 (게임성 15차 15-b) */
 
 /**
  * 15-b (the user's Q15b-3 (1) of 2026-12-03, after the probe of the last
- * answer's weight, 메모-20261203 15b): RULES_MARK 32. The season's 8막
+ * answer's weight, 메모-20261203 15b): RULES_MARK 33. The season's 8막
  * signatures (actTwists.js `signedByName`, the way each case was signed,
  * `readSignWay`; not choosing is conditions) reach the ending through the last
  * answer, counted rather than averaged (13-a: weighing the late cases' means
@@ -1716,32 +1716,32 @@ export function runPlaysThirty(run) {
  * SIGN_ENDING_WEIGHT off 믿음, PROFITABLE SILENCE's side (seasonStanding.js
  * `leanBySigns`). Paired probe (600 seasons, hands that listen sign by name):
  * the ending moved in 8.3% of seasons, the rarest ending 5.8%, Q7 41.3p, G40
- * 80.6%. A case closed in a season of 32 writes the way it was signed on its
+ * 80.6%. A case closed in a season of 33 writes the way it was signed on its
  * summary (gauntletEngine.js `createRunSummary`, `signed`); a season begun
- * before 32 writes none, so its ending stays as it was. No table rule moves,
- * so a row is rechecked with the table rules before it. `RULES_MARK32=0`
+ * before 33 writes none, so its ending stays as it was. No table rule moves,
+ * so a row is rechecked with the table rules before it. `RULES_MARK33=0`
  * turns it off in a script.
  */
-export const RULES_THIRTY_TWO_MARK = 32;
+export const RULES_THIRTY_THREE_MARK = 33;
 export const SIGN_NAME_ENDING = 4;
 export const SIGN_TERMS_ENDING = 4;
 export const SIGN_ENDING_WEIGHT = 6;
 
-/** Whether this page (or this script) plays RULES_MARK 32: `RULES_MARK32=0` turns it off in a script. */
-export function wantsMarkThirtyTwo(scope = globalThis) {
-  return scope.process?.env?.RULES_MARK32 !== "0";
+/** Whether this page (or this script) plays RULES_MARK 33: `RULES_MARK33=0` turns it off in a script. */
+export function wantsMarkThirtyThree(scope = globalThis) {
+  return scope.process?.env?.RULES_MARK33 !== "0";
 }
 
-/** This page's (or script's) choice, read once. It rides on 30 (31 is held by 15-c; the marks are numbered again in the order they merge). */
-let thirtyTwoChoice;
-export const thirtyTwoByDefault = () => (thirtyTwoChoice ??= wantsMarkThirtyTwo() && thirtyByDefault());
+/** This page's (or script's) choice, read once. It rides on 30 (31 and 32 are held by the weekly collapse-door fix and 15-c; the marks are numbered again in the order they merge). */
+let thirtyThreeChoice;
+export const thirtyThreeByDefault = () => (thirtyThreeChoice ??= wantsMarkThirtyThree() && thirtyByDefault());
 
 /**
- * Whether a run plays RULES_MARK 32: a season stamped with `rulesMark` 32 or
+ * Whether a run plays RULES_MARK 33: a season stamped with `rulesMark` 33 or
  * later, or a run that says nothing of it, as this page plays.
  */
-export function runPlaysThirtyTwo(run) {
+export function runPlaysThirtyThree(run) {
   const mark = run?.rulesMark;
-  if (mark !== undefined && mark !== null && !(Number(mark) >= RULES_THIRTY_TWO_MARK)) return false;
-  return thirtyTwoByDefault();
+  if (mark !== undefined && mark !== null && !(Number(mark) >= RULES_THIRTY_THREE_MARK)) return false;
+  return thirtyThreeByDefault();
 }
