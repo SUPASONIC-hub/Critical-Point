@@ -1,4 +1,7 @@
-import assert from "node:assert/strict";
+import strictAssert from "node:assert/strict";
+// PROBE 15b2: PROBE_SOFT=1 prints a failed assertion instead of stopping.
+const softFail = (message) => console.log(`PROBE-ASSERT FAIL: ${message}`);
+const assert = process.env.PROBE_SOFT ? Object.assign((v, m) => { if (!v) softFail(m); }, { ok: (v, m) => { if (!v) softFail(m); }, equal: (a, b, m) => { if (a !== b) softFail(m ?? `${a} !== ${b}`); }, deepEqual: (a, b, m) => { try { strictAssert.deepEqual(a, b); } catch { softFail(m); } } }) : strictAssert;
 import { CASE_SEQUENCE, nodes } from "../src/gameData.js";
 import { getEndingVariant, LOGIC_SLACK_STREAK, VAULT_SLACK_PER_CASE } from "../src/gameLogic.js";
 import { AUDIT_LIMIT, SMOOTH_LIMIT } from "../src/gauntlet/auditRisk.js";
@@ -202,7 +205,7 @@ const collapseCauseOf = {};
 for (let index = 0; index < SEASONS; index += 1) {
   const archetype = POPULATION[index % POPULATION.length];
   // Y3 짝 측정: each season on its own seed (round-twelve.mjs `PAIRED`); Q7 below is paired already.
-  if (PAIR_RUN) reseed(pairSeed(20260927, index));
+  if (PAIR_RUN) reseed(pairSeed(Number(process.env.PAIR_SEED) || 20260927, index)); // PROBE PAIR_SEED
   const seen = watchSeason();
   const cascade = cascadeSeason();
   const season = playSeason(index, archetype, false, (settled) => {
@@ -268,7 +271,7 @@ for (let index = 0; index < SEASONS; index += 1) {
   season.casePeaks.forEach((peak, caseIndex) => perCasePeak[caseIndex].push(peak));
   if (season.side) populationSide.push(season.side);
   // 13-b: the season's ranking score and each case's, and each case's vault at its close, for a pair read side by side.
-  if (process.env.ENDING_DUMP) dump.push({ archetype, ending: season.ending.id, clues: season.clues, final: season.final.resources, strain: season.strain, finalOutcome: season.final.log.at(-1)?.choiceId, score: season.score.momentumScore ?? null, caseScores: CASE_SEQUENCE.map((caseId) => season.caseResults[caseId]?.firstBurstScore ?? season.caseResults[caseId]?.burstScore ?? null), vaults: CASE_SEQUENCE.map((caseId) => season.caseDynamics[caseId]?.vault ?? null), side: season.side ? season.side.carries : null });
+  if (process.env.ENDING_DUMP) dump.push({ index, archetype, ending: season.ending.id, clues: season.clues, final: season.final.resources, strain: season.strain, finalOutcome: season.final.log.at(-1)?.choiceId, score: season.score.momentumScore ?? null, caseScores: CASE_SEQUENCE.map((caseId) => season.caseResults[caseId]?.firstBurstScore ?? season.caseResults[caseId]?.burstScore ?? null), vaults: CASE_SEQUENCE.map((caseId) => season.caseDynamics[caseId]?.vault ?? null), side: season.side ? season.side.carries : null });
 }
 
 if (process.env.ENDING_DUMP) (await import("node:fs")).writeFileSync(process.env.ENDING_DUMP, JSON.stringify(dump));
@@ -484,7 +487,7 @@ if (AUDIT_ON) console.log(`Audit (measured, values ${AUDIT_VALUES}): ${auditTall
     const row = { blind: 0, listens: 0 };
     for (let index = 0; index < PAIR_SEASONS; index += 1) {
       for (const board of ["blind", "listens"]) {
-        pairBot.reseed(((20260927 ^ (index * 2654435761)) >>> 0) + handIndex);
+        pairBot.reseed((((Number(process.env.PAIR_SEED) || 20260927) ^ (index * 2654435761)) >>> 0) + handIndex); // PROBE PAIR_SEED
         if (pairBot.playSeason(`pair:${name}:${index}`, `${name}@${board}`, false).ending.id === "collapse") row[board] += 1;
       }
     }
