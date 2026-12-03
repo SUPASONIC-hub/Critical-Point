@@ -192,6 +192,8 @@ export function ResultScreen({ view, renderers, sceneTitleRef: titleRef, shortcu
               {caseOutcome.past && <p data-testid="case-past">{caseOutcome.past}</p>}{caseOutcome.shock && <p data-testid="case-shock">{caseOutcome.shock}</p>}
               {seasonStanding.titleRise && <p data-testid="title-rise">{fill(resultCopy.titleRise, { title: seasonStanding.titleRise })}</p>}
               <p className={`season-standing ${seasonStanding.level}`} data-testid="season-standing"><b>{seasonStanding.mark} {seasonStanding.label}</b> {seasonStanding.text}{seasonStanding.held && <> <span data-testid="standing-held">{seasonStanding.held}</span></>}</p>
+              {/* 16-c 첫 시간 거울: 사건 05 only, the season's own BUST rate against the third door (reportViewModels.js). */}
+              {seasonStanding.mirror && <p className="first-hour-mirror" data-testid="first-hour-mirror"><b>{seasonStanding.mirror.title}</b> {seasonStanding.mirror.text}</p>}
             <CaseStamps caseId={currentCase} result={view.score.caseResults[currentCase]} />{renderers.renderCaseCover?.(currentCase)}{renderers.renderActProgress?.(currentCase)}{renderers.renderSeasonHonour?.(currentCase)}</div>
           </section>
           {/* The pause. No bet, no clock, no choice -- six cases of crisis in one

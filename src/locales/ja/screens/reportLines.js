@@ -27,6 +27,8 @@ export default {
     overreach: "シーズン平均 {harmLabel} {perCase} / {gate} · 弾けた勝負 {bustPercent}% / {bustGate}%",
     reckless: "弾けた勝負 {bustPercent}% / {bustGate}% · シーズン平均 {harmLabel} {perCase}",
     harmCase: "{caseLabel} 再挑戦 · {harmLabel} {harm}",
+    mirrorTitle: "最初の1時間の鏡",
+    mirror: "あなたの勝負 {tables}回中 BUST {busts}回 · あなたのBUST率 {rate}% / BUSTの門 {gate}%。心拍を聞いて打つ手は約{heard}%です。{gate}%に届くと被害に関係なくシーズンが崩れます。",
     held: "{capitalLabel}は平均{capital}まで下がりましたが、{harmLabel}は崩壊線の下にとどまっています。",
   },
   heldEndings: {

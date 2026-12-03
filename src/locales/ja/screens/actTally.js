@@ -30,6 +30,9 @@ export default {
     bustSpoken: "BUSTの門：今シーズンのBUST {rate}%、限界 {bustGate}%",
     bustOpen: " · 事件あたり{harmGate}以上でBUST {bustGate}%に届くと崩壊",
     bustShut: " · 到達：事件あたり{harmGate}未満か、BUST {bustGate}%未満へ",
+    recklessOpen: " · 被害に関係なく{bustGate}%に届くと崩壊",
+    recklessShut: " · 到達：BUSTを{bustGate}%未満へ",
+    recklessAlso: " · BUSTだけでも{bustGate}%で崩壊",
   },
   pace: {
     title: "次の幕の目標",

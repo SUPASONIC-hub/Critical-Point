@@ -53,6 +53,10 @@ const actTallyCopy = {
     bustSpoken: "BUST 문: 이번 시즌 BUST {rate}%, 한계 {bustGate}%",
     bustOpen: " · 사건당 {harmGate} 이상에서 BUST가 {bustGate}%에 닿으면 붕괴",
     bustShut: " · 닿음: 사건당 {harmGate} 아래로 내리거나 BUST를 {bustGate}% 아래로",
+    // 16-c (12-03): the third door from 0.8 of it (actTally.js `readRecklessDoor`), its own line or a tail on the one above.
+    recklessOpen: " · 피해와 상관없이 {bustGate}%에 닿으면 붕괴",
+    recklessShut: " · 닿음: BUST를 {bustGate}% 아래로",
+    recklessAlso: " · BUST만 {bustGate}%여도 붕괴",
   },
   pace: {
     title: "다음 막 목표",

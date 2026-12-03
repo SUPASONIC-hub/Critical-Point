@@ -12,6 +12,7 @@ import { StudioCredit } from "../components/StudioCredit.jsx";
 import { WeeklyRuleNotice } from "../components/WeeklyRuleNotice.jsx";
 import { SinceLastSlot } from "../components/SinceLastSlot.jsx";
 import { ReturnHomeSlot } from "../components/ReturnHomeSlot.jsx";
+import { ReturnSeatSlot } from "../components/ReturnSeatSlot.jsx";
 import { getArtSources, PHONE_ART_MEDIA } from "../responsiveArt.js";
 import { getAnalystTitle } from "../analystTitle.js";
 import { caseDisplayCode } from "../gameCases.js";
@@ -377,6 +378,8 @@ export function IntroScreen({ view, renderers = {} }) {
             <span className="resume-enter-hint"> · {returnHomeCopy.enter}</span>
           </small>
         )}
+        {/* 16-d: where the season stands, on a return after three days or more (ReturnSeatSlot.jsx). */}
+        {savedStory.returnVisit && <ReturnSeatSlot />}
         {/* 지난 이야기: the last case's ending and what this one is about, or
             the line the last decision left (introViewModel's getStoryRecap).
             A div, so the card's own grid rule lays it out and no style is added. */}

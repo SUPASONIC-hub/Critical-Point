@@ -39,6 +39,9 @@ const reportLinesCopy = {
     overreach: "시즌 평균 {harmLabel} {perCase} / {gate} · 터진 판 {bustPercent}% / {bustGate}%",
     reckless: "터진 판 {bustPercent}% / {bustGate}% · 시즌 평균 {harmLabel} {perCase}",
     harmCase: "{caseLabel} 다시 도전 · {harmLabel} {harm}",
+    // 16-c 첫 시간 거울 (12-03): 사건 05's report, the season's own BUST rate against the third door (reportViewModels.js `describeFirstHourMirror`).
+    mirrorTitle: "첫 시간 거울",
+    mirror: "내 판 {tables}개 중 BUST {busts}개 · 내 BUST 비율 {rate}% / BUST 문 {gate}%. 심박을 듣고 친 손은 약 {heard}%입니다. {gate}%에 닿으면 피해와 상관없이 시즌이 무너집니다.",
     // 개선 포인트 C3 (2026-11-05 초안): the sentence after the line when the
     // season's cases closed on a mean cash under the start and harm under the
     // line (createSeasonStandingReadout `held`). A season that lost money but
