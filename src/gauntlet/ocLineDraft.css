@@ -25,7 +25,9 @@
   }
 
   .gauntlet-stage .gx-hud.oc-draft-1:not(.has-audit) .gx-overdrive {
-    flex: 0 1 auto;
+    /* Never shrunk by the 1px a rounded width leaves (Linux probe: 「…」 on a phrase that fits). */
+    flex: 0 0 auto;
+    max-width: 100%;
     min-width: 0;
   }
 
@@ -69,7 +71,9 @@
   }
 
   .gauntlet-stage .gx-hud:is(.oc-draft-1, .oc-draft-3):not(.has-audit) .gx-overdrive {
-    flex: 0 1 auto;
+    /* Never shrunk by the 1px a rounded width leaves (Linux probe: 「…」 on a phrase that fits). */
+    flex: 0 0 auto;
+    max-width: 100%;
     min-width: 0;
   }
 
