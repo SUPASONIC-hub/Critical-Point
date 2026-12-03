@@ -1,0 +1,210 @@
+/* Display draft (2026-12-03, g16cdDraft.js): loaded only with ?mirror=1|2|3 or
+   ?returnseat=1|2|3 on a dev server or a debug build. Plain, upright boxes;
+   no tilt, no hidden portrait (the short-phone rules are left alone). */
+
+/* 16-c 1안 / 3안: a line under the standing line, in its type. */
+.g16-mirror-line {
+  margin: 6px 0 0;
+  overflow-wrap: anywhere;
+}
+.g16-mirror-line b {
+  color: var(--ui-accent);
+}
+.g16-mirror-line.combined {
+  display: grid;
+  gap: 6px;
+}
+.g16-mirror-line.combined p {
+  margin: 0;
+}
+.g16-mirror-line.combined small {
+  color: var(--ui-text-2);
+}
+
+/* 16-c 2안: a panel of its own. */
+.g16-mirror-panel {
+  display: grid;
+  gap: 8px;
+  margin: 10px 0 0;
+  padding: 12px 14px;
+  background: var(--ui-glass-strong);
+  border: 1px solid var(--ui-line-strong);
+  border-left: 4px solid var(--ui-accent);
+  border-radius: var(--ui-radius-md);
+}
+.g16-mirror-panel.lv-near,
+.g16-mirror-panel.lv-over {
+  border-left-color: var(--ui-heat);
+}
+.g16-mirror-panel h3 {
+  margin: 0;
+  font-size: 0.8125rem;
+  letter-spacing: 0.02em;
+  color: var(--ui-text-2);
+}
+.g16-mirror-panel p {
+  margin: 0;
+  overflow-wrap: anywhere;
+}
+.g16-mirror-big {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: 4px 10px;
+}
+.g16-mirror-big b {
+  font-size: 1.375rem;
+  color: var(--ui-text);
+}
+.g16-mirror-big span {
+  color: var(--ui-text-2);
+}
+
+/* The bar: 0 to a quarter past the door; the near band, your fill, two ticks. */
+.g16-bar {
+  display: grid;
+  gap: 2px;
+  padding-bottom: 18px;
+}
+.g16-bar.compact {
+  padding-bottom: 0;
+  max-width: 320px;
+}
+.g16-bar-track,
+.g16-seat-bar {
+  position: relative;
+  display: block;
+  height: 8px;
+  overflow: hidden;
+  background: var(--ui-surface-3);
+  border-radius: 4px;
+}
+.g16-bar-near {
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  background: var(--ui-heat-soft);
+}
+.g16-bar-fill {
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  left: 0;
+  background: var(--ui-text-2);
+  border-radius: 4px;
+}
+.lv-near .g16-bar-fill,
+.lv-over .g16-bar-fill {
+  background: var(--ui-heat);
+}
+.g16-bar-tick {
+  position: absolute;
+  top: -2px;
+  bottom: -2px;
+  width: 2px;
+  margin-left: -1px;
+  background: var(--ui-text);
+}
+.g16-bar-tick.heard {
+  background: var(--ui-text-2);
+}
+.g16-bar-legend {
+  position: relative;
+  display: block;
+  height: 0;
+  font-size: 0.6875rem;
+  color: var(--ui-text-2);
+}
+.g16-bar-legend span {
+  position: absolute;
+  top: 2px;
+  white-space: nowrap;
+  transform: translateX(-10%);
+}
+.g16-bar-legend span.door {
+  transform: translateX(-60%);
+  color: var(--ui-text);
+}
+
+/* 16-d 1안 / 3안: a line of the 지난번 이후 block, a size up and darker than its neighbours (readability first). */
+.return-home-since .g16-seat-line {
+  display: block;
+  color: var(--ui-text-2);
+  font-size: 0.875rem;
+  line-height: 1.45;
+  overflow-wrap: anywhere;
+}
+.return-home-since .g16-seat-line.combined {
+  display: grid;
+  gap: 4px;
+}
+.return-home-since .g16-seat-line b {
+  color: var(--ui-text);
+}
+.return-home-since .g16-seat-line.lv-near b,
+.return-home-since .g16-seat-line.lv-over b {
+  color: var(--ui-heat);
+}
+.g16-seat-line.combined .g16-seat-bar {
+  max-width: 280px;
+}
+.g16-seat-bar .g16-bar-near {
+  left: 80%;
+  right: 0;
+}
+
+/* 16-d 2안: three rows inside the 이어하기 card (IntroScreen.jsx), set off by a rule, no card of its own. */
+.g16-seat-card {
+  display: grid;
+  gap: 6px;
+  padding: 12px 14px;
+  background: var(--ui-glass-strong);
+  border: 1px solid var(--ui-line-strong);
+  border-left: 4px solid var(--ui-accent);
+  border-radius: var(--ui-radius-md);
+}
+.g16-seat-card.lv-near,
+.g16-seat-card.lv-over {
+  border-left-color: var(--ui-heat);
+}
+.g16-seat-card h3 {
+  margin: 0;
+  font-size: 0.8125rem;
+  color: var(--ui-text-2);
+}
+.g16-seat-card dl {
+  display: grid;
+  gap: 6px;
+  margin: 0;
+}
+.g16-seat-card dl > div {
+  display: grid;
+  grid-template-columns: minmax(5.5em, auto) 1fr;
+  gap: 10px;
+  align-items: baseline;
+}
+.g16-seat-card dt {
+  font-size: 0.75rem;
+  color: var(--ui-text-3);
+}
+.g16-seat-card dd {
+  display: grid;
+  gap: 4px;
+  margin: 0;
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+.g16-seat-card dd > b {
+  color: var(--ui-text);
+}
+.resume-panel .g16-seat-card {
+  margin: 4px 0 0;
+  padding: 8px 0 0;
+  background: none;
+  border: 0;
+  border-top: 1px solid var(--ui-line-strong);
+  border-radius: 0;
+}
+.resume-panel .g16-seat-card dd > b {
+  font-size: 0.9375rem;
+}

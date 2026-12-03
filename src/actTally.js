@@ -14,6 +14,10 @@ import actTallyCopy from "./copy/actTally.js";
 import reportLinesCopy from "./copy/reportLines.js";
 import seasonEndCopy from "./copy/seasonEnd.js";
 import { fill } from "./locale.js";
+import { MIRROR_DRAFT, recklessDoorLine } from "./drafts/g16cdDraft.js";
+
+// The build's own constant, so a release build drops the 16-c draft here (the draft module's value is not carried across modules).
+const DRAFT_BUILD = typeof __CP_DEBUG_BUILD__ !== "undefined" && __CP_DEBUG_BUILD__;
 
 /**
  * N1 막 끝 중간 결산 (owner's answer Q2 (1), 2026-11-12): at the end of 프롤로그,
@@ -174,6 +178,8 @@ export function buildStandingLine(caseId, season = {}, nearest = null, input = {
   const caseResults = season?.caseResults ?? {};
   const collapse = readCollapseLine(caseResults, { story: season?.dynamics?.story === true });
   const copy = actTallyCopy;
+  // 16-c display draft (?mirror=1|2|3, dev only): the third door from 0.8 of it, on either kind of line.
+  const reckless = DRAFT_BUILD && MIRROR_DRAFT ? recklessDoorLine(getSeasonStanding({ caseResults }), Boolean(collapse?.bust)) : null;
   if (collapse) {
     const covers = collapse.covers === null ? "" : fill(copy.collapse.covers, { n: collapse.covers });
     const words = collapse.allow === null || collapse.allow < 0 ? copy.collapse.shut : collapse.over ? copy.collapse.over : copy.collapse.under;
@@ -186,9 +192,9 @@ export function buildStandingLine(caseId, season = {}, nearest = null, input = {
       title: copy.collapse.title,
       short: fill(copy.collapse.short, { perCase: collapse.perCase.toFixed(1), gate: collapse.gate, harmLabel: easyResourceLabels.humanCost }),
       sentence: fill(words, { left: collapse.left, allow: collapse.allow === null ? "" : Math.max(0, collapse.allow).toFixed(1) }) + pay,
-      bust: bust ? fill(copy.collapse.bust, { rate: bust.rate, bustGate: bust.gate }) + door : "",
+      bust: bust ? fill(copy.collapse.bust, { rate: bust.rate, bustGate: bust.gate }) + door + (reckless?.also ?? "") : reckless?.bust ?? "",
       // The same line as a sentence for a screen reader (ActTally.jsx), the two percents named.
-      bustSpoken: bust ? fill(copy.collapse.bustSpoken, { rate: bust.rate, bustGate: bust.gate }) + door : "",
+      bustSpoken: bust ? fill(copy.collapse.bustSpoken, { rate: bust.rate, bustGate: bust.gate }) + door + (reckless?.also ?? "") : reckless?.bustSpoken ?? "",
     };
   }
   const closed = readClosedCases(caseResults).length;
@@ -200,10 +206,11 @@ export function buildStandingLine(caseId, season = {}, nearest = null, input = {
     title: copy.pace.title,
     short: pace.label,
     sentence: fill(copy.pace.lead, { left: pace.left, items: describePaceItems(pace) }),
-    bust: "",
-    bustSpoken: "",
+    bust: reckless?.bust ?? "",
+    bustSpoken: reckless?.bustSpoken ?? "",
   };
 }
+
 
 /**
  * The tally as data, or null for an act card that carries none or a season

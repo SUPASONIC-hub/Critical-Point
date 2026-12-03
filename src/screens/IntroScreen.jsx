@@ -12,6 +12,12 @@ import { StudioCredit } from "../components/StudioCredit.jsx";
 import { WeeklyRuleNotice } from "../components/WeeklyRuleNotice.jsx";
 import { SinceLastSlot } from "../components/SinceLastSlot.jsx";
 import { ReturnHomeSlot } from "../components/ReturnHomeSlot.jsx";
+import { RETURN_SEAT_DRAFT } from "../drafts/g16cdDraft.js";
+import { ReturnSeatSlot } from "../drafts/ReturnSeatSlot.jsx";
+import { takeVisit } from "../state/sinceLastVisit.js";
+
+// 16-d display draft: the build's own constant, so a release build drops it.
+const DRAFT_BUILD = typeof __CP_DEBUG_BUILD__ !== "undefined" && __CP_DEBUG_BUILD__;
 import { getArtSources, PHONE_ART_MEDIA } from "../responsiveArt.js";
 import { getAnalystTitle } from "../analystTitle.js";
 import { caseDisplayCode } from "../gameCases.js";
@@ -377,6 +383,8 @@ export function IntroScreen({ view, renderers = {} }) {
             <span className="resume-enter-hint"> · {returnHomeCopy.enter}</span>
           </small>
         )}
+        {/* 16-d display draft 2 (?returnseat=2, dev only): the season's seat inside the 이어하기 card, after three days or more (the visit SinceLastSlot reads). */}
+        {DRAFT_BUILD && RETURN_SEAT_DRAFT === 2 && savedStory.returnVisit && takeVisit({ sides: SIDE_CASES.map((sideCase) => sideCase.id) })?.due && <ReturnSeatSlot />}
         {/* 지난 이야기: the last case's ending and what this one is about, or
             the line the last decision left (introViewModel's getStoryRecap).
             A div, so the card's own grid rule lays it out and no style is added. */}
