@@ -134,6 +134,7 @@ export function getRowRules(caseId, summary, mark = undefined) {
   // RULES_MARK 23 (12-a): a row of 22 or before is played again as before23.
   const twentyThree = withMarkTwentyThree(twentyTwo, Number(mark) >= RULES_TWENTY_THREE_MARK);
   // RULES_MARK 24 (12-b): a row of 23 or before is played again as before24.
+  // RULES_MARK 26 (13-e) moves no rule set: 6막·7막·8막's climbing chips ride on the board (`chipsScale`), paid and replayed as dealt.
   return withMarkTwentyFour(twentyThree, Number(mark) >= RULES_TWENTY_FOUR_MARK);
 }
 

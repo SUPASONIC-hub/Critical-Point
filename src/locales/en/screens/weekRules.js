@@ -80,11 +80,13 @@ export default {
       title: "On the Record",
       text: "This Case, the Stance you commit with on the first hand can’t change until the Case ends. In return, every commit carries that Stance into the next hand, even without a full charge.",
       world: "What you said once stays in the record, and the next question starts from that line.",
+      climbLine: "A rising act: every card’s chips are ×{climb}.",
     },
     signedByName: {
       title: "Signed by Name",
       text: "This Case, you choose how to sign before the first hand. Name only: every card’s chips ×{nameChips}, and the Wall band stands {nameWallLow}–{nameWallHigh} closer, drawn for each Case (the signature line shows this one). {termsLine}",
       world: "There are no blank boxes now. You can only add conditions beside your name.",
+      climbLine: "A rising act: whichever way you sign, chips are ×{climb} on top.",
     },
   },
   caseRules: {

@@ -31,7 +31,7 @@ import weekRulesCopy from "../copy/weekRules.js";
 // 12-b (RULES_MARK 24): 「조건을 단다」's band, this page's, read from the switches alone (rulesSwitch.js) so this chunk stays without nextTableRules.js (rules-mark24.test.mjs holds the two together).
 import { marksOnByDefault } from "./rulesSwitch.js";
 import {
-  ALL_ACT_TWIST_RULES, HEARING_CHIPS, HEARING_CLOCK, HEARING_STAKE_CUT, LATE_BILL_CHIPS, MERGER_TOP_SHIFT, MERGER_CHIPS, MERGER_SHIFT, PASSED_DOWN_HARM, SCATTER_CHIPS, SCATTER_SPREAD,
+  ALL_ACT_TWIST_RULES, CLIMB_CHIPS, HEARING_CHIPS, HEARING_CLOCK, HEARING_STAKE_CUT, LATE_BILL_CHIPS, MERGER_TOP_SHIFT, MERGER_CHIPS, MERGER_SHIFT, PASSED_DOWN_HARM, SCATTER_CHIPS, SCATTER_SPREAD,
   SIGN_NAME_CHIPS, SIGN_NAME_WALL, SIGN_NAME_WALL_HIGH, SIGN_NAME_WALL_LOW, SIGN_TERMS_CHIPS, SIGN_TERMS_WALL, SIGN_TERMS_WALL_TWENTY_FOUR, TRAINED_ABOVE, TRAINED_BELOW,
 } from "./actTwists.js";
 import { HEAT_DEBT_GAUGE, INSURANCE_SHARE, LOCK_DRAG } from "./tableRules.js";
@@ -222,15 +222,22 @@ export function getWeekRule(id) {
  * `hearingCut` (RULES_MARK 21, 11-f): the season plays the hearing's shorter
  * stake clock, so 청문회's line says so (`stakeLine`); a season begun before
  * 21 reads the line as it was.
+ *
+ * `climb` (RULES_MARK 26, 13-e): the season plays 6막·7막·8막's climbing chips
+ * (actTwists.js `CLIMB_CHIPS`), so 청문회 says its x1.3 and 진술 고정·실명 서명
+ * say theirs (`climbLine`); a season begun before 26 reads them as they were.
  */
-export function getCaseRule(caseId, id, { hearingCut = false } = {}) {
+export function getCaseRule(caseId, id, { hearingCut = false, climb = false } = {}) {
   const twist = getActTwist(id);
   const rule = getWeekRule(id) ?? twist;
   // An act's twist (G5) says its own line in every case of the act.
   const words = typeof caseId === "string" && Object.hasOwn(weekRulesCopy.caseRules ?? {}, caseId) ? weekRulesCopy.caseRules[caseId] : twist && typeof caseId === "string" ? weekRulesCopy.actTwists[id] : null;
   if (!rule || !words) return null;
   const stake = hearingCut && id === "hearing" && words.stakeLine ? ` ${fill(words.stakeLine, { cut: HEARING_STAKE_CUT })}` : "";
-  return { ...rule, title: words.title ?? rule.title, text: `${fill(words.text, ruleValues())}${stake}`, world: words.world };
+  const climbs = climb && Object.hasOwn(CLIMB_CHIPS, id);
+  const values = climbs && id === "hearing" ? { ...ruleValues(), hearingChips: CLIMB_CHIPS.hearing } : ruleValues();
+  const rise = climbs && words.climbLine ? ` ${fill(words.climbLine, { climb: CLIMB_CHIPS[id] })}` : "";
+  return { ...rule, title: words.title ?? rule.title, text: `${fill(words.text, values)}${stake}${rise}`, world: words.world };
 }
 
 /**
