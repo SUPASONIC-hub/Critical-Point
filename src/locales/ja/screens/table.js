@@ -255,36 +255,44 @@ export default {
       ready: {
         label: "オーバークロック準備",
         text: "いま確定すると、次の勝負はチップ2倍、押す幅が増加",
+        short: "次の勝負はチップ2倍",
       },
       live: {
         label: "継続中",
         text: "もう一度×{multiplier}以上で確定するとオーバークロック",
+        short: "あと1回 ×{multiplier}+ → オーバークロック",
       },
       held: {
         label: "維持",
         text: "この勝負も×{multiplier}以上で確定しないと続かない",
+        short: "今回も×{multiplier}+で確定",
       },
       ignition: {
         label: "点火",
         text: "確定するとオーバークロック連続1段階",
+        short: "確定で連続1段階",
       },
       dormant: {
         label: "オフ",
         text: "×{multiplier}以上の確定から連続が始まる",
+        short: "×{multiplier}+の確定で連続開始",
       },
     },
     overdriveBpm: {
       live: {
         label: "継続中",
         text: "もう一度心拍{bpm}以上で確定するとオーバークロック",
+        short: "あと1回 心拍{bpm}+ → オーバークロック",
       },
       held: {
         label: "維持",
         text: "この勝負も心拍{bpm}以上で確定しないと続かない",
+        short: "今回も心拍{bpm}+で確定",
       },
       dormant: {
         label: "オフ",
         text: "心拍{bpm}以上で2回確定するとオーバークロック",
+        short: "心拍{bpm}+で2回 → オーバークロック",
       },
     },
     rulesOn: "{rules} 適用中",
