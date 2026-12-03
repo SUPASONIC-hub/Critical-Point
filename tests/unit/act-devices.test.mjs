@@ -6,12 +6,12 @@ const { thresholdOfVerdict } = await import("./helpers/windowRecorder.mjs");
 const { test } = await import("node:test");
 const engine = await import("../../src/gauntlet/gauntletEngine.js");
 const {
-  ACT_DEVICE_CASES, ACT_DEVICE_TWIST_RULES, ACT_DEVICE_TWISTS_DEALT, ACT_DEVICES, ACT_TWIST_CASES, actTwistFor, LATE_BILL_CHIPS, LATE_BILL_KEEP, PASSED_DOWN_HARM, SIGN_NAME_CHIPS, SIGN_TERMS_CHIPS, SIGN_TERMS_WALL, TRAINED_ABOVE, TRAINED_BELOW, TRAINED_MIN_WIDTH, twistHasDevice,
+  ACT_DEVICE_CASES, ACT_DEVICE_TWIST_RULES, ACT_DEVICE_TWISTS_DEALT, ACT_DEVICES, ACT_TWIST_CASES, actTwistFor, LATE_BILL_CHIPS, LATE_BILL_KEEP, PASSED_DOWN_HARM, SIGN_NAME_CHIPS, SIGN_TERMS_CHIPS, SIGN_TERMS_WALL, SIGN_TERMS_WALL_TWENTY_FOUR, TRAINED_ABOVE, TRAINED_BELOW, TRAINED_MIN_WIDTH, twistHasDevice,
 } = await import("../../src/gauntlet/actTwists.js");
 const { caseDeviceOn, caseRuleFor, CASE_RULES } = await import("../../src/gauntlet/caseRules.js");
 const { getActTwist, getCaseRule } = await import("../../src/gauntlet/weeklyRules.js");
 const { HEAT_DEBT_GAUGE, HEAT_DEBT_SECONDS, INSURANCE_SHARE, PEAK_CASES, SCOUT_NARROW_REACH } = await import("../../src/gauntlet/tableRules.js");
-const { NEXT_RULE, OLD_RULE, SIGN_TERMS_WALL_TWENTY_FOUR } = await import("../../src/gauntlet/nextTableRules.js");
+const { NEXT_RULE, OLD_RULE } = await import("../../src/gauntlet/nextTableRules.js");
 const koWeek = (await import("../../src/copy/weekRules.js")).default;
 const enWeek = (await import("../../src/locales/en/screens/weekRules.js")).default;
 const jaWeek = (await import("../../src/locales/ja/screens/weekRules.js")).default;

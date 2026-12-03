@@ -3,9 +3,10 @@ process.env.RULES_NEXT = "1";
 const assert = (await import("node:assert/strict")).default;
 const { test } = await import("node:test");
 const engine = await import("../../src/gauntlet/gauntletEngine.js");
-const { SIGN_NAME_CHIPS, SIGN_TERMS_CHIPS, SIGN_TERMS_WALL } = await import("../../src/gauntlet/actTwists.js");
+const { SIGN_NAME_CHIPS, SIGN_TERMS_CHIPS, SIGN_TERMS_WALL, SIGN_TERMS_WALL_TWENTY_FOUR } = await import("../../src/gauntlet/actTwists.js");
+const { marksOnByDefault } = await import("../../src/gauntlet/rulesSwitch.js");
 const {
-  BEFORE_TWENTY_FOUR_RULE, isMarkTwentyFourOn, RULES_TWENTY_FOUR_MARK, runPlaysTwentyFour, SIGN_TERMS_WALL_TWENTY_FOUR, TWENTY_FOUR_RULE, wantsMarkTwentyFour, withMarkTwentyFour, withMarkTwentyThree,
+  BEFORE_TWENTY_FOUR_RULE, isMarkTwentyFourOn, RULES_TWENTY_FOUR_MARK, runPlaysTwentyFour, twentyFourByDefault, TWENTY_FOUR_RULE, wantsMarkTwentyFour, withMarkTwentyFour, withMarkTwentyThree,
 } = await import("../../src/gauntlet/nextTableRules.js");
 const { getRowRules } = await import("../../src/rankingRecheck.js");
 const { ALL_RULES } = await import("../../src/gauntlet/tableUnlocks.js");
@@ -27,6 +28,10 @@ test("RULES_MARK 24: on by default, off in a script with RULES_MARK24=0, riding 
   assert.equal(withMarkTwentyFour(withMarkTwentyThree(ALL_RULES, false), true).has(TWENTY_FOUR_RULE), false);
   for (const mark of [5, 22, 23]) assert.equal(isMarkTwentyFourOn(getRowRules("case44", {}, mark)), false, `mark ${mark}`);
   assert.equal(isMarkTwentyFourOn(getRowRules("case44", {}, 24)), true);
+  // weeklyRules.js reads 24 from the switches alone (rulesSwitch.js), to keep nextTableRules.js out of its chunk.
+  assert.equal(marksOnByDefault(24), twentyFourByDefault());
+  assert.equal(marksOnByDefault(24, { process: { env: { RULES_MARK24: "0" } } }), false);
+  assert.equal(marksOnByDefault(24, { process: { env: { RULES_MARK23: "0" } } }), false, "24 rides on the marks before");
 });
 
 test("12-b: with conditions the band stands 1 further in a season begun at 24 and 3 in one begun at 23; the chips and 「이름만」 as before", () => {

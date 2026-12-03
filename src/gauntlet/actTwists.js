@@ -105,6 +105,16 @@ export const SIGN_NAME_WALL = 2;
 export const SIGN_TERMS_WALL = 3;
 export const SIGN_TERMS_CHIPS = 0.9;
 /**
+ * 12-b (RULES_MARK 24, nextTableRules.js): 8막's valley. The bot never signs
+ * by name, so every 8막 case was played with conditions -- the band
+ * SIGN_TERMS_WALL (3) further, the chips ×0.9 -- and 8막 went BUST 9.5%
+ * against 7막's 12.8% (report:near-miss 12-02). From 24 the band stands
+ * `SIGN_TERMS_WALL_TWENTY_FOUR` further; the chips are as before. A season
+ * begun before 24 keeps 3 to its end. Here, not in nextTableRules.js, so
+ * weeklyRules.js's chunk does not take that file in.
+ */
+export const SIGN_TERMS_WALL_TWENTY_FOUR = 1;
+/**
  * G16 (RULES_MARK 7, 2026-11-25): 「이름만」's wall is drawn for each case,
  * SIGN_NAME_WALL_LOW to SIGN_NAME_WALL_HIGH closer, and shown before the
  * choice; the season's last signature (`SIGN_LAST_CASE`) is always the

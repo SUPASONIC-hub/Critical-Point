@@ -1441,11 +1441,4 @@ export function runPlaysTwentyFour(run) {
   return twentyFourByDefault();
 }
 
-/**
- * 12-b (RULES_MARK 24): 8막's valley. The bot never signs by name, so every
- * 8막 case was played with conditions -- the band SIGN_TERMS_WALL (3) further,
- * the chips ×0.9 -- and 8막 went BUST 9.5% against 7막's 12.8% (report:near-miss
- * 12-02). From 24 the band stands `SIGN_TERMS_WALL_TWENTY_FOUR` further; the
- * chips are as before. A season begun before 24 keeps 3 to its end.
- */
-export const SIGN_TERMS_WALL_TWENTY_FOUR = 1;
+// 12-b's number, SIGN_TERMS_WALL_TWENTY_FOUR, is in actTwists.js beside SIGN_TERMS_WALL: weeklyRules.js reads it, and importing it from here put this file in the weeklyRules chunk (12,082 -> 22,758 bytes).
