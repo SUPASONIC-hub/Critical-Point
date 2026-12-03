@@ -179,6 +179,20 @@ export function normalizeRelicIds(value, limit = RELIC_IDS.length) {
   return [...seen];
 }
 
+/**
+ * 12-d (display only): what the tools did in one act, `{ act, counts }`
+ * (relicWork.js), as a save holds it, or null. `act` is 0-8, `counts` a
+ * tool's id -> the windows it worked in (the verdict's `relicProcs`).
+ */
+export function normalizeRelicWork(value) {
+  if (!value || typeof value !== "object" || !Number.isInteger(value.act) || value.act < 0 || value.act > 8) return null;
+  const counts = {};
+  for (const [id, count] of Object.entries(value.counts ?? {})) {
+    if (RELICS[id] && Number.isInteger(count) && count > 0) counts[id] = Math.min(count, 999);
+  }
+  return { act: value.act, counts };
+}
+
 export function hasRelic(relics, id) {
   return Array.isArray(relics) && relics.includes(id);
 }

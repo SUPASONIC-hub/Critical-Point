@@ -26,8 +26,12 @@ export function poolOptions(argv, count) {
   // Eight minutes since 2026-11-18: check:endings (600 replayed seasons) took
   // 277.7 s beside the other checks on CI and went over five on two PRs that
   // changed no game logic. A hung check is still stopped well before the job's.
+  // Ten minutes since 2026-12-02: on main 0e7b6b9e check:endings took 468.6 s
+  // beside the other checks, and on two runs of #769 (RULES_MARK 20·21) it went
+  // over eight (exit 124) with nothing wrong in its output; the same run took
+  // 261.6 s on 71c239fc, so it is the CI runner's speed, not a hang.
   const timeoutArg = argv.find((arg) => arg.startsWith("--timeout="));
-  const timeoutMs = Math.max(1, Number(timeoutArg?.slice(10)) || 480) * 1000;
+  const timeoutMs = Math.max(1, Number(timeoutArg?.slice(10)) || 600) * 1000;
   return { jobs, timeoutMs };
 }
 

@@ -1,7 +1,7 @@
 import { clamp, isResourceGain } from "../gameConstants.js";
 import { objectParticle } from "../playerLanguage.js";
 import { advanceLogic, getHeatTier, getLogicBonus, getLogicDirection, LOGIC_DIRECTIONS, LOGIC_INITIAL, normalizeLogic } from "./logicStreak.js";
-import { DEFAULT_RELIC_POOL, getSofteningRelic, HANDED_RELICS, handedSideOf, hasRelic, normalizeRelicIds, RELIC_EXTRA_COST, RELIC_OFFER_SIZE, RELIC_REROLL_COST, RELIC_SLOTS } from "./relics.js";
+import { DEFAULT_RELIC_POOL, getSofteningRelic, HANDED_RELICS, handedSideOf, hasRelic, normalizeRelicIds, normalizeRelicWork, RELIC_EXTRA_COST, RELIC_OFFER_SIZE, RELIC_REROLL_COST, RELIC_SLOTS } from "./relics.js";
 import {
   AFTERSHOCK_START,
   BLACKOUT_WALL_SHIFT,
@@ -47,6 +47,7 @@ import {
 import { decisionWindowSeconds } from "./stakeClock.js";
 import { IDLE_EROSION_PERCENT, MARKET_SHOCK_BOARD, MARKET_SHOCK_WALL, MARKET_SHOCK_WOBBLE, normalizeWeekRuleId, weekRuleHasDevice, weekRuleOverlay } from "./weeklyRules.js";
 import { settleAudit } from "./auditRisk.js";
+import { addRelicWork } from "./relicWork.js";
 import { getStoryTilt } from "./storyTilt.js";
 import { normalizePaid } from "./settlementPay.js";
 import { CASE_RULES_ON, caseRuleFor } from "./caseRules.js";
@@ -1383,6 +1384,9 @@ export function normalizeRunState(value) {
   if (source.extraBought === true) run.extraBought = true;
   // G25: the tools this season refined; left off the record until there is one, so a save is as it was.
   if (normalizeRelicIds(source.refined).length) run.refined = normalizeRelicIds(source.refined);
+  // 12-d (display only): what the tools did this act (relicWork.js); left off the record until a window has been counted.
+  const relicWork = normalizeRelicWork(source.relicWork);
+  if (relicWork) run.relicWork = relicWork;
   run.practice = normalizePractice(source.practice);
   run.veteran = source.veteran === true;
   // G36: the NEW GAME+ season's seed for its act twists' places (its run id); only ever written when set.
@@ -2583,6 +2587,8 @@ export function resolveWindow({ run, window: closedWindow, card, forced, offered
     relicDraft: drafted.relicDraft,
     insuranceSpent: !caseClosed && (current.insuranceSpent || insured || passedDown),
     ...(current.extraBought ? { extraBought: true } : null),
+    // 12-d (display only): the tools that worked on this window, counted for the act (relicWork.js).
+    relicWork: addRelicWork(current.relicWork, relicProcs, current.open?.caseId, { practice: Boolean(practice) }),
     schema: nextSchema,
   };
   return { verdict, nextRun: normalizeRunState(practice ? endPractice(settled) : settled) };

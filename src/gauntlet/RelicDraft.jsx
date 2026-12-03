@@ -11,6 +11,7 @@ import { formatMoney } from "./tableReadout.js";
 import { readDraftSpend } from "./draftSpend.js";
 import { isNextOn } from "./nextTableRules.js";
 import { getRefinedBoost, RELIC_BOOST_CAP } from "./relicsNext.js";
+import { readRelicWork } from "./relicWork.js";
 
 // The draft's words (src/copy/relics.js).
 const say = relicsCopy.draft;
@@ -77,6 +78,8 @@ export function RelicDraft({ offer = [], owned = [], swapFor = null, run = null,
   const codexCount = fill(say.codexCount, { count: unlockedCount, total: RELIC_IDS.length });
   const full = owned.length >= RELIC_SLOTS;
   const hand = swapFor ? owned : offer;
+  // 12-d 1안 (Q-R, 2026-12-02, display only): on the swap step each held tool says how many windows it worked this act (relicWork.js).
+  const work = swapFor && full ? readRelicWork(run, owned) : null;
   // G33: the first card, when the side the case closed on handed it over (`drawRelicOffer`).
   // 10-a (12-01): right after a story between cases, that story's person hands it over (`handedName`, sideCases.SIDE_GIVERS); the card is the engine's as before.
   const side = swapFor ? null : run?.relicDraft?.side;
@@ -121,6 +124,7 @@ export function RelicDraft({ offer = [], owned = [], swapFor = null, run = null,
                     <b lang="en">{relic.label}</b>
                     <strong>{relic.name}</strong>
                     <small>{relic.text}</small>
+                    {work && <em className={`gx-relic-work${work.counts[id] ? "" : " is-idle"}`} data-testid="relic-work" data-count={work.counts[id]}>{fill(say.work[work.when], { count: work.counts[id] })}</em>}
                     {giver && index === 0 && <em data-testid="relic-handed" style={{ color: "var(--c-gx-relic)", fontStyle: "normal", fontSize: "0.6875rem", fontWeight: 700 }}>{fill(say.handedBy, { name: giver, particle: subjectParticle(giver) })}</em>}
                   </span>
                   {swapFor ? <em className="gx-relic-tier">{say.drop}</em> : relic.unlock && <em className="gx-relic-tier">{say.rare}</em>}

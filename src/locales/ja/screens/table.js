@@ -11,6 +11,8 @@ export default {
     markPeak: "山場の勝負",
     markBreather: "ひと息の勝負",
     markSign: "決裁の勝負",
+    toSign: "決裁まであと{left}勝負",
+    signApplied: "賭け金 ×{chips} 適用済み",
     exposure: "目立ち {points}",
     exposureChance: "熱{heat}未満の確定は摘発の危険 {risk}/{most}",
     exposureSpoken: "目立ち{points}/{most}:熱{heat}未満で確定すると摘発されることがあり、摘発されるとこの勝負の賭け金を失い連続が半分になる。積もるほど摘発されやすい。方向を変えると消える。",
@@ -54,7 +56,7 @@ export default {
     safeLabel: "安全線 ×{count}、安全線まで押せるのは{count}回、熱 {gauge} まで",
     clockHeat: "時計の熱",
     startHeat: "開始の熱 +{heat}",
-    startHeatLabel: "この手は熱 {heat} から始まります",
+    startHeatLabel: "この勝負は熱 {heat} から始まります",
     bpm: "心拍",
     sedated: "攪乱",
     caseFile: "事件ファイル",
@@ -154,7 +156,7 @@ export default {
   finalePreview: {
     weight: { burn: "記録を封印" },
     toward: "この答えなら → {ending}へ",
-    towardShaky: "この答えなら → {ending}へ · 卓次第で変わりうる",
+    towardShaky: "この答えなら → {ending}へ · 勝負次第で変わりうる",
     srLabel: "この答えの結末プレビュー: ",
   },
   stance: {

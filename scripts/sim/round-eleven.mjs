@@ -1,5 +1,7 @@
 import { CASE_SEQUENCE } from "../../src/gameCases.js";
 import { ACT_START_CASES } from "../../src/gauntlet/actCardGate.js";
+import { AUDIT_LIMIT, SMOOTH_LIMIT } from "../../src/gauntlet/auditRisk.js";
+import { RELICS } from "../../src/gauntlet/relics.js";
 
 /**
  * The pure pieces of the 게임성 11차 measurements (cp-archive 메모-20261202
@@ -141,6 +143,77 @@ export function lateSwaps(caseDynamics = {}, after = LATE_DRAFT_AFTER) {
 /** 11-d's line for one archetype: kinds of end-of-season sets, the commonest's share, late swaps. */
 export function formatDraftRow(name, { kinds, topShare }, { closes, swapped }) {
   return `${name} ${kinds} kind${kinds === 1 ? "" : "s"} (top ${pct(topShare)}), swapped after ${LATE_DRAFT_AFTER} ${pct(closes ? swapped / closes : null)} of ${closes} closes`;
+}
+
+/**
+ * 11-d 재측정 (결정 Q-J (1), 2026-12-02): what a season has needed each tool
+ * for, counted off each settled verdict as report:endings' tool table counts
+ * it (`toolTable.see` in check-endings.mjs): the rule a tool softens, as it is
+ * dealt; INSURANCE a lost pot, ENCORE a streak a bust ended, METRONOME a
+ * streak a change of type ended, FIELD NOTES a type held but not yet grown,
+ * AUDIT CONTACT an audit one short of its limit, TESTIMONY a window the clock
+ * bust. `weight` is what one sighting adds.
+ */
+export function countNeed(need, verdict, weight = 1) {
+  const add = (key) => {
+    need[key] = (need[key] ?? 0) + weight;
+  };
+  for (const mutation of verdict.nextMutations ?? []) add(mutation.id);
+  if (verdict.outcome === "bust" && (verdict.lostPot ?? 0) + (verdict.insuredPot ?? 0) > 0) add("tool:insurance");
+  if (verdict.logic?.move === "bust") add("tool:encore");
+  if (verdict.logic?.move === "break") add("tool:metronome");
+  if (verdict.logic?.move === "build" && verdict.logic.held > 1) add("tool:fieldNote");
+  if ((verdict.audit?.level ?? verdict.audit?.count ?? 0) >= (verdict.audit?.level === undefined ? AUDIT_LIMIT : SMOOTH_LIMIT) - 1) add("tool:auditContact");
+  if (verdict.cause === "creep" || verdict.cause === "timeout") add("tool:testimony");
+  return need;
+}
+
+/** How much a season has needed a tool so far (`countNeed`'s key for it). */
+export const needOf = (need, id) => need[RELICS[id]?.softens?.mutation ?? `tool:${id}`] ?? 0;
+
+/** The ways the 11-d measuring bot puts a tool down: the fixed order (the default bot), the season's need, the need of the act it is in. */
+export const DROP_MODES = Object.freeze(["order", "season", "act"]);
+
+/**
+ * 11-d 재측정: a season bot's way of putting a tool down when its slots are
+ * full (`createSeasonBot`'s `drop`, `takeIntoSlots`' `tools.weakest`). The
+ * least needed goes -- the tool with the lowest expected use for this hand
+ * under the rules it has been dealt -- and a tie goes by `order` (the bot's
+ * RELIC_DROP_ORDER, weakest first), so a hand that has needed nothing puts
+ * down what the default bot would.
+ *
+ * "season" counts the whole season so far (report:endings' "the least-needed
+ * put down" rows). "act" reads the rules of the act it is in: as each act
+ * opens (ACT_START_CASES) what came before counts half (`ACT_CARRY`), so the
+ * hand turns towards the rules its act deals. "order" is the default bot and
+ * returns null: no tracker, the season played as check:endings plays it.
+ *
+ * Returns a factory: one tracker a season, `{ enterCase, see, weakest, need }`.
+ */
+export const ACT_CARRY = 0.5;
+export function createNeedDrop(mode = "season", order = []) {
+  if (!DROP_MODES.includes(mode)) throw new Error(`drop mode: ${mode} (one of ${DROP_MODES.join(", ")})`);
+  if (mode === "order") return null;
+  const rank = (id) => order.indexOf(id);
+  return () => {
+    const need = {};
+    return {
+      need,
+      enterCase(caseId) {
+        if (mode !== "act" || !ACT_START_CASES.includes(caseId)) return;
+        for (const key of Object.keys(need)) need[key] *= ACT_CARRY;
+      },
+      see(verdict) {
+        countNeed(need, verdict);
+      },
+      weakest(ids) {
+        return ids.reduce((low, id) => {
+          const gap = needOf(need, id) - needOf(need, low);
+          return gap < 0 || (gap === 0 && rank(id) < rank(low)) ? id : low;
+        });
+      },
+    };
+  };
 }
 
 /**

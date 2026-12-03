@@ -312,6 +312,16 @@ test("declining to wipe the run", async () => {
   pin("reset/declined", harness);
 });
 
+// #725 리뷰 2 (12-02): NEW GAME+ (the runtime's own new game) starts the 재방문 tally over, as 시작 and 초기화 do.
+test("the runtime's new game clears the return tally, NEW GAME+ included", async () => {
+  const { RETURN_TALLY_KEY } = await import("../../src/returnVisit.js");
+  for (const options of [undefined, { veteran: true }]) {
+    const harness = await createRunHarness({ saved: pausedRun(), storage: { [RETURN_TALLY_KEY]: JSON.stringify({ home: 1, resume: 0, resumeMs: [], inbox: 0 }) } });
+    harness.act("startGame", options);
+    assert.equal(globalThis.localStorage.getItem(RETURN_TALLY_KEY), null, JSON.stringify(options ?? {}));
+  }
+});
+
 test("the fixture holds nothing this file no longer checks", () => {
   if (updating) return;
   assert.deepEqual(Object.keys(pinned).sort(), Object.keys(recorded).sort());
