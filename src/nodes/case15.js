@@ -837,7 +837,7 @@ export const case15 = {
     },
     c15_evidence_turn: {
       place: "트리거랩 기록 보관소 B2 · 인사 자료",
-      clock: "수능 당일 · 06:30",
+      clock: "수능 당일 · 08:15",
       question: "12명의 서로 다른 사고가 같은 문장으로 닫히려 합니다. 이 기록을 어떻게 쓰겠습니까?",
     },
     c15_final: {

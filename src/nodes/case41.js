@@ -195,7 +195,7 @@ const case41Nodes = {
         label: "핏스코어 40억 투자 승인서로 뉴스를 잡는다",
         effect: { capital: 8, time: 3, legitimacy: 4, trust: -3, humanCost: 4, fatigue: -2 },
         voice: "방을 움직이는 건 큰 숫자라며, 핏스코어 40억 투자 승인서를 꺼내 오늘 뉴스를 잡는다.",
-        echo: "40억을 꺼내자 뉴스가 될 겁니다. 뉴스가 되는 순간 방청석의 1,740명은 화면 밖으로 밀려납니다.",
+        echo: "40억을 꺼내자 뉴스가 될 겁니다. 뉴스가 되는 순간 방청석 너머의 1,740명은 화면 밖으로 밀려납니다.",
         cognition: { risk: 2 },
       },
       {
@@ -627,9 +627,9 @@ export const case41 = {
       },
       {
         id: "c",
-        label: "1분을 서류 없는 212명의 이름을 읽는 데 쓴다",
+        label: "서류 없는 피해자 212명의 이름을 1분 동안 읽는다",
         effect: { trust: 12, humanCost: -6, legitimacy: -3, capital: -5, time: -5, fatigue: 7 },
-        voice: "종이가 없으면 사람을 묻겠다며, 1분을 서류 없는 212명의 이름을 읽는 데 쓴다.",
+        voice: "종이가 없으면 사람을 묻겠다며, 1분을 피해자 가운데 서류가 없는 212명의 이름을 읽는 데 쓴다.",
         echo: "이름을 읽는 동안 윤상혁은 대답할 기회가 없습니다. 기억나지 않는다는 말도, 이번만은 나오지 않습니다.",
         cognition: { persistence: 2 },
       },

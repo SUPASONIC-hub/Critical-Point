@@ -7,13 +7,26 @@
  * `applyGauntletEffect`), under the standing rules with no week's rule: the
  * table plays as it does in the season, and no engine constant changes.
  *
+ * The season's money is the one thing it shares (12-03, the user's (1),
+ * gauntlet/sideCarry.js): the run opens on the season's vault as it stood when
+ * the case before closed (`createSideRun`'s `vault`), so the KD은행 계좌 reads
+ * what the season holds, and at the close `sideCarryOf` says what it won or
+ * lost -- its purse (case pot and vault) less the vault it opened on. This
+ * module does not write it: the screen hands it to the season's own state
+ * (GameRuntime's `sideBank`, gauntletEngine.js `carrySideCase`), which moves
+ * it into the season vault once and carries the record to the next case's
+ * opening snapshot, where the chain recheck reads it. A run left mid-way
+ * moves nothing; a story closed before (a replay) is played on the season's
+ * vault and moves nothing either.
+ *
  * What it never does, by construction rather than by a check at each step:
  * read or write the season save, NEW GAME+, the season record, the past picks,
  * the local ranking or the settled-window log; queue a telemetry row. Nothing
  * here imports the modules that write those, and
  * tests/unit/side-cases.test.mjs holds every other key of storage to the byte
- * across a whole side run. The online save carries the completion mark
- * (cloudSave.js reads it from `SIDE_CASES_KEY`); a close only tells it so.
+ * across a whole side run, and the season save to its vault's change. The
+ * online save carries the completion mark (cloudSave.js reads it from
+ * `SIDE_CASES_KEY`); a close only tells it so.
  *
  * In the runtime's chunk (GameRuntime.jsx re-exports it): the table's modules
  * are there already, and the side screen (screens/SideCaseScreen.jsx) loads
@@ -23,7 +36,7 @@ import { DEVICE_RECORD_WRITTEN_EVENT, SIDE_CASES_KEY, writeStoredValue } from ".
 import { caseNodePrefix } from "../gameCases.js";
 import { initialResources } from "../gameConstants.js";
 import { applyEffect } from "../riskLogic.js";
-import { BUST_EFFECT, normalizeRunState, openCaseRun, RUN_INITIAL_STATE, serializeRunState } from "../gauntlet/gauntletEngine.js";
+import { BUST_EFFECT, carrySideCase, normalizeRunState, openCaseRun, RUN_INITIAL_STATE, serializeRunState } from "../gauntlet/gauntletEngine.js";
 import { isSideCaseId, readSideRecord } from "../sideCases.js";
 import { settleChoice } from "./settleChoice.js";
 
@@ -44,20 +57,25 @@ export function prepareSidePack(pack) {
 const readResources = (value, fallback) =>
   Object.fromEntries(RESOURCE_KEYS.map((key) => [key, Number.isFinite(value?.[key]) ? value[key] : fallback[key]]));
 
+const readVault = (value) => (Number.isFinite(value) ? Math.max(0, Math.round(value)) : 0);
+
 /**
  * A side run at its first scene, on a table of its own. `resources` is where
  * it starts (10-a: the run's, src/sideStart.js `sideStartResources`); left
- * out, the pack's own.
+ * out, the pack's own. `vault` is the season's KD은행 계좌 it opens on (12-03,
+ * the vault as the case before closed), kept as `startVault`; left out, $0.
  */
-export function createSideRun(pack, { runId = `side-${Date.now().toString(36)}`, resources = null } = {}) {
+export function createSideRun(pack, { runId = `side-${Date.now().toString(36)}`, resources = null, vault = 0 } = {}) {
   const own = readResources(pack.startState?.resources, initialResources);
+  const startVault = readVault(vault);
   return {
     caseId: pack.id,
     runId,
     nodeId: pack.startNode,
     resources: resources ? readResources(resources, own) : own,
     log: [],
-    run: serializeRunState(openCaseRun(RUN_INITIAL_STATE)),
+    run: serializeRunState(openCaseRun({ ...RUN_INITIAL_STATE, vault: startVault })),
+    startVault,
     outcomeChoiceId: null,
   };
 }
@@ -73,6 +91,8 @@ export function resumeSideRun(pack, inProgress) {
     resources: readResources(inProgress.resources, fresh.resources),
     log: inProgress.log.filter(isRecord),
     run: serializeRunState(inProgress.run ?? fresh.run),
+    // A run kept before 12-03 opened on $0.
+    startVault: readVault(inProgress.startVault),
   };
 }
 
@@ -126,8 +146,39 @@ function writeEntry(caseId, entry) {
 
 /** The run under way, kept so the case resumes where it was left. */
 export function saveSideProgress(state) {
-  const { nodeId, resources, log, run, runId } = state;
-  return writeEntry(state.caseId, { inProgress: { nodeId, resources, log, run, runId } });
+  const { nodeId, resources, log, run, runId, startVault = 0 } = state;
+  return writeEntry(state.caseId, { inProgress: { nodeId, resources, log, run, runId, startVault } });
+}
+
+/**
+ * 12-03 (gauntlet/sideCarry.js): what a closed run moves into the season's
+ * vault -- `{ caseId, after, amount }`, `after` the season case the story
+ * follows -- or null while it is under way. The amount is the purse at the
+ * close (the case pot, never banked: a story's close is not a season case's,
+ * and the vault, which a bust may have taken from) less the vault it opened
+ * on.
+ */
+export function sideCarryOf(state, after) {
+  if (!state?.outcomeChoiceId || typeof after !== "string" || !after) return null;
+  const run = normalizeRunState(state.run);
+  return { caseId: state.caseId, after, amount: Math.round(run.runPot + run.vault - readVault(state.startVault)) };
+}
+
+/**
+ * 12-03: a closed run's money handed to the season (`bank`, GameRuntime's
+ * `sideBank`: the season's run, its `apply` and whether the save is another
+ * tab's). The season's run moves only through `apply`, as the result page's
+ * G34 payment does, and `carrySideCase` moves it once, between the case the
+ * story follows and the next. Returns the carry as the season took it, or
+ * null when nothing moved.
+ */
+export function carryToSeason(bank, state, after) {
+  const carry = sideCarryOf(state, after);
+  if (!carry || !bank?.run || bank.locked || typeof bank.apply !== "function") return null;
+  const carried = carrySideCase(bank.run, carry);
+  if (carried === bank.run) return null;
+  bank.apply({ gauntletRun: carried });
+  return carried.side;
 }
 
 /**

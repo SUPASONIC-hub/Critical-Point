@@ -225,7 +225,7 @@ export default {
       },
       "place": "Hoegi-dong Secondhand Bookshop · Alley Out Front",
       "clock": "January · Snow · Demolition in 36h",
-      "question": "Shipping at 6.12 million won is three times the budget balance. How do you load the 312 boxes?"
+      "question": "Shipping at 6.12 million won is nearly three times the budget balance. How do you load the 312 boxes?"
     },
     "c19_margin": {
       "title": "The Red Pen",

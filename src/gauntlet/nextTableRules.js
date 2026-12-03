@@ -874,7 +874,7 @@ export const ENCORE_BOOST_SIXTEEN = 1.12;
  */
 export const EXPOSE_CARRY_SIXTEEN = 1.35;
 /** EXPOSED HAND's chips under `rules`. */
-export const getExposeCarry = (rules) => (isMarkSixteenOn(rules) ? EXPOSE_CARRY_SIXTEEN : EXPOSE_CARRY_CHIPS);
+export const getExposeCarry = (rules) => (isMarkTwentyTwoOn(rules) ? EXPOSE_CARRY_TWENTY_TWO : isMarkSixteenOn(rules) ? EXPOSE_CARRY_SIXTEEN : EXPOSE_CARRY_CHIPS);
 
 /* ------------------------------------------ RULES_MARK 17 (게임성 9차) */
 
@@ -1241,6 +1241,239 @@ export function runPlaysTwentyOne(run) {
   return twentyOneByDefault();
 }
 
+/* ------------------------------------------ RULES_MARK 22 (게임성 12차 12-c) */
+
+/**
+ * 12-c (게임성 12차, the user's 「전부 1」 of 2026-12-02, Q-N): rules that ship
+ * as RULES_MARK 22, after 21: STRIKE's hot cap opens at heat 56, not 60 (`getStrikeHotGauge`), and a charged EXPOSE cash carries ×1.33, not ×1.35 (`getExposeCarry`, 12-c 3안). A row is rechecked under them
+ * only when its mark is `RULES_TWENTY_TWO_MARK` or later (rankingRecheck.js
+ * `getRowRules`); they ride on the marks before. `TWENTY_TWO_RULE` in a set plays
+ * them, `BEFORE_TWENTY_TWO_RULE` the rules before. `RULES_MARK22=0` turns them
+ * off in a script.
+ */
+export const RULES_TWENTY_TWO_MARK = 22;
+export const TWENTY_TWO_RULE = "mark22";
+export const BEFORE_TWENTY_TWO_RULE = "before22";
+
+/** Whether this page (or this script) plays RULES_MARK 22's rules: `RULES_MARK22=0` turns them off in a script. */
+export function wantsMarkTwentyTwo(scope = globalThis) {
+  return scope.process?.env?.RULES_MARK22 !== "0";
+}
+
+/** What a rule set that names neither plays: this page's (or script's) choice, read once. It rides on 21. */
+let twentyTwoChoice;
+export const twentyTwoByDefault = () => (twentyTwoChoice ??= wantsMarkTwentyTwo() && isMarkTwentyOneOn(undefined));
+
+/** Whether `rules` plays RULES_MARK 22's rules (and so those before it too). */
+export function isMarkTwentyTwoOn(rules) {
+  if (!isMarkTwentyOneOn(rules)) return false;
+  if (rules?.has?.(BEFORE_TWENTY_TWO_RULE)) return false;
+  if (rules?.has?.(TWENTY_TWO_RULE)) return true;
+  return twentyTwoByDefault();
+}
+
+const twentyTwoSets = new WeakMap();
+const beforeTwentyTwoSets = new WeakMap();
+/** `rules` playing RULES_MARK 22's rules (`on`) or those before; the same set back when it already does. */
+export function withMarkTwentyTwo(rules, on = twentyTwoByDefault()) {
+  if (!rules || typeof rules.has !== "function") return rules;
+  if (isMarkTwentyTwoOn(rules) === Boolean(on) || (on && !isMarkTwentyOneOn(rules))) return rules;
+  const mark = on ? TWENTY_TWO_RULE : BEFORE_TWENTY_TWO_RULE;
+  const drop = on ? BEFORE_TWENTY_TWO_RULE : TWENTY_TWO_RULE;
+  if (!(rules instanceof Set)) return { has: (id) => id === mark || (id !== drop && rules.has(id)) };
+  const cache = on ? twentyTwoSets : beforeTwentyTwoSets;
+  if (!cache.has(rules)) cache.set(rules, Object.freeze(new Set([...[...rules].filter((id) => id !== drop), mark])));
+  return cache.get(rules);
+}
+
+/**
+ * Whether a run plays RULES_MARK 22: a season stamped with `rulesMark` 22 or
+ * later (gauntletEngine.js `RUN_INITIAL_STATE`), or a run that says nothing of
+ * it, as this page plays. A season begun under 21 (or before) keeps 21's
+ * rules to its end.
+ */
+export function runPlaysTwentyTwo(run) {
+  const mark = run?.rulesMark;
+  if (mark !== undefined && mark !== null && !(Number(mark) >= RULES_TWENTY_TWO_MARK)) return false;
+  return twentyTwoByDefault();
+}
+
+/**
+ * 12-c (RULES_MARK 22): STRIKE's hot cap opens at heat 56, not STRIKE_HOT_GAUGE
+ * 60. Since 17 a window's own start heat brought the line sooner for every
+ * stance but STRIKE's best fell to 40,189 against EXPOSE's 50,482 (check:pressure
+ * 12-01, 20.4% apart); the basic stance a player learns first was the weakest.
+ */
+export const STRIKE_HOT_GAUGE_TWENTY_TWO = 56;
+/** The heat STRIKE's hot cap opens at under `rules`. */
+export const getStrikeHotGauge = (rules) => (isMarkTwentyTwoOn(rules) ? STRIKE_HOT_GAUGE_TWENTY_TWO : STRIKE_HOT_GAUGE);
+/**
+ * 12-c 3안 (RULES_MARK 22, 결정 12-02 Q-Y): a charged EXPOSE cash carries ×1.33
+ * chips into the next board, not EXPOSE_CARRY_SIXTEEN 1.35. The threshold alone
+ * (60 → 56, even 44) lifted STRIKE's best by 0.5~1.2%, so the gap closes from
+ * the top as well (`getExposeCarry`).
+ */
+export const EXPOSE_CARRY_TWENTY_TWO = 1.33;
+
+/* ------------------------------------------ RULES_MARK 23 (게임성 12차 12-a) */
+
+/**
+ * 12-a (게임성 12차, the user's 「전부 1」 of 2026-12-02, Q-N): rules that ship
+ * as RULES_MARK 23, after 22: after a BUST in 프롤로그 02 to 사건 03 the next board is BLACKOUT's wall only, SHALLOW_BLACKOUT_WALL (3) closer and the cards face up; from 사건 04 as before. A row is rechecked under them
+ * only when its mark is `RULES_TWENTY_THREE_MARK` or later (rankingRecheck.js
+ * `getRowRules`); they ride on the marks before. `TWENTY_THREE_RULE` in a set plays
+ * them, `BEFORE_TWENTY_THREE_RULE` the rules before. `RULES_MARK23=0` turns them
+ * off in a script.
+ */
+export const RULES_TWENTY_THREE_MARK = 23;
+export const TWENTY_THREE_RULE = "mark23";
+export const BEFORE_TWENTY_THREE_RULE = "before23";
+
+/** Whether this page (or this script) plays RULES_MARK 23's rules: `RULES_MARK23=0` turns them off in a script. */
+export function wantsMarkTwentyThree(scope = globalThis) {
+  return scope.process?.env?.RULES_MARK23 !== "0";
+}
+
+/** What a rule set that names neither plays: this page's (or script's) choice, read once. It rides on 22. */
+let twentyThreeChoice;
+export const twentyThreeByDefault = () => (twentyThreeChoice ??= wantsMarkTwentyThree() && isMarkTwentyTwoOn(undefined));
+
+/** Whether `rules` plays RULES_MARK 23's rules (and so those before it too). */
+export function isMarkTwentyThreeOn(rules) {
+  if (!isMarkTwentyTwoOn(rules)) return false;
+  if (rules?.has?.(BEFORE_TWENTY_THREE_RULE)) return false;
+  if (rules?.has?.(TWENTY_THREE_RULE)) return true;
+  return twentyThreeByDefault();
+}
+
+const twentyThreeSets = new WeakMap();
+const beforeTwentyThreeSets = new WeakMap();
+/** `rules` playing RULES_MARK 23's rules (`on`) or those before; the same set back when it already does. */
+export function withMarkTwentyThree(rules, on = twentyThreeByDefault()) {
+  if (!rules || typeof rules.has !== "function") return rules;
+  if (isMarkTwentyThreeOn(rules) === Boolean(on) || (on && !isMarkTwentyTwoOn(rules))) return rules;
+  const mark = on ? TWENTY_THREE_RULE : BEFORE_TWENTY_THREE_RULE;
+  const drop = on ? BEFORE_TWENTY_THREE_RULE : TWENTY_THREE_RULE;
+  if (!(rules instanceof Set)) return { has: (id) => id === mark || (id !== drop && rules.has(id)) };
+  const cache = on ? twentyThreeSets : beforeTwentyThreeSets;
+  if (!cache.has(rules)) cache.set(rules, Object.freeze(new Set([...[...rules].filter((id) => id !== drop), mark])));
+  return cache.get(rules);
+}
+
+/**
+ * Whether a run plays RULES_MARK 23: a season stamped with `rulesMark` 23 or
+ * later (gauntletEngine.js `RUN_INITIAL_STATE`), or a run that says nothing of
+ * it, as this page plays. A season begun under 22 (or before) keeps 22's
+ * rules to its end.
+ */
+export function runPlaysTwentyThree(run) {
+  const mark = run?.rulesMark;
+  if (mark !== undefined && mark !== null && !(Number(mark) >= RULES_TWENTY_THREE_MARK)) return false;
+  return twentyThreeByDefault();
+}
+
+/**
+ * 12-a (RULES_MARK 23): the first hour's BUST was billed twice -- BLACKOUT's
+ * wall 6 closer and the cards face down -- while 숨 고르기 (AFTERSHOCK's) only
+ * opens in 사건 04, and the board after a BUST went BUST 33~35% against 8~9%
+ * (report:near-miss 12-02). So from 프롤로그 02 to 사건 03 a BUST's next board
+ * is BLACKOUT's wall alone, `SHALLOW_BLACKOUT_WALL` closer, the cards face up;
+ * from 사건 04 (with AFTERSHOCK) it is as before. For a season begun at 23
+ * that is not NEW GAME+ (gauntletEngine.js `isShallowBlackoutCase`).
+ */
+export const SHALLOW_BLACKOUT_WALL = 3;
+export const SHALLOW_BLACKOUT_CASES = Object.freeze(["prologue02", "prologue03", "prologue04", "prologue05", "case01", "case02", "case03"]);
+
+/* ------------------------------------------ RULES_MARK 24 (게임성 12차 12-b) */
+
+/**
+ * 12-b (게임성 12차, the user's 「전부 1」 of 2026-12-02, Q-N): rules that ship
+ * as RULES_MARK 24, after 23: a case of 8막 signed with conditions (or not signed) stands the wall band SIGN_TERMS_WALL_TWENTY_FOUR (0, the user's Q1 (1) of 2026-12-03) further, not 3: the band stays, the chips ×0.9 as before. A row is rechecked under them
+ * only when its mark is `RULES_TWENTY_FOUR_MARK` or later (rankingRecheck.js
+ * `getRowRules`); they ride on the marks before. `TWENTY_FOUR_RULE` in a set plays
+ * them, `BEFORE_TWENTY_FOUR_RULE` the rules before. `RULES_MARK24=0` turns them
+ * off in a script.
+ */
+export const RULES_TWENTY_FOUR_MARK = 24;
+export const TWENTY_FOUR_RULE = "mark24";
+export const BEFORE_TWENTY_FOUR_RULE = "before24";
+
+/** Whether this page (or this script) plays RULES_MARK 24's rules: `RULES_MARK24=0` turns them off in a script. */
+export function wantsMarkTwentyFour(scope = globalThis) {
+  return scope.process?.env?.RULES_MARK24 !== "0";
+}
+
+/** What a rule set that names neither plays: this page's (or script's) choice, read once. It rides on 23. */
+let twentyFourChoice;
+export const twentyFourByDefault = () => (twentyFourChoice ??= wantsMarkTwentyFour() && isMarkTwentyThreeOn(undefined));
+
+/** Whether `rules` plays RULES_MARK 24's rules (and so those before it too). */
+export function isMarkTwentyFourOn(rules) {
+  if (!isMarkTwentyThreeOn(rules)) return false;
+  if (rules?.has?.(BEFORE_TWENTY_FOUR_RULE)) return false;
+  if (rules?.has?.(TWENTY_FOUR_RULE)) return true;
+  return twentyFourByDefault();
+}
+
+const twentyFourSets = new WeakMap();
+const beforeTwentyFourSets = new WeakMap();
+/** `rules` playing RULES_MARK 24's rules (`on`) or those before; the same set back when it already does. */
+export function withMarkTwentyFour(rules, on = twentyFourByDefault()) {
+  if (!rules || typeof rules.has !== "function") return rules;
+  if (isMarkTwentyFourOn(rules) === Boolean(on) || (on && !isMarkTwentyThreeOn(rules))) return rules;
+  const mark = on ? TWENTY_FOUR_RULE : BEFORE_TWENTY_FOUR_RULE;
+  const drop = on ? BEFORE_TWENTY_FOUR_RULE : TWENTY_FOUR_RULE;
+  if (!(rules instanceof Set)) return { has: (id) => id === mark || (id !== drop && rules.has(id)) };
+  const cache = on ? twentyFourSets : beforeTwentyFourSets;
+  if (!cache.has(rules)) cache.set(rules, Object.freeze(new Set([...[...rules].filter((id) => id !== drop), mark])));
+  return cache.get(rules);
+}
+
+/**
+ * Whether a run plays RULES_MARK 24: a season stamped with `rulesMark` 24 or
+ * later (gauntletEngine.js `RUN_INITIAL_STATE`), or a run that says nothing of
+ * it, as this page plays. A season begun under 23 (or before) keeps 23's
+ * rules to its end.
+ */
+export function runPlaysTwentyFour(run) {
+  const mark = run?.rulesMark;
+  if (mark !== undefined && mark !== null && !(Number(mark) >= RULES_TWENTY_FOUR_MARK)) return false;
+  return twentyFourByDefault();
+}
+
+/* ------------------------------------------ RULES_MARK 25 (게임성 13차 13-d) */
+
+/**
+ * 13-d (게임성 13차, the user's 「전부 1」 of 2026-12-03, Q13-4 (1)): RULES_MARK
+ * 25, after 24: EVIDENCE REFORM's 공정함 gate is REFORM_LEGITIMACY_TWENTY_FIVE
+ * (84), not 86 (gameLogic.js `REFORM_LEGITIMACY`, through seasonStanding.js
+ * `withReformGate`). No table rule moves, so a row is rechecked with 24's
+ * table rules; like the ending gates of RULES_MARK 11 it is the page's ruling,
+ * read once as the module loads. A new season is stamped 25 (`RULES_MARK`).
+ * `RULES_MARK25=0` turns it off in a script.
+ */
+export const RULES_TWENTY_FIVE_MARK = 25;
+export const REFORM_LEGITIMACY_TWENTY_FIVE = 84;
+
+/** Whether this page (or this script) plays RULES_MARK 25: `RULES_MARK25=0` turns it off in a script. */
+export function wantsMarkTwentyFive(scope = globalThis) {
+  return scope.process?.env?.RULES_MARK25 !== "0";
+}
+
+/** This page's (or script's) choice, read once. It rides on 24. */
+let twentyFiveChoice;
+export const twentyFiveByDefault = () => (twentyFiveChoice ??= wantsMarkTwentyFive() && twentyFourByDefault());
+
+/**
+ * Whether a run plays RULES_MARK 25: a season stamped with `rulesMark` 25 or
+ * later, or a run that says nothing of it, as this page plays.
+ */
+export function runPlaysTwentyFive(run) {
+  const mark = run?.rulesMark;
+  if (mark !== undefined && mark !== null && !(Number(mark) >= RULES_TWENTY_FIVE_MARK)) return false;
+  return twentyFiveByDefault();
+}
+
 /* ------------------------------------------ RULES_MARK 26 (게임성 13차 13-a) */
 
 /**
@@ -1254,7 +1487,7 @@ export function runPlaysTwentyOne(run) {
  * table rules before it (rankingRecheck.js `getRowRules`); a season's mean is
  * weighed by the mark its own rows carry (`seasonWeighsLateActs`), so a
  * season begun before 26 is ruled as it was. `RULES_MARK26=0` turns it off in
- * a script. 22 to 25 are the drafts beside it (12-a·12-b·12-c, 13-d).
+ * a script.
  */
 export const RULES_TWENTY_SIX_MARK = 26;
 export const LATE_ACT_WEIGHT = 1.5;
@@ -1264,9 +1497,9 @@ export function wantsMarkTwentySix(scope = globalThis) {
   return scope.process?.env?.RULES_MARK26 !== "0";
 }
 
-/** This page's (or script's) choice, read once. It rides on 21. */
+/** This page's (or script's) choice, read once. It rides on 25. */
 let twentySixChoice;
-export const twentySixByDefault = () => (twentySixChoice ??= wantsMarkTwentySix() && twentyOneByDefault());
+export const twentySixByDefault = () => (twentySixChoice ??= wantsMarkTwentySix() && twentyFiveByDefault());
 
 /**
  * Whether a season whose rows carry `mark` (the lowest of them; null or
@@ -1277,3 +1510,5 @@ export function marksLateActs(mark) {
   if (mark !== undefined && mark !== null && !(Number(mark) >= RULES_TWENTY_SIX_MARK)) return false;
   return twentySixByDefault();
 }
+
+// 12-b's number, SIGN_TERMS_WALL_TWENTY_FOUR, is in actTwists.js beside SIGN_TERMS_WALL: weeklyRules.js reads it, and importing it from here put this file in the weeklyRules chunk (12,082 -> 22,758 bytes).

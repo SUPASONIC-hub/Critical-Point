@@ -3,6 +3,7 @@ export default {
   name: "続く物語",
   leave: "最初の画面へ",
   outOfRanking: "この物語での判断は、シーズンスコアとランキングには加算されません。",
+  banked: "KD銀行口座に反映：{amount}",
   failed: {
     title: "物語を読み込めませんでした。",
     text: "接続を確認してから、もう一度開いてください。シーズンのセーブはそのままです。",
