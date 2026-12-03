@@ -1594,3 +1594,34 @@ export function countPaidScouts(log = []) {
 
 /** 14-a: the paid first looks a case has left under `rules` (`paid` bought already), or null where no cap holds. */
 export const scoutsLeftUnder = (rules, paid = 0) => (isMarkTwentySevenOn(rules) ? Math.max(0, SCOUT_CASE_CAP - (Number(paid) || 0)) : null);
+
+/* ------------------------------------------ RULES_MARK 28 (게임성 14차 14-b) */
+
+/**
+ * 14-b (게임성 14차, the user's Q14-2 (1) and 화면 2안 of 2026-12-03): RULES_MARK
+ * 28: the act card of acts 2 to 8 sells, once an act, one record the act just
+ * closed left shut, out of the KD은행 계좌 (src/gauntlet/recordBuy.js). No
+ * table rule moves, so a row is rechecked with the table rules before it. A
+ * season stamped before 28 is never offered one. `RULES_MARK28=0` turns it
+ * off in a script. (After 13-e 26 and 14-a 27; it rides on 27.)
+ */
+export const RULES_TWENTY_EIGHT_MARK = 28;
+
+/** Whether this page (or this script) plays RULES_MARK 28: `RULES_MARK28=0` turns it off in a script. */
+export function wantsMarkTwentyEight(scope = globalThis) {
+  return scope.process?.env?.RULES_MARK28 !== "0";
+}
+
+/** This page's (or script's) choice, read once. It rides on the mark before it. */
+let twentyEightChoice;
+export const twentyEightByDefault = () => (twentyEightChoice ??= wantsMarkTwentyEight() && twentySevenByDefault());
+
+/**
+ * Whether a run plays RULES_MARK 28: a season stamped with `rulesMark` 28 or
+ * later, or a run that says nothing of it, as this page plays.
+ */
+export function runPlaysTwentyEight(run) {
+  const mark = run?.rulesMark;
+  if (mark !== undefined && mark !== null && !(Number(mark) >= RULES_TWENTY_EIGHT_MARK)) return false;
+  return twentyEightByDefault();
+}

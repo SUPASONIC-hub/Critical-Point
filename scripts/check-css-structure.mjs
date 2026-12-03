@@ -623,6 +623,10 @@ const fileBudgets = {
   // 35 / 527 -> 41 / 600 on 2026-12-02 (g11e): the line hidden on a phone on its side (height 500 or less, season-flow 667x375 scrolled 399 > 377 in CI run 46813627917). Measured 37 / 596 +4.
   // 41 / 600 -> 47 / 728 on 2026-12-02 (a11y-1202): the line hidden the way .sr-only is, so a screen reader still reads it. Measured 43 / 724 +4.
   "case-steps.css": { lines: 47, bytes: 728 },
+  // New on 2026-12-03 (g14b, 14-b RULES_MARK 28, 화면 2안): the act card's KD은행 「기록 열람 전표」 (ActRecordSlip.jsx),
+  // beside the card's words on a desk and under them on a phone, in a file of its own so briefing.css's budget is not touched.
+  // Measured 166 / 2794 +4.
+  "record-slip.css": { lines: 170, bytes: 2798 },
 };
 
 /** Every rule, in cascade order, tagged with the at-rules it sits inside. */

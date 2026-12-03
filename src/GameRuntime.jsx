@@ -967,6 +967,7 @@ export function GameRuntime({ onSuppressSaves, saveControls, initialStartState =
   const playActions = {
     saveCurrentGame, resolveGauntlet: resolveGauntletEvent, markWindowTouched, pickRelic, spendAtDraft, signCase: signRun,
     onSuspendable: suspension.recordSuspendable, reloadFromStorage, reset: resetEvent, copyReplayLink, copyDiagnosticTrace,
+    recordSlip: { caseResults, discoveredClues, onBuy: (pick) => { const patch = !staleSave && relicTable.buyRecord(gauntletRun, discoveredClues, pick); if (patch) applyRun(patch); } },
   };
   return (
     <LazyScreen quiet>
