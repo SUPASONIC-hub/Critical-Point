@@ -96,10 +96,14 @@ test("14-a draft shots: the screen and the row, shipped and 1·2·3안", { tag: 
   test.skip(!asked, "SCOUT_SHOTS names the folder for the comparison shots");
   const out = asked === "1" ? "D:/PRIVATES/Vibe coding/cp-archive/메모-20261203/scoutcount-shots" : asked;
   test.setTimeout(600_000);
-  const report = {};
+  const { existsSync, readFileSync } = await import("node:fs");
+  const kept = path.join(out, "overflow.json");
+  const report = existsSync(kept) ? JSON.parse(readFileSync(kept, "utf8")) : {};
   for (const view of SHOT_VIEWS) {
     const size = `${view.width}x${view.height}-${view.lang}`;
-    for (const [variant, lefts] of [["0", [5]], ...VARIANTS.map((v) => [v, LEFTS])]) {
+    // SCOUT_SHOTS_ONLY=2,3: retake only those 안 (0 is the shipped row).
+    const only = process.env.SCOUT_SHOTS_ONLY?.split(",");
+    for (const [variant, lefts] of [["0", [5]], ...VARIANTS.map((v) => [v, LEFTS])].filter(([v]) => !only || only.includes(v))) {
       for (const left of lefts) {
         await openRow(page, view, variant, left);
         await page.evaluate(() => document.fonts.ready);

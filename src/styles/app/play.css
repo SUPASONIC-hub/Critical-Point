@@ -1037,21 +1037,31 @@
   position: relative;
 }
 
+/* The pill's dashed lower edge gives way to the ticks, so they read as its edge. */
+.gx-scout:has(> .gx-scout-ticks) {
+  border-bottom-color: transparent;
+}
+
 .gx-scout-ticks {
   position: absolute;
-  inset-inline: 6px;
+  inset-inline: 4px;
   bottom: -2px;
   display: flex;
-  gap: 2px;
+  gap: 3px;
   height: 3px;
   pointer-events: none;
+}
+
+.gx-band-label.has-ticks > .gx-scout-ticks {
+  inset-inline: 0;
+  bottom: -4px;
 }
 
 .gx-scout-ticks > i {
   flex: 1;
   border-radius: 1px;
   background: currentColor;
-  opacity: 0.22;
+  opacity: 0.25;
 }
 
 .gx-scout-ticks > .is-left {
