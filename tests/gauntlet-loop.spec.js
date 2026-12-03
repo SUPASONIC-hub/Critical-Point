@@ -1,5 +1,5 @@
 import { expect, test } from "./helpers/network.js";
-import { ACCESSIBILITY_SETTINGS_KEY, MESSAGE_INBOX_KEY } from "../src/appConfig.js";
+import { ACCESSIBILITY_SETTINGS_KEY, LOCALE_KEY, MESSAGE_INBOX_KEY } from "../src/appConfig.js";
 import { CASE_RESULT_NODES, CASE_START_NODES } from "../src/gameCases.js";
 import { isResourceGain } from "../src/gameConstants.js";
 import { nodeOrders, nodes } from "../src/gameData.js";
@@ -320,6 +320,120 @@ for (const viewport of [{ width: 360, height: 740 }, { width: 1280, height: 720 
   });
 }
 
+// E1 (12-03): on a phone on its side (740x360, touch) the signals row was a
+// grid whose streak kept its whole width, so LOCK's STRIKE 0 ran under
+// 논리 콤보 in every language. The row is the English phone's flex line now:
+// the chain, LOCK and the streak side by side, none over the next.
+test.describe("the signals row on a phone on its side", () => {
+  test.use({ hasTouch: true, isMobile: true, viewport: { width: 740, height: 360 } });
+  for (const lang of ["ko", "en", "ja"]) {
+    test(`the chain, LOCK and the streak do not run into each other at 740x360 in ${lang} @once`, async ({ page }) => {
+      await page.addInitScript(([key, code]) => localStorage.setItem(key, code), [LOCALE_KEY, lang]);
+      await openTable(page, "case01", "c1_aftershock");
+      await page.locator(".choices .choice:not([aria-disabled='true'])").first().click();
+      await page.getByTestId("commit-push").click();
+      await page.getByTestId("commit-confirm").click();
+      await page.getByTestId("decision-next").click();
+      await page.locator(".next-case-panel button").click();
+      await expect(page.getByTestId("relic-draft")).toBeVisible({ timeout: TRANSITION_TIMEOUT_MS });
+      await page.getByTestId("relic-skip").click();
+      await dismissProtocolBreach(page);
+      await page.locator(".choices .choice:not([aria-disabled='true'])").first().click();
+      await expect(page.locator("html")).toHaveAttribute("lang", lang);
+      await expect(page.getByTestId("gauntlet-focus")).toBeVisible();
+      await expect(page.getByTestId("gauntlet-logic")).toBeVisible();
+      await page.evaluate(() => document.fonts.ready);
+      const runs = await page.evaluate(() => {
+        const words = ["gauntlet-overdrive", "gauntlet-focus", "gauntlet-logic"]
+          .map((id) => document.querySelector(`[data-testid='${id}']`))
+          .filter(Boolean)
+          .map((el) => ({ id: el.dataset.testid, left: el.getBoundingClientRect().left, right: el.querySelector("b").getBoundingClientRect().right }))
+          .sort((a, b) => a.left - b.left);
+        return words.slice(1).map((next, i) => ({ word: words[i].id, into: next.id, by: Math.round(words[i].right - next.left) }));
+      });
+      expect(runs.filter((run) => run.by > 0), JSON.stringify(runs)).toEqual([]);
+    });
+  }
+});
+
+// E1 (12-03): the codex strip's twelve icons in one row (332px) held the
+// draft 38px wider than a 360px phone in en/ja, scrolling sideways and cutting
+// the pass button's right edge. The strip wraps now; nothing in the draft
+// scrolls sideways and the pass button sits whole inside the panel.
+for (const lang of ["ko", "en", "ja"]) {
+  test(`the relic draft fits a 360x740 phone in ${lang}, its pass button whole @once`, async ({ page }) => {
+    await page.addInitScript(([key, code]) => localStorage.setItem(key, code), [LOCALE_KEY, lang]);
+    await page.setViewportSize({ width: 360, height: 740 });
+    await openTable(page, "case01", "c1_aftershock");
+    await page.locator(".choices .choice:not([aria-disabled='true'])").first().click();
+    await page.getByTestId("commit-push").click();
+    await page.getByTestId("commit-confirm").click();
+    await page.getByTestId("decision-next").click();
+    await page.locator(".next-case-panel button").click();
+    const draft = page.getByTestId("relic-draft");
+    await expect(draft).toBeVisible({ timeout: TRANSITION_TIMEOUT_MS });
+    await expect(page.locator("html")).toHaveAttribute("lang", lang);
+    await page.evaluate(() => document.fonts.ready);
+    const fit = await draft.evaluate((el) => {
+      const panel = el.querySelector(".gx-draft-panel").getBoundingClientRect();
+      const skip = el.querySelector("[data-testid='relic-skip']");
+      const box = skip.getBoundingClientRect();
+      return {
+        scroll: el.scrollWidth - el.clientWidth,
+        panelRight: Math.round(panel.right),
+        room: el.clientWidth,
+        skipCut: skip.scrollWidth - skip.clientWidth,
+        skipPast: Math.round(box.right - Math.min(panel.right, el.clientWidth)),
+      };
+    });
+    expect(fit.scroll, "the draft scrolls sideways").toBeLessThanOrEqual(0);
+    expect(fit.panelRight, "the panel runs past the screen").toBeLessThanOrEqual(fit.room);
+    expect(fit.skipCut, "the pass button's words are cut").toBeLessThanOrEqual(0);
+    expect(fit.skipPast, "the pass button runs past the panel").toBeLessThanOrEqual(0);
+  });
+}
+
+// 3안 of oc-shots (12-03): the chain's sentence was cut to half or less on a
+// phone (360x740 Linux: ko 75px, en 160px, ja 109px) and had no room at all
+// on one on its side, where STEADY and EXPOSE lost 3px too. Held upright the
+// chain has a line of its own; on its side it reads its short words. Nothing
+// of either is cut, nor a stance's name.
+test.describe("the chain's line on a phone", () => {
+  test.use({ hasTouch: true, isMobile: true, viewport: { width: 740, height: 360 } });
+  for (const lang of ["ko", "en", "ja"]) {
+    test(`the chain's words and the stance names are whole at 740x360 and 360x740 in ${lang} @once`, async ({ page }) => {
+      await page.addInitScript(([key, code]) => localStorage.setItem(key, code), [LOCALE_KEY, lang]);
+      await openTable(page, "case01", "c1_aftershock");
+      await page.locator(".choices .choice:not([aria-disabled='true'])").first().click();
+      await page.getByTestId("commit-push").click();
+      await page.getByTestId("commit-confirm").click();
+      await page.getByTestId("decision-next").click();
+      await page.locator(".next-case-panel button").click();
+      await expect(page.getByTestId("relic-draft")).toBeVisible({ timeout: TRANSITION_TIMEOUT_MS });
+      await page.getByTestId("relic-skip").click();
+      await dismissProtocolBreach(page);
+      await page.locator(".choices .choice:not([aria-disabled='true'])").first().click();
+      await expect(page.locator("html")).toHaveAttribute("lang", lang);
+      await expect(page.getByTestId("gauntlet-overdrive")).toBeVisible();
+      const read = () =>
+        page.evaluate(async () => {
+          await document.fonts.ready;
+          await new Promise((resolve) => requestAnimationFrame(() => requestAnimationFrame(resolve)));
+          const shown = (el) => getComputedStyle(el).display !== "none" && el.getBoundingClientRect().width > 0;
+          const cut = (el) => ({ text: el.textContent.trim(), by: el.scrollWidth - el.clientWidth });
+          const chain = [...document.querySelectorAll("[data-testid='gauntlet-overdrive'] > span")].filter(shown).map(cut);
+          const stances = [...document.querySelectorAll(".gx-focus-modes button > span")].filter(shown).map(cut);
+          return { chain, cut: [...chain, ...stances].filter((part) => part.by > 0) };
+        });
+      for (const size of [{ width: 740, height: 360 }, { width: 360, height: 740 }]) {
+        await page.setViewportSize(size);
+        const seen = await read();
+        expect(seen.chain, `${size.width}x${size.height}`).toHaveLength(1);
+        expect(seen.cut, `${size.width}x${size.height} ${JSON.stringify(seen.chain)}`).toEqual([]);
+      }
+    });
+  }
+});
 test("a closed case deals a relic draft that holds the clock and re-deals the table", async ({ page }) => {
   await page.setViewportSize({ width: 390, height: 844 });
   // Installed before the page loads so the clock proof below controls time.

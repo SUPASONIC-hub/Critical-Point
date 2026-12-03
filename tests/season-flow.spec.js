@@ -11,7 +11,8 @@ import { ACCESSIBILITY_SETTINGS_KEY, SIDE_CASES_KEY, COLD_OPENING_SEEN_KEY, NEW_
 import { encodeSeen } from "../src/state/seenScenes.js";
 import { SIDE_CASES } from "../src/nodes/sidePacks.js";
 import { encodePicks } from "../src/state/pastPicks.js";
-import { createCaseSummary } from "../src/gameLogic.js";
+import { createCaseSummary, getDiscoveryClue } from "../src/gameLogic.js";
+import { RULES_MARK } from "../src/gauntlet/gauntletEngine.js";
 import { getLogicDirection, getLogicType } from "../src/gauntlet/logicStreak.js";
 import { getDirectionName } from "../src/gauntlet/tableReadout.js";
 import { easyCognitionLabels, easyResourceLabels } from "../src/playerLanguage.js";
@@ -381,8 +382,8 @@ test("hero entry resumes a saved run without clobbering it", { tag: "@prod" }, a
  * or 계속 goes on, and the card is not shown again in that run. A debug jump
  * opens a fresh table and no card (actCardGate.js).
  */
-async function resumeAtAct(page, caseId, { shown = null, caseResults = {} } = {}) {
-  await seedSave(page, savedRunAt(caseId, CASE_START_NODES[caseId], { dynamics: { windowIndex: 40 }, caseResults }));
+async function resumeAtAct(page, caseId, { shown = null, caseResults = {}, dynamics = {}, discoveredClues = [] } = {}) {
+  await seedSave(page, savedRunAt(caseId, CASE_START_NODES[caseId], { dynamics: { windowIndex: 40, ...dynamics }, caseResults, discoveredClues }));
   if (shown) {
     await page.addInitScript(
       ({ key, value }) => {
@@ -503,6 +504,59 @@ test("N1: the card after 사건 18 carries the 중간 결산, waits for 계속, 
   expect(saved.caseResults).toEqual(caseResults);
 });
 
+test("14-b (RULES_MARK 28): the act card's KD은행 slip opens one shut record of the act out of the vault, once", async ({ page }) => {
+  test.setTimeout(120_000);
+  await page.emulateMedia({ reducedMotion: "reduce" });
+  // 3막 (사건 13~18) banked 26,000 a case: the record is 52,000. 13 and 16 were read open at the table.
+  const closed = CASE_SEQUENCE.slice(0, CASE_SEQUENCE.indexOf("case19"));
+  const caseResults = Object.fromEntries(closed.map((caseId, index) => [caseId, { ...tallySummary(100 * index), gauntlet: { vault: 26_000 * Math.max(0, index - 12 + 7) } }]));
+  const opened = ["case13", "case16"].map((caseId) => ({ ...getDiscoveryClue({ currentCase: caseId, challengeMatch: true, riskDelta: 2, logLength: 1 }) }));
+  const vault = caseResults.case18.gauntlet.vault;
+  const before = vault - caseResults.case12.gauntlet.vault;
+  expect(before / 6).toBe(26_000);
+  // A save that names no mark is read as one from before RULES_MARK 17 (withSeasonMark): this season is stamped with the page's.
+  await resumeAtAct(page, "case19", { caseResults, dynamics: { vault, handVault: 0, rulesMark: RULES_MARK }, discoveredClues: opened });
+  const slip = page.getByTestId("act-record-slip");
+  await expect(slip).toBeVisible({ timeout: TRANSITION_TIMEOUT_MS });
+  await expect(slip.getByRole("radio")).toHaveCount(4);
+  await expect(slip.getByRole("radio", { checked: true })).toHaveAccessibleName("사건 18의 기록");
+  await expect(slip).toContainText("− $52,000");
+  const results = await new AxeBuilder({ page }).include("[data-testid='act-record-slip']").analyze();
+  expect(results.violations).toEqual([]);
+  await slip.getByRole("radio", { name: "사건 15의 기록" }).check();
+  await page.getByTestId("act-record-buy").click();
+  const done = page.getByTestId("act-record-bought");
+  await expect(done).toHaveText("사건 15의 기록을 $52,000에 열었습니다. 결말의 기록 수에 셉니다.");
+  await expect(done).toBeFocused();
+  await expect(page.getByTestId("act-card")).toBeVisible();
+  const saved = await readJsonStorage(page, TEST_STORAGE_KEYS.save);
+  expect(saved.dynamics.vault).toBe(vault - 52_000);
+  expect(saved.dynamics.recordBuy).toEqual({ act: "case19", caseId: "case15", cost: 52_000 });
+  expect(saved.discoveredClues.map((clue) => clue.bought ?? null)).toEqual([null, null, "case19"]);
+  await page.getByTestId("act-card-continue").click();
+  await expect(page.getByTestId("scene-briefing")).toBeVisible({ timeout: TRANSITION_TIMEOUT_MS });
+});
+
+// E1 (12-03, Linux CI): with the collapse line at its longest (다음 보상금 and
+// the BUST door's 도달 line) 계속 sat 46 to 75px under a 390x844 and a 412x839
+// phone in en and ja. On the tall phones the button holds the screen's foot, as
+// it does on the short ones, while the card scrolls.
+for (const size of [{ width: 390, height: 844 }, { width: 412, height: 839 }]) {
+  test(`N1: the tallied card keeps 계속 at the screen's foot on a ${size.width}x${size.height} phone`, async ({ page }) => {
+    test.setTimeout(90_000);
+    await page.setViewportSize(size);
+    await page.emulateMedia({ reducedMotion: "reduce" });
+    const closed = CASE_SEQUENCE.slice(0, CASE_SEQUENCE.indexOf("case19"));
+    await resumeAtAct(page, "case19", { caseResults: Object.fromEntries(closed.map((caseId, index) => [caseId, tallySummary(100 * index)])) });
+    await expect(page.getByTestId("act-tally")).toBeVisible({ timeout: TRANSITION_TIMEOUT_MS });
+    const go = page.getByTestId("act-card-continue");
+    expect(await go.evaluate((element) => getComputedStyle(element).position)).toBe("sticky");
+    // Two lines more than the longest collapse line can take, and 계속 is still on the screen.
+    await page.getByTestId("act-tally").evaluate((tally) => tally.append(Object.assign(document.createElement("p"), { style: "height: 160px; margin: 0" })));
+    await expect(go).toBeInViewport({ ratio: 1 });
+  });
+}
+
 test("B-11(1): a debug jump to an act's first case opens on its briefing, with no title card", { tag: "@once" }, async ({ page }) => {
   await startDebugNodeFromHelper(page, "case08", CASE_START_NODES.case08, { openTable: false });
   await expect(page.getByTestId("scene-briefing")).toBeVisible({ timeout: TRANSITION_TIMEOUT_MS });
@@ -616,7 +670,7 @@ test("NEW GAME+ names the last season on the intro and opens the next one on its
   await expect
     .poll(async () => (await page.evaluate(() => JSON.parse(localStorage.getItem("trigger-prototype-v2") || "null")))?.echo, { timeout: TRANSITION_TIMEOUT_MS })
     .toMatch(/^지난 시즌의 기록은 봉인되었지만/);
-  // 15-d (RULES_MARK 29): the last ending placed one group of the act twists, and the line says which acts.
+  // 15-d (RULES_MARK 34): the last ending placed one group of the act twists, and the line says which acts.
   await expect(echo).toContainText("지난 시즌 결말 「보호와 은폐」에 따라 이번 시즌은 1·2·3·5막의 판이 자리를 바꿉니다.");
   await expect
     .poll(async () => (await page.evaluate(() => JSON.parse(localStorage.getItem("trigger-prototype-v2") || "null")))?.dynamics?.lastEnding, { timeout: TRANSITION_TIMEOUT_MS })

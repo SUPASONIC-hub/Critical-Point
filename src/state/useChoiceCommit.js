@@ -406,6 +406,8 @@ export function useChoiceCommit(context) {
     // cost, for the server to draw again (rankingRecheck.js `recheckRelicDraft`).
     // The window settling here is where the run lets it go.
     if (gauntletRun?.relicDraft) entryBase.relicDraft = gauntletRun.relicDraft;
+    // 14-b (RULES_MARK 28, recordBuy.js): the record bought at the act card before this window, its price out of the vault.
+    if (gauntletRun?.recordBuy) entryBase.recordBuy = gauntletRun.recordBuy;
     const entry = { ...entryBase, observerTag: getObserverTag(entryBase) };
 
     const nextLog = [...log, entry];

@@ -6,7 +6,7 @@ import { layCasePeak, normalizeRunState, RUN_INITIAL_STATE, serializeRunState, s
 import { fill } from "../locale.js";
 import seasonLines from "../copy/seasonLines.js";
 import { getEndingTwistActs } from "../gauntlet/actTwists.js";
-import { twentyNineByDefault } from "../gauntlet/nextTableRules.js";
+import { thirtyFourByDefault } from "../gauntlet/nextTableRules.js";
 import { ENDING_NAMES } from "../runtimeSystems.js";
 import { normalizeWeekRuleId, pickSeasonWeekRule } from "../gauntlet/weeklyRules.js";
 import { getAccessibility } from "./accessibilitySettings.js";
@@ -58,19 +58,19 @@ const emptyCognition = () => makeEmptyScores(cognitionLabels);
 const openingTable = (veteran, story, weekRule = null, runId = null, lastEnding = null) => {
   const week = story ? null : normalizeWeekRuleId(weekRule);
   // G36: a NEW GAME+ season's act twists are placed by its run id (caseRules.js `readTwistShuffle`).
-  // 15-d (RULES_MARK 29): and one group of them by the ending the season before reached.
-  const ending = typeof lastEnding === "string" && lastEnding && twentyNineByDefault() ? { lastEnding } : null;
+  // 15-d (RULES_MARK 34): and one group of them by the ending the season before reached.
+  const ending = typeof lastEnding === "string" && lastEnding && thirtyFourByDefault() ? { lastEnding } : null;
   const seed = veteran && typeof runId === "string" && runId ? { twistSeed: runId, ...ending } : null;
   return veteran || story || week ? { ...RUN_INITIAL_STATE, veteran, story, weekRule: week, ...seed } : RUN_INITIAL_STATE;
 };
 /**
- * 15-d (RULES_MARK 29): the line after a NEW GAME+ season's opening echo that
+ * 15-d (RULES_MARK 34): the line after a NEW GAME+ season's opening echo that
  * says which acts the last ending moved (actTwists.js `ENDING_TWIST_ORDERS`),
  * or null where it moves none or the page does not play 29. The ending is
  * named in the page's language (src/copy/seasonLines.js `twistEcho`).
  */
 export function getTwistEcho(lastEnding) {
-  const acts = twentyNineByDefault() ? getEndingTwistActs(lastEnding) : [];
+  const acts = thirtyFourByDefault() ? getEndingTwistActs(lastEnding) : [];
   // Every ending moves two to five twists (ENDING_TWIST_ORDERS).
   const line = seasonLines.twistEcho[["two", "three", "four", "five"][acts.length - 2]];
   if (!line) return null;

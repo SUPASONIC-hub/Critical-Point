@@ -17,7 +17,7 @@ const seasonLinesCopy = {
     ending_expose: "지난 시즌의 기록은 이미 바깥에 나가 있습니다. 이번에는 무엇을 먼저 지킬지 보겠습니다.",
     collapse: "지난 시즌은 사람이 치른 값을 감당하지 못하고 멈췄습니다. 보존된 그 기록이 이번 첫 질문 옆에 놓여 있습니다.",
   },
-  // 15-d (RULES_MARK 29): after the opening echo, the acts the last ending moved (getTwistEcho): two to five of them.
+  // 15-d (RULES_MARK 34): after the opening echo, the acts the last ending moved (getTwistEcho): two to five of them.
   twistEcho: {
     two: "지난 시즌 결말 「{ending}」에 따라 이번 시즌은 {a}·{b}막의 판이 자리를 바꿉니다.",
     three: "지난 시즌 결말 「{ending}」에 따라 이번 시즌은 {a}·{b}·{c}막의 판이 자리를 바꿉니다.",
@@ -79,6 +79,7 @@ const seasonLinesCopy = {
       "field-pact": "믿음이 공정함보다 크게 앞선 시즌이 닿습니다.",
       "quiet-cover": "기록을 절반도 열지 않았거나, 큰 위험 없이 사건을 닫아 온 시즌이 닿습니다. 피날레에서 모든 데이터를 태운 시즌도 닿습니다.",
       collapse: "사건마다 남긴 사람 피해가 평균 {harm} 이상이거나, 벽에 닿은 판이 전체의 {bust}% 이상인 채 피해가 평균 {overreach} 이상이면 시즌이 무너집니다.",
+      collapseReckless: "피해와 상관없이 벽에 닿은 판이 전체의 {reckless}% 이상이어도 무너집니다.",
       "open-question": "어느 쪽으로도 크게 기울지 않은 시즌이 닿습니다.",
     },
     // Each ruling's way, in the words of the finale scene's memo (f_choice, finalCase.js), with its particle.

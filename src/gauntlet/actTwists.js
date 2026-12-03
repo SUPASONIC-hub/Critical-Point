@@ -221,7 +221,7 @@ function unitOf(seed) {
 }
 
 /**
- * 15-d (RULES_MARK 29, the user's 「전부 1」 of 2026-12-03, Q15-4 (1)): the
+ * 15-d (RULES_MARK 34, the user's 「전부 1」 of 2026-12-03, Q15-4 (1)): the
  * groups a NEW GAME+ season's last ending places, and how: for each, the
  * twist each of the group's slots deals (in `TWIST_SHUFFLE_GROUPS` order).
  * Every order here moves at least one twist, so a season that follows an

@@ -36,7 +36,7 @@
  */
 
 import { actTwistFor, getTwistShuffle, twistHasDevice } from "./actTwists.js";
-import { isMarkNineOn, isNextOn, runPlaysTwentyNine } from "./nextTableRules.js";
+import { isMarkNineOn, isNextOn, runPlaysThirtyFour } from "./nextTableRules.js";
 
 /** The switch. Off, no case has a rule of its own: the table as it was before N26. */
 export const CASE_RULES_ON = true;
@@ -66,11 +66,11 @@ export function caseRuleFor(caseId, run, on = CASE_RULES_ON, next = isNextOn(), 
 
 /**
  * G36 (RULES_MARK 9): the act twists' places in a NEW GAME+ season (`twistSeed`, its run id), or null.
- * 15-d (RULES_MARK 29): the last season's ending (`lastEnding`) places one group of them.
+ * 15-d (RULES_MARK 34): the last season's ending (`lastEnding`) places one group of them.
  */
 export function readTwistShuffle(run) {
   if (run?.veteran !== true || typeof run.twistSeed !== "string" || !run.twistSeed) return null;
-  return getTwistShuffle(run.twistSeed, typeof run.lastEnding === "string" && runPlaysTwentyNine(run) ? run.lastEnding : null);
+  return getTwistShuffle(run.twistSeed, typeof run.lastEnding === "string" && runPlaysThirtyFour(run) ? run.lastEnding : null);
 }
 
 /** G36: whether the twist the case deals in `run` is one NEW GAME+ moved there (the briefing's kicker says so). */

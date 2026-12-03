@@ -977,8 +977,12 @@
 
 /* A short screen scrolls the tallied card, and 계속 sat under it (360x740 en/ja
    with the BUST door line, every phone on its side; 12-02 probe): there it
-   stays at the screen's foot while the card scrolls. Height only. */
-@media (max-height: 800px) {
+   stays at the screen's foot while the card scrolls. Height only.
+   E1 (12-03, Linux CI): with the collapse line at its longest (다음 보상금 and
+   the BUST door's 도달 line) 계속 sat 46 to 75px under a 390x844 and a 412x839
+   phone in en and ja, so the rule reaches the tall phones (932) too. A card that
+   fits does not scroll, and sticky then moves nothing. Nothing here hides. */
+@media (max-height: 960px) {
   .gx-act-tallied .gx-act-go {
     position: sticky;
     bottom: max(8px, env(safe-area-inset-bottom));

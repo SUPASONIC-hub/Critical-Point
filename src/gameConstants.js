@@ -116,6 +116,9 @@ export const ENDING_GATES = Object.freeze({
   // season's p85) while cases still closed on half that harm.
   collapseBustRate: 0.2,
   collapseOverreachHarm: 10,
+  // -- or, 15-a (RULES_MARK 30), a season played blind: this share of its boards
+  // busted, whatever its harm. Null before 30 (no such door).
+  collapseRecklessRate: marksOnByDefault(30) ? 0.4 : null, // nextTableRules.js RECKLESS_BUST_RATE_THIRTY
   // The record endings ask for nine in ten of the cases' records (p10 is about 0.93).
   clueRate: 0.9,
   // OPEN OVERSIGHT's trust, on the season's mean closing value (p50 77).

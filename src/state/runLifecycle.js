@@ -77,7 +77,7 @@ export function createRunLifecycle({
    * plain start always opens on `OPENING_ECHO`.
    *
    * `lastEnding` is the ending id the last season reached (the carry's
-   * `endingId`), read only with `veteran`: under RULES_MARK 29 it places one
+   * `endingId`), read only with `veteran`: under RULES_MARK 34 it places one
    * group of the season's act twists (15-d, caseRules.js `readTwistShuffle`).
    */
   // The start screen's boxes (state/weeklyRuleChoice.js: 결정 27, and E-8 for a

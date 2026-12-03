@@ -377,7 +377,8 @@ const fileBudgets = {
   // -> 3286 lines / 62997 bytes on 2026-11-30 (pc-ui-1130): one 20px gap above the reveal's 다음 판, whatever box ends the sheet. Measured.
   // -> 3291 / 63067 on 2026-11-30 (pc-ux-1130 over #719): the laptop height rule's second query (861px with a mouse). Measured 3287 / 63063 +4.
   // -> 3318 / 63637 on 2026-12-01 (g9b-final, 9-b 3안): the line on each last answer's card. Measured 3314 / 63633 +4.
-  "play.css": { lines: 3318, bytes: 63637 },
+  // -> 3352 / 64302 on 2026-12-03 (oc-line, 3안): a phone held upright gives the overclock chain a line of its own under LOCK and the streak. Measured 3348 / 64298 +4.
+  "play.css": { lines: 3352, bytes: 64302 },
   // plate.css arrived on 2026-09-22: the drawn room's palette, its two layers
   // of effects (flash, rays, steam, lightning; snow, stage light, LEDs, bokeh,
   // the price board, the near-plane sway, the mood grade, the light leak).
@@ -479,7 +480,8 @@ const fileBudgets = {
   // 473 / 9410 -> 472 / 9356 on 2026-11-05, measured (bundle-rules2): kd-spend-ui's trim moved the draft's two buys into
   // draft-spend.css and left relics.css a line shorter; the ratchet follows.
   // 472 / 9,356 -> 492 / 9,693 on 2026-12-02 (#767 12-d 「이번 막 n번 일함」 on the drop cards), CI verify-quick run 46832740767 measured 488 / 9,689, the plus 4.
-  "relics.css": { lines: 492, bytes: 9693 },
+  // 492 / 9,693 -> 494 / 9,753 on 2026-12-03 (E1 e1-relic-1203): the draft's codex strip wraps and its one column may shrink, so the draft fits a 360px phone; measured 490 / 9,749 locally, the plus 4.
+  "relics.css": { lines: 494, bytes: 9753 },
   // 200 / 4700 -> 204 / 4800 on 2026-09-27: reduced motion zeroes delays too.
   // 204 / 4800 -> 240 / 5850 on 2026-09-28 for the forced-colours block: an
   // edge on every bar's track and a system colour on its fill.
@@ -507,7 +509,9 @@ const fileBudgets = {
   // -> 434 / 8442 on 2026-12-02 (a11y-1202): 시작 열기 +N hidden the way .sr-only is (its sentence stays for a screen reader)
   // and the unlock cards' bars in forced colours. Measured 430 / 8438 +4.
   // -> 447 / 8647 bundle-1202f (+ #780 a11y) over 71c239fc: both sides' deltas over 422 / 8254 (#769+#782 +13 / +205, a11y +12 / +188); CI re-measures (+4).
-  "responsive.css": { lines: 447, bytes: 8647 },
+  // 447 / 8,647 -> 474 / 9,172 on 2026-12-03 (E1 e1-table-1203): the signals row on a phone on its side as on an English phone, so LOCK no longer runs under the streak at 740x360; measured 470 / 9,168 locally, the plus 4.
+  // 474 / 9,172 -> 490 / 9,526 on 2026-12-03 (oc-line, 3안): on its side the chain reads its short words and STEADY/EXPOSE keep their letters. Measured 486 / 9,522 locally, the plus 4.
+  "responsive.css": { lines: 490, bytes: 9526 },
   // 1225 / 25700 -> 1750 / 43100 on 2026-09-15: the result screen stopped
   // mixing white report cards into a dark page. The hero card and rank ring, the
   // tool dock, the lead row, the metric tile grid, and dark surfaces for about
@@ -621,6 +625,10 @@ const fileBudgets = {
   // 35 / 527 -> 41 / 600 on 2026-12-02 (g11e): the line hidden on a phone on its side (height 500 or less, season-flow 667x375 scrolled 399 > 377 in CI run 46813627917). Measured 37 / 596 +4.
   // 41 / 600 -> 47 / 728 on 2026-12-02 (a11y-1202): the line hidden the way .sr-only is, so a screen reader still reads it. Measured 43 / 724 +4.
   "case-steps.css": { lines: 47, bytes: 728 },
+  // New on 2026-12-03 (g14b, 14-b RULES_MARK 28, 화면 2안): the act card's KD은행 「기록 열람 전표」 (ActRecordSlip.jsx),
+  // beside the card's words on a desk and under them on a phone, in a file of its own so briefing.css's budget is not touched.
+  // Measured 166 / 2794 +4.
+  "record-slip.css": { lines: 170, bytes: 2798 },
 };
 
 /** Every rule, in cascade order, tagged with the at-rules it sits inside. */

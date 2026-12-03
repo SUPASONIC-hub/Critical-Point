@@ -147,7 +147,7 @@ test("a NEW GAME+ that carries a line opens the season on it", async () => {
   assert.equal(harness.saved().echo, CARRIED_ECHO, "the line is the run's, so a save moved to another device opens on it too");
 });
 
-// 15-d (RULES_MARK 29): the ending the last season reached rides on the NEW GAME+ table (and places one group of its twists).
+// 15-d (RULES_MARK 34): the ending the last season reached rides on the NEW GAME+ table (and places one group of its twists).
 test("a NEW GAME+ carries the last ending onto its table; a plain start does not", async () => {
   const harness = await createRunHarness({ saved: pausedRun() });
   harness.act("startGame", { veteran: true, echo: CARRIED_ECHO, lastEnding: "collapse" });
