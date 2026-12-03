@@ -23,7 +23,7 @@ import { GAUGE_MAX } from "./gauntletEngine.js";
  * A table between cases (사이 이야기, sideRun.js) leaves nothing and shows
  * nothing: its seed is `side:${runId}:...`, so every story would read as one
  * run, "side", and hold a slot of RUNS_KEPT for good (review of 2026-12-02,
- * 중간②). `traceRunOf` gives no run for it, and a stored "side" run is dropped.
+ * 중간 2). `traceRunOf` gives no run for it, and a stored "side" run is dropped.
  */
 export const RUNS_KEPT = 3;
 /** How many runs before this one the bar shows, newest first. */
