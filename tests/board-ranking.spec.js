@@ -649,6 +649,20 @@ async function closeSeasonAndCollectRows(page) {
   return posted;
 }
 
+// D2 1안 (12-02): the season's last report says how far the hall of fame's
+// board is from its first three, read off the public view, and how many of
+// the season's case stamps this device holds.
+test("the season's last report carries the hall of fame's line and this device's stamp total", async ({ page }) => {
+  test.setTimeout(120_000);
+  await page.route(`${SUPABASE}/**`, (route) => route.fulfill(json([])));
+  await page.route(`${SUPABASE}/rest/v1/public_hall_of_fame**`, (route) => route.fulfill(json([{ board: "table-19", place: null, run_tag: null, settled_on: null, checked_seasons: 3 }])));
+  await useMockSupabase(page);
+  await startDebugNode(page, "final", "f_aftershock");
+  await completeCurrentCase(page);
+  await expect(page.getByTestId("season-hall-line")).toHaveText("명예의 전당 · 본 판: 첫 세 자리는 5시즌이 모이면 열립니다 (지금 3/5)");
+  await expect(page.getByTestId("season-stamp-total")).toHaveText(/^이 기기의 사건 도장 \d+ \/ 165$/);
+});
+
 const readLocalRanking = (page) => page.evaluate((key) => JSON.parse(localStorage.getItem(key) ?? "[]"), TEST_STORAGE_KEYS.localRanking);
 const readQueue = (page) => page.evaluate((key) => JSON.parse(localStorage.getItem(key) ?? "null")?.pendingTelemetry ?? [], TEST_STORAGE_KEYS.save);
 

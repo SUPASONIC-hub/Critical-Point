@@ -221,3 +221,15 @@
     display: none;
   }
 }
+
+/* 12-03 폰 측정 (A32): the story between cases has one tool, 나가기, a word
+   where the season's are icons. In an icon's 34px (28, 26 on a phone) the
+   word stood one letter a line and pushed the header three rows tall; it
+   keeps its line and is as wide as it reads, at every width. Here, not in
+   play.css, whose budget is full. */
+.gauntlet-shell .top-actions.compact-actions button.side-case-leave {
+  width: auto;
+  padding: 0 10px;
+  white-space: nowrap;
+  word-break: keep-all;
+}

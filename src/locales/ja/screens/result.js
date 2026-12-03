@@ -58,4 +58,11 @@ export default {
     earned: "獲得",
     missing: "まだ",
   },
+  honour: {
+    hallBadge: "名誉の殿堂 · {board} {place}位",
+    hallMainBoard: "通常ランキング",
+    hallProvisional: "（暫定）",
+    hallProgress: "名誉の殿堂 · {board}：最初の3席は{min}シーズン集まると開きます（現在 {count}/{min}）",
+    stamps: "この端末の事件スタンプ {count} / {total}",
+  },
 };

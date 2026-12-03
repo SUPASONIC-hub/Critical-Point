@@ -620,7 +620,7 @@ export default {
     "c36_after_record": "Before memory smooths it over, you write down the table’s offer word for word and send it to Han Jiwoo and Na Eunho.",
     "c36_after_rush": "Saying you have to get hold of it before the folder opens again, you head straight to the office and copy the papers meant for cutting off the tail.",
     "c36_phone_choice_1": "Saying you won’t hear it alone and be bound alone, you say up front, instead of signing, that you’ll share what you hear with colleagues.",
-    "c36_phone_choice_2": "Because a witness can’t sign a paper that gags her, you strike the investigator clause and write in an exception for crimes.",
+    "c36_phone_choice_2": "Because a witness can’t sign a paper that gags them, you strike the investigator clause and write in an exception for crimes.",
     "c36_phone_choice_3": "If it’s a formality everyone has signed, you sign the pledge and hand over your phone.",
     "c36_draft_choice_1": "Saying you can’t confirm what you haven’t even seen, you ask that your name field be struck from the third paragraph.",
     "c36_draft_choice_2": "Before the papers are cleared away, you copy the announcement’s date and sentence by hand.",
@@ -683,7 +683,7 @@ export default {
       "c36_after_record": {
         "tag": "Kept in Sentences",
         "title": "You wrote down the chairman’s offer without dropping a line and sent it",
-        "text": "For the first time, the words of someone who doesn’t sign went on the record at the FSS and the prosecutors’ office. Only the dish names, not one of them, got written down."
+        "text": "For the first time, the words of someone who doesn’t sign went on the record at the FSS and the prosecutors’ office. Only the dish names didn’t make it onto the record, not a single one."
       },
       "c36_after_rush": {
         "tag": "Moved at Once",

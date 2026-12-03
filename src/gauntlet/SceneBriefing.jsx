@@ -2,7 +2,7 @@ import { useEffect, useMemo, useRef, useState } from "react";
 import { Flame, Lock, TriangleExclamationPoint } from "lucide-react";
 import { CardType, WildName } from "./GauntletHand.jsx";
 import { getReadingSeconds, hashSeed, isPenaltyMutation, REFRAME_CARD_ID } from "./gauntletEngine.js";
-import { RELICS } from "./relics.js";
+import { relicOf } from "./relics.js";
 import { RelicIcon } from "./RelicDraft.jsx";
 import { describeStanding } from "./tableReadout.js";
 import { getBriefingCaseRuleCase, getBriefingIntro, getBriefingOpening, getBriefingWeekRuleId, opensCase, recordFreesLook } from "./tableStaging.js";
@@ -39,7 +39,7 @@ function pickSfx(nodeId, broken) {
 }
 
 /** A rule of this board as a row: its label, what it is, what it does, the relic that softened it. */
-function RuleRows({ rules, resourceMeta }) {
+function RuleRows({ rules, resourceMeta, run = null }) {
   return (
     <ul>
       {rules.map((mutation) => (
@@ -52,7 +52,7 @@ function RuleRows({ rules, resourceMeta }) {
           <small>{mutation.text}</small>
           {mutation.softenedBy && (
             <em className="gx-mutation-relic">
-              <RelicIcon id={mutation.softenedBy} size={11} /> {RELICS[mutation.softenedBy].softens.text}
+              <RelicIcon id={mutation.softenedBy} size={11} /> {relicOf(mutation.softenedBy, run).softens.text}
             </em>
           )}
         </li>
@@ -198,7 +198,9 @@ export function SceneBriefing({
     : "";
   // G39 (RULES_MARK 11): while the case's record is still shut, the cash a scene's record opens at.
   // 10-b 3안 (RULES_MARK 19): and what opening it buys, the case's next first look free (`recordFreesLook`).
-  const recordLine = recordAt ? `${fill(briefingCopy.recordAt, { at: recordAt })}${recordFreesLook(node, run) ? ` ${briefingCopy.recordFree}` : ""}` : "";
+  // The arrow between them is drawn only (aria-hidden below), so a reader hears the two halves as words.
+  const recordFree = recordAt && recordFreesLook(node, run) ? briefingCopy.recordFree : "";
+  const recordLine = recordAt ? `${fill(briefingCopy.recordAt, { at: recordAt })}${recordFree ? ` → ${recordFree}` : ""}` : "";
   // 10-a (12-01): the story between cases just played (sideCases.storyJustClosedBefore), one line about its ending, on the case's first page only.
   const sideEchoText = casePage && sideEcho ? sideCaseCopy.echoes?.[sideEcho.id]?.[sideEcho.outcomeChoiceId] : null;
   const sideEchoLine = sideEchoText ? fill(sideCaseCopy.echoLine, { label: sideEcho.label, echo: sideEchoText }) : "";
@@ -408,7 +410,7 @@ export function SceneBriefing({
                 {/* G31: what the case opened on does to its tables, one line on its first page. */}
                 {tiltLine && <li data-testid="briefing-tilt">{tiltLine}</li>}
                 {upkeepLine && <li data-testid="briefing-upkeep">{upkeepLine}</li>}
-                {recordLine && <li data-testid="briefing-record">{recordLine}</li>}
+                {recordLine && <li data-testid="briefing-record">{fill(briefingCopy.recordAt, { at: recordAt })}{recordFree && <> <span aria-hidden="true">→</span> {recordFree}</>}</li>}
               </ul>
             </div>
           )}
@@ -416,7 +418,7 @@ export function SceneBriefing({
           {carried.length > 0 && (
             <div className="gx-panel gx-panel-breach gx-carry" data-testid="carried-rules" style={at(broken ? 3 : 0)}>
               <p className="gx-breach-kicker">{briefingCopy.carried}</p>
-              <RuleRows rules={carried} resourceMeta={resourceMeta} />
+              <RuleRows rules={carried} resourceMeta={resourceMeta} run={run} />
             </div>
           )}
 
@@ -425,7 +427,7 @@ export function SceneBriefing({
               <p className="gx-breach-kicker">
                 <TriangleExclamationPoint size={14} aria-hidden="true" /> <span><span lang="en">PROTOCOL BREACH</span>{briefingCopy.breach}</span>
               </p>
-              <RuleRows rules={penalties} resourceMeta={resourceMeta} />
+              <RuleRows rules={penalties} resourceMeta={resourceMeta} run={run} />
             </div>
           )}
         </div>

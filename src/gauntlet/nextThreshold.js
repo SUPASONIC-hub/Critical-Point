@@ -15,6 +15,7 @@ import {
   STRIKE_HOT_GAUGE,
 } from "./nextTableRules.js";
 import tableCopy from "../copy/table.js";
+import { fill } from "../locale.js";
 
 /**
  * 9-f (게임성 9차 후보, 2026-11-30): the one 「다음 문턱」 the HUD can show.
@@ -147,4 +148,26 @@ export function readThresholds({ live, auto = false, lockOn, sedated, gauge, nex
     charge: lockOn ? readNextCharge({ rules, focus: win?.focus }) : null,
     beat: sedated ? null : readNextBeat({ rules, bpm, cashBpm: readCashBpm(gauge, win, getHeartbeatBpm) }),
   };
+}
+
+// The flag's last words: how far, or that a push may cross or crosses it. Shown and said alike.
+export function readTail(threshold) {
+  const words = tableCopy.threshold;
+  return threshold.sure ? words.reach : threshold.inReach ? words.reachMaybe : fill(words.gap, { gap: threshold.gap });
+}
+/** The flag as a sentence: the sr-only copy under the flag, and a part of 「지금 상황 듣기」. */
+export const sayThreshold = (threshold) => fill(tableCopy.threshold.spoken, { heat: threshold.heat, what: threshold.long, tail: readTail(threshold) });
+
+/**
+ * 「지금 상황 듣기」 (key I, tableVoice.js `more`): what the screen shows of
+ * this table past the reading row -- 「결재까지 N판」, the next threshold and
+ * the start's heat before the first push -- each only where the table shows
+ * it, so a phone on its side that folds them away still says them.
+ */
+export function statusMore(threshold, { steps } = {}, win = {}) {
+  const parts = [];
+  if (steps && !steps.sign) parts.push(fill(tableCopy.stage.toSign, steps));
+  if (threshold) parts.push(sayThreshold(threshold));
+  if (!win.pushes && win.startHeat > 0) parts.push(fill(tableCopy.stage.startHeatLabel, { start: win.startHeat, heat: Math.round(win.gauge) }));
+  return parts.join(" · ");
 }

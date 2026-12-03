@@ -503,6 +503,7 @@ id로 키를 쓰고, `outcomes`와 `carryovers`는 **이번 사건**의 여파 �
    | `[초상]` | 화자가 `SPEAKER_PORTRAITS`에 없거나 그 파일이 `public/`에 없음(실루엣) | 13장 |
    | `[$]` | 장면 글(한국어·영어·일본어)에 `$`가 있음. 판의 `$`는 게임이 붙이고 이야기 속 금액은 원 | 18장 |
    | `[길이]` | 본문이 420자를 넘음 | 7장 check:card-labels |
+   | `[en 다시 볼 것]`·`[ja 다시 볼 것]` | 이 브랜치(merge-base 대비)에서 한국어 문자열이 바뀌었는데 같은 경로의 번역은 그대로(F3, 12-02, `scripts/season-at.mjs`) | 12장 |
    | `[TODO]` | 뼈대가 남긴 `TODO`, `docs/portrait-credits.md`의 `TODO` 줄 | 각 칸 |
    | `[en 키]` `[ja 키]` | 영어·일본어 파일이 없거나, 빠진 문구·원문에 없는 문구 | 12장 |
    | `[en 이름]` `[ja 이름]` | 화자 이름이 그 언어 사전의 `speakers`에 없음(한국어 이름이 그대로 나감) | 12장·18장 |
@@ -514,6 +515,10 @@ id로 키를 쓰고, `outcomes`와 `carryovers`는 **이번 사건**의 여파 �
    **Case Check** 작업(`.github/workflows/case-check.yml`)이 `check:case --summary`를 돌려 사건마다 한 줄
    (「side03: 경고 2개 (초상 1, en 키 1)」)을 PR 경고와 작업 요약에 남깁니다. 목록은 싣지 않고 요약만(긴 목록은
    지나쳐 읽힘), 실패하지 않으며 병합을 막지 않습니다. 자세히는 위 5의 `npm run check:case -- sideNN`.
+   요약 끝에는 **판 데이터 지문** 한 줄이 붙습니다(F3, 12-02): 조립 그래프와 번외 묶음에서 글을 뺀 판(id·`next`·
+   `effect`·`cognition`·게이트·계획, `scripts/season-at.mjs`)을 merge-base와 사건별로 비교해 「같음(글만 바뀜)」
+   또는 「다름 — 판이 바뀐 곳: side03 …」을 적습니다. 글만 고친 PR에 「다름」이 나오면 숫자나 길이 함께 움직인
+   것이니 의도인지 봅니다. 이것도 경고만입니다.
 7. **다음 Season 준비표**(N47): `npm run report:season-ready`는 읽기만 하는 표입니다. `src/nodes`의 번외
    파일마다 공개 목록(`SIDE_CASES`)에 있는지(공개됨/대기), `check:case` 경고 수(초상 · en/ja · 기타), e2e
    spec이 그 id를 부르는지, 준비(경고 0 + e2e 있음)를 한 줄씩 보여 주고, 표 아래에 판정 한 줄을 씁니다.
@@ -800,6 +805,7 @@ Pretendard에 없는 글자(한자 같은 것)는 검사 안의 예외 목록에
 | 그래프 검사 | `scripts/validate-game-graph.mjs` (`check:graph`) |
 | 사실·연도 검사 | `scripts/check-canon.mjs` (`check:canon`) |
 | 대사 검사 | `scripts/check-dialogue.mjs` (`check:dialogue`) |
+| 장면 시각 순서(경고만): 날짜·「X까지 D-n」·「X 당일」·「X까지 Nh」가 `next`를 따라 거꾸로 가는 곳. 「판을 다시 짠다」 카드는 건너뜀(`withEnteredClock`), 일부러 앞 시각에 둔 회상은 `FLASHBACKS`에 이유와 함께 | `scripts/check-clock-order.mjs` (`check:clock-order`, F3 12-02) |
 | 쉬운 말 검사, 금지어·용어집·기준 풀이 | `scripts/check-plain-language.mjs`, `scripts/plain-language-rules.mjs` |
 | 라벨·본문 길이 검사 | `scripts/check-card-labels.mjs` (`check:card-labels`) |
 | 글꼴 검사·생성 | `scripts/check-fonts.mjs`, `scripts/build-fonts.mjs`, `src/assets/fonts/` |
@@ -829,9 +835,13 @@ Pretendard에 없는 글자(한자 같은 것)는 검사 안의 예외 목록에
 | 영어 | `src/locales/en/nodes/case50.js` | 문구만. `nodes.<장면 id>`의 `title`·`text`·`memo`·`choices.<카드 id>.label`, `echoReplies.<카드 id>`, `choiceVoiceLines.<카드 id>`, `pack`의 `clue`·`outcomes`·`continuityChallenges` |
 | 일본어 | `src/locales/ja/nodes/case50.js` | 영어와 같은 모양 |
 
-- 번역 파일에는 **id, `effect`, `next`, `cognition`, `speaker`, `place`, `clock`이 없습니다.** 판·점수·순위가
-  언어와 무관하려고 그렇습니다. 화자 이름은 `src/locales/<lang>/index.js`의 `speakers` 표가 바꿔 찍고(새 화자는
-  거기에 한 줄), 장소와 시각은 한국어가 그대로 남아 장면 그림(13장)이 같은 방을 그립니다.
+- 번역 파일에는 **id, `effect`, `next`, `cognition`, `speaker`가 없습니다.** 판·점수·순위가 언어와 무관하려고
+  그렇습니다. 화자 이름은 `src/locales/<lang>/index.js`의 `speakers` 표가 바꿔 찍습니다(새 화자는 거기에 한 줄).
+- **`place`와 `clock`은 번역 파일에 있습니다**(`nodes.<장면 id>.place`·`.clock`, 화면 위 장소·시각 줄). 덮어쓸 때
+  `src/locales/overlay.js`의 `overlayWords`가 한국어 원문을 장면에 `sourcePlace`·`sourceClock`으로 남기고, 장면
+  그림(13장, `src/scenePlate.js` `getScenePlate`)은 그 원문을 읽으므로 세 언어가 같은 방·같은 빛을 봅니다.
+  숨은 길로 들어간 장면이 들어온 시각을 이어받을 때(`src/state/caseRoutes.js` `withEnteredClock`)도 `sourceClock`이
+  같이 갑니다.
 - 모양은 **쓴 파일이 아니라 조립된 그래프**의 것입니다. 게임이 만들어 붙이는 장면(오프닝 셋, 연결 장면이
   가져간 카드 `c50_line_choice_1` 같은 id)도 번역 파일에 있어야 합니다. 어느 문자열이 비었는지는
   `npm run check:locale -- --lang=en --list`가 경로째 찍어 주니, 한국어 파일을 끝낸 뒤 그 목록대로 채웁니다.
@@ -867,8 +877,8 @@ Pretendard에 없는 글자(한자 같은 것)는 검사 안의 예외 목록에
 `place`와 `pressure`만 읽어 인라인 SVG를 그립니다. `place`는 「건물 · 방」 모양으로 쓰고(가운뎃점 `·`), 방 쪽
 낱말로 `PLATE_MOTIFS`의 방(열람실·복도·회의실·시장·서버실 ...)을 고르며, 어느 것에도 맞지 않으면 책상(`desk`)
 입니다. 어떤 낱말이 어느 방이 되는지는 그 파일의 `MOTIF_RULES`를 봅니다. 그러니 새 사건의 장소 이름은 시즌이 이미
-쓰는 낱말(`열람실`, `스캔실`, `자료실`, `분석관실` ...)로 맞추면 그림이 저절로 따라옵니다. 번역은 `place`를
-덮지 못하므로 세 언어가 같은 방을 봅니다.
+쓰는 낱말(`열람실`, `스캔실`, `자료실`, `분석관실` ...)로 맞추면 그림이 저절로 따라옵니다. 번역의 `place`는
+화면 글자만 바꾸고, 그림은 한국어 원문(`sourcePlace`·`sourceClock`, 12장)을 읽으므로 세 언어가 같은 방을 봅니다.
 
 **래스터 그림** -- 시작 화면 키 비주얼, 프롤로그 다섯 장면, 결말 셋만 실제 그림 파일이고 목록은
 `src/responsiveArt.js`의 `RESPONSIVE_ART`입니다. 새 사건은 여기 아무것도 더하지 않습니다. 이 목록의 원본을
@@ -886,9 +896,11 @@ Pretendard에 없는 글자(한자 같은 것)는 검사 안의 예외 목록에
 `outcomes`·`carryovers`·`continuityChallenges`)은 공통 색인에 통째로 실립니다.
 
 - `npm run check:bundle`은 `dist/`의 **모든 파일에 예산**을 요구합니다. 사건 조각은 한 줄의 패턴
-  `^(prologue0[1-5]|case[0-9]{2}|final)-.*\.js$`가 받으므로 사건 50에 새 예산 줄은 필요 없지만, 그 줄의
-  한도(지금 98,900바이트 / gzip 25,400; 가장 큰 사건 01이 기준)를 넘으면 실패합니다. 장면 20개·850줄 안팎의
-  사건은 넉넉히 들어갑니다.
+  `^(prologue0[1-5]|case[0-9]{2}|side[0-9]{2}|final)-.*\.js$`(이어지는 이야기 `sideNN` 포함)가 받고, 번역 조각은
+  같은 꼴의 `^locale-en-(…)-.*\.js$`·`^locale-ja-(…)-.*\.js$` 두 줄이 받으므로 사건 50에 새 예산 줄은 필요
+  없습니다. 다만 그 줄의 한도를 넘으면 실패합니다. 2026-12-02 기준 한도는 한국어 91,893바이트 / gzip 23,377(가장 큰
+  사건 01이 기준), 영어 67,668 / 19,658, 일본어 75,270 / 21,052입니다. 숫자는 바뀌므로 정확한 값은
+  `scripts/check-bundle-size.mjs`의 그 세 줄을 봅니다. 장면 20개·850줄 안팎의 사건은 넉넉히 들어갑니다.
 - 사건을 더하면 공통 색인과 사건 파일을 불러오는 조각(`pastPicks-*` 등)의 크기가 몇 바이트 움직입니다. 예산은
   내려가기만 하는 값이라, 넘으면 그 조각의 주석에 날짜·이유를 적고 **실측 gzip +4**로 예산 줄을 고칩니다(CI가
   1~2바이트 크면 CI 실측 +4). 사건 파일만 고친 PR은 `npm run check:changed`가 `build:e2e`와 `check:bundle`을

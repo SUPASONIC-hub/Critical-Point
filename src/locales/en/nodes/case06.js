@@ -366,7 +366,7 @@ export default {
     },
     "c6_route_system": {
       "title": "Two People, One Experiment Number",
-      "text": "Each line has an experiment number and a participant mark, and under one number two lines sit together. Oh Jinwoo and you. The two profiles were not separate experiments, but the upper and lower lines of one experiment. On every date one side’s condition changed, the other side’s changed too. Below the two lines is one more field, ECHO says. 'Next participant', and it is empty. 'This index does not handle people one at a time. It handles them in pairs.'",
+      "text": "Each line has an experiment number and a participant mark, and under one number two lines sit together. Oh Jinwoo and you. The two profiles were not separate experiments, but the upper and lower lines of one experiment. On every date one side’s condition changed, the other side’s changed too. Below the two lines is one more field, 'Next participant', and it is empty. ECHO says. 'This index does not handle people one at a time. It handles them in pairs.'",
       "memo": [
         "Both profiles share the same experiment number",
         "The dates of the condition changes interlock",

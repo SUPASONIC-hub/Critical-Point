@@ -1,6 +1,6 @@
 import { useEffect, useState } from "react";
 
-import { getSceneTraceLine } from "../sceneTraces.js";
+import { getSceneTraceLine, getSceneTraceShort } from "../sceneTraces.js";
 import { callSupabaseRpc } from "../telemetry.js";
 
 /**
@@ -24,6 +24,8 @@ import { callSupabaseRpc } from "../telemetry.js";
  */
 let answer;
 let request = null;
+// D3 1안: the table's line waits on the briefing's ask and never asks itself (useHeardSceneBustRates).
+const listeners = new Set();
 
 /**
  * One ask of the server: its answer, or null for a skipped call (no server in
@@ -39,8 +41,12 @@ export function fetchSceneBustRates(rpc = callSupabaseRpc) {
     );
 }
 
-function ask() {
-  request ??= fetchSceneBustRates().then((data) => (answer = data));
+export function askSceneBustRates() {
+  request ??= fetchSceneBustRates().then((data) => {
+    answer = data;
+    for (const listener of listeners) listener(data);
+    return data;
+  });
   return request;
 }
 
@@ -49,7 +55,7 @@ export function useSceneBustRates() {
   useEffect(() => {
     if (answer !== undefined) return undefined;
     let current = true;
-    ask().then((value) => current && setData(value));
+    askSceneBustRates().then((value) => current && setData(value));
     return () => {
       current = false;
     };
@@ -60,4 +66,33 @@ export function useSceneBustRates() {
 /** The scene page's line (`getSceneTraceLine`), or null for none. */
 export function useSceneTraceLine(caseId, nodeId) {
   return getSceneTraceLine(useSceneBustRates(), caseId, nodeId, globalThis.navigator?.onLine);
+}
+
+/**
+ * D3 1안 (12-02): the answer the briefing asked for, heard when it comes,
+ * never asked for here -- so the table's line adds no request: a table the
+ * briefing did not open first (a page resumed on the table) shows none.
+ */
+export function useHeardSceneBustRates() {
+  const [data, setData] = useState(() => answer ?? null);
+  useEffect(() => hearSceneBustRates(setData), []);
+  return data;
+}
+
+/** `listener` gets the answer when it comes, at once if it has; returns the way to stop listening. Asks nothing. */
+export function hearSceneBustRates(listener) {
+  if (answer !== undefined) {
+    listener(answer);
+    return () => {};
+  }
+  listeners.add(listener);
+  return () => {
+    listeners.delete(listener);
+  };
+}
+
+/** The table's short line (`getSceneTraceShort`), or null; `hidden` (a practice or story-cashed table) gives none. */
+export function useTableTraceLine(caseId, nodeId, hidden = false) {
+  const data = useHeardSceneBustRates();
+  return hidden ? null : getSceneTraceShort(data, caseId, nodeId, globalThis.navigator?.onLine);
 }

@@ -296,7 +296,7 @@ export default {
     },
     "c41_recess_reaction": {
       "title": "Five Months’ File",
-      "text": "3 minutes before the recess ends, Han Seoyun comes down from the back row. On standby assignment since April, she wears a visitor’s pass around her neck. In her hand, the recording of her call with Yoon Sanghyuk on the day she returned the loan. 'Last year this file was your fight. Today, use it with my name on it. Including the fact that I’m the one who returned it. Five months without work, and this one file is all I had left.'",
+      "text": "3 minutes before the recess ends, Han Seoyun comes down from the back row. On standby assignment since April, she wears a visitor’s pass around her neck. In her hand, the recording of her call with Yoon Sanghyuk on the day she returned the dissent. 'Last year this file was your fight. Today, use it with my name on it. Including the fact that I’m the one who returned it. Five months without work, and this one file is all I had left.'",
       "memo": [
         "Five months on standby assignment, one file left",
         "The name of the one who returned it, too"
@@ -314,7 +314,7 @@ export default {
       },
       "place": "National Assembly Policy Committee Room · Back Row of the Gallery",
       "clock": "Hearing Day · 13:57",
-      "question": "The one who returned the loan hands you the recording and asks you to use her name too. How do you use this file?"
+      "question": "The one who returned the dissent hands you the recording and asks you to use her name too. How do you use this file?"
     },
     "c41_branch_study": {
       "title": "Behind the Study Door",

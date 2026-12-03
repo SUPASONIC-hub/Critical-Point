@@ -442,7 +442,7 @@ export default {
           "label": "台本を読む前にチェ・ドフンを訪ねて事情を聞く"
         },
         "c28_start_warm_signature": {
-          "label": "クンサンのようにまず名前を覚えて工場へ行く"
+          "label": "クンサンのようにチェ・ドフンの名前をまず覚えて工場へ行く"
         },
         "c28_start_warm_appeal": {
           "label": "台本はト・ユナに任せ、異議申立書類を急いで出す"

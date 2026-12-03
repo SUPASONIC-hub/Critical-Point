@@ -200,7 +200,7 @@ export function SideCaseScreen({ caseId, Music, onClose, onContinue = null, next
         </div>
         <div className="top-actions compact-actions">
           {/* The run is kept at every decision; leaving keeps it where it is. */}
-          <button type="button" className="ghost" data-testid="side-case-leave" onClick={onClose} title={sideCaseCopy.exitTitle}>
+          <button type="button" className="ghost side-case-leave" data-testid="side-case-leave" onClick={onClose} title={sideCaseCopy.exitTitle}>
             {sideCaseCopy.exit}
           </button>
         </div>

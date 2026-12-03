@@ -318,7 +318,7 @@ export default {
     },
     "c49_branch_columbarium": {
       "title": "Two Glass Doors",
-      "text": "When you say you will carry it all, Moon Gaeul unties her apron. 'Then there’s one more place to say hello.' Behind Moon Sungho’s glass door is a new copy of To-the-End Precision’s first profit-and-loss sheet in the black. Moon Gaeul wipes the glass once. 'Your request? This one says he’s going to see it through to the end tomorrow.' Two rows over, behind Lim Kyungsoo’s glass door, new fifteen days ago, are a magnifying glass and the original back page of the dissent, the erased 'Agree' still visible in the reviewer field. Lim Soyul, who got there first, turns around. 'Grandpa would have told you to take this with you tomorrow. But I want to leave it here.'",
+      "text": "When you say you will carry it all, Moon Gaeul unties her apron. 'Then there’s one more place to say hello.' Behind Moon Sungho’s glass door is a new copy of To-the-End Precision’s first profit-and-loss sheet in the black. Moon Gaeul wipes the glass once. 'Your request? This one says they’re going to see it through to the end tomorrow.' Two rows over, behind Lim Kyungsoo’s glass door, new fifteen days ago, are a magnifying glass and the original back page of the dissent, the erased 'Agree' still visible in the reviewer field. Lim Soyul, who got there first, turns around. 'Grandpa would have told you to take this with you tomorrow. But I want to leave it here.'",
       "memo": [
         "Moon Sungho’s niche -- copy of To-the-End Precision’s first profit-and-loss sheet in the black",
         "Lim Kyungsoo’s niche -- interred fifteen days ago",
