@@ -3,6 +3,9 @@ process.env.RULES_NEXT = "1";
 const assert = (await import("node:assert/strict")).default;
 const { test } = await import("node:test");
 const { marksOnByDefault } = await import("../../src/gauntlet/rulesSwitch.js");
+const engine = await import("../../src/gauntlet/gauntletEngine.js");
+const { runPlaysThirtyTwo } = await import("../../src/gauntlet/nextTableRules.js");
+const { getRowRules } = await import("../../src/rankingRecheck.js");
 const { RULES_THIRTY_TWO_MARK, SIGN_ENDING_WEIGHT, SIGN_NAME_ENDING, SIGN_TERMS_ENDING, thirtyTwoByDefault, wantsMarkThirtyTwo } = await import("../../src/gauntlet/nextTableRules.js");
 const { leanBySigns, readSignLean, readSignTally, weighFinale } = await import("../../src/seasonStanding.js");
 const { ENDING_THRESHOLDS, getEndingVariant, getSeasonStrain } = await import("../../src/gameLogic.js");
@@ -113,4 +116,31 @@ test("15-b: the finale's line says what the signatures laid on the last answer, 
   assert.match(panel, /runPlaysThirtyTwo\(run\) && <p data-testid="sign-ending">/);
   const screen = readFileSync(new URL("../../src/screens/ResultScreen.jsx", import.meta.url), "utf8");
   assert.match(screen, /data-testid="ending-signed"/);
+});
+
+test("RULES_MARK 32: a new season is stamped 32, a season before plays as it was, and a row is rechecked with the table rules before", () => {
+  assert.ok(engine.RULES_MARK >= 32);
+  const fresh = engine.normalizeRunState(engine.RUN_INITIAL_STATE);
+  const old = engine.normalizeRunState({ ...engine.RUN_INITIAL_STATE, rulesMark: 30 });
+  assert.ok(fresh.rulesMark >= 32);
+  assert.equal(runPlaysThirtyTwo(fresh), true);
+  assert.equal(runPlaysThirtyTwo(old), false);
+  assert.equal(engine.createRunSummary(fresh)[engine.RULES_MARK_KEY], engine.RULES_MARK);
+  assert.equal(engine.createRunSummary(old)[engine.RULES_MARK_KEY], 30);
+  assert.equal(engine.isRankedRulesMark(32), true);
+  assert.deepEqual([...getRowRules("case44", {}, 32)].sort(), [...getRowRules("case44", {}, 30)].sort());
+});
+
+test("15-b: an 8막 signing case writes the way it was signed on its summary in a season of 32, none before or elsewhere", () => {
+  const opened = engine.stampCaseOpen(engine.normalizeRunState({ windowIndex: 7 }), { caseId: "case46" });
+  assert.equal(engine.asksToSign(opened), true);
+  assert.equal(engine.createRunSummary(opened).signed, "terms", "not choosing is conditions");
+  assert.equal(engine.createRunSummary(engine.signCase(opened, "name")).signed, "name");
+  assert.equal(engine.createRunSummary(engine.signCase(opened, "terms")).signed, "terms");
+  assert.equal(engine.createRunSummary({ ...engine.signCase(opened, "name"), windowIndex: 12 }).signed, "name", "still written once the boards are played");
+  const before = engine.stampCaseOpen(engine.normalizeRunState({ windowIndex: 7, rulesMark: 30 }), { caseId: "case46" });
+  assert.equal("signed" in engine.createRunSummary(engine.signCase(before, "name")), false, "a season begun before 32");
+  const rest = engine.stampCaseOpen(engine.normalizeRunState({ windowIndex: 7 }), { caseId: "case45" });
+  assert.equal("signed" in engine.createRunSummary(rest), false, "a rest case");
+  assert.equal("signed" in engine.createRunSummary(engine.normalizeRunState({})), false, "no case open");
 });
