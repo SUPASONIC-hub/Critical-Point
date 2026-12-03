@@ -1,6 +1,6 @@
 import { CASE_SEQUENCE } from "./gameCases.js";
 import { ENDING_GATES, initialResources } from "./gameConstants.js";
-import { cashOpensClue, CLUE_CASH_MULTIPLIER, FINALE_WEIGHT_FOURTEEN, getUpkeep, isMarkEightOn, isMarkElevenOn, isMarkFourteenOn, isMarkTenOn, isMarkThirteenOn, readSoft, SOFT_KEYS, BURN_COVER_QUIET, REFORM_LEGITIMACY_TWENTY_FIVE, twentyFiveByDefault } from "./gauntlet/nextTableRules.js";
+import { cashOpensClue, CLUE_CASH_MULTIPLIER, FINALE_WEIGHT_FOURTEEN, getUpkeep, isMarkEightOn, isMarkElevenOn, isMarkFourteenOn, isMarkTenOn, isMarkThirteenOn, readSoft, SOFT_KEYS, BURN_COVER_QUIET, REFORM_LEGITIMACY_TWENTY_FIVE, twentyFiveByDefault, SILENCE_CAPITAL_THIRTY_TWO, thirtyTwoByDefault } from "./gauntlet/nextTableRules.js";
 
 /**
  * Where a season stands against SYSTEM COLLAPSE, read the one way the ending
@@ -94,8 +94,15 @@ export function withUpkeepGates(gates, moved) {
  * module loads (as `withUpkeepGates`).
  */
 export const withReformGate = (gate) => (twentyFiveByDefault() ? REFORM_LEGITIMACY_TWENTY_FIVE : gate);
-/** The six ending gates (gameLogic.js) with 11's 유지비 moves (`withUpkeepGates`) and 25's EVIDENCE REFORM gate (`withReformGate`, the second). */
-export const withEndingGates = (gates, moved) => withUpkeepGates(gates, moved).map((gate, index) => (index === 1 ? withReformGate(gate) : gate));
+/**
+ * 13-f (RULES_MARK 32, the user's Q13d-1 (1) of 2026-12-03): PROFITABLE
+ * SILENCE's 돈 gate, `gate` (91 after 유지비) before 32 and
+ * SILENCE_CAPITAL_THIRTY_TWO (90) from it, so the silence ending is not held at
+ * the 5% floor. Read once, as the module loads (as `withUpkeepGates`).
+ */
+export const withSilenceGate = (gate) => (thirtyTwoByDefault() ? SILENCE_CAPITAL_THIRTY_TWO : gate);
+/** The six ending gates (gameLogic.js) with 11's 유지비 moves (`withUpkeepGates`), 25's EVIDENCE REFORM gate (`withReformGate`, the second) and 32's PROFITABLE SILENCE gate (`withSilenceGate`, the fourth). */
+export const withEndingGates = (gates, moved) => withUpkeepGates(gates, moved).map((gate, index) => (index === 1 ? withReformGate(gate) : index === 3 ? withSilenceGate(gate) : gate));
 /**
  * G38 유지비 on the ending (RULES_MARK 11, the user's (1) of 2026-11-26): the
  * season's mean 믿음·공정함·돈 count a third less of what stands over 80 (100
