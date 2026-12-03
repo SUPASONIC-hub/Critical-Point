@@ -6,9 +6,9 @@ import path from "node:path";
 import test from "node:test";
 import { fileURLToPath } from "node:url";
 
-import { BASE_SCHEMA, createWindow, normalizeSchema, RULES_MARK, SEAL_BREAK_GAUGE } from "../../src/gauntlet/gauntletEngine.js";
+import { BASE_SCHEMA, createWindow, normalizeSchema, RANKED_RULES_FLOOR, RULES_MARK, SEAL_BREAK_GAUGE } from "../../src/gauntlet/gauntletEngine.js";
 import { getSeasonScore } from "../../src/seasonScore.js";
-import { isSealedCash, isTimeOffClock, readSeed, recheckCaseWindows, recheckRun, WINDOW_RECORD_KEY } from "../../src/rankingRecheck.js";
+import { getRunTableMark, isSealedCash, isTimeOffClock, readSeed, recheckCaseWindows, recheckRun, WINDOW_RECORD_KEY } from "../../src/rankingRecheck.js";
 import { openTraced, recordClosedWindow, reduceTraced } from "../../src/gauntlet/windowTrail.js";
 import { CASE_SEQUENCE } from "../../src/gameCases.js";
 import { CHAIN_MARK } from "../../src/chainRecheck.js";
@@ -142,11 +142,32 @@ test("a 판 읽기 read edited in the log (C-1(1): the score sums it) is marked 
   assert.equal(older.cases[0].windows.findings.length, 0);
 });
 
-test("a run with a case under other table rules is not checked", () => {
+test("a run with a case under table rules this engine cannot replay (below the last wipe's mark) is not checked", () => {
   const rows = edit(seasonRows(), (finalRow) => {
-    finalRow.dynamics.tableRules = RULES_MARK - 1;
+    finalRow.dynamics.tableRules = RANKED_RULES_FLOOR - 1;
   });
   assert.deepEqual(recheckRun(rows), { status: "unverified", marks: [], cases: [] });
+});
+
+test("Q-V (2026-12-02): a run whose rows all carry one older mark from the last wipe's on is read under that mark", () => {
+  for (const mark of [RANKED_RULES_FLOOR, 19, RULES_MARK - 1]) {
+    const rows = edit(seasonRows(), (finalRow, rankingRow) => {
+      finalRow.dynamics = { ...finalRow.dynamics, tableRules: mark };
+      rankingRow.dynamics = { ...rankingRow.dynamics, tableRules: mark };
+    });
+    assert.equal(getRunTableMark(rows.filter((row) => row.case_id !== "season-final")), mark);
+    const result = recheckRun(rows);
+    assert.notEqual(result.status, "unverified", `a run of ${mark}`);
+    assert.equal(result.cases.length, 1, `a run of ${mark} is read`);
+    assert.equal(result.cases[0].windows.counts.unrecorded, 0);
+  }
+  // Below the last wipe's mark, past this engine's, or no mark: not read.
+  for (const mark of [RANKED_RULES_FLOOR - 1, RULES_MARK + 1, undefined, "19"]) {
+    const rows = edit(seasonRows(), (finalRow) => {
+      finalRow.dynamics = { ...finalRow.dynamics, tableRules: mark };
+    });
+    assert.equal(recheckRun(rows).status, "unverified", `a run of ${mark}`);
+  }
 });
 
 test("a sealed card cashed below its seal is caught; at the seal, or played by the room, it is not", () => {
@@ -408,7 +429,7 @@ test("each run is chained too, and the chain's mark goes in the same call as pha
   const chainOnly = structuredClone(honest);
   chainOnly[30].dynamics.windowIndex = chainOnly[29].dynamics.windowIndex;
   assert.match(marksSql(verifyRows(chainOnly)), /\('run-chain', array\['chain-off-log'\]::text\[\], false\)/);
-  // A run under other table rules is neither worked out nor chained.
+  // A run whose cases say different marks is neither worked out nor chained.
   const other = structuredClone(honest);
   other[3].dynamics.tableRules = RULES_MARK - 1;
   const [skipped] = verifyRows(other);

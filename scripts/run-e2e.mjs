@@ -99,6 +99,7 @@ function exitCodeOf(child) {
 // measurements, not screenshots; leaving the whole spec to `test:visual` --
 // which only greps @visual -- meant nothing ran them.
 const DEFAULT_SPECS = [
+  "tests/a11y-landscape.spec.js",
   "tests/accessibility.spec.js",
   "tests/accessibility-locales.spec.js",
   "tests/accessibility-settings.spec.js",

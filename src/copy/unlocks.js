@@ -33,6 +33,8 @@ const unlocksCopy = {
     stance: {
       ask: "자세를 눌러 보세요. LOCK 한 번이 무엇을 키우는지 막대가 보여 줍니다.",
       bars: { chips: "칩 배율", cool: "식힘", resources: "자원" },
+      // A bar's filled blocks, said (the blocks are drawn only).
+      level: "3칸 중 {level}칸",
       modes: { strike: "배율이 먼저 큽니다", steady: "민 뒤에 열기를 식힙니다", expose: "자원 쪽이 큽니다" },
     },
     relics: {

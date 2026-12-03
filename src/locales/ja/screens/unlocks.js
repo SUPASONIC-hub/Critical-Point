@@ -19,6 +19,7 @@ export default {
     stance: {
       ask: "構えを押してみてください。LOCK 1回で何が伸びるかをバーが示します。",
       bars: { chips: "チップ倍率", cool: "冷却", resources: "リソース" },
+      level: "3段階中{level}",
       modes: { strike: "倍率が先に伸びます", steady: "押したあとに熱を冷まします", expose: "リソースが伸びます" },
     },
     relics: {

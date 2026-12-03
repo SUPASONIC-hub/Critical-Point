@@ -1,4 +1,4 @@
-import { useState } from "react";
+import { useEffect, useId, useRef, useState } from "react";
 import unlocksCopy from "../copy/unlocks.js";
 import { fill } from "../locale.js";
 import { getUnlockKicker } from "./tableUnlocks.js";
@@ -32,6 +32,7 @@ function Bar({ label, level }) {
           <i key={step} className={step < level ? "is-on" : ""} />
         ))}
       </span>
+      <span className="sr-only">{fill(say.stance.level, { level })}</span>
     </div>
   );
 }
@@ -39,11 +40,12 @@ function Bar({ label, level }) {
 function StancePractice() {
   const [mode, setMode] = useState("strike");
   const bars = STANCE_BARS[mode];
+  const ask = useId();
   return (
     <div className="gx-unlock-practice" data-testid="unlock-practice-stance">
       <p className="gx-unlock-practice-tag">{say.practice}</p>
-      <p>{say.stance.ask}</p>
-      <div className="gx-unlock-choices" role="group">
+      <p id={ask}>{say.stance.ask}</p>
+      <div className="gx-unlock-choices" role="group" aria-labelledby={ask}>
         {Object.keys(STANCE_BARS).map((key) => (
           <button key={key} type="button" className={key === mode ? "is-picked" : ""} aria-pressed={key === mode} onClick={() => setMode(key)}>
             <b lang="en">{key.toUpperCase()}</b>
@@ -62,20 +64,22 @@ function StancePractice() {
 
 function RelicPractice() {
   const [held, setHeld] = useState(null);
+  const ask = useId();
   return (
     <div className="gx-unlock-practice" data-testid="unlock-practice-relics">
       <p className="gx-unlock-practice-tag">{say.practice}</p>
-      <p>{say.relics.ask}</p>
-      <div className="gx-unlock-choices" role="group">
+      <p id={ask}>{say.relics.ask}</p>
+      <div className="gx-unlock-choices" role="group" aria-labelledby={ask}>
         {say.relics.offer.map((name, index) => (
           <button key={name} type="button" className={held === index ? "is-picked" : ""} aria-pressed={held === index} onClick={() => setHeld(index)}>
             <b>{name}</b>
           </button>
         ))}
       </div>
-      <div className="gx-unlock-slots" aria-label={fill(say.relics.slots, { held: held === null ? 0 : 1, slots: RELIC_SLOTS })}>
+      {/* The slots are drawn; the line beside them says them. */}
+      <div className="gx-unlock-slots">
         {Array.from({ length: RELIC_SLOTS }, (_, slot) => (
-          <i key={slot} className={slot === 0 && held !== null ? "is-on" : ""}>{slot === 0 && held !== null ? say.relics.offer[held].slice(-1) : ""}</i>
+          <i key={slot} aria-hidden="true" className={slot === 0 && held !== null ? "is-on" : ""}>{slot === 0 && held !== null ? say.relics.offer[held].slice(-1) : ""}</i>
         ))}
         <small>{fill(say.relics.slots, { held: held === null ? 0 : 1, slots: RELIC_SLOTS })}</small>
       </div>
@@ -88,12 +92,20 @@ const PRACTICE = { stance: StancePractice, relics: RelicPractice };
 export function UnlockCards({ caseId, cards }) {
   const [at, setAt] = useState(0);
   const [folded, setFolded] = useState(false);
+  // Focus follows the press (`moved`, never on first draw): the new card's title, or 「다시 보기」 once folded.
+  const [moved, setMoved] = useState(0);
+  const titleRef = useRef(null);
+  const againRef = useRef(null);
+  useEffect(() => {
+    if (moved) (folded ? againRef : titleRef).current?.focus();
+  }, [moved]); // eslint-disable-line react-hooks/exhaustive-deps
+  const go = (next) => { next(); setMoved((count) => count + 1); };
   const names = cards.map((card) => say.titles[card.rule] ?? card.rule);
   if (folded) {
     return (
       <div className="gx-panel gx-unlock-cards is-folded" data-testid="unlock-cards" style={{ gridArea: "auto" }}>
         <p>{fill(say.seen, { names: names.join(" · ") })}</p>
-        <button type="button" className="gx-unlock-again" onClick={() => { setAt(0); setFolded(false); }}>{say.again}</button>
+        <button type="button" className="gx-unlock-again" data-testid="unlock-card-again" ref={againRef} onClick={() => go(() => { setAt(0); setFolded(false); })}>{say.again}</button>
       </div>
     );
   }
@@ -106,7 +118,7 @@ export function UnlockCards({ caseId, cards }) {
         <p className="gx-breach-kicker">{getUnlockKicker(caseId)}</p>
         {cards.length > 1 && <span className="gx-unlock-counter">{fill(say.counter, { at: at + 1, count: cards.length })}</span>}
       </header>
-      <h3 className="gx-unlock-title" lang={/^[A-Z]/.test(names[at]) ? "en" : undefined}>{names[at]}</h3>
+      <h3 className="gx-unlock-title" ref={titleRef} tabIndex={-1} lang={/^[A-Z]/.test(names[at]) ? "en" : undefined}>{names[at]}</h3>
       {card.lines.map((line) => <p key={line} className="gx-unlock-line">{line}</p>)}
       {Practice && <Practice />}
       <div className="gx-unlock-nav">
@@ -115,7 +127,7 @@ export function UnlockCards({ caseId, cards }) {
             {cards.map((other, index) => <i key={other.rule} className={index === at ? "is-on" : ""} />)}
           </span>
         )}
-        <button type="button" className="gx-unlock-next" data-testid="unlock-card-next" onClick={() => (last ? setFolded(true) : setAt(at + 1))}>
+        <button type="button" className="gx-unlock-next" data-testid="unlock-card-next" onClick={() => go(() => (last ? setFolded(true) : setAt(at + 1)))}>
           {last ? say.done : say.next}
         </button>
       </div>

@@ -69,7 +69,7 @@ export default {
     },
     "p5_basement": {
       "title": "This Is the 4th Floor",
-      "text": "The 4th floor of the old data center: of six desks, three are already taken. Byun Yujin, from a teller window at the Busan Saha Branch, says first that a pile of mis-selling complaints came out of her window. At the window seat, Assistant Manager Oh Jinwoo, who said on Friday he was staying, stands up. 'One day. My father held an approval back one day and got pushed out of his branch. I sent an opinion up one day late and ended up here.' Down the stairs, in the B2 archive, 412 storage boxes are stacked. Byun Yujin laughs. 'This is the 4th floor, but everyone calls it the basement.'",
+      "text": "The 4th floor of the old data center: of six desks, three are already taken. Byun Yujin, from a teller window at the Busan Saha Branch, says first that a pile of mis-selling complaints came out of her window. At the window seat, Assistant Manager Oh Jinwoo, who said on Friday he was staying, stands up. 'One day. My father held an approval back one day and got pushed out of his branch. I sent an opinion up one day late and ended up here.' Down the stairs, in the B2 archive, 412 storage boxes are stacked. Byun Yujin laughs. 'This is the 4th floor, but everyone calls it Basement 4.'",
       "memo": [
         "4th-floor analyst room, 6 desks -- 3 people already here",
         "Byun Yujin: from a teller window at Busan Saha Branch, 41 complaints",

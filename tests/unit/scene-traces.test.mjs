@@ -2,7 +2,7 @@ import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
 import { test } from "node:test";
 
-import { getSceneTraceLine, readSceneBustRate, SCENE_TRACE_COPY, SCENE_TRACE_FLOOR } from "../../src/sceneTraces.js";
+import { getSceneTraceLine, getSceneTraceShort, readSceneBustRate, SCENE_TRACE_COPY, SCENE_TRACE_FLOOR } from "../../src/sceneTraces.js";
 
 /**
  * The other players' trace on a scene (src/sceneTraces.js): the line it
@@ -70,7 +70,7 @@ test("the request carries nothing of the player's", () => {
  */
 const { createElement } = await import("react");
 const { renderToStaticMarkup } = await import("react-dom/server");
-const { fetchSceneBustRates, useSceneTraceLine } = await import("../../src/state/useSceneBustRates.js");
+const { askSceneBustRates, fetchSceneBustRates, hearSceneBustRates, useSceneTraceLine, useTableTraceLine } = await import("../../src/state/useSceneBustRates.js");
 
 test("no server, no answer, a refusal or a lost network prints nothing", async () => {
   const answers = [
@@ -120,4 +120,40 @@ test("the scene page reaches the line only through the hook module, which has a 
   assert.match(config, /const SCENE_TRACES = "src\/state\/useSceneBustRates\.js";/);
   assert.match(config, /\{ name: "sceneTraces", files: \[SCENE_TRACES, "src\/sceneTraces\.js"\] \}/);
   assert.match(readFileSync("scripts/check-bundle-size.mjs", "utf8"), /pattern: \/\^sceneTraces-/);
+});
+
+test("D3 1안: the table's short line is a printed percent only, with its spoken sentence", () => {
+  assert.deepEqual(getSceneTraceShort(ANSWER, "case01", "start"), {
+    text: "다른 분석관 31% BUST (판단 64번)",
+    spoken: "이 판에서 다른 분석관의 31%가 BUST였습니다. 판단 64번 기준입니다.",
+  });
+  assert.equal(getSceneTraceShort({ case01: { start: [12345, 9] } }, "case01", "start").text, "다른 분석관 9% BUST (판단 12,345번)");
+  for (const nodeId of ["thin", "payday", "fewRuns", "missing"]) {
+    assert.equal(getSceneTraceShort(ANSWER, "case01", nodeId), null, `${nodeId}: 「모으는 중」 stays the briefing's`);
+  }
+  assert.equal(getSceneTraceShort(ANSWER, "case01", "start", false), null, "offline, none");
+  assert.equal(getSceneTraceShort(null, "case01", "start"), null);
+});
+
+test("D3 1안: the table's line asks nothing of its own; it hears the briefing's answer", async () => {
+  function Probe({ hidden }) {
+    const line = useTableTraceLine("case01", "start", hidden);
+    return createElement("p", null, line?.text ?? "");
+  }
+  assert.equal(renderToStaticMarkup(createElement(Probe, { hidden: false })), "<p></p>", "before any answer, none");
+  const heard = [];
+  const stop = hearSceneBustRates((data) => heard.push(data));
+  const dropped = [];
+  hearSceneBustRates((data) => dropped.push(data))();
+  assert.deepEqual(heard, [], "nothing is asked by listening");
+  await askSceneBustRates();
+  assert.deepEqual(heard, [null], "the briefing's ask, heard (no server here: null)");
+  assert.deepEqual(dropped, [], "a listener that stopped hears nothing");
+  stop();
+  const late = [];
+  hearSceneBustRates((data) => late.push(data))();
+  assert.deepEqual(late, [null], "an answer already in is handed at once");
+  assert.equal(renderToStaticMarkup(createElement(Probe, { hidden: true })), "<p></p>", "a practice or story-cashed table, none");
+  const stage = readFileSync("src/gauntlet/NextThreshold.jsx", "utf8");
+  assert.doesNotMatch(stage, /useSceneBustRates\(|askSceneBustRates/, "the table never asks");
 });

@@ -8,7 +8,7 @@ import {
 import { FRONT_PAGE_STEP, OVERCLOCK_STEP } from "../../src/gauntlet/tableRules.js";
 import { getRowRules } from "../../src/rankingRecheck.js";
 import { ALL_RULES, getTableRules } from "../../src/gauntlet/tableUnlocks.js";
-import { RELICS } from "../../src/gauntlet/relics.js";
+import { relicOf, RELICS } from "../../src/gauntlet/relics.js";
 
 const EIGHTEEN = withMarkEighteen(ALL_RULES, true);
 const BEFORE = withMarkEighteen(ALL_RULES, false);
@@ -55,6 +55,16 @@ test("9-g 1안: FRONT PAGE's card says 1~2 of +4~6, not half, and keeps its +12%
   assert.doesNotMatch(RELICS.frontPage.text, /절반/);
   assert.match(RELICS.frontPage.text, /\+12%/);
   assert.equal(RELICS.frontPage.softens.text, "1면: 밀기 폭 1~2 덜 커짐");
+});
+
+test("review 12-02 낮음1: FRONT PAGE's words follow the season's mark (relicOf), not the page's", () => {
+  const before = relicOf("frontPage", { rulesMark: 17 });
+  assert.match(before.text, /절반/);
+  assert.doesNotMatch(before.text, /1~2 줄어든다/);
+  assert.equal(before.softens.text, "1면: 밀기 폭 절반만 커짐");
+  for (const run of [{ rulesMark: 18 }, { rulesMark: RULES_MARK }, null, {}]) assert.equal(relicOf("frontPage", run), RELICS.frontPage);
+  // A relic whose words never changed reads the same either way.
+  assert.equal(relicOf("metronome", { rulesMark: 16 }).text, RELICS.metronome.text);
 });
 
 test("9-g: a new season is stamped 18; one begun under 17 plays 17's FRONT PAGE to its end and its rows say 17", () => {

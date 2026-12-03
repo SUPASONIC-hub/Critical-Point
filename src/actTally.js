@@ -179,15 +179,16 @@ export function buildStandingLine(caseId, season = {}, nearest = null, input = {
     const words = collapse.allow === null || collapse.allow < 0 ? copy.collapse.shut : collapse.over ? copy.collapse.over : copy.collapse.under;
     const pay = collapse.nextPay === null ? covers : fill(copy.collapse.nextPay, { cost: formatNumber(collapse.nextPay), n: collapse.covers });
     const { bust } = collapse;
+    const door = bust ? fill(bust.reached ? copy.collapse.bustShut : copy.collapse.bustOpen, { bustGate: bust.gate, harmGate: bust.harmGate }) : "";
     return {
       kind: "collapse",
       level: collapse.over ? "over" : "near",
       title: copy.collapse.title,
       short: fill(copy.collapse.short, { perCase: collapse.perCase.toFixed(1), gate: collapse.gate, harmLabel: easyResourceLabels.humanCost }),
       sentence: fill(words, { left: collapse.left, allow: collapse.allow === null ? "" : Math.max(0, collapse.allow).toFixed(1) }) + pay,
-      bust: bust
-        ? fill(copy.collapse.bust, { rate: bust.rate, bustGate: bust.gate }) + fill(bust.reached ? copy.collapse.bustShut : copy.collapse.bustOpen, { bustGate: bust.gate, harmGate: bust.harmGate })
-        : "",
+      bust: bust ? fill(copy.collapse.bust, { rate: bust.rate, bustGate: bust.gate }) + door : "",
+      // The same line as a sentence for a screen reader (ActTally.jsx), the two percents named.
+      bustSpoken: bust ? fill(copy.collapse.bustSpoken, { rate: bust.rate, bustGate: bust.gate }) + door : "",
     };
   }
   const closed = readClosedCases(caseResults).length;
@@ -200,6 +201,7 @@ export function buildStandingLine(caseId, season = {}, nearest = null, input = {
     short: pace.label,
     sentence: fill(copy.pace.lead, { left: pace.left, items: describePaceItems(pace) }),
     bust: "",
+    bustSpoken: "",
   };
 }
 

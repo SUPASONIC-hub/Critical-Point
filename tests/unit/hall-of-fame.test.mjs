@@ -137,6 +137,20 @@ function cleanRun(n, { score = 60 + n, week = null, rank = "A", final = {}, rank
 
 const pick = (runs, counts = {}, rulesMark = 3) => pickHallOfFame({ results: runs.map((run) => run.result), rows: runs.flatMap((run) => run.rows), rulesMark, counts: new Map(Object.entries(counts)) });
 
+test("Q-V (2026-12-02): a season begun at an older mark stands on that mark's table board, as the server counts it", () => {
+  const older = Array.from({ length: HALL_OF_FAME_MIN_SEASONS }, (_, n) => {
+    const run = cleanRun(n);
+    run.rows[0].dynamics = { tableRules: 19 };
+    return run;
+  });
+  const current = cleanRun(9, { score: 99 });
+  current.rows[0].dynamics = { tableRules: 21 };
+  const { boards } = pick([...older, current], { "table-19": 5, "table-21": 1 }, 21);
+  assert.deepEqual(boards.map((board) => board.board), ["table-21", "table-19"]);
+  assert.deepEqual(boards[0].places, [], "below five on the engine's board");
+  assert.deepEqual(boards[1].places.map((place) => place.run_tag), ["TAG00004", "TAG00003", "TAG00002"]);
+});
+
 test("each board keeps its first three once five seasons on the whole board have no mark, and says so below that", () => {
   assert.equal(HALL_OF_FAME_MIN_SEASONS, 5);
   const four = Array.from({ length: HALL_OF_FAME_MIN_SEASONS - 1 }, (_, n) => cleanRun(n));

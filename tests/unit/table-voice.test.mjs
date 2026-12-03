@@ -175,6 +175,9 @@ test("지금 상황 듣기: asked, the table says the numbers it shows in one li
   const calls = listTableCalls(before, asked);
   assert.deepEqual(calls, [{ kind: "status", text: "열기 52 · 벽까지 최소 10 · 판돈 $300 · 남은 30초 · 심박 104" }]);
   assert.ok(!JSON.stringify(asked).includes("77"), "the drawn wall is not in the facts");
+  // 12-02 접근성: what the table shows past its reading row (NextThreshold statusMore) follows the numbers.
+  const more = readTableFacts({ win: tableWindow({ gauge: 52, wall: 77 }), live: true, dangerLine: "벽까지 최소 10", cashMutations: [], clock: { remaining: 30, elapsed: 0 }, asked: 1, runPot: 300, pulse: 104, more: "결재까지 2판" });
+  assert.equal(more.status, "열기 52 · 벽까지 최소 10 · 판돈 $300 · 남은 30초 · 심박 104 · 결재까지 2판");
   assert.deepEqual(listTableCalls(asked, asked), [], "no new ask, no line");
   assert.deepEqual(listTableCalls(before, { ...asked, live: false }), [], "a closed window's ask is the slam's silence");
   // At the front of what waits: it answers the key just pressed.

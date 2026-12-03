@@ -345,7 +345,7 @@ export default {
       "text": "At three in the morning, Darami stops with plastic wrap wound around a wheel. Yoo Haon, the youngest, digs out the wheel gap with a hairpin and presses the reset button. She shows you a memo on her phone. 47 lines of error log written over a month. 'Plastic wrap 19 times, couldn’t read barcode 11 times, just sulking 3 times. The other 14, I don’t know either.' Everyone bursts out laughing. 'I’ve fixed it more than the daytime technician. But I’m out on December 31.'",
       "memo": [
         "47 night stops of the 4 trial robots -- all fixed by the night shift",
-        "Manufacturer maintenance contract: weekdays 09~18 only",
+        "Manufacturer maintenance contract: daytime 09~18 only",
         "Yoo Haon: youngest on the night shift, 24, 47-line error log",
         "'Just sulking' 3 times -- cause unknown"
       ],

@@ -8,6 +8,7 @@ import { SCOUT_NARROW_TRUST, SCOUT_TRUST } from "../src/gauntlet/tableRules.js";
 import { STAGED } from "../src/gauntlet/tableUnlocks.js";
 import { getQuietClueRate } from "../src/seasonStanding.js";
 import { isMarkFifteenOn, isMarkFourteenOn, isMarkNineOn, isMarkTenOn, isMarkThirteenOn } from "../src/gauntlet/nextTableRules.js";
+import { PAIRED as PAIR_RUN, pairSeed } from "./sim/round-twelve.mjs";
 import { cascadeSeason, formatCascadeSplit, formatDraftRow, lateSwaps, newCascadeSplit, toolCombos, topHeldTool } from "./sim/round-eleven.mjs";
 import { AUDIT_VALUES, AUDIT_ON, CASCADE_ON, CHIP_MARGIN, createSeasonBot, LINK_VALUES, newLinkTally, POPULATION, RELICS_HELD_AT, SCOUT_EXTRA_TIMINGS, SCOUT_TIMINGS, WEEK_RULE, WEEK_VALUES } from "./sim/season-bot.mjs";
 
@@ -70,7 +71,7 @@ const EXPECTED = [
  * below, and the tool hand's and the draft's draws, take their turn in it.
  */
 const bot = createSeasonBot({ seed: 20260927, staged });
-const { random, pick, playSeason, archetypes: ARCHETYPES } = bot;
+const { random, pick, playSeason, reseed, archetypes: ARCHETYPES } = bot;
 
 /**
  * What a season's windows are counted into, for the measurements at the end of
@@ -193,6 +194,8 @@ const addLinks = (tally, season) => {
 };
 for (let index = 0; index < SEASONS; index += 1) {
   const archetype = POPULATION[index % POPULATION.length];
+  // Y3 짝 측정: each season on its own seed (round-twelve.mjs `PAIRED`); Q7 below is paired already.
+  if (PAIR_RUN) reseed(pairSeed(20260927, index));
   const seen = watchSeason();
   const cascade = cascadeSeason();
   const season = playSeason(index, archetype, false, (settled) => {
@@ -306,7 +309,7 @@ if (reportMode) {
     perCasePeakMedian: CASE_SEQUENCE.map((caseId, index) => `${caseId}:${percentile(perCasePeak[index], 0.5)}`).join(" "),
   }, null, 2));
 }
-console.log(`Ending checks passed (${SEASONS} replayed seasons: ${spread})`);
+console.log(`Ending checks passed (${SEASONS} replayed seasons${PAIR_RUN ? ", paired: a seed a season" : ""}: ${spread})`);
 console.log(`Margins (G38·G39, measured): decisions raising 돈·믿음·공정함 that moved none ${((100 * marginTally.dead) / Math.max(1, marginTally.gains)).toFixed(1)}% of ${marginTally.gains}; record door (records ≥0.9) ${((100 * marginTally.records) / SEASONS).toFixed(1)}%, quiet door (records <${QUIET_DOOR}) ${((100 * marginTally.quiet) / SEASONS).toFixed(1)}% of seasons`);
 // G44 (RULES_MARK 13, the user's (1) of 2026-11-27): 돈 opened at 70 and the softer gains took the raises that move nothing 22.6% -> 5.7% (target 12% or less).
 if (isMarkThirteenOn() && !process.env.ENDING_BASELINE) assert.ok(marginTally.dead <= marginTally.gains * 0.12, `G44: ${((100 * marginTally.dead) / Math.max(1, marginTally.gains)).toFixed(1)}% of the decisions raising 돈·믿음·공정함 moved none of them (target 12%)`);
@@ -463,7 +466,7 @@ if (AUDIT_ON) console.log(`Audit (measured, values ${AUDIT_VALUES}): ${auditTall
     }
     return [name, { blind: (100 * row.blind) / PAIR_SEASONS, listens: (100 * row.listens) / PAIR_SEASONS }];
   }));
-  console.log(`Collapse by listening, paired (Q7, measured, ${PAIR_SEASONS} seasons a hand each played blind and on the heartbeat): ${PAIR_HANDS.map((name) => `${name} ${pairCollapse[name].blind.toFixed(1)} / ${pairCollapse[name].listens.toFixed(1)} (${(pairCollapse[name].blind - pairCollapse[name].listens).toFixed(1)} points)`).join(" · ")} (blind / listens, %)`);
+  console.log(`Collapse by listening, paired (Q7, measured, ${PAIR_SEASONS} seasons a hand each played blind and on the heartbeat): ${PAIR_HANDS.map((name) => `${name} ${pairCollapse[name].blind.toFixed(1)} / ${pairCollapse[name].listens.toFixed(1)} (${(pairCollapse[name].blind - pairCollapse[name].listens).toFixed(1)} points)`).join(" · ")} (blind / listens, %; 시즌 하나 = ${Number((100 / PAIR_SEASONS).toFixed(2))}p)`);
   if (isMarkFourteenOn() && !process.env.ENDING_BASELINE) assert.ok(pairCollapse.money.blind - pairCollapse.money.listens >= PAIR_GAP_LEAST, `Q7: the money hand collapses ${pairCollapse.money.listens.toFixed(1)}% listening against ${pairCollapse.money.blind.toFixed(1)}% blind on the same seasons (gap under ${PAIR_GAP_LEAST} points)`);
   // G42 OVERCLOCK 문턱 (RULES_MARK 10): the population's boards played OVERCLOCKed, and the share of the pot they paid.
   const watched = addSeen(populationSeen);
