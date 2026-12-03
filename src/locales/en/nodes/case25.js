@@ -439,7 +439,7 @@ export default {
     },
     "c25_start_warm": {
       "title": "The Empty Office at Four in the Morning",
-      "text": "None of the 19 went down the stairs first in the end. Do Yoonha says, 'Let’s go now. Together.' Alone on the 33rd floor, you find Yoon Sanghyuk’s office empty. On the desk, the notice: Yoon Sanghyuk, CEO of KD Capital, and at the very end of the transfer orders, your name. 'KD Capital Risk Management Department, reporting directly to the CEO.' On the phone, Do Yoonha asks, 'Is he there?' When you say no, he says after a long pause, 'While we waited all night, he’d already left.'",
+      "text": "None of the 19 went down the stairs first in the end. Do Yoonha says, 'Let’s go now. Together.' Alone on the 33rd floor, you find Yoon Sanghyuk’s office empty. Baek Arin is still there, packing boxes. On the desk, the notice: Yoon Sanghyuk, CEO of KD Capital, and at the very end of the transfer orders, your name. 'KD Capital Risk Management Department, reporting directly to the CEO.' On the phone, Do Yoonha asks, 'Is he there?' When you say no, he says after a long pause, 'While we waited all night, he’d already left.'",
       "memo": [
         "Arrived at the 33rd floor 04:20 -- two taxis, five colleagues in the lobby",
         "Yoon Sanghyuk’s office: door open, nobody there",
@@ -469,7 +469,7 @@ export default {
     },
     "c25_start_record": {
       "title": "Where the Request Arrived",
-      "text": "Yoon Sanghyuk’s office is empty; the printed unsealing request carries a new processing mark. 'Transfer: Office of the CEO, KD Capital.' Beside it, the notice: Yoon Sanghyuk, CEO of KD Capital, and at the very end of the transfer orders, your name. 'KD Capital Risk Management Department, reporting directly to the CEO.' A text from Lee Minseo. 'The intake lookup shows the request has moved. It’s following him. This time there’s a name in the recipient field.'",
+      "text": "Yoon Sanghyuk’s office is empty, and Baek Arin is still there, packing boxes. The printed unsealing request carries a new processing mark. 'Transfer: Office of the CEO, KD Capital.' Beside it, the notice: Yoon Sanghyuk, CEO of KD Capital, and at the very end of the transfer orders, your name. 'KD Capital Risk Management Department, reporting directly to the CEO.' A text from Lee Minseo. 'The intake lookup shows the request has moved. It’s following him. This time there’s a name in the recipient field.'",
       "memo": [
         "Unsealing request received 17:58 -- 2 minutes before the dissolution",
         "Processing mark on the first page: handed over to the Office of the CEO, KD Capital",

@@ -646,7 +646,7 @@ export const case26 = {
     sourceRoutes: ["c26_crane", "c26_creditors", "c26_tower", "c26_route_system"],
     requiredAuthority: "FIELD ACCESS",
     entryVoice: "르하임 고덕의 사업비 명세서를 단서와 항목별로 맞대어, 빌려준 돈이 어디로 나갔는지 쫓는다.",
-    entryEcho: "항목을 하나씩 짚으면 공사비가 아닌 칸이 하나 나옵니다. 그 칸에 적힌 회사는 3년 전에도 같은 이름으로 돈을 받았습니다.",
+    entryEcho: "항목을 하나씩 짚으면 공사비가 아닌 칸이 하나 나옵니다. 그 칸에 적힌 회사는 3년 전 해온파트너스와 같은 주소로 돈을 받았습니다.",
     entryLabel: "르하임 고덕 사업비 중 공사에 안 쓰인 돈을 찾는다",
     title: "사업비 명세서의 한 줄",
     speaker: "반재욱",

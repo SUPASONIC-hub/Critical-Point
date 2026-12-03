@@ -6,7 +6,7 @@ const { thresholdOfVerdict } = await import("./helpers/windowRecorder.mjs");
 const { test } = await import("node:test");
 const engine = await import("../../src/gauntlet/gauntletEngine.js");
 const {
-  ACT_DEVICE_CASES, ACT_DEVICE_TWIST_RULES, ACT_DEVICE_TWISTS_DEALT, ACT_DEVICES, ACT_TWIST_CASES, actTwistFor, LATE_BILL_CHIPS, LATE_BILL_KEEP, PASSED_DOWN_HARM, SIGN_NAME_CHIPS, SIGN_TERMS_CHIPS, SIGN_TERMS_WALL, TRAINED_ABOVE, TRAINED_BELOW, TRAINED_MIN_WIDTH, twistHasDevice,
+  ACT_DEVICE_CASES, ACT_DEVICE_TWIST_RULES, ACT_DEVICE_TWISTS_DEALT, ACT_DEVICES, ACT_TWIST_CASES, actTwistFor, LATE_BILL_CHIPS, LATE_BILL_KEEP, PASSED_DOWN_HARM, SIGN_NAME_CHIPS, SIGN_TERMS_CHIPS, SIGN_TERMS_WALL, SIGN_TERMS_WALL_TWENTY_FOUR, TRAINED_ABOVE, TRAINED_BELOW, TRAINED_MIN_WIDTH, twistHasDevice,
 } = await import("../../src/gauntlet/actTwists.js");
 const { caseDeviceOn, caseRuleFor, CASE_RULES } = await import("../../src/gauntlet/caseRules.js");
 const { getActTwist, getCaseRule } = await import("../../src/gauntlet/weeklyRules.js");
@@ -211,7 +211,9 @@ test("8막 실명 서명: the case is signed before its first board, by name or 
   const plain = engine.getTableSchema({ schema: opened.schema });
   assert.equal(engine.asksToSign(opened), true);
   const terms = engine.getTableSchema(opened);
-  assert.equal(terms.wallMin, plain.wallMin + SIGN_TERMS_WALL);
+  // 12-b (RULES_MARK 24): a season begun at 24 stands it SIGN_TERMS_WALL_TWENTY_FOUR further (rules-mark24.test.mjs), SIGN_TERMS_WALL before.
+  assert.equal(terms.wallMin, plain.wallMin + SIGN_TERMS_WALL_TWENTY_FOUR);
+  assert.equal(engine.getTableSchema({ ...opened, rulesMark: 23 }).wallMin, plain.wallMin + SIGN_TERMS_WALL);
   assert.equal(terms.chipsScale, plain.chipsScale * SIGN_TERMS_CHIPS);
   const named = engine.signCase(opened, "name");
   assert.equal(named.open.signed, "name");

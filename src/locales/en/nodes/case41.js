@@ -406,7 +406,7 @@ export default {
           "label": "Have the answer recorded with the perjury complaint criteria"
         },
         "c41_final_system_route_c": {
-          "label": "Spend the 1 minute reading the names of the 212 without papers"
+          "label": "Read the names of the 212 victims without papers for 1 minute"
         }
       },
       "place": "National Assembly Policy Committee Room · Unsworn Witness Seat",
@@ -539,7 +539,7 @@ export default {
     "c41_corridor_cup": "You walk past, and the paper cup stays in his hand. He never finishes that coffee.",
     "c41_chamber_notebook": "Yoon Seojin puts her bag on her lap and nods. When that line comes out, the third row of the gallery will go quiet.",
     "c41_chamber_receipt": "A receipt log can’t be refuted. Except that the person who received it doesn’t remember.",
-    "c41_chamber_invest": "Bring out the 4 billion won and it will be news. The moment it is news, the 1,740 people in the gallery get pushed off the screen.",
+    "c41_chamber_invest": "Bring out the 4 billion won and it will be news. The moment it is news, the 1,740 people beyond the gallery get pushed off the screen.",
     "c41_final_name": "He answers, 'I don’t recall.' The 23rd time. In the gallery, Moon Gaeul stands and says her husband’s name clearly, syllable by syllable, and the transcript takes it down.",
     "c41_final_page": "He answers, 'I don’t recall.' The 23rd time. Given over a blank field, that answer itself becomes the first record to fill the field.",
     "c41_final_chair": "The chair hesitates, then says, 'We will consider it.' For the first time, Yoon Sanghyuk gets 1 minute with nothing to answer.",
@@ -646,7 +646,7 @@ export default {
     "c41_route_system_skip": "Saying numbers won’t change the hearing’s 1 minute, you give the statistics to the press and keep the hearing as planned.",
     "c41_final_system_route_a": "So paper answers instead of memory, you lay down that day’s paper, one sheet at a time, for every claim of no memory.",
     "c41_final_system_route_b": "So it doesn’t end as one more line on the table, you have that answer entered into the transcript along with the criteria for a perjury complaint.",
-    "c41_final_system_route_c": "Saying if there is no paper you’ll ask about people, you spend the 1 minute reading the names of the 212 without papers.",
+    "c41_final_system_route_c": "Saying if there is no paper you’ll ask about people, you spend the 1 minute reading the names of the 212 victims who have no papers.",
     "c41_evidence_turn_submit": "Trusting the words that signature records don’t get erased, you give the whole date table to the chair and request a perjury complaint.",
     "c41_evidence_turn_one": "You can’t read the whole table in 1 minute, so you pick 1 of the 19 lines and load it into one question.",
     "c41_evidence_turn_court": "Saying the place to argue over e-signatures is a courtroom, you send the date table straight to next month’s breach-of-trust trial court.",

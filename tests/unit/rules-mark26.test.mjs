@@ -28,9 +28,9 @@ test("RULES_MARK 26: on by default, off in a script with RULES_MARK26=0, a new s
   assert.ok(fresh.rulesMark >= 26);
   assert.ok(createRunSummary(fresh)[RULES_MARK_KEY] >= 26);
   assert.equal(createRunSummary(normalizeRunState({ ...RUN_INITIAL_STATE, rulesMark: 21 }))[RULES_MARK_KEY], 21, "a season begun at 21 keeps its rows at 21");
-  // The recheck plays a row of 26 on the same table rules as one of 21.
+  // The recheck plays a row of 26 on the same table rules as one of 24 (the mark before it on main).
   assert.equal(isMarkTwentyOneOn(getRowRules("case40", {}, 26)), true);
-  assert.deepEqual([...getRowRules("case40", {}, 26)].sort(), [...getRowRules("case40", {}, 21)].sort());
+  assert.deepEqual([...getRowRules("case40", {}, 26)].sort(), [...getRowRules("case40", {}, 24)].sort());
 });
 
 test("13-a: a case of 7막·8막 (사건 37 to the finale) weighs x1.5 on the mean, in a season whose rows say 26 or none", () => {

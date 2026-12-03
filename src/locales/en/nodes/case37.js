@@ -37,11 +37,11 @@ export default {
     },
     "c37_takedown": {
       "title": "1,204 Takedown Requests",
-      "text": "Most sites send back the same answer. 'We can only process this if the data subject (the person the record belongs to) asks directly.' Of the 63, nine can be reached tonight; the other 53 are left as numbers. Lee Minseo turns her screen around. 'They say it only gets erased if the person puts their name on it. But if they put their name on it, I’m the one revealing which record number they are.'",
+      "text": "Most sites send back the same answer. 'We can only process this if the data subject (the person the record belongs to) asks directly.' Of the 63, nine can be reached tonight; the other 54 are left as numbers. Lee Minseo turns her screen around. 'They say it only gets erased if the person puts their name on it. But if they put their name on it, I’m the one revealing which record number they are.'",
       "memo": [
         "1,204 takedown requests -- 37 processed",
         "Condition for processing: a request from the person themselves",
-        "9 reachable, the other 53 only numbers",
+        "9 reachable, the other 54 only numbers",
         "Copies spreading at 40 sites an hour"
       ],
       "choices": {
@@ -105,7 +105,7 @@ export default {
         "Seized boxes: seal intact at the time of upload -- photos secured",
         "Request: a statement confirming the leaked copy matches the original",
         "If confirmed, all 63 people’s records become court evidence",
-        "Interview room temperature: 28°C"
+        "Interview room temperature: 33°C"
       ],
       "choices": {
         "c37_source_protect": {

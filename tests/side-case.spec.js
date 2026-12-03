@@ -135,13 +135,20 @@ test("closing 사건 14 leads into 사건 14-1, which picks up where it was left
   const overflow = await page.evaluate(() => ({ clientWidth: document.documentElement.clientWidth, scrollWidth: document.documentElement.scrollWidth }));
   expect(overflow.scrollWidth).toBeLessThanOrEqual(overflow.clientWidth + 1);
 
+  // 12-03: the story's KD은행 계좌 is the season's, as 사건 14 left it (a Galaxy A32 showed $0).
+  const seasonRun = () => readStorage(page, TEST_STORAGE_KEYS.save).then((raw) => JSON.parse(raw ?? "{}").dynamics ?? {});
+  const vaultBefore = (await seasonRun()).vault;
+  expect(vaultBefore).toBeGreaterThan(0);
   await clickElement(page.getByTestId("next-case-button"), "into 사건 14-1");
   const screen = page.getByTestId("side-case-screen");
   await expect(screen).toHaveAttribute("data-side-node", "s3_start", { timeout: TRANSITION_TIMEOUT_MS });
   // Left mid-way by the header button, once the briefing has opened the table.
   await dismissProtocolBreach(page);
+  await expect(page.getByTestId("gauntlet-purse-total")).toHaveText(`$${vaultBefore.toLocaleString("en-US")}`);
   await clickElement(page.getByTestId("side-case-leave"), "back to the start screen");
   await expect(page.getByTestId("side-case-slot")).toHaveCount(0);
+  // Left mid-way: nothing moved in the season.
+  expect((await seasonRun()).vault).toBe(vaultBefore);
   // 이어하기 finds the report again (not the table: no .game-shell), whose door still leads into the story.
   await clickElement(page.getByTestId("resume-save"), "resume saved run");
   await expect(page.getByTestId("story-link")).toBeVisible({ timeout: TRANSITION_TIMEOUT_MS });
@@ -153,10 +160,18 @@ test("closing 사건 14 leads into 사건 14-1, which picks up where it was left
   await expect(page.getByTestId("side-case-ending-plate").locator("svg.gx-plate-result")).toHaveCount(1);
   const record = JSON.parse(await readStorage(page, SIDE_CASES_KEY));
   expect(record.side03.closedAt).toBeTruthy();
+  // The close moved what the story won or lost into the season's vault, once, and the ending says how much.
+  const carried = await seasonRun();
+  expect(carried.side).toMatchObject({ caseId: "side03", after: "case14" });
+  expect(carried.vault).toBe(vaultBefore + carried.side.amount);
+  await expect(page.getByTestId("side-case-banked")).toContainText("KD은행 계좌");
   const continueButton = page.getByTestId("side-case-continue");
   await expect(continueButton).toContainText("사건 15");
   await clickElement(continueButton, "on to 사건 15");
   await expect.poll(async () => JSON.parse((await readStorage(page, TEST_STORAGE_KEYS.save)) ?? "{}").currentCase, { timeout: TRANSITION_TIMEOUT_MS }).toBe("case15");
+  // 사건 15's opening snapshot carries it for the server's chain recheck, and the run no longer does.
+  await expect.poll(async () => (await seasonRun()).open?.side ?? null, { timeout: TRANSITION_TIMEOUT_MS }).toEqual(carried.side);
+  expect((await seasonRun()).side).toBeUndefined();
   // 10-a: 사건 15 opens on its draft (the briefing waits behind it, GauntletStage
   // briefingOpen), whose tool names the story's person; past it, the first
   // briefing says in one line how 사건 14-1 ended.

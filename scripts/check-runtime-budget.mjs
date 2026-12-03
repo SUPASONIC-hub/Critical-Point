@@ -182,8 +182,10 @@ const BUDGETS = {
   // 976 -> 977 lines, 97 -> 98 names, useMemo 7 -> 8 on 2026-12-02 (case-text-1202, 사건 글 Q4, measured):
   // withEnteredClock, so a hidden route shows the clock of the scene it was opened from. Kept in a useMemo on
   // one line: called bare, the React Compiler could no longer keep the memo of the choices read from `node`.
+  // 977 -> 978 lines on 2026-12-03 (side-bank-1203, measured): `sideBank`, the season's run handed to the
+  // start screen's story between cases, which opens on its vault and hands its money back (sideRun.js carryToSeason).
   "src/GameRuntime.jsx": {
-    lines: 977,
+    lines: 978,
     longestLine: 190,
     importedNames: 98,
     hooks: { useState: 10, useMemo: 8, useEffect: 5, useRef: 7 },

@@ -50,12 +50,15 @@ import { settleAudit } from "./auditRisk.js";
 import { addRelicWork } from "./relicWork.js";
 import { getStoryTilt } from "./storyTilt.js";
 import { normalizePaid } from "./settlementPay.js";
+import { normalizeSideCarry } from "./sideCarry.js";
 import { CASE_RULES_ON, caseRuleFor } from "./caseRules.js";
-import { HEARING_STAKE_CUT, LATE_BILL_CHIPS, LATE_BILL_KEEP, MERGER_EIGHT, PASSED_DOWN_HARM, readSignWay, SIGN_LAST_CASE, SIGN_NAME_CHIPS, SIGN_NAME_WALL, SIGN_NAME_WALL_HIGH, SIGN_NAME_WALL_LOW, SIGN_WAYS, TRAINED_ABOVE, TRAINED_BELOW, TRAINED_MIN_WIDTH, twistHasDevice } from "./actTwists.js";
+import { HEARING_STAKE_CUT, LATE_BILL_CHIPS, LATE_BILL_KEEP, MERGER_EIGHT, PASSED_DOWN_HARM, readSignWay, SIGN_LAST_CASE, SIGN_NAME_CHIPS, SIGN_NAME_WALL, SIGN_NAME_WALL_HIGH, SIGN_NAME_WALL_LOW, SIGN_TERMS_WALL_TWENTY_FOUR, SIGN_WAYS, TRAINED_ABOVE, TRAINED_BELOW, TRAINED_MIN_WIDTH, twistHasDevice } from "./actTwists.js";
 import { COLD_BLOOD_WALL, listRefinable, NEXT_REROLL_COST, readRelicBoost, REFINE_COST, RELIC_BOOST_CAP } from "./relicsNext.js";
-import { BEFORE_EIGHT_RULE, BEFORE_SEVEN_RULE, COIN_GAIN_KEYS, COIN_GAIN_WEIGHT, getHotCashMultiplier, HOT_CASH_BPM, isHotCash, isMarkNineOn, isMarkTwelveOn, readEdgeCash, withEdgeBonus, BREATH_GAUGE, BREATH_HOT_FROM, BREATH_HOT_GAUGE, BREATH_HOT_WALL, BREATH_SECONDS, BREATH_WALL, CHARGE_LEAK_GRACE, CHARGE_LEAK_STEP, EIGHT_RULE, isMarkEightOn, isRefineOn, isOpeningCase, METRONOME_HOLD, OPEN_BIG_CHIPS, OPEN_BIG_WALL, OPEN_WAYS, trialByDefault, EXPOSURE_HEAT, getCatchChance, getExposure, isMarkSevenOn, isNextOn, narrowTrustAt, NEXT_RULE, OLD_RULE, SEVEN_RULE, SIGN_CHIPS, SIGN_MARK, STEADY_NEXT, STRIKE_HOT_GAUGE } from "./nextTableRules.js";
-import { getExposeCarry, getSteadyLine, getStrikeHotCap, isMarkSixteenOn, STEADY_LINE_SIXTEEN } from "./nextTableRules.js";
+import { BEFORE_EIGHT_RULE, BEFORE_SEVEN_RULE, COIN_GAIN_KEYS, COIN_GAIN_WEIGHT, getHotCashMultiplier, HOT_CASH_BPM, isHotCash, isMarkNineOn, isMarkTwelveOn, readEdgeCash, withEdgeBonus, BREATH_GAUGE, BREATH_HOT_FROM, BREATH_HOT_GAUGE, BREATH_HOT_WALL, BREATH_SECONDS, BREATH_WALL, CHARGE_LEAK_GRACE, CHARGE_LEAK_STEP, EIGHT_RULE, isMarkEightOn, isRefineOn, isOpeningCase, METRONOME_HOLD, OPEN_BIG_CHIPS, OPEN_BIG_WALL, OPEN_WAYS, trialByDefault, EXPOSURE_HEAT, getCatchChance, getExposure, isMarkSevenOn, isNextOn, narrowTrustAt, NEXT_RULE, OLD_RULE, SEVEN_RULE, SIGN_CHIPS, SIGN_MARK, STEADY_NEXT } from "./nextTableRules.js";
+import { getExposeCarry, getSteadyLine, getStrikeHotCap, getStrikeHotGauge, isMarkSixteenOn, STEADY_LINE_SIXTEEN } from "./nextTableRules.js";
 import { getFrontPageStep, RULES_SEVENTEEN_MARK, runPlaysSeventeen, scoutPriceUnder, START_HEAT_DRAW } from "./nextTableRules.js";
+import { runPlaysTwentyFour } from "./nextTableRules.js";
+import { isMarkTwentyThreeOn, SHALLOW_BLACKOUT_CASES, SHALLOW_BLACKOUT_WALL } from "./nextTableRules.js";
 import { getLogicCapFor, isMarkTwentyOn } from "./nextTableRules.js";
 import { runPlaysTwentyOne, RULES_TWENTY_SEVEN_MARK } from "./nextTableRules.js";
 import { CASCADE_MUTATION, CASCADE_MUTATION_TOP, describeLinkMade, getLinkShift, normalizeLinks } from "./cascadeRisk.js";
@@ -329,6 +332,8 @@ export function normalizeSchema(value) {
   if (source.lockDrag === true) schema.lockDrag = true;
   // 11-f (RULES_MARK 21): the hearing's cut a stake tier (stakeClock.js); only ever written when set.
   if (Number.isFinite(source.stakeCut) && source.stakeCut >= 0) schema.stakeCut = clamp(Math.round(source.stakeCut), 0, 10);
+  // 12-a (RULES_MARK 23): a shallow BLACKOUT's board, the wall only (`SHALLOW_BLACKOUT_WALL`); only ever written when true.
+  if (source.shallowBlackout === true) schema.shallowBlackout = true;
   // G5 4막 학습된 벽: the band stood around the last cash's heat (`getTrainedBand`); only ever written when true.
   if (source.trained === true) schema.trained = true;
   // G5 6막 진술 고정: the stance the case's first cash put on record; only ever written when set.
@@ -539,10 +544,11 @@ export function getHandBonus(groove, focus, mode = "strike", streak = 0, { next 
 /**
  * How far LOCK may lift a pot: LOCK_CAP, and under the next rules (G3) STRIKE
  * cashed at STRIKE_HOT_GAUGE or hotter may lift it to STRIKE_HOT_CAP
- * (×1.6 from RULES_MARK 16, G53: nextTableRules.js `getStrikeHotCap` under `rules`).
+ * (×1.6 from RULES_MARK 16, G53: nextTableRules.js `getStrikeHotCap` under `rules`;
+ * from RULES_MARK 22, 12-c, at heat 56: `getStrikeHotGauge`).
  */
 export function getLockCap(mode, gauge = 0, next = false, rules = undefined) {
-  return next && normalizeFocusMode(mode) === "strike" && (Number(gauge) || 0) >= STRIKE_HOT_GAUGE ? getStrikeHotCap(rules) : LOCK_CAP;
+  return next && normalizeFocusMode(mode) === "strike" && (Number(gauge) || 0) >= getStrikeHotGauge(rules) ? getStrikeHotCap(rules) : LOCK_CAP;
 }
 
 /** G3: the streak a board is dealt with already fills LOCK's cap, so LOCK is shut on it (a rule, not a display). */
@@ -802,7 +808,8 @@ function readTableBoard(run) {
     // 11-f (RULES_MARK 21): a season begun at 21 or later deals the hearing's board with its own stake cut.
     if (!twistHasDevice(rule, "signedByName")) return getWeekBoard(schema, rule, null, null, rule === "hearing" && runPlaysTwentyOne(run));
     const way = readSignWay(run?.open?.signed);
-    return getWeekBoard(schema, rule, way, way === "name" ? getNameWall(run) : null);
+    // 12-b (RULES_MARK 24): 「조건을 단다」 stands the band SIGN_TERMS_WALL_TWENTY_FOUR further in a season begun at 24.
+    return getWeekBoard(schema, rule, way, way === "name" ? getNameWall(run) : null, false, way === "terms" && runPlaysTwentyFour(run));
   }
   if (!storyBoards.has(schema)) storyBoards.set(schema, { ...schema, wallMin: Math.max(Number(schema.wallMin) || 0, STORY_WALL_MIN), wallMax: STORY_WALL_MAX });
   return storyBoards.get(schema);
@@ -895,14 +902,15 @@ export function signCase(run, way) {
  * so the rule cannot push a board past its ends.
  */
 const weekBoards = new Map();
-function getWeekBoard(schema, weekRule, way = null, nameWall = null, hearingCut = false) {
+function getWeekBoard(schema, weekRule, way = null, nameWall = null, hearingCut = false, termsNear = false) {
   // G20 (RULES_MARK 8): 합병 moves only the top of the band.
   const eightMerger = weekRule === "merger" && isMarkEightOn();
   // G16: 「이름만」 with the wall its case drew, when that is not the fixed one.
   const drawn = way === "name" && nameWall !== null && nameWall !== SIGN_NAME_WALL;
-  const overlay = weekRuleOverlay(weekRule, schema, way ? (drawn ? { wallShift: -nameWall, chipsFactor: SIGN_NAME_CHIPS } : SIGN_WAYS[way]) : eightMerger ? MERGER_EIGHT : null);
+  const signWay = termsNear ? { ...SIGN_WAYS.terms, wallShift: SIGN_TERMS_WALL_TWENTY_FOUR } : SIGN_WAYS[way];
+  const overlay = weekRuleOverlay(weekRule, schema, way ? (drawn ? { wallShift: -nameWall, chipsFactor: SIGN_NAME_CHIPS } : signWay) : eightMerger ? MERGER_EIGHT : null);
   if (!overlay) return schema;
-  const key = `${way ? `${weekRule}:${way}${drawn ? nameWall : ""}` : eightMerger ? `${weekRule}:eight` : weekRule}${hearingCut ? ":cut" : ""}`;
+  const key = `${way ? `${weekRule}:${way}${drawn ? nameWall : ""}` : eightMerger ? `${weekRule}:eight` : weekRule}${hearingCut ? ":cut" : ""}${termsNear ? ":near" : ""}`;
   if (!weekBoards.has(key)) weekBoards.set(key, new WeakMap());
   const boards = weekBoards.get(key);
   if (!boards.has(schema)) {
@@ -1402,6 +1410,9 @@ export function normalizeRunState(value) {
   // G34 (RULES_MARK 9): a payment made as the last case closed, carried to the next case's open snapshot; only ever written when set.
   const paid = normalizePaid(source.paid);
   if (paid) run.paid = paid;
+  // 12-03: what a story between cases moved in the vault, carried to the next case's open snapshot (`carrySideCase`); only ever written when set.
+  const side = normalizeSideCarry(source.side);
+  if (side) run.side = side;
   return run;
 }
 
@@ -1542,6 +1553,8 @@ export function describeMutations(schema) {
       const { label, title } = MUTATIONS[id];
       // G5 2막 뒤늦은 청구서: the debt's line says the share the case billed.
       const text = id === "heatDebt" && board.lateBill ? fill(mutationsCopy.lateBill.text, { seconds: HEAT_DEBT_SECONDS }) : MUTATIONS[id].text;
+      // 12-a (RULES_MARK 23): a shallow BLACKOUT says it is the wall alone, and that 사건 04 turns the cards too.
+      if (id === "blackout" && board.shallowBlackout) return { id, label, title: mutationsCopy.shallow.blackout.title, text: fill(mutationsCopy.shallow.blackout.text, { wall: SHALLOW_BLACKOUT_WALL }), axis: null, softenedBy: getSofteningRelic(id, relics) };
       return { id, label, title, text, ...(lifted?.(board) ? { ...remainder, lifted: true } : null), axis: id === "fracture" ? fracturedAxis : null, softenedBy: getSofteningRelic(id, relics) };
     });
 }
@@ -1943,8 +1956,15 @@ export function openCaseRun(run, { replayOf = null, rules = ALL_RULES, caseId = 
   // with the route it opened on and the board it held (F1 step 2); a caller
   // that names no case leaves the run with none.
   // G34: a payment carried from the case before goes onto this open snapshot, and off the run.
-  const { paid: _paid, ...stamped } = stampCaseOpen({
-    ...current,
+  // 12-03 (sideCarry.js): so does what a story between cases moved in the
+  // vault -- onto the next real case's snapshot, and onto it again when that
+  // case is opened again after being left half way. A replay leaves it on the
+  // run for the case it is waiting for.
+  const { side: heldSide, ...unstamped } = current;
+  const carried = replayOf ? null : heldSide ?? (caseId && current.open?.caseId === caseId ? current.open.side ?? null : null);
+  const { paid: _paid, side: _side, ...stamped } = stampCaseOpen({
+    ...unstamped,
+    ...(carried ? { side: carried } : {}),
     // B2: a real case opens on the links the last one handed on; a replay on
     // none (it holds them above), and a story case lets them lapse.
     linksIn: practice || current.story ? [] : current.linksOut,
@@ -1963,7 +1983,7 @@ export function openCaseRun(run, { replayOf = null, rules = ALL_RULES, caseId = 
       ? current.schema
       : applyPeak(applyRelics(applySeasonEscalation(applyStanceMastery(BASE_SCHEMA, current.stanceMastery, rules), getEscalationWindow(current)), current.relics, rules), rules), current.logic?.streak, rules),
   }, { caseId, resources, route, focusCarry: readFocusCarry(current) });
-  return stamped;
+  return replayOf && heldSide ? { ...stamped, side: heldSide } : stamped;
 }
 
 /**
@@ -1977,6 +1997,31 @@ export function payCaseHarm(run, offer) {
   if (!paid || current.vault < paid.cost) return current;
   const vault = current.vault - paid.cost;
   return normalizeRunState({ ...current, vault, handVault: Math.min(current.handVault, vault), seasonSpent: current.seasonSpent + paid.cost, lastChange: -paid.cost, paid });
+}
+
+/**
+ * 12-03 (sideCarry.js): `run` with what a story between cases won or lost
+ * moved into the vault, once, and carried as `side` to the next case's open
+ * snapshot. Only between the case the story follows (`after`, the run's open
+ * snapshot) and the next one, with no carry already made and no replay on the
+ * table; otherwise `run` itself, unchanged. A loss takes the vault to $0 and no
+ * further, and the record says what was moved.
+ */
+export function carrySideCase(run, carry) {
+  const side = normalizeSideCarry(carry);
+  const current = normalizeRunState(run);
+  if (!side || current.side || current.practice || current.open?.caseId !== side.after) return run;
+  const amount = Math.max(-current.vault, side.amount);
+  const vault = current.vault + amount;
+  return normalizeRunState({
+    ...current,
+    vault,
+    handVault: Math.min(current.handVault, vault),
+    seasonGained: current.seasonGained + Math.max(0, amount),
+    seasonLost: current.seasonLost + Math.max(0, -amount),
+    lastChange: amount,
+    side: { ...side, amount },
+  });
 }
 
 /** G3: a board dealt with a streak that fills LOCK's cap has LOCK shut (`lockShut`); otherwise the board has no such key. */
@@ -2021,7 +2066,7 @@ function applyFocusCarry(schema, { outcome, focusMode = "strike", focusCharge = 
     next.chipsScale = Math.max(next.chipsScale, BASE_SCHEMA.chipsScale);
     next.mutations = next.mutations.filter((id) => id !== "coldFeet");
     // G3 (the next rules): EXPOSE's carry pays too, a little under STRIKE WAKE and with no wider push.
-    // G55 (RULES_MARK 16): ×1.35 (nextTableRules.js `getExposeCarry`).
+    // G55 (RULES_MARK 16): ×1.35, ×1.33 from 22 (nextTableRules.js `getExposeCarry`).
     if (isNextOn(rules)) next.chipsScale *= getExposeCarry(rules);
     addMutation("exposedHand");
   }
@@ -2112,7 +2157,12 @@ function applySeasonEscalation(schema, windowIndex) {
  * whatever the rules say -- they are held, not dealt -- and so is the season's
  * lean. With every rule, which is the default, this is the board it always was.
  */
-export function buildNextSchema({ outcome, cause, gauge, pushes, streak, burnAxis, caseClosed, relics = [], focusMode = "strike", focusCharge = 0, focusHits = 0, stanceMastery = EMPTY_STANCE_MASTERY, windowIndex = 0, rules = ALL_RULES, cascade = false, shock = false, sign = false, logicStreak = 0, twist = null, stanceLocked = null }) {
+/** 12-a (RULES_MARK 23): whether a BUST on `run`'s table deals the shallow BLACKOUT (SHALLOW_BLACKOUT_CASES, not NEW GAME+ or practice). */
+export function isShallowBlackoutCase(run, rules = ALL_RULES) {
+  return isMarkTwentyThreeOn(rules) && run?.veteran !== true && !run?.practice && SHALLOW_BLACKOUT_CASES.includes(run?.open?.caseId);
+}
+
+export function buildNextSchema({ outcome, cause, gauge, pushes, streak, burnAxis, caseClosed, relics = [], focusMode = "strike", focusCharge = 0, focusHits = 0, stanceMastery = EMPTY_STANCE_MASTERY, windowIndex = 0, rules = ALL_RULES, cascade = false, shock = false, sign = false, logicStreak = 0, twist = null, stanceLocked = null, shallowBlackout = false }) {
   if (caseClosed) return applyLockShut(applyPeak(applyRelics(applySeasonEscalation(applyStanceMastery({ ...BASE_SCHEMA, mutations: ["reboot"] }, stanceMastery, rules), windowIndex), relics, rules), rules), logicStreak, rules);
   const schema = { ...BASE_SCHEMA, mutations: [] };
   if (outcome === "bust") {
@@ -2121,9 +2171,13 @@ export function buildNextSchema({ outcome, cause, gauge, pushes, streak, burnAxi
     // G22 (RULES_MARK 8): after a BUST this hot, 숨 고르기 moves the wall further (`getBreathWall`).
     if (isMarkEightOn(rules) && rules.has("aftershock") && gauge >= BREATH_HOT_FROM) schema.breathHot = true;
     if (rules.has("blackout")) {
-      schema.faceDown = true;
-      schema.wallMin -= BLACKOUT_WALL_SHIFT;
-      schema.wallMax -= BLACKOUT_WALL_SHIFT;
+      // 12-a (RULES_MARK 23): 프롤로그 02 to 사건 03 deal the wall alone, SHALLOW_BLACKOUT_WALL closer, the cards face up.
+      const shallow = shallowBlackout === true;
+      const shift = shallow ? SHALLOW_BLACKOUT_WALL : BLACKOUT_WALL_SHIFT;
+      if (shallow) schema.shallowBlackout = true;
+      else schema.faceDown = true;
+      schema.wallMin -= shift;
+      schema.wallMax -= shift;
       schema.mutations.push("blackout");
     }
     if (rules.has("aftershock")) {
@@ -2424,6 +2478,8 @@ export function resolveWindow({ run, window: closedWindow, card, forced, offered
     logicStreak: logicOn ? streak.logic.streak : current.logic.streak,
     twist: caseClosed ? null : getCaseTwist(current, rules),
     stanceLocked: current.schema.stanceLocked ?? null,
+    // 12-a (RULES_MARK 23): 프롤로그 02 to 사건 03 deal BLACKOUT's wall alone, in a season begun at 23 that is not NEW GAME+.
+    shallowBlackout: isShallowBlackoutCase(current, rules),
   });
   const nextMutations = describeMutations(nextSchema);
   const relicProcs = [
@@ -2768,7 +2824,13 @@ export function createTableRecord(log = []) {
  * thirteenth gameplay notes, the user's 「전부 1」 of 2026-12-03 (Q13-1): the
  * ending's mean 믿음·공정함·돈 count a case of 7막·8막 x1.5, in a season whose
  * rows say 26 or later; nextTableRules.js `LATE_ACT_WEIGHT`, gameLogic.js
- * `getSeasonStrain`. No table rule moves. 22 to 25 are drafts beside it). 21 was (11-f of the
+ * `getSeasonStrain`. No table rule moves. 25 is a draft beside it, 13-d). 24 was (12-b of the
+ * twelfth gameplay notes, the user's 「전부 1」 of 2026-12-02 (Q-N): a case of 8막 signed with conditions (or not signed) stands the wall band SIGN_TERMS_WALL_TWENTY_FOUR (0, the user's Q1 (1) of 2026-12-03) further, not 3: the band stays, the chips ×0.9 as before.
+ * For a season begun at 24 or later). 23 was (12-a of the
+ * twelfth gameplay notes, the user's 「전부 1」 of 2026-12-02 (Q-N): after a BUST in 프롤로그 02 to 사건 03 the next board is BLACKOUT's wall only, SHALLOW_BLACKOUT_WALL (3) closer and the cards face up; from 사건 04 as before.
+ * For a season begun at 23 or later). 22 was (12-c of the
+ * twelfth gameplay notes, the user's 「전부 1」 of 2026-12-02 (Q-N): STRIKE's hot cap opens at heat 56, not 60 (`getStrikeHotGauge`).
+ * For a season begun at 22 or later). 21 was (11-f of the
  * eleventh gameplay notes, the user's 「1」 of 2026-12-02 (Q-I): on 7막 청문회's
  * boards the stake clock takes 3 seconds a tier, not 5; actTwists.js
  * `HEARING_STAKE_CUT`, for a season begun at 21 or later). 20 was 11-a of the
@@ -2991,6 +3053,8 @@ export function normalizeCaseOpen(value) {
     ...(normalizeRelicIds(value.refined).length ? { refined: normalizeRelicIds(value.refined) } : {}),
     // G34: what was paid off between the case before and this one (settlementPay.js), written only when something was.
     ...(normalizePaid(value.paid) ? { paid: normalizePaid(value.paid) } : {}),
+    // 12-03: what the story between the case before and this one moved in the vault (sideCarry.js), written only when one was played.
+    ...(normalizeSideCarry(value.side) ? { side: normalizeSideCarry(value.side) } : {}),
   };
 }
 
