@@ -27,7 +27,7 @@ export const GUIDE_BODY = {
 <h3>심박</h3>
 <p>벽을 듣는 것은 심박뿐입니다. 열기가 벽에서 44 안으로 들어오면 가까워질수록 빨라지고, 최대 190까지 오릅니다. 다만 심박이 듣는 벽은 실제와 최대 18까지 어긋나고, 열기가 높거나 시계가 거의 다 되면 벽과 상관없이 빨라집니다. BUST 뒤에는 벽이 실제로 어디 있었는지와 심박이 어디로 들었는지가 함께 나오니, 귀를 맞추는 데 쓰십시오.</p>
 <h3>조회</h3>
-<p>프롤로그 03부터 「조회」로 믿음 1과 시간 3초를 내고 벽 구간을 20칸 폭으로 좁힐 수 있습니다. 판마다 한 번이고, 벽이 그 한가운데 있다는 뜻은 아닙니다. 한 번 더 누르면 시간 3초로 14칸까지 좁힙니다. 이 둘째 조회의 믿음은 한 사건 안에서 2, 2, 3, 3, 4, 4…로 오르고, 버튼에 이번 값이 나옵니다. 첫 조회는 한 사건에 여섯 번까지, 한 번에 믿음 1입니다(그 사건에서 기록을 열면 무료 조회 한 번이 더). 버튼에 남은 횟수가 나옵니다. 우리는 「이번 판은 심박만 믿고 간다」도 고를 만한 선택이 되기를 바랐습니다.</p>
+<p>프롤로그 03부터 「조회」로 믿음 1과 시간 3초를 내고 벽 구간을 20칸 폭으로 좁힐 수 있습니다. 판마다 한 번이고, 벽이 그 한가운데 있다는 뜻은 아닙니다. 한 번 더 누르면 시간 3초로 14칸까지 좁힙니다. 이 둘째 조회의 믿음은 한 사건 안에서 2, 2, 3, 3, 4, 4…로 오르고, 버튼에 이번 값이 나옵니다. 첫 조회는 한 사건에 여섯 번까지, 한 번에 믿음 1입니다(그 사건에서 기록을 열면 무료 조회 한 번이 더). 우리는 「이번 판은 심박만 믿고 간다」도 고를 만한 선택이 되기를 바랐습니다.</p>
 <h3>판돈, 확정, BUST</h3>
 <p>「확정」을 누르면 칩 × 배율 × 콤보와 LOCK 보너스가 사건의 판돈에 더해집니다. 실제 벽까지 3 이하에서 확정하면 그 판의 판돈이 1.25배가 되고, 결과에 「아슬아슬」이 뜹니다(도구 배수 위에 곱함). 판돈은 사건이 닫힐 때까지 금고 밖에 있으므로, 사건 도중 한 번의 BUST가 그때까지의 판돈을 모두 지웁니다. 사건의 마지막 장면이거나 열기가 이미 벽 구간 안이라면, 확정을 약 0.6초 꾹 누르거나 3초 안에 「한 번 더」를 눌러야 합니다.</p>
 <p>BUST는 밀어붙여 벽에 닿거나, 시계가 올린 열기가 벽에 닿거나, 시간이 다 될 때 납니다. 판돈은 0이 되고, 카드는 이득 없이 비용만 치르며, 믿음 6, 공정함 6, 남은 시간 4를 잃고 피로가 8 오릅니다. 이야기는 다음 장면을 건너뜁니다(프롤로그 01·02는 빼고). 금고는 건드리지 않습니다.</p>
@@ -160,7 +160,7 @@ export const GUIDE_BODY = {
 <h3>The heartbeat</h3>
 <p>Only the heartbeat listens for the Wall. Within 44 Heat of it, the beat speeds up as you close in, up to 190. But the Wall it hears can be off by up to 18, and high Heat or a nearly empty clock make it race anyway. After a BUST the game shows where the Wall was and where the heartbeat heard it, so use that to tune your ear.</p>
 <h3>Scout</h3>
-<p>From Prologue 03, “Scout” narrows the Wall band to 20 wide for 1 Trust and 3 seconds, once per hand. The Wall is not necessarily in the middle of it. Press again to narrow it to 14 for 3 more seconds. Within a case this second look costs 2, 2, 3, 3, 4, 4… Trust, and the button shows this time’s price. The first look is sold six times a case, 1 Trust each (one free look more once you open a record in that case), and the button shows how many are left. We wanted “this hand I trust the heartbeat alone” to be a choice worth making.</p>
+<p>From Prologue 03, “Scout” narrows the Wall band to 20 wide for 1 Trust and 3 seconds, once per hand. The Wall is not necessarily in the middle of it. Press again to narrow it to 14 for 3 more seconds. Within a case this second look costs 2, 2, 3, 3, 4, 4… Trust, and the button shows this time’s price. The first look is sold six times a case, 1 Trust each (one free look more once you open a record in that case). We wanted “this hand I trust the heartbeat alone” to be a choice worth making.</p>
 <h3>Stake, Commit and BUST</h3>
 <p>“Commit” adds chips × multiplier × your combo and LOCK bonus to the case’s stake. Commit 3 or less under the real Wall and that hand’s stake is ×1.25, shown as “Close call” (on top of any tool’s boost). That stake sits outside the Vault until the case closes, so one BUST anywhere in the case wipes all of it. In a case’s last scene, or once Heat is inside the band, Commit must be held for about 0.6 seconds or pressed again (“Once more”) within 3 seconds.</p>
 <p>You BUST by pushing into the Wall, letting the clock’s Heat creep into it, or running out of time. The stake drops to zero, the card pays its costs without its gains, and you lose 6 Trust, 6 Fairness and 4 Time left and gain 8 Fatigue. The story skips the next scene (except in Prologues 01 and 02). The Vault is never touched.</p>
@@ -293,7 +293,7 @@ export const GUIDE_BODY = {
 <h3>心拍</h3>
 <p>壁を聞き取るのは心拍だけです。熱が壁から44以内に入ると、近づくほど速くなり、最大190まで上がります。ただし心拍が聞いている壁は実際と最大18ずれ、熱が高いときや時計がほとんど残っていないときは、壁と関係なく速くなります。BUSTのあとには、壁が実際にどこにあったかと、心拍がどこに聞いていたかが一緒に示されるので、耳を合わせるのに使ってください。</p>
 <h3>照会</h3>
-<p>プロローグ03から、「照会」で信頼1と時間3秒を払い、壁の区間を20マス幅に絞れます。勝負ごとに一回で、壁がその真ん中にあるという意味ではありません。もう一度押すと、時間3秒で14マスまで絞ります。この二度目の照会の信頼は、一つの事件の中で2、2、3、3、4、4…と上がり、ボタンに今回の値が出ます。最初の照会は一つの事件で六回まで、一回につき信頼1です（その事件で記録を開くと無料の照会がもう一回）。ボタンに残りの回数が出ます。私たちは「この勝負は心拍だけを信じる」も選ぶ価値のある選択にしたいと考えました。</p>
+<p>プロローグ03から、「照会」で信頼1と時間3秒を払い、壁の区間を20マス幅に絞れます。勝負ごとに一回で、壁がその真ん中にあるという意味ではありません。もう一度押すと、時間3秒で14マスまで絞ります。この二度目の照会の信頼は、一つの事件の中で2、2、3、3、4、4…と上がり、ボタンに今回の値が出ます。最初の照会は一つの事件で六回まで、一回につき信頼1です（その事件で記録を開くと無料の照会がもう一回）。私たちは「この勝負は心拍だけを信じる」も選ぶ価値のある選択にしたいと考えました。</p>
 <h3>賭け金、確定、BUST</h3>
 <p>「確定」を押すと、チップ × 倍率 × コンボとLOCKのボーナスが事件の賭け金に加わります。実際の壁まで3以下で確定すると、その勝負の賭け金が1.25倍になり、結果に「ギリギリ」が出ます(ツールの倍率にさらに掛かる)。賭け金は事件が閉じるまで金庫の外にあるので、事件の途中の一度のBUSTが、それまでの賭け金をすべて消します。事件の最後のシーンや、熱がすでに壁の区間に入っているときは、確定を約0.6秒長押しするか、3秒以内に「もう一度」を押す必要があります。</p>
 <p>BUSTは、押し切って壁に触れる、時計が上げた熱が壁に触れる、時間切れになる、のいずれかで起こります。賭け金は0になり、カードは利益なしにコストだけを払い、信頼6、公正さ6、残り時間4を失って疲労が8上がります。物語は次のシーンを飛ばします(プロローグ01・02を除く)。金庫には手を付けられません。</p>

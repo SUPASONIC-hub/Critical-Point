@@ -8,7 +8,7 @@ import { getLogicDirection, getLogicType } from "./logicStreak.js";
 import { SCOUT_NARROW_REACH, SCOUT_NARROW_TRUST, SCOUT_SECONDS, SCOUT_TRUST } from "./tableRules.js";
 import { useDialogFocus } from "./useDialogFocus.js";
 import { useTableVoice } from "./tableVoice.js";
-import { BREATH_SECONDS, EDGE_CASH_BONUS, isMarkNineOn, readEdgeCash, SCOUT_CASE_CAP } from "./nextTableRules.js";
+import { BREATH_SECONDS, EDGE_CASH_BONUS, isMarkNineOn, readEdgeCash } from "./nextTableRules.js";
 import { EdgeNotice } from "./EdgeNotice.jsx";
 import { MoneyBurst } from "./MoneyBurst.jsx";
 import { readBurst } from "./moneyFeedback.js";
@@ -203,9 +203,9 @@ export function ScoutBand({ band, canScout, onScout, shortcut, narrowTrust = SCO
   const shown = <>{band.shown !== undefined && <span className="gx-band-label" data-testid="gauntlet-sign-cell">{fill(tableCopy.stage.signCell, { cell: band.shown })}</span>}
     {onBreathe && <button type="button" className="gx-scout" data-testid="commit-breathe" onClick={onBreathe}
       aria-label={fill(tableCopy.stage.breathLabel, { seconds: BREATH_SECONDS, gauge: getBreathGauge(board), wall: getBreathWall(board) })}>{tableCopy.stage.breath} −{BREATH_SECONDS}s</button>}</>;
-  // 14-a (RULES_MARK 27): the case's paid looks left (`left`, null where no cap holds); spent, the band says so.
-  const spent = left === 0 && !band.scouted && scoutTrust !== 0 ? <span className="gx-band-label" data-testid="scout-spent">{say.scoutSpent}</span> : null;
-  if (!canScout && !band.scouted) return <><span className="gx-band-label" aria-hidden="true">{fill(tableCopy.stage.wallRange, { min: band.wallMin, max: band.wallMax })}</span>{spent}{shown}</>;
+  // 14-a (RULES_MARK 27): the case's paid looks left (`left`, null where no cap holds) are said in the button's name only:
+  // the gauge row has no room for more words on a small phone or one on its side (@layout), and its name starts with what it shows (axe label-in-name).
+  if (!canScout && !band.scouted) return <><span className="gx-band-label" aria-hidden="true">{fill(tableCopy.stage.wallRange, { min: band.wallMin, max: band.wallMax })}</span>{shown}</>;
   // After the first look the same button offers the second, which narrows the band (B1, 11-18), while the run can pay for it.
   const narrows = band.scouted && canScout;
   // 10-b (RULES_MARK 19): a first look the case's record made free says so (its price is 0).
@@ -221,7 +221,6 @@ export function ScoutBand({ band, canScout, onScout, shortcut, narrowTrust = SCO
     <><button type="button" className={`gx-band-label gx-scout${band.scouted && !narrows ? " is-scouted" : ""}`} data-testid="commit-scout" onClick={onScout} aria-disabled={!canScout}
       aria-keyshortcuts={shortcut} aria-label={label}>
       {fill(tableCopy.stage.wallRange, { min: band.wallMin, max: band.wallMax })} · {narrows ? say.narrow : band.scouted ? say.scouted : free ? say.scoutFree : say.scout}
-      {left !== null && !band.scouted && !free && <small data-testid="scout-left"> {fill(say.scoutLeft, { left, cap: SCOUT_CASE_CAP })}</small>}
     </button>{shown}</>
   );
 }
