@@ -3,7 +3,8 @@ process.env.RULES_NEXT = "1";
 const assert = (await import("node:assert/strict")).default;
 const { test } = await import("node:test");
 const { marksOnByDefault } = await import("../../src/gauntlet/rulesSwitch.js");
-const { RECKLESS_BUST_RATE_THIRTY, RULES_THIRTY_MARK, thirtyByDefault, wantsMarkThirty } = await import("../../src/gauntlet/nextTableRules.js");
+const engine = await import("../../src/gauntlet/gauntletEngine.js");
+const { RECKLESS_BUST_RATE_THIRTY, RULES_THIRTY_MARK, runPlaysThirty, thirtyByDefault, wantsMarkThirty } = await import("../../src/gauntlet/nextTableRules.js");
 const { ENDING_GATES } = await import("../../src/gameConstants.js");
 const { readCollapseGate, getSeasonStanding } = await import("../../src/seasonStanding.js");
 const { getEndingVariant } = await import("../../src/gameLogic.js");
@@ -27,8 +28,17 @@ const season = ({ busts, windows = 400, harm = 0 }) =>
     seasonReframeRoutes: 0,
   });
 
-test("RULES_MARK 30: on by default, off in a script with RULES_MARK30=0, riding on the marks before", () => {
+test("RULES_MARK 30: on by default, off in a script with RULES_MARK30=0, riding on the marks before, and a new season stamped 30", () => {
   assert.equal(RULES_THIRTY_MARK, 30);
+  assert.ok(engine.RULES_MARK >= 30);
+  const fresh = engine.normalizeRunState(engine.RUN_INITIAL_STATE);
+  const old = engine.normalizeRunState({ ...engine.RUN_INITIAL_STATE, rulesMark: 29 });
+  assert.ok(fresh.rulesMark >= 30);
+  assert.equal(runPlaysThirty(fresh), true);
+  assert.equal(runPlaysThirty(old), false);
+  assert.equal(engine.createRunSummary(fresh)[engine.RULES_MARK_KEY], engine.RULES_MARK);
+  assert.equal(engine.createRunSummary(old)[engine.RULES_MARK_KEY], 29);
+  assert.equal(engine.isRankedRulesMark(30), true);
   assert.equal(wantsMarkThirty({}), true);
   assert.equal(wantsMarkThirty({ process: { env: { RULES_MARK30: "0" } } }), false);
   assert.equal(thirtyByDefault(), true);
