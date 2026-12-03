@@ -98,3 +98,16 @@ test("15-b: the act card's nearest ending reads the gates the signatures moved",
   assert.notEqual(near({})?.id, "open-oversight");
   assert.deepEqual(near({ seasonSignedByName: 3 }), { id: "open-oversight", label: "OPEN OVERSIGHT", gaps: [{ key: "trust", value: 1 }] });
 });
+
+test("15-b: the sign panel's ending line is in ko, en and ja, its numbers filled, shown only in a season of 31", async () => {
+  const { readFileSync } = await import("node:fs");
+  const { fill } = await import("../../src/locale.js");
+  const editions = [(await import("../../src/copy/edge.js")).default, (await import("../../src/locales/en/screens/edge.js")).default, (await import("../../src/locales/ja/screens/edge.js")).default];
+  for (const edge of editions) {
+    const line = fill(edge.sign.ending, { name: SIGN_NAME_ENDING, terms: SIGN_TERMS_ENDING, k: SIGN_ENDING_TRUST });
+    assert.ok(line.includes(String(SIGN_NAME_ENDING)) && line.includes(String(SIGN_TERMS_ENDING)) && line.includes(String(SIGN_ENDING_TRUST)));
+    assert.doesNotMatch(line, /[{}]/);
+  }
+  const panel = readFileSync(new URL("../../src/gauntlet/WeekRulePanel.jsx", import.meta.url), "utf8");
+  assert.match(panel, /runPlaysThirtyOne\(run\) && <p data-testid="sign-ending">/);
+});

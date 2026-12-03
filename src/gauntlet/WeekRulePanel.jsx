@@ -3,7 +3,7 @@ import { getCaseRule, getWeekRule } from "./weeklyRules.js";
 import { caseRuleFor, isTwistMoved } from "./caseRules.js";
 import { readSignWay } from "./actTwists.js";
 import { asksOpening, asksToSign, getNameWall } from "./gauntletEngine.js";
-import { OPEN_BIG_CHIPS, OPEN_BIG_WALL, OPEN_WAYS, runPlaysTwentySix, runPlaysTwentyOne } from "./nextTableRules.js";
+import { OPEN_BIG_CHIPS, OPEN_BIG_WALL, OPEN_WAYS, runPlaysThirtyOne, runPlaysTwentySix, runPlaysTwentyOne, SIGN_ENDING_TRUST, SIGN_NAME_ENDING, SIGN_TERMS_ENDING } from "./nextTableRules.js";
 import { fill } from "../locale.js";
 import { getAccessibility } from "../state/accessibilitySettings.js";
 import edgeCopy from "../copy/edge.js";
@@ -140,6 +140,8 @@ export function SignAsk({ run, onSign }) {
       {/* G16 (RULES_MARK 7): the wall 「이름만」 moves in this case, drawn for it, before the choice; the group and
           「이름만」 are described by it, so a player who only tabs to the buttons hears it too. */}
       <p id="gx-sign-name-wall" data-testid="sign-name-wall">{fill(edgeCopy.sign.nameWall, { wall: getNameWall(run) })}</p>
+      {/* 15-b (RULES_MARK 31): what the season's signatures, counted, do to the ending's 믿음 gates. */}
+      {runPlaysThirtyOne(run) && <p data-testid="sign-ending">{fill(edgeCopy.sign.ending, { name: SIGN_NAME_ENDING, terms: SIGN_TERMS_ENDING, k: SIGN_ENDING_TRUST })}</p>}
       <div className="gx-comic-cards">
         {["name", "terms"].map((way) => (
           <button key={way} type="button" className="gx-comic-card" data-testid={`sign-${way}`} aria-pressed={signed === way}
