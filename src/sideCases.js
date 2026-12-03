@@ -7,10 +7,12 @@
  *
  * Since 12-01 each is a link of the story (src/nodes/sidePacks.js): the
  * report of the case it follows leads into it (`storyLinkAfter`) and its
- * ending leads on to the next case (`caseAfterStoryLink`). What it still never
- * touches: the season save, NEW GAME+ and its memory, the season record, the
- * past picks, the local ranking, the settled-window log and the telemetry
- * queue (Q3 (1): the score and the ranking are the season's). It keeps one key
+ * ending leads on to the next case (`caseAfterStoryLink`). Since 12-03 it
+ * plays on the season's KD은행 계좌 and its close moves what it won or lost
+ * into the season's vault, once (gauntlet/sideCarry.js). What it still never
+ * touches: the rest of the season save, NEW GAME+ and its memory, the season
+ * record, the past picks, the local ranking, the settled-window log and the
+ * telemetry queue (Q3 (1): the score and the ranking are the season's). It keeps one key
  * of its own, `SIDE_CASES_KEY`, unchanged, so a record written before 12-01
  * reads as it did:
  *
