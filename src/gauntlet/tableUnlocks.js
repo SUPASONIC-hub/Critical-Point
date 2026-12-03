@@ -27,6 +27,7 @@ import { runPlaysTwentyOne, twentyOneByDefault, withMarkTwentyOne } from "./next
 import { runPlaysTwentyTwo, twentyTwoByDefault, withMarkTwentyTwo } from "./nextTableRules.js";
 import { runPlaysTwentyThree, twentyThreeByDefault, withMarkTwentyThree } from "./nextTableRules.js";
 import { runPlaysTwentyFour, twentyFourByDefault, withMarkTwentyFour } from "./nextTableRules.js";
+import { runPlaysTwentySeven, twentySevenByDefault, withMarkTwentySeven } from "./nextTableRules.js";
 
 /**
  * The switch, on since 2026-10-09. Off, every case plays under every rule and
@@ -413,7 +414,10 @@ export function rulesFor(caseId, options) {
   const markedTwentyThree = twentyThree === twentyThreeByDefault() ? markedTwentyTwo : withMarkTwentyThree(markedTwentyTwo, twentyThree);
   // RULES_MARK 24 (12-b): a season begun before it keeps 23's rules to its end.
   const twentyFour = options?.twentyFour ?? twentyFourByDefault();
-  const rules = twentyFour === twentyFourByDefault() ? markedTwentyThree : withMarkTwentyFour(markedTwentyThree, twentyFour);
+  const markedTwentyFour = twentyFour === twentyFourByDefault() ? markedTwentyThree : withMarkTwentyFour(markedTwentyThree, twentyFour);
+  // RULES_MARK 27 (14-a): a season begun before it keeps G13's ladder of looks to its end.
+  const twentySeven = options?.twentySeven ?? twentySevenByDefault();
+  const rules = twentySeven === twentySevenByDefault() ? markedTwentyFour : withMarkTwentySeven(markedTwentyFour, twentySeven);
   return PEAK_CASES.includes(caseId) ? withPeak(rules) : rules;
 }
 
@@ -458,7 +462,7 @@ export function introFor(caseId, options) {
  * mark its case was opened with and the RULES_MARK its season began under
  * (`rulesMark`, read by `runPlaysSeventeen`).
  */
-const runOptions = (run, staged) => ({ veteran: run?.veteran === true, story: run?.story === true, staged, seventeen: runPlaysSeventeen(run), eighteen: runPlaysEighteen(run), nineteen: runPlaysNineteen(run), twenty: runPlaysTwenty(run), twentyOne: runPlaysTwentyOne(run), twentyTwo: runPlaysTwentyTwo(run), twentyThree: runPlaysTwentyThree(run), twentyFour: runPlaysTwentyFour(run) });
+const runOptions = (run, staged) => ({ veteran: run?.veteran === true, story: run?.story === true, staged, seventeen: runPlaysSeventeen(run), eighteen: runPlaysEighteen(run), nineteen: runPlaysNineteen(run), twenty: runPlaysTwenty(run), twentyOne: runPlaysTwentyOne(run), twentyTwo: runPlaysTwentyTwo(run), twentyThree: runPlaysTwentyThree(run), twentyFour: runPlaysTwentyFour(run), twentySeven: runPlaysTwentySeven(run) });
 
 export function getTableRules(caseId, run, staged = STAGED) {
   return rulesFor(caseId, runOptions(run, staged));

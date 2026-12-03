@@ -11,6 +11,7 @@
   inset: 0;
   z-index: 20;
   display: grid;
+  grid-template-columns: minmax(0, 1fr);
   place-items: center;
   overflow-y: auto;
   padding: calc(12px + env(safe-area-inset-top)) max(12px, env(safe-area-inset-right))
@@ -206,8 +207,11 @@
   margin-top: 12px;
 }
 
+/* The strip wraps: twelve icons in a row (332px) were the draft's least
+   width, wider than a 360px phone's panel (E1, 2026-12-03). */
 .gx-codex {
   display: flex;
+  flex-wrap: wrap;
   gap: 4px;
   margin: 0;
   padding: 0;

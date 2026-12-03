@@ -5,6 +5,7 @@ import {
   BEFORE_NINETEEN_RULE, countCaseClues, countFreeScouts, isMarkNineteenOn, isScoutFree, NINETEEN_RULE, RULES_NINETEEN_MARK, runPlaysNineteen,
   scoutPriceUnder, scoutTrustAt, wantsMarkNineteen, withMarkEighteen, withMarkNineteen,
 } from "../../src/gauntlet/nextTableRules.js";
+import { withMarkTwentySeven } from "../../src/gauntlet/nextTableRules.js";
 import { readTableMeters } from "../../src/gauntlet/tableMeters.js";
 import { describeScout } from "../../src/gauntlet/tableVoice.js";
 import { getRowRules } from "../../src/rankingRecheck.js";
@@ -19,7 +20,8 @@ import koBriefing from "../../src/copy/briefing.js";
 import enBriefing from "../../src/locales/en/screens/briefing.js";
 import jaBriefing from "../../src/locales/ja/screens/briefing.js";
 
-const NINETEEN = withMarkNineteen(ALL_RULES, true);
+// 14-a (RULES_MARK 27) replaced G13's ladder with six looks a case: these are the rules of 26, the ladder's.
+const NINETEEN = withMarkTwentySeven(withMarkNineteen(ALL_RULES, true), false);
 const BEFORE = withMarkNineteen(ALL_RULES, false);
 const card = { id: "card", label: "card", effect: { trust: 0 } };
 const clueEntry = { clue: { id: "clue-a" }, threshold: { scouted: false } };
