@@ -1,5 +1,5 @@
 import { expect, test } from "./helpers/network.js";
-import { ACCESSIBILITY_SETTINGS_KEY, MESSAGE_INBOX_KEY } from "../src/appConfig.js";
+import { ACCESSIBILITY_SETTINGS_KEY, LOCALE_KEY, MESSAGE_INBOX_KEY } from "../src/appConfig.js";
 import { CASE_RESULT_NODES, CASE_START_NODES } from "../src/gameCases.js";
 import { isResourceGain } from "../src/gameConstants.js";
 import { nodeOrders, nodes } from "../src/gameData.js";
@@ -319,6 +319,42 @@ for (const viewport of [{ width: 360, height: 740 }, { width: 1280, height: 720 
     expect(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth)).toBe(true);
   });
 }
+
+// E1 (12-03): on a phone on its side (740x360, touch) the signals row was a
+// grid whose streak kept its whole width, so LOCK's STRIKE 0 ran under
+// 논리 콤보 in every language. The row is the English phone's flex line now:
+// the chain, LOCK and the streak side by side, none over the next.
+test.describe("the signals row on a phone on its side", () => {
+  test.use({ hasTouch: true, isMobile: true, viewport: { width: 740, height: 360 } });
+  for (const lang of ["ko", "en", "ja"]) {
+    test(`the chain, LOCK and the streak do not run into each other at 740x360 in ${lang} @once`, async ({ page }) => {
+      await page.addInitScript(([key, code]) => localStorage.setItem(key, code), [LOCALE_KEY, lang]);
+      await openTable(page, "case01", "c1_aftershock");
+      await page.locator(".choices .choice:not([aria-disabled='true'])").first().click();
+      await page.getByTestId("commit-push").click();
+      await page.getByTestId("commit-confirm").click();
+      await page.getByTestId("decision-next").click();
+      await page.locator(".next-case-panel button").click();
+      await expect(page.getByTestId("relic-draft")).toBeVisible({ timeout: TRANSITION_TIMEOUT_MS });
+      await page.getByTestId("relic-skip").click();
+      await dismissProtocolBreach(page);
+      await page.locator(".choices .choice:not([aria-disabled='true'])").first().click();
+      await expect(page.locator("html")).toHaveAttribute("lang", lang);
+      await expect(page.getByTestId("gauntlet-focus")).toBeVisible();
+      await expect(page.getByTestId("gauntlet-logic")).toBeVisible();
+      await page.evaluate(() => document.fonts.ready);
+      const runs = await page.evaluate(() => {
+        const words = ["gauntlet-overdrive", "gauntlet-focus", "gauntlet-logic"]
+          .map((id) => document.querySelector(`[data-testid='${id}']`))
+          .filter(Boolean)
+          .map((el) => ({ id: el.dataset.testid, left: el.getBoundingClientRect().left, right: el.querySelector("b").getBoundingClientRect().right }))
+          .sort((a, b) => a.left - b.left);
+        return words.slice(1).map((next, i) => ({ word: words[i].id, into: next.id, by: Math.round(words[i].right - next.left) }));
+      });
+      expect(runs.filter((run) => run.by > 0), JSON.stringify(runs)).toEqual([]);
+    });
+  }
+});
 
 test("a closed case deals a relic draft that holds the clock and re-deals the table", async ({ page }) => {
   await page.setViewportSize({ width: 390, height: 844 });

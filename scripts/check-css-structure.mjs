@@ -507,7 +507,8 @@ const fileBudgets = {
   // -> 434 / 8442 on 2026-12-02 (a11y-1202): 시작 열기 +N hidden the way .sr-only is (its sentence stays for a screen reader)
   // and the unlock cards' bars in forced colours. Measured 430 / 8438 +4.
   // -> 447 / 8647 bundle-1202f (+ #780 a11y) over 71c239fc: both sides' deltas over 422 / 8254 (#769+#782 +13 / +205, a11y +12 / +188); CI re-measures (+4).
-  "responsive.css": { lines: 447, bytes: 8647 },
+  // 447 / 8,647 -> 474 / 9,172 on 2026-12-03 (E1 e1-table-1203): the signals row on a phone on its side as on an English phone, so LOCK no longer runs under the streak at 740x360; measured 470 / 9,168 locally, the plus 4.
+  "responsive.css": { lines: 474, bytes: 9172 },
   // 1225 / 25700 -> 1750 / 43100 on 2026-09-15: the result screen stopped
   // mixing white report cards into a dark page. The hero card and rank ring, the
   // tool dock, the lead row, the metric tile grid, and dark surfaces for about

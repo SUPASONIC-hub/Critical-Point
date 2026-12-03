@@ -415,6 +415,41 @@
   .shell .decision-reveal-backdrop {
     padding: 8px max(12px, env(safe-area-inset-right)) 8px max(12px, env(safe-area-inset-left));
   }
+
+  /* The signals row as on an English phone (play.css): on 740x360 the
+     streak kept its whole width and LOCK's STRIKE 0 ran under it, in every
+     language (E1, 2026-12-03). LOCK keeps its width, the chain's word stays,
+     and the streak's direction line is the one cut with an ellipsis. */
+  .gauntlet-stage .gx-signals {
+    display: flex;
+    column-gap: 8px;
+  }
+
+  .gauntlet-stage .gx-overdrive {
+    flex: 1 1 0;
+    min-width: min-content;
+  }
+
+  .gauntlet-stage .gx-focus-signal {
+    flex: none;
+    grid-template-columns: auto auto;
+  }
+
+  .gauntlet-stage .gx-focus-signal:first-child {
+    flex-grow: 1;
+  }
+
+  .gauntlet-stage .gx-streak {
+    flex: 0 1 auto;
+    gap: 5px;
+    min-width: 0;
+  }
+
+  .gauntlet-stage .gx-streak > span {
+    min-width: 0;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
 }
 
 /* Shorter still: the speaker's line goes at 360px of height, and at 320 the
