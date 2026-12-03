@@ -1,4 +1,4 @@
-// 12-b (RULES_MARK 24): 8막's conditions stand the band 1 further, not 3; under the next rules, as 8막 is played.
+// 12-b (RULES_MARK 24): 8막's conditions leave the band where it is (0 further, not 3; the user's Q1 (1) of 2026-12-03); under the next rules, as 8막 is played.
 process.env.RULES_NEXT = "1";
 const assert = (await import("node:assert/strict")).default;
 const { test } = await import("node:test");
@@ -34,17 +34,18 @@ test("RULES_MARK 24: on by default, off in a script with RULES_MARK24=0, riding 
   assert.equal(marksOnByDefault(24, { process: { env: { RULES_MARK23: "0" } } }), false, "24 rides on the marks before");
 });
 
-test("12-b: with conditions the band stands 1 further in a season begun at 24 and 3 in one begun at 23; the chips and 「이름만」 as before", () => {
-  assert.deepEqual([SIGN_TERMS_WALL_TWENTY_FOUR, SIGN_TERMS_WALL], [1, 3]);
+test("12-b: with conditions the band stays (0 further) in a season begun at 24 and 3 in one begun at 23; the chips and 「이름만」 as before", () => {
+  assert.deepEqual([SIGN_TERMS_WALL_TWENTY_FOUR, SIGN_TERMS_WALL], [0, 3]);
   for (const caseId of ["case44", "case46", "case48", "case49"]) {
     const fresh = openIn(caseId);
     const old = openIn(caseId, { rulesMark: 23 });
     assert.equal(engine.asksToSign(fresh), true, caseId);
     const plain = engine.getTableSchema({ schema: fresh.schema });
     const terms = engine.getTableSchema(fresh);
-    assert.equal(terms.wallMin, plain.wallMin + 1, caseId);
+    assert.equal(terms.wallMin, plain.wallMin, caseId);
+    assert.equal(terms.wallMax, plain.wallMax, caseId);
     assert.equal(terms.chipsScale, plain.chipsScale * SIGN_TERMS_CHIPS, caseId);
-    assert.equal(engine.getTableSchema(engine.signCase(fresh, "terms")).wallMin, plain.wallMin + 1, `${caseId} chosen`);
+    assert.equal(engine.getTableSchema(engine.signCase(fresh, "terms")).wallMin, plain.wallMin, `${caseId} chosen`);
     assert.equal(engine.getTableSchema(old).wallMin, plain.wallMin + 3, `${caseId} at 23`);
     const named = engine.getTableSchema(engine.signCase(fresh, "name"));
     assert.equal(named.chipsScale, plain.chipsScale * SIGN_NAME_CHIPS, `${caseId} by name`);
@@ -53,7 +54,8 @@ test("12-b: with conditions the band stands 1 further in a season begun at 24 an
 });
 
 test("12-b: 8막's line says the band this page plays, and a new season is stamped 24", () => {
-  assert.match(getActTwist("signedByName").text, /조건을 달면 벽 띠가 1 물러서고/);
+  assert.match(getActTwist("signedByName").text, /조건을 달면 벽 띠는 그대로 서고 칩이 0.9배다./);
+  assert.doesNotMatch(getActTwist("signedByName").text, /{/);
   const fresh = engine.normalizeRunState(engine.RUN_INITIAL_STATE);
   const old = engine.normalizeRunState({ ...engine.RUN_INITIAL_STATE, rulesMark: 23 });
   assert.equal(fresh.rulesMark, 24);

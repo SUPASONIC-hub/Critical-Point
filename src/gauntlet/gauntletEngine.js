@@ -2779,7 +2779,7 @@ export function createTableRecord(log = []) {
 
 /**
  * The mark of a case closed at the table of RULES_MARK 24 (12-b of the
- * twelfth gameplay notes, the user's 「전부 1」 of 2026-12-02 (Q-N): a case of 8막 signed with conditions (or not signed) stands the wall band SIGN_TERMS_WALL_TWENTY_FOUR (1) further, not 3; the chips ×0.9 as before.
+ * twelfth gameplay notes, the user's 「전부 1」 of 2026-12-02 (Q-N): a case of 8막 signed with conditions (or not signed) stands the wall band SIGN_TERMS_WALL_TWENTY_FOUR (0, the user's Q1 (1) of 2026-12-03) further, not 3: the band stays, the chips ×0.9 as before.
  * For a season begun at 24 or later). 23 was (12-a of the
  * twelfth gameplay notes, the user's 「전부 1」 of 2026-12-02 (Q-N): after a BUST in 프롤로그 02 to 사건 03 the next board is BLACKOUT's wall only, SHALLOW_BLACKOUT_WALL (3) closer and the cards face up; from 사건 04 as before.
  * For a season begun at 23 or later). 22 was (12-c of the

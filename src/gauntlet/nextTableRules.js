@@ -1388,7 +1388,7 @@ export const SHALLOW_BLACKOUT_CASES = Object.freeze(["prologue02", "prologue03",
 
 /**
  * 12-b (게임성 12차, the user's 「전부 1」 of 2026-12-02, Q-N): rules that ship
- * as RULES_MARK 24, after 23: a case of 8막 signed with conditions (or not signed) stands the wall band SIGN_TERMS_WALL_TWENTY_FOUR (1) further, not 3; the chips ×0.9 as before. A row is rechecked under them
+ * as RULES_MARK 24, after 23: a case of 8막 signed with conditions (or not signed) stands the wall band SIGN_TERMS_WALL_TWENTY_FOUR (0, the user's Q1 (1) of 2026-12-03) further, not 3: the band stays, the chips ×0.9 as before. A row is rechecked under them
  * only when its mark is `RULES_TWENTY_FOUR_MARK` or later (rankingRecheck.js
  * `getRowRules`); they ride on the marks before. `TWENTY_FOUR_RULE` in a set plays
  * them, `BEFORE_TWENTY_FOUR_RULE` the rules before. `RULES_MARK24=0` turns them

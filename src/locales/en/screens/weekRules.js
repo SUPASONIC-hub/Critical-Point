@@ -2,6 +2,10 @@
 export default {
   auditLine: "Commit under {heat} Heat after pushing at least once, and the audit goes +1. If a case closes with all {limit} boxes filled, you lose 1/{share} of the share bound for the Vault.",
   cascadeLine: "Commit a card that burns 8 or more of one resource, and within 2–4 hands one hand’s Wall comes 6 closer. Links still open when a case closes carry into the next case.",
+  termsLines: {
+    wall: "With conditions: the Wall band stands {termsWall} further, and chips ×{termsChips}.",
+    keep: "With conditions: the Wall band stays where it is, and chips ×{termsChips}.",
+  },
   rules: {
     "near-wall": {
       title: "The Wall is closer",
@@ -79,7 +83,7 @@ export default {
     },
     signedByName: {
       title: "Signed by Name",
-      text: "This Case, you choose how to sign before the first hand. Name only: every card’s chips ×{nameChips}, and the Wall band stands {nameWallLow}–{nameWallHigh} closer, drawn for each Case (the signature line shows this one). With conditions: the Wall band stands {termsWall} further, and chips ×{termsChips}.",
+      text: "This Case, you choose how to sign before the first hand. Name only: every card’s chips ×{nameChips}, and the Wall band stands {nameWallLow}–{nameWallHigh} closer, drawn for each Case (the signature line shows this one). {termsLine}",
       world: "There are no blank boxes now. You can only add conditions beside your name.",
     },
   },

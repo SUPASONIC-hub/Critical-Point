@@ -2,6 +2,10 @@
 export default {
   auditLine: "一度以上押してから熱{heat}未満で確定すると監査 +1。{limit}マスが埋まったまま事件が閉じると、金庫へ行く取り分の{share}分の1を失う。",
   cascadeLine: "ひとつのリソースを8以上燃やすカードを確定すると、2〜4勝負のうちにひとつの勝負の壁が6近づく。事件が閉じるときに残った連結は、次の事件へ持ち越される。",
+  termsLines: {
+    wall: "条件をつければ、壁の帯が{termsWall}下がり、チップが{termsChips}倍。",
+    keep: "条件をつければ、壁の帯はそのままで、チップが{termsChips}倍。",
+  },
   rules: {
     "near-wall": {
       title: "壁が近い",
@@ -79,7 +83,7 @@ export default {
     },
     signedByName: {
       title: "実名の署名",
-      text: "この事件は、最初の勝負の前に署名のしかたを選ぶ。名前だけ書けば、すべてのカードのチップが{nameChips}倍、壁の帯が事件ごとに{nameWallLow}から{nameWallHigh}手前に立つ（署名欄に今回の値）。条件をつければ、壁の帯が{termsWall}下がり、チップが{termsChips}倍。",
+      text: "この事件は、最初の勝負の前に署名のしかたを選ぶ。名前だけ書けば、すべてのカードのチップが{nameChips}倍、壁の帯が事件ごとに{nameWallLow}から{nameWallHigh}手前に立つ（署名欄に今回の値）。{termsLine}",
       world: "もう署名欄に空欄はない。名前の横に条件をつけられるだけだ。",
     },
   },
