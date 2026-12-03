@@ -44,7 +44,7 @@ export function nearestEnding(input = {}) {
   const {
     endingId = "", resources = {}, discoveredClues = [], log = [], seasonHumanCost = 0, casesPlayed = 0, seasonBusts = 0, seasonWindows = 0,
     seasonBestMultiplier = 1, seasonVaultPerCase = 0, seasonBestLogic = 0, seasonReframeRoutes, seasonResources = null, storySeason = false,
-    seasonCovers = 0, seasonSignedByName = 0, seasonSignedTerms = 0,
+    seasonSignedByName = 0, seasonSignedTerms = 0,
   } = input ?? {};
   if (!endingId || endingId === "collapse") return null;
   const finale = getFinaleOutcome(log);
