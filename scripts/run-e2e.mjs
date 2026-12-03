@@ -124,6 +124,8 @@ const DEFAULT_SPECS = [
   "tests/save-resume.spec.js",
   "tests/save-unavailable-language.spec.js",
   "tests/scene-mood.spec.js",
+  // 14-a DISPLAY DRAFT (g14a-count only): the 1·2·3안 checks on CI's fonts.
+  "tests/scout-count-draft.spec.js",
   "tests/season-flow.spec.js",
   "tests/season-recovery.spec.js",
   "tests/season-telemetry.spec.js",

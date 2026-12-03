@@ -83,7 +83,8 @@ test("the stage reads the band it draws off the meters, and SCOUT's button is Sc
   const notices = readFileSync(new URL("../../src/gauntlet/TableNotices.jsx", import.meta.url), "utf8");
   const scoutBand = notices.slice(notices.indexOf("export function ScoutBand("), notices.indexOf("export function TableGlossary("));
   // Before the case has SCOUT, the plain label; after, the button, which stays put once spent.
-  assert.match(scoutBand, /if \(!canScout && !band\.scouted\) return <><span className="gx-band-label" aria-hidden="true">/);
+  // 14-a DISPLAY DRAFT: the plain label may carry the draft's ticks (has-ticks), and stays hidden from the reader.
+  assert.match(scoutBand, /if \(!canScout && !band\.scouted\) \{\s+return <><span className=\{`gx-band-label\$\{ticks \? " has-ticks" : ""\}`\} aria-hidden="true">/);
   assert.match(scoutBand, /data-testid="commit-scout" onClick=\{onScout\} aria-disabled=\{!canScout\}/);
   // The name's words are the copy table's (src/copy/table.js), filled with the band and SCOUT's price (B1: 믿음 and the clock).
   assert.match(scoutBand, /aria-keyshortcuts=\{shortcut\} aria-label=\{label\}/);

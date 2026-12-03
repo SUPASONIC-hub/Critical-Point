@@ -377,7 +377,8 @@ const fileBudgets = {
   // -> 3286 lines / 62997 bytes on 2026-11-30 (pc-ui-1130): one 20px gap above the reveal's 다음 판, whatever box ends the sheet. Measured.
   // -> 3291 / 63067 on 2026-11-30 (pc-ux-1130 over #719): the laptop height rule's second query (861px with a mouse). Measured 3287 / 63063 +4.
   // -> 3318 / 63637 on 2026-12-01 (g9b-final, 9-b 3안): the line on each last answer's card. Measured 3314 / 63633 +4.
-  "play.css": { lines: 3318, bytes: 63637 },
+  // -> 3355 / 64258 for the 14-a DISPLAY DRAFT (g14a-count, never merged as is): the drafts' count and ticks.
+  "play.css": { lines: 3355, bytes: 64258 },
   // plate.css arrived on 2026-09-22: the drawn room's palette, its two layers
   // of effects (flash, rays, steam, lightning; snow, stage light, LEDs, bokeh,
   // the price board, the near-plane sway, the mood grade, the light leak).
