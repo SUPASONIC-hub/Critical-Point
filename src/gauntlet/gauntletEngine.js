@@ -50,6 +50,7 @@ import { settleAudit } from "./auditRisk.js";
 import { addRelicWork } from "./relicWork.js";
 import { getStoryTilt } from "./storyTilt.js";
 import { normalizePaid } from "./settlementPay.js";
+import { normalizeRecordBuy } from "./recordBuy.js";
 import { normalizeSideCarry } from "./sideCarry.js";
 import { CASE_RULES_ON, caseRuleFor } from "./caseRules.js";
 import { HEARING_STAKE_CUT, LATE_BILL_CHIPS, LATE_BILL_KEEP, MERGER_EIGHT, PASSED_DOWN_HARM, readSignWay, SIGN_LAST_CASE, SIGN_NAME_CHIPS, SIGN_NAME_WALL, SIGN_NAME_WALL_HIGH, SIGN_NAME_WALL_LOW, SIGN_TERMS_WALL_TWENTY_FOUR, SIGN_WAYS, TRAINED_ABOVE, TRAINED_BELOW, TRAINED_MIN_WIDTH, twistHasDevice } from "./actTwists.js";
@@ -1410,6 +1411,9 @@ export function normalizeRunState(value) {
   // G34 (RULES_MARK 9): a payment made as the last case closed, carried to the next case's open snapshot; only ever written when set.
   const paid = normalizePaid(source.paid);
   if (paid) run.paid = paid;
+  // 14-b (RULES_MARK 28): a record bought at this case's act card, held until the case's first decision logs it; only ever written when set.
+  const recordBuy = normalizeRecordBuy(source.recordBuy);
+  if (recordBuy) run.recordBuy = recordBuy;
   // 12-03: what a story between cases moved in the vault, carried to the next case's open snapshot (`carrySideCase`); only ever written when set.
   const side = normalizeSideCarry(source.side);
   if (side) run.side = side;
@@ -1960,7 +1964,7 @@ export function openCaseRun(run, { replayOf = null, rules = ALL_RULES, caseId = 
   // vault -- onto the next real case's snapshot, and onto it again when that
   // case is opened again after being left half way. A replay leaves it on the
   // run for the case it is waiting for.
-  const { side: heldSide, ...unstamped } = current;
+  const { side: heldSide, recordBuy: _recordBuy, ...unstamped } = current;
   const carried = replayOf ? null : heldSide ?? (caseId && current.open?.caseId === caseId ? current.open.side ?? null : null);
   const { paid: _paid, side: _side, ...stamped } = stampCaseOpen({
     ...unstamped,
@@ -1997,6 +2001,20 @@ export function payCaseHarm(run, offer) {
   if (!paid || current.vault < paid.cost) return current;
   const vault = current.vault - paid.cost;
   return normalizeRunState({ ...current, vault, handVault: Math.min(current.handVault, vault), seasonSpent: current.seasonSpent + paid.cost, lastChange: -paid.cost, paid });
+}
+
+/**
+ * 14-b (RULES_MARK 28, recordBuy.js): `run` with an act's record bought out of
+ * the vault at its act card, held as `recordBuy` for the case's first decision
+ * to log (useChoiceCommit). The same run when the buy does not read, the vault
+ * cannot hold it, or the run already holds one.
+ */
+export function buyActRecord(run, buy) {
+  const current = normalizeRunState(run);
+  const bought = normalizeRecordBuy(buy);
+  if (!bought || current.recordBuy || current.practice || current.story || current.vault < bought.cost) return current;
+  const vault = current.vault - bought.cost;
+  return normalizeRunState({ ...current, vault, handVault: Math.min(current.handVault, vault), seasonSpent: current.seasonSpent + bought.cost, lastChange: -bought.cost, recordBuy: bought });
 }
 
 /**

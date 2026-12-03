@@ -31,6 +31,7 @@ import {
   createCaseSummary,
   getAuthorityGate,
   getCasesOpened,
+  getDiscoveryClue,
   getEndingVariant,
   getGameplayStats,
   getRiskPressure,
@@ -64,6 +65,7 @@ import {
   isShockDue,
   openCaseRun,
   payCaseHarm,
+  buyActRecord,
   signCase,
   reduceWindow,
   rerollRelicOffer,
@@ -74,6 +76,7 @@ import {
 import { getLogicDirection, LOGIC_DIRECTIONS } from "../../src/gauntlet/logicStreak.js";
 import { RELIC_SLOTS } from "../../src/gauntlet/relics.js";
 import { coverCase, readPayOffer } from "../../src/gauntlet/settlementPay.js";
+import { pickRecord, readRecordOffer } from "../../src/gauntlet/recordBuy.js";
 import { LOCK_PRESS_SECONDS, SCOUT_NARROW_TRUST, SCOUT_TRUST } from "../../src/gauntlet/tableRules.js";
 import { ALL_RULES, getTableRules, MUTATION_RULES, STORY_OFF_RULES } from "../../src/gauntlet/tableUnlocks.js";
 import { countNarrows, countScouts, isMarkSevenOn, isMarkThirteenOn, isNextOn, isScoutFree, narrowTrustAt, scoutPriceUnder, scoutTrustAt, wantsNextRules, withNextRules } from "../../src/gauntlet/nextTableRules.js";
@@ -430,8 +433,12 @@ export const WEEK_VALUES = (() => {
  * SIGN_WAYS) before its first board: one of SIGN_POLICIES. It draws nothing.
  * Left null -- every check -- the bot never answers and the case reads as
  * conditions, as before. SIGN_POLICY=<one of them> sets it from outside.
+ * `buyRecords` (14-b, RULES_MARK 28, measuring only): at the act card of
+ * acts 2 to 8 the hand buys the latest record the act left shut whenever the
+ * vault holds its price (recordBuy.js). It draws nothing. Left false -- every
+ * check -- the hand never buys, as before. RECORD_BUY=act sets it from outside.
  */
-export function createSeasonBot({ seed: start, staged, archetypes = { ...ARCHETYPES }, reduce = reduceWindow, windowSeed = ({ seasonIndex, windowIndex }) => `season:${seasonIndex}:${windowIndex}`, weekRule = WEEK_RULE, snap = false, reads = false, spend = "never", veteran = false, storyPlayAll = process.env.STORY_PLAY_ALL === "1", drop = null, sign = SIGN_POLICY }) {
+export function createSeasonBot({ seed: start, staged, archetypes = { ...ARCHETYPES }, reduce = reduceWindow, windowSeed = ({ seasonIndex, windowIndex }) => `season:${seasonIndex}:${windowIndex}`, weekRule = WEEK_RULE, snap = false, reads = false, spend = "never", veteran = false, storyPlayAll = process.env.STORY_PLAY_ALL === "1", drop = null, sign = SIGN_POLICY, buyRecords = process.env.RECORD_BUY === "act" }) {
   const stamped = weekRule === undefined ? null : weeklyRules.normalizeWeekRuleId(weekRule);
   const seasonStamp = (story) => (!story && stamped ? { weekRule: stamped } : {});
   let seed = start;
@@ -602,6 +609,8 @@ export function createSeasonBot({ seed: start, staged, archetypes = { ...ARCHETY
     const audits = { caught: 0, lost: 0, secured: 0 };
     // G34: the prices the season paid its covers at.
     const covers = [];
+    // 14-b (RECORD_BUY=act): the prices the season paid its act cards' records at.
+    const bought = [];
     // B4, under WEEK_RULE=idle-erosion: what the closes took from the vault.
     let eroded = 0;
     const links = newLinkTally();
@@ -628,6 +637,16 @@ export function createSeasonBot({ seed: start, staged, archetypes = { ...ARCHETY
       if (run.relicOffer.length) run = takeDraft(run, tools, dropper);
       // 12-f: an 8막 case signed before its first board when a signing policy is set (signCase leaves every other case as it is).
       if (sign) run = signCase(run, signWayOf(sign, policy));
+      // 14-b: the act card's slip, answered after the draft as the page holds it (ActCard.jsx before the briefing).
+      if (buyRecords) {
+        const offer = readRecordOffer({ opener: caseId, caseResults, discoveredClues, run, clueOf: (id) => getDiscoveryClue({ currentCase: id, challengeMatch: true, riskDelta: 2, logLength: 1 }) });
+        const chosen = offer ? pickRecord(offer, offer.shut.at(-1).caseId) : null;
+        if (chosen) {
+          run = buyActRecord(run, chosen.buy);
+          discoveredClues = [...discoveredClues, chosen.clue];
+          bought.push(chosen.buy.cost);
+        }
+      }
       // The tools held as an act closes (C-7), noted once its closing draft is answered here (C9 answers it at this case's open):
       // a season's end has swapped its way to the strongest, its first acts not yet.
       const closedCaseId = CASE_SEQUENCE[CASE_SEQUENCE.indexOf(caseId) - 1];
@@ -761,6 +780,8 @@ export function createSeasonBot({ seed: start, staged, archetypes = { ...ARCHETY
           ...(run.story ? { assistStory: true } : {}),
           // The draft taken before this window, as useChoiceCommit writes it (C9).
           ...(run.relicDraft ? { relicDraft: run.relicDraft } : {}),
+          // 14-b: the record bought at the act card before this window, as useChoiceCommit writes it.
+          ...(run.recordBuy ? { recordBuy: run.recordBuy } : {}),
           threshold: {
             busted,
             potMultiplier: verdict.multiplier,
@@ -812,7 +833,7 @@ export function createSeasonBot({ seed: start, staged, archetypes = { ...ARCHETY
     // cases' burst scores (getSeasonScore), where it used to take the finale's.
     const strain = getSeasonStrain(caseResults);
     const ending = getEndingVariant({ resources: final.resources, discoveredClues, log: final.log, ...strain });
-    return { ending, policy, strain, discoveredClues, clues: discoveredClues.length, windows, handWindows, skipped, casePeaks, final, caseResults, caseLogs, caseDynamics, logic: getSeasonLogic(caseResults), score: getSeasonScore(caseResults), relics: run.relics, relicsAt, audits, links, eroded, covers };
+    return { ending, policy, strain, discoveredClues, clues: discoveredClues.length, windows, handWindows, skipped, casePeaks, final, caseResults, caseLogs, caseDynamics, logic: getSeasonLogic(caseResults), score: getSeasonScore(caseResults), relics: run.relics, relicsAt, audits, links, eroded, covers, bought };
   }
 
   /**

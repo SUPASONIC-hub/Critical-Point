@@ -170,6 +170,8 @@ const dump = [];
 const populationArchetypes = [];
 // G34: the prices each season above paid its covers at (season-bot.mjs `pays`: money only).
 const populationCovers = [];
+// 14-b (RECORD_BUY=act, season-bot.mjs `buyRecords`): each season's record prices, and what its vault closed on.
+const populationBought = [];
 // G40: each standing season's ending under the finale's three answers (`answerEndings`), and its archetype.
 const lastAnswers = [];
 const ANSWERS = ["witness", "control", "burn"];
@@ -207,6 +209,7 @@ for (let index = 0; index < SEASONS; index += 1) {
   populationBuilds.push(season.relics);
   populationArchetypes.push(archetype);
   populationCovers.push(season.covers ?? []);
+  populationBought.push({ costs: season.bought ?? [], vault: season.caseResults.final?.gauntlet?.vault ?? 0, clues: season.clues });
   populationHeldAt.push(season.relicsAt ?? {});
   populationLateSwaps.push(lateSwaps(season.caseDynamics));
   if (season.audits.caught > 0) auditTally.seasons += 1;
@@ -393,6 +396,12 @@ const fiveNumbers = (values) => `${Math.min(...values)}/${band(values)}/${Math.m
 const byHand = (samplesByHand) => Object.entries(samplesByHand).map(([name, values]) => `${name} ${fiveNumbers(values)}`).join(", ");
 console.log(`Logic streak (season best, min/p10/p50/p90/max: all ${fiveNumbers(Object.values(logicBest).flat())}; ${byHand(logicBest)}; hold rate: all ${fiveNumbers(Object.values(logicHold).flat())}; ${byHand(logicHold)})`);
 console.log(`Slack door (a season's best streak of ${LOGIC_SLACK_STREAK} or more): open in ${doorOpen} of ${SEASONS} seasons (${((doorOpen / SEASONS) * 100).toFixed(1)}%); ${doorMoved} of them close on a different ending than they would with the door shut`);
+if (process.env.RECORD_BUY) {
+  const counts = populationBought.map((row) => row.costs.length);
+  const paid = populationBought.map((row) => row.costs.reduce((sum, cost) => sum + cost, 0));
+  const shares = populationBought.map((row, index) => Math.round((paid[index] / Math.max(1, paid[index] + row.vault)) * 1000) / 10);
+  console.log(`Record buy (14-b, measured, RECORD_BUY=${process.env.RECORD_BUY}): ${fiveNumbers(counts)} records a season, paid ${fiveNumbers(paid)}, ${fiveNumbers(shares)}% of the vault the season made; records ${fiveNumbers(populationBought.map((row) => row.clues))}`);
+}
 if (AUDIT_ON) console.log(`Audit (measured, values ${AUDIT_VALUES}): ${auditTally.caught} closes caught in ${auditTally.seasons} of ${SEASONS} seasons (${(auditTally.caught / SEASONS).toFixed(2)} a season), ${((auditTally.lost / Math.max(1, auditTally.secured)) * 100).toFixed(1)}% of what the closes moved to the vault`);
 
 /**

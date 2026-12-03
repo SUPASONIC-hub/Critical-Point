@@ -57,7 +57,7 @@ import { createChoiceReaders } from "./state/useDecision.js";
 import { useChoiceCommit } from "./state/useChoiceCommit.js";
 import { useRunReadout } from "./state/useRunReadout.js";
 import { clearRunStorage, logStorageResetFailure } from "./state/runStorageReset.js";
-import { normalizeRunState, signCase } from "./gauntlet/gauntletEngine.js";
+import { buyActRecord, normalizeRunState, signCase } from "./gauntlet/gauntletEngine.js";
 import { useRelicTable } from "./gauntlet/useRelicTable.js";
 import { useTelemetryQueue } from "./state/useTelemetryQueue.js";
 import { useAppPersistence } from "./state/useAppPersistence.js";
@@ -676,6 +676,12 @@ export function GameRuntime({ onSuppressSaves, saveControls, initialStartState =
     const paid = relicTable.spend(gauntletRun, kind, id);
     if (!staleSave && paid !== gauntletRun) applyRun({ gauntletRun: paid });
   }
+  /** 14-b (RULES_MARK 28, recordBuy.js): the act card's slip -- one shut record of the act, paid out of the vault, into the season's records. */
+  function buyRecord(pick) {
+    if (staleSave || !pick?.buy || !pick.clue || gauntletRun?.recordBuy) return;
+    const bought = buyActRecord(gauntletRun, pick.buy);
+    if (bought.recordBuy) applyRun({ gauntletRun: bought, discoveredClues: [...discoveredClues, pick.clue] });
+  }
   /** G5 8막 실명 서명: the case's way to sign, on its open snapshot before its first board (gauntletEngine's signCase). */
   function signRun(way) {
     const signed = signCase(gauntletRun, way);
@@ -967,6 +973,7 @@ export function GameRuntime({ onSuppressSaves, saveControls, initialStartState =
   const playActions = {
     saveCurrentGame, resolveGauntlet: resolveGauntletEvent, markWindowTouched, pickRelic, spendAtDraft, signCase: signRun,
     onSuspendable: suspension.recordSuspendable, reloadFromStorage, reset: resetEvent, copyReplayLink, copyDiagnosticTrace,
+    recordSlip: { caseResults, discoveredClues, onBuy: buyRecord },
   };
   return (
     <LazyScreen quiet>

@@ -11,7 +11,7 @@ import { ACCESSIBILITY_SETTINGS_KEY, SIDE_CASES_KEY, COLD_OPENING_SEEN_KEY, NEW_
 import { encodeSeen } from "../src/state/seenScenes.js";
 import { SIDE_CASES } from "../src/nodes/sidePacks.js";
 import { encodePicks } from "../src/state/pastPicks.js";
-import { createCaseSummary } from "../src/gameLogic.js";
+import { createCaseSummary, getDiscoveryClue } from "../src/gameLogic.js";
 import { getLogicDirection, getLogicType } from "../src/gauntlet/logicStreak.js";
 import { getDirectionName } from "../src/gauntlet/tableReadout.js";
 import { easyCognitionLabels, easyResourceLabels } from "../src/playerLanguage.js";
@@ -381,8 +381,8 @@ test("hero entry resumes a saved run without clobbering it", { tag: "@prod" }, a
  * or 계속 goes on, and the card is not shown again in that run. A debug jump
  * opens a fresh table and no card (actCardGate.js).
  */
-async function resumeAtAct(page, caseId, { shown = null, caseResults = {} } = {}) {
-  await seedSave(page, savedRunAt(caseId, CASE_START_NODES[caseId], { dynamics: { windowIndex: 40 }, caseResults }));
+async function resumeAtAct(page, caseId, { shown = null, caseResults = {}, dynamics = {}, discoveredClues = [] } = {}) {
+  await seedSave(page, savedRunAt(caseId, CASE_START_NODES[caseId], { dynamics: { windowIndex: 40, ...dynamics }, caseResults, discoveredClues }));
   if (shown) {
     await page.addInitScript(
       ({ key, value }) => {
@@ -501,6 +501,38 @@ test("N1: the card after 사건 18 carries the 중간 결산, waits for 계속, 
   // Display only: the save still closes the same cases on the same records.
   const saved = await readJsonStorage(page, TEST_STORAGE_KEYS.save);
   expect(saved.caseResults).toEqual(caseResults);
+});
+
+test("14-b (RULES_MARK 28): the act card's KD은행 slip opens one shut record of the act out of the vault, once", async ({ page }) => {
+  test.setTimeout(120_000);
+  await page.emulateMedia({ reducedMotion: "reduce" });
+  // 3막 (사건 13~18) banked 26,000 a case: the record is 52,000. 13 and 16 were read open at the table.
+  const closed = CASE_SEQUENCE.slice(0, CASE_SEQUENCE.indexOf("case19"));
+  const caseResults = Object.fromEntries(closed.map((caseId, index) => [caseId, { ...tallySummary(100 * index), gauntlet: { vault: 26_000 * Math.max(0, index - 12 + 7) } }]));
+  const opened = ["case13", "case16"].map((caseId) => ({ ...getDiscoveryClue({ currentCase: caseId, challengeMatch: true, riskDelta: 2, logLength: 1 }) }));
+  const vault = caseResults.case18.gauntlet.vault;
+  const before = vault - caseResults.case12.gauntlet.vault;
+  expect(before / 6).toBe(26_000);
+  await resumeAtAct(page, "case19", { caseResults, dynamics: { vault, handVault: 0 }, discoveredClues: opened });
+  const slip = page.getByTestId("act-record-slip");
+  await expect(slip).toBeVisible({ timeout: TRANSITION_TIMEOUT_MS });
+  await expect(slip.getByRole("radio")).toHaveCount(4);
+  await expect(slip.getByRole("radio", { checked: true })).toHaveAccessibleName("사건 18의 기록");
+  await expect(slip).toContainText("− $52,000");
+  const results = await new AxeBuilder({ page }).include("[data-testid='act-record-slip']").analyze();
+  expect(results.violations).toEqual([]);
+  await slip.getByRole("radio", { name: "사건 15의 기록" }).check();
+  await page.getByTestId("act-record-buy").click();
+  const done = page.getByTestId("act-record-bought");
+  await expect(done).toHaveText("사건 15의 기록을 $52,000에 열었습니다. 결말의 기록 수에 셉니다.");
+  await expect(done).toBeFocused();
+  await expect(page.getByTestId("act-card")).toBeVisible();
+  const saved = await readJsonStorage(page, TEST_STORAGE_KEYS.save);
+  expect(saved.dynamics.vault).toBe(vault - 52_000);
+  expect(saved.dynamics.recordBuy).toEqual({ act: "case19", caseId: "case15", cost: 52_000 });
+  expect(saved.discoveredClues.map((clue) => clue.bought ?? null)).toEqual([null, null, "case19"]);
+  await page.getByTestId("act-card-continue").click();
+  await expect(page.getByTestId("scene-briefing")).toBeVisible({ timeout: TRANSITION_TIMEOUT_MS });
 });
 
 test("B-11(1): a debug jump to an act's first case opens on its briefing, with no title card", { tag: "@once" }, async ({ page }) => {
