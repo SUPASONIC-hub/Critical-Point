@@ -159,7 +159,7 @@ export function useResultReport({
   const seasonStanding = useMemo(() => {
     const finale = currentCase === "final" ? getFinaleOutcome(log) : null;
     const nearest = currentCase === "final" ? nearestEnding({ resources, discoveredClues, log, ...seasonStrain, endingId: endingVariant.id }) : null;
-    return createSeasonStandingReadout({ caseResults, resources, cases: seasonCasesBase, closing: seasonStrain.seasonResources, endingId: endingVariant.id, finale, nearest });
+    return createSeasonStandingReadout({ caseResults, resources, cases: seasonCasesBase, closing: seasonStrain.seasonResources, endingId: endingVariant.id, finale, nearest, signs: seasonStrain });
   }, [caseResults, currentCase, discoveredClues, log, resources, seasonStrain, endingVariant.id]);
   const rankingComparison = useMemo(() => getRankingComparison(result), [result]);
   // The season's logic panel, from the stored summaries: `result` above is made

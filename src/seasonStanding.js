@@ -1,6 +1,6 @@
 import { CASE_SEQUENCE } from "./gameCases.js";
 import { ENDING_GATES, initialResources } from "./gameConstants.js";
-import { cashOpensClue, CLUE_CASH_MULTIPLIER, FINALE_WEIGHT_FOURTEEN, getUpkeep, isMarkEightOn, isMarkElevenOn, isMarkFourteenOn, isMarkTenOn, isMarkThirteenOn, readSoft, SOFT_KEYS, BURN_COVER_QUIET, REFORM_LEGITIMACY_TWENTY_FIVE, twentyFiveByDefault, SILENCE_TRUST_TWENTY_NINE, twentyNineByDefault } from "./gauntlet/nextTableRules.js";
+import { cashOpensClue, CLUE_CASH_MULTIPLIER, FINALE_WEIGHT_FOURTEEN, getUpkeep, isMarkEightOn, isMarkElevenOn, isMarkFourteenOn, isMarkTenOn, isMarkThirteenOn, readSoft, SOFT_KEYS, BURN_COVER_QUIET, REFORM_LEGITIMACY_TWENTY_FIVE, twentyFiveByDefault, SILENCE_TRUST_TWENTY_NINE, twentyNineByDefault, SIGN_ENDING_WEIGHT, SIGN_NAME_ENDING, SIGN_TERMS_ENDING } from "./gauntlet/nextTableRules.js";
 
 /**
  * Where a season stands against SYSTEM COLLAPSE, read the one way the ending
@@ -70,12 +70,45 @@ export const FINALE_WEIGHT = 5;
 /** What the answer weighs under `rules`: FINALE_WEIGHT_FOURTEEN (6) from RULES_MARK 14 (G50), FINALE_WEIGHT before. */
 export const getFinaleWeight = (rules) => (isMarkFourteenOn(rules) ? FINALE_WEIGHT_FOURTEEN : FINALE_WEIGHT);
 const FINALE_KEYS = Object.freeze({ witness: "trust", control: "legitimacy" });
-/** The season's mean standing with the finale's answer on it, as the ruling (gameLogic.js) and the finale's line (nearestEnding.js) read it. */
-export function weighFinale(seasonResources, finale) {
+/**
+ * The season's mean standing with the finale's answer on it, as the ruling (gameLogic.js) and the finale's line
+ * (nearestEnding.js) read it; `signs` (`readSignTally`, RULES_MARK 32) lean on it after (`leanBySigns`).
+ */
+export function weighFinale(seasonResources, finale, signs) {
   const standing = weighUpkeep(seasonResources);
   const key = FINALE_KEYS[finale];
-  if (!standing || !key || !isMarkTenOn()) return standing;
-  return { ...standing, [key]: Math.min(100, (Number(standing[key]) || 0) + getFinaleWeight()) };
+  if (!standing || !key || !isMarkTenOn()) return leanBySigns(standing, finale, signs);
+  return leanBySigns({ ...standing, [key]: Math.min(100, (Number(standing[key]) || 0) + getFinaleWeight()) }, finale, signs);
+}
+
+/**
+ * 15-b (RULES_MARK 32): the season's 8막 signatures, counted off the case
+ * summaries (`gauntlet.signed`, written only in a season of 32): how many cases
+ * were signed by name, and how many with conditions (not choosing is
+ * conditions). A season before 32 has none, and its ending stays as it was.
+ */
+export function readSignTally(summaries = []) {
+  const ways = summaries.map((summary) => summary?.gauntlet?.signed);
+  return { seasonSignedByName: ways.filter((way) => way === "name").length, seasonSignedTerms: ways.filter((way) => way === "terms").length };
+}
+/**
+ * 15-b (RULES_MARK 32, the user's Q15b-3 (1) of 2026-12-03): what the counted
+ * signatures lay on the last answer, or null. SIGN_NAME_ENDING cases or more
+ * by name: SIGN_ENDING_WEIGHT more on the key the answer raises (증언 믿음,
+ * 개혁 공정함; 봉인 raises none, so nothing); else SIGN_TERMS_ENDING or more
+ * with conditions: SIGN_ENDING_WEIGHT off 믿음 on any answer (PROFITABLE
+ * SILENCE's side: its bar is 믿음 under the gate). No answer, no lean.
+ */
+export function readSignLean(finale, { seasonSignedByName = 0, seasonSignedTerms = 0 } = {}) {
+  if (!finale) return null;
+  if (seasonSignedByName >= SIGN_NAME_ENDING) return FINALE_KEYS[finale] ? { way: "name", count: seasonSignedByName, key: FINALE_KEYS[finale], delta: SIGN_ENDING_WEIGHT } : null;
+  if (seasonSignedTerms >= SIGN_TERMS_ENDING) return { way: "terms", count: seasonSignedTerms, key: "trust", delta: -SIGN_ENDING_WEIGHT };
+  return null;
+}
+/** The standing with `readSignLean` on it, held to 0~100; as it was without a lean. */
+export function leanBySigns(standing, finale, signs) {
+  const lean = standing ? readSignLean(finale, signs) : null;
+  return lean ? { ...standing, [lean.key]: Math.max(0, Math.min(100, (Number(standing[lean.key]) || 0) + lean.delta)) } : standing;
 }
 /**
  * G38 (RULES_MARK 11): the ending gates the means' 유지비 moved, as the ruling

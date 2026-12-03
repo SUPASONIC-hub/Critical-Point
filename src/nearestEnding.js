@@ -44,13 +44,14 @@ export function nearestEnding(input = {}) {
   const {
     endingId = "", resources = {}, discoveredClues = [], log = [], seasonHumanCost = 0, casesPlayed = 0, seasonBusts = 0, seasonWindows = 0,
     seasonBestMultiplier = 1, seasonVaultPerCase = 0, seasonBestLogic = 0, seasonReframeRoutes, seasonResources = null, storySeason = false,
+    seasonSignedByName = 0, seasonSignedTerms = 0,
   } = input ?? {};
   if (!endingId || endingId === "collapse") return null;
   const finale = getFinaleOutcome(log);
   if (finale === "burn") return { burn: true };
   const { cases } = readCollapseGate({ seasonHumanCost, resources, casesPlayed, seasonBusts, seasonWindows });
-  // G40 (RULES_MARK 10): the mean with the last answer on it, as the ruling reads it.
-  const standing = (seasonResources ? weighFinale(seasonResources, finale) : resources) ?? {};
+  // G40 (RULES_MARK 10): the mean with the last answer on it, and 15-b's signatures (RULES_MARK 32), as the ruling reads it.
+  const standing = (seasonResources ? weighFinale(seasonResources, finale, { seasonSignedByName, seasonSignedTerms }) : resources) ?? {};
   const trust = Number(standing.trust) || 0;
   const legitimacy = Number(standing.legitimacy) || 0;
   const capital = Number(standing.capital) || 0;

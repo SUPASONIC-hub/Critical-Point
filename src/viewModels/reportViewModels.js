@@ -3,11 +3,11 @@
  * storage banner. All of it is a pure read of a finished run.
  */
 import { easyResourceLabels, subjectParticle, topicParticle } from "../playerLanguage.js";
-import { cutPerCase, getSeasonStanding, readHeldLine } from "../seasonStanding.js";
+import { cutPerCase, getSeasonStanding, readHeldLine, readSignLean } from "../seasonStanding.js";
 import { fill } from "../locale.js";
 import reportLinesCopy from "../copy/reportLines.js";
 
-const { standing: STANDING, heldEndings: HELD_ENDINGS, witnessHeld: WITNESS_HELD, nearest: NEAREST, score: SCORE, badges: BADGE, pace: PACE } = reportLinesCopy;
+const { standing: STANDING, heldEndings: HELD_ENDINGS, witnessHeld: WITNESS_HELD, signLean: SIGN_LEAN, nearest: NEAREST, score: SCORE, badges: BADGE, pace: PACE } = reportLinesCopy;
 
 // A shape and a word for each level, so the level is read without its colour
 // (the word is STANDING's, by the level).
@@ -44,6 +44,7 @@ export { HELD_LINE_CAPITAL_SHARE, readHeldLine } from "../seasonStanding.js";
  * @param {string} [input.endingId] The ending the season reached, for `endingHeld` (the finale only).
  * @param {string | null} [input.finale] The finale's last answer (`getFinaleOutcome`), for `endingWitness`.
  * @param {NearestEnding} [input.nearest] What `nearestEnding` (src/nearestEnding.js) returned, for `endingNearest`.
+ * @param {{ seasonSignedByName?: number, seasonSignedTerms?: number } | null} [input.signs] The season's signatures (`readSignTally`), for `endingSigned`.
  *
  * `held` (C3) is the sentence after the line when the season lost money and
  * kept people (`readHeldLine`), else null; `endingHeld` is that season's
@@ -54,7 +55,7 @@ export { HELD_LINE_CAPITAL_SHARE, readHeldLine } from "../seasonStanding.js";
  * finale's line on the ending it came closest to (`describeNearestEnding`).
  * Both are words only: the ending is the one the season reached.
  */
-export function createSeasonStandingReadout({ caseResults, resources, cases = [], closing = null, endingId = "", finale = null, nearest = null } = {}) {
+export function createSeasonStandingReadout({ caseResults, resources, cases = [], closing = null, endingId = "", finale = null, nearest = null, signs = null } = {}) {
   const { level, harm, overreach, reckless, casesCounted, harmCases } = getSeasonStanding({ caseResults, resources });
   // 15-a (RULES_MARK 30): the BUST rate alone, when it is what brought the season near and not the 10-a-case door.
   const route = level === harm.level ? "harm" : level === overreach.level ? "overreach" : "reckless";
@@ -80,6 +81,7 @@ export function createSeasonStandingReadout({ caseResults, resources, cases = []
     endingHeld: heldLine && Object.hasOwn(HELD_ENDINGS, endingId) ? HELD_ENDINGS[endingId] : null,
     endingWitness: heldLine && finale === "witness" && endingId && endingId !== "collapse" ? WITNESS_HELD : null,
     endingNearest: describeNearestEnding(nearest),
+    endingSigned: endingId && endingId !== "collapse" ? describeSignLean(readSignLean(finale, signs ?? {})) : null,
     harmCases: harmCases
       .filter((entry) => labels.has(entry.caseId))
       .map((entry) => ({ ...entry, text: fill(STANDING.harmCase, { caseLabel: labels.get(entry.caseId), harmLabel, harm: entry.harm }) })),
@@ -107,6 +109,13 @@ export function describeNearestEnding(nearest) {
   }));
   const line = fill(NEAREST.line, { ending: nearest.label, gaps: gaps.join(" · ") });
   return nearest.door ? `${line} ${NEAREST.door}` : line;
+}
+
+/** 15-b (RULES_MARK 32): the finale's line on what the season's signatures laid on the last answer (`readSignLean`), or null. */
+export function describeSignLean(lean) {
+  if (!lean) return null;
+  const label = easyResourceLabels[lean.key];
+  return fill(SIGN_LEAN[lean.way], { count: lean.count, label, particle: subjectParticle(label), k: Math.abs(lean.delta) });
 }
 
 export function createEndingProfile({ finalEndingEntry }) {

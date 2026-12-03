@@ -608,7 +608,7 @@ export function getSeasonStrain(caseResults = {}, pending = null) {
       0,
     ),
     seasonResources,
-    seasonHumanCost: collapse.seasonHumanCost, seasonCovers: collapse.seasonCovers,
+    seasonHumanCost: collapse.seasonHumanCost, seasonCovers: collapse.seasonCovers, ...seasonStanding.readSignTally(summaries), // 15-b: the 8막 signatures, counted
     peakRiskPressure: summaries.reduce((peak, summary) => Math.max(peak, Number(summary.peakRiskPressure) || 0), 0),
     seasonBusts: collapse.seasonBusts,
     seasonBestMultiplier: summaries.reduce((best, summary) => Math.max(best, Number(summary.pushRecord?.bestMultiplier) || 1), 1),
@@ -666,14 +666,14 @@ export function getEndingVariant({
   sustainedPressure,
   seasonReframeRoutes,
   seasonResources = null,
-  seasonCovers = 0, storySeason = false,
+  seasonCovers = 0, storySeason = false, seasonSignedByName = 0, seasonSignedTerms = 0,
 } = {}) {
   // A caller that still passes only the old six fields (a report built before
   // `getSeasonStrain` moved here) reads as a whole season with the last case
   // standing in for its closing values. The collapse gate is `readCollapseGate`'s.
   const { cases, harm, bustRate, cause } = seasonStanding.readCollapseGate({ seasonHumanCost, resources, casesPlayed, seasonBusts, seasonWindows });
   const finale = getFinaleOutcome(log);
-  const standing = seasonResources ? seasonStanding.weighFinale(seasonResources, finale) : resources; // G40: the last answer weighs on the mean
+  const standing = seasonResources ? seasonStanding.weighFinale(seasonResources, finale, { seasonSignedByName, seasonSignedTerms }) : resources; // G40 (+15-b's signatures): the last answer weighs on the mean
   const trust = Number(standing.trust) || 0;
   const legitimacy = Number(standing.legitimacy) || 0;
   const capital = Number(standing.capital) || 0;

@@ -41,6 +41,8 @@ const edgeCopy = {
     terms: "조건을 단다",
     // G16 (RULES_MARK 7): what 「이름만」 does to the wall in this case, drawn for it.
     nameWall: "이번 서명란은 이름만 쓰면 벽 띠가 {wall} 앞당겨 선다.",
+    // 15-b (RULES_MARK 32): the season's signatures, counted, lean on the last answer.
+    ending: "결말: 이번 시즌 이름만 {name}번 이상 쓰면 마지막 답이 올리는 값(밖으로 넘기면 믿음, 규칙을 붙이면 공정함)이 {k} 더 오르고, 조건을 {terms}번 이상 달면 믿음이 {k} 내려간다.",
   },
   // G23 여는 판돈 (WeekRulePanel.jsx OpeningAsk).
   opening: { kicker: "여는 판돈", question: "이번 사건을 어떻게 열까? 고르지 않으면 보통으로 연다.", normal: "보통으로 연다", big: "크게 연다", bigNote: "크게 열면 이 사건의 모든 카드 칩이 {chips}배, 대신 벽이 열기 {wall}부터 설 수 있다." },

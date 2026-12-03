@@ -61,7 +61,7 @@ import { getFrontPageStep, RULES_SEVENTEEN_MARK, runPlaysSeventeen, scoutPriceUn
 import { runPlaysTwentyFour } from "./nextTableRules.js";
 import { isMarkTwentyThreeOn, SHALLOW_BLACKOUT_CASES, SHALLOW_BLACKOUT_WALL } from "./nextTableRules.js";
 import { getLogicCapFor, isMarkTwentyOn } from "./nextTableRules.js";
-import { runPlaysTwentyOne, runPlaysTwentySix, RULES_THIRTY_MARK } from "./nextTableRules.js";
+import { runPlaysThirtyTwo, runPlaysTwentyOne, runPlaysTwentySix, RULES_THIRTY_MARK } from "./nextTableRules.js";
 import { CASCADE_MUTATION, CASCADE_MUTATION_TOP, describeLinkMade, getLinkShift, normalizeLinks } from "./cascadeRisk.js";
 import mutationsCopy from "../copy/mutations.js";
 import runLines from "../copy/runLines.js";
@@ -2971,6 +2971,8 @@ export function createRunSummary(run) {
     [RULES_MARK_KEY]: Math.min(RULES_MARK, state.rulesMark),
     // The server checks that every case row of a run says the same (D1).
     weekRule: state.weekRule,
+    // 15-b (RULES_MARK 32): how an 8막 case was signed (not choosing is conditions), for the ending's count (seasonStanding.js `readSignTally`).
+    ...(state.open && runPlaysThirtyTwo(state) && tableDeviceOn(state, "signedByName") ? { signed: readSignWay(state.open.signed) } : {}),
   };
 }
 
