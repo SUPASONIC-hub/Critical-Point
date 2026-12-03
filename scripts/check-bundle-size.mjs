@@ -461,7 +461,8 @@ const budgets = [
   // 53,678 / 22,382 -> 53,874 / 22,469 on 2026-12-02, bundle #769 (runtime fix, #767, #770, #771, #779) over main 71c239fc (#766), CI verify-quick run 46846692408. Measured 53870 / 22465 (over budget only) in CI verify-quick, the plus 4.
   // -> 54,759 / 22,657 g12-24 (RULES_MARK 22·23·24) over main: g12's local delta over g11a 12a6ad25 (53,597 / 22,354 -> 54,482 / 22,542, +885 / +188) added to main's; CI verify-quick re-measures.
   // -> 54,845 / 22,687 g12-24: local e2e build (Windows) after the merge with main and SIGN_TERMS_WALL_TWENTY_FOUR moved to actTwists.js, measured plus 4; CI verify-quick re-measures.
-  { pattern: /^RelicDraft-.*\.js$/, maxBytes: 54_845, maxGzip: 22_687 },
+  // gzip 22,687 -> 22,708 g12-24: CI verify-quick run 47005543767 measured 22704 (over budget only), the plus 4.
+  { pattern: /^RelicDraft-.*\.js$/, maxBytes: 54_845, maxGzip: 22_708 },
   // The season's store as the app build reads it (src/runtime/gameData.app.js
   // and virtual:season, scripts/vite-season-data.mjs), split out of the
   // runtime's chunk by Rolldown on 2026-10-24 (see GameRuntime above). It is
