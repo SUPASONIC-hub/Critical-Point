@@ -11,6 +11,11 @@ import { localizeTables } from "../locale.js";
 const weekRulesCopy = {
   auditLine: "한 번 이상 밀고 열기 {heat} 미만에서 확정하면 감사 +1. {limit}칸이 찬 채 사건이 닫히면 금고로 갈 몫의 {share}분의 1을 잃는다.",
   cascadeLine: "한 자원을 8 이상 태운 카드를 확정하면 2~4판 안에 한 판의 벽이 6 가까워진다. 사건이 닫힐 때 남은 연결은 다음 사건으로 넘어간다.",
+  // 8막 실명 서명's 「조건을 단다」 line (weeklyRules.js `ruleValues`): `keep` when the band does not move (RULES_MARK 24).
+  termsLines: {
+    wall: "조건을 달면 벽 띠가 {termsWall} 물러서고 칩이 {termsChips}배다.",
+    keep: "조건을 달면 벽 띠는 그대로 서고 칩이 {termsChips}배다.",
+  },
   rules: {
     "near-wall": {
       title: "벽이 가깝다",
@@ -93,7 +98,7 @@ const weekRulesCopy = {
     },
     signedByName: {
       title: "실명 서명",
-      text: "이번 사건은 첫 판 전에 서명 방식을 고른다. 이름만 쓰면 모든 카드의 칩이 {nameChips}배, 벽 띠가 사건마다 {nameWallLow}~{nameWallHigh} 앞당겨 선다(서명란에 이번 값). 조건을 달면 벽 띠가 {termsWall} 물러서고 칩이 {termsChips}배다.",
+      text: "이번 사건은 첫 판 전에 서명 방식을 고른다. 이름만 쓰면 모든 카드의 칩이 {nameChips}배, 벽 띠가 사건마다 {nameWallLow}~{nameWallHigh} 앞당겨 선다(서명란에 이번 값). {termsLine}",
       world: "이제 서명란에 빈칸은 없다. 이름 옆에 조건을 달 수 있을 뿐이다.",
     },
   },

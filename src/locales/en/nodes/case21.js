@@ -102,7 +102,7 @@ export default {
       "title": "The Stem Gets Bruised",
       "text": "After a long while, Sunwoo Jin speaks. 'That training got a little harder every week. When my father collapsed, I asked for leave, and they said no, this week was important. At the end of July, at three in the morning, I got up from my desk and collapsed. My father’s funeral... I went. Late.' 'Back then I thought I fell apart because I was weak. Pick a tangerine in a hurry, they say, and the stem gets bruised. But you people aren’t here on vacation, are you?'",
       "memo": [
-        "Sunwoo Jin’s memory matches the Cohort 1 weekly chart dates: second week of July",
+        "The leave refusal Sunwoo Jin remembers matches the Cohort 1 weekly chart: second week of July",
         "Father died August 2022 -- after leave was rejected",
         "Reason on the resignation papers: 'personal reasons'",
         "Retroactive consent reply deadline: tomorrow 17:00"

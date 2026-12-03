@@ -627,9 +627,9 @@ export const case41 = {
       },
       {
         id: "c",
-        label: "1분을 서류 없는 212명의 이름을 읽는 데 쓴다",
+        label: "서류 없는 피해자 212명의 이름을 1분 동안 읽는다",
         effect: { trust: 12, humanCost: -6, legitimacy: -3, capital: -5, time: -5, fatigue: 7 },
-        voice: "종이가 없으면 사람을 묻겠다며, 1분을 서류 없는 212명의 이름을 읽는 데 쓴다.",
+        voice: "종이가 없으면 사람을 묻겠다며, 1분을 피해자 가운데 서류가 없는 212명의 이름을 읽는 데 쓴다.",
         echo: "이름을 읽는 동안 윤상혁은 대답할 기회가 없습니다. 기억나지 않는다는 말도, 이번만은 나오지 않습니다.",
         cognition: { persistence: 2 },
       },
