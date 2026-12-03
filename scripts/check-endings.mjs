@@ -9,6 +9,7 @@ import { STAGED } from "../src/gauntlet/tableUnlocks.js";
 import { getQuietClueRate } from "../src/seasonStanding.js";
 import { isMarkFifteenOn, isMarkFourteenOn, isMarkNineOn, isMarkTenOn, isMarkThirteenOn } from "../src/gauntlet/nextTableRules.js";
 import { PAIRED as PAIR_RUN, pairSeed } from "./sim/round-twelve.mjs";
+import { formatSideLine } from "./sim/side-play.mjs";
 import { cascadeSeason, formatCascadeSplit, formatDraftRow, lateSwaps, newCascadeSplit, toolCombos, topHeldTool } from "./sim/round-eleven.mjs";
 import { AUDIT_VALUES, AUDIT_ON, CASCADE_ON, CHIP_MARGIN, createSeasonBot, LINK_VALUES, newLinkTally, POPULATION, RELICS_HELD_AT, SCOUT_EXTRA_TIMINGS, SCOUT_TIMINGS, WEEK_RULE, WEEK_VALUES } from "./sim/season-bot.mjs";
 
@@ -166,6 +167,8 @@ const QUIET_DOOR = getQuietClueRate(0.5);
 // wild-card hands; it reads the seasons and draws nothing.
 const funnelRows = [];
 const dump = [];
+// 13-b: each season's side tally (season-bot.mjs, SIDE_PLAY=1 only).
+const populationSide = [];
 // G33: which archetype each season above was, beside its tools (`populationBuilds`).
 const populationArchetypes = [];
 // G34: the prices each season above paid its covers at (season-bot.mjs `pays`: money only).
@@ -260,10 +263,13 @@ for (let index = 0; index < SEASONS; index += 1) {
   }
   (logicHold[archetype] ??= []).push(season.logic.logicHold ?? 0);
   season.casePeaks.forEach((peak, caseIndex) => perCasePeak[caseIndex].push(peak));
-  if (process.env.ENDING_DUMP) dump.push({ archetype, ending: season.ending.id, clues: season.clues, final: season.final.resources, strain: season.strain, finalOutcome: season.final.log.at(-1)?.choiceId });
+  if (season.side) populationSide.push(season.side);
+  // 13-b: the season's ranking score and each case's, and each case's vault at its close, for a pair read side by side.
+  if (process.env.ENDING_DUMP) dump.push({ archetype, ending: season.ending.id, clues: season.clues, final: season.final.resources, strain: season.strain, finalOutcome: season.final.log.at(-1)?.choiceId, score: season.score.momentumScore ?? null, caseScores: CASE_SEQUENCE.map((caseId) => season.caseResults[caseId]?.firstBurstScore ?? season.caseResults[caseId]?.burstScore ?? null), vaults: CASE_SEQUENCE.map((caseId) => season.caseDynamics[caseId]?.vault ?? null), side: season.side ? season.side.carries : null });
 }
 
 if (process.env.ENDING_DUMP) (await import("node:fs")).writeFileSync(process.env.ENDING_DUMP, JSON.stringify(dump));
+if (populationSide.length) console.log(formatSideLine(populationSide));
 
 const percentile = (values, share) => {
   const sorted = [...values].sort((a, b) => a - b);
