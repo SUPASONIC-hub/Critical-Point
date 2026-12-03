@@ -3514,7 +3514,7 @@ const FIRST_PAINT_IMAGE = "triggerlab-key-visual-960.webp";
 // -> 394,095 / 463,368 / 472,192 merging main 42b38010 (#731 g9cd) into g10ce (10-c 지난 회차 손, 10-e 사건 도장): main's budget plus g10ce's CI-measured delta (+954 / +1,185 / +1,208); CI re-measures (+4).
 // -> 394,128 / 463,391 / 472,217 2026-12-01 g10ce over main 42b38010 (#731): CI verify-quick 실측 +4. Measured first paint, the plus 4.
 // -> 394,845 / 467,569 / 476,904 bundle-1202 (+ #737 g10ce): this bundle's budget plus g10ce's delta over 42b38010 (+987 / +1,208 / +1,233); CI re-measures (+4).
-const FIRST_PAINT_BUDGETS = { ko: 394_845, en: 467_686, ja: 477_132 }; // 14-b (RULES_MARK 28): the slip words in the ja dictionary, CI 476,915 +4
+const FIRST_PAINT_BUDGETS = { ko: 394_845, en: 467_693, ja: 477_140 }; // 14-b (RULES_MARK 28): the slip words in the ja dictionary, CI 476,915 +4; g15cv 15-c (RULES_MARK 32): CI en 467,689 / ja 477,136 +4 (해시 이름 gzip 차이)
 const LOCALE_FIRST_PAINT = {
   en: [/^locale-overlay-.*\.js$/, /^locale-en-index-.*\.js$/],
   ja: [/^locale-overlay-.*\.js$/, /^locale-ja-index-.*\.js$/],
