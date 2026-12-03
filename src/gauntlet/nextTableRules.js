@@ -1701,7 +1701,7 @@ export function runPlaysThirty(run) {
   return thirtyByDefault();
 }
 
-/* ------------------------------------------ RULES_MARK 31 (게임성 15차 15-c) */
+/* ------------------------------------------ RULES_MARK 32 (게임성 15차 15-c) */
 
 /**
  * 15-c (게임성 15차, the user's 「전부 1」 of 2026-12-03, Q15c-1 (1)): RULES_MARK
@@ -1714,27 +1714,27 @@ export function runPlaysThirty(run) {
  * have no twist), so 8막 sat at 78.5% of 7막 and 13-e's climb stopped short
  * of the season's last act. The walls and the clock stay. The chips ride on
  * the board (`chipsScale`), so a row is rechecked on the board it was dealt;
- * a season begun before 31 keeps 8막 as it was (`runPlaysThirtyOne`).
- * `RULES_MARK31=0` turns it off in a script. 15-b (W6) comes after it at 32; the number is the
+ * a season begun before 32 keeps 8막 as it was (`runPlaysThirtyTwo`).
+ * `RULES_MARK32=0` turns it off in a script. 31 is the week's collapse-door fix, 33 15-b's; the number is the
  * next free one at the time of writing, renumbered in merge order.
  */
-export const RULES_THIRTY_ONE_MARK = 31;
+export const RULES_THIRTY_TWO_MARK = 32;
 
-/** Whether this page (or this script) plays RULES_MARK 31: `RULES_MARK31=0` turns it off in a script. */
-export function wantsMarkThirtyOne(scope = globalThis) {
-  return scope.process?.env?.RULES_MARK31 !== "0";
+/** Whether this page (or this script) plays RULES_MARK 32: `RULES_MARK32=0` turns it off in a script. */
+export function wantsMarkThirtyTwo(scope = globalThis) {
+  return scope.process?.env?.RULES_MARK32 !== "0";
 }
 
 /** This page's (or script's) choice, read once. It rides on 30. */
-let thirtyOneChoice;
-export const thirtyOneByDefault = () => (thirtyOneChoice ??= wantsMarkThirtyOne() && thirtyByDefault());
+let thirtyTwoChoice;
+export const thirtyTwoByDefault = () => (thirtyTwoChoice ??= wantsMarkThirtyTwo() && thirtyByDefault());
 
 /**
- * Whether a run plays RULES_MARK 31's 8막 chips: a season stamped with
+ * Whether a run plays RULES_MARK 32's 8막 chips: a season stamped with
  * `rulesMark` 32 or later, or a run that says nothing of it, as this page plays.
  */
-export function runPlaysThirtyOne(run) {
+export function runPlaysThirtyTwo(run) {
   const mark = run?.rulesMark;
-  if (mark !== undefined && mark !== null && !(Number(mark) >= RULES_THIRTY_ONE_MARK)) return false;
-  return thirtyOneByDefault();
+  if (mark !== undefined && mark !== null && !(Number(mark) >= RULES_THIRTY_TWO_MARK)) return false;
+  return thirtyTwoByDefault();
 }
