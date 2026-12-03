@@ -79,12 +79,14 @@ for (const variant of VARIANTS) {
         if (variant === "1" || (variant === "3" && left <= 2)) await expect(page.getByTestId("scout-left"), at).toBeVisible();
         if (variant !== "1") await expect(page.getByTestId("scout-ticks"), at).toBeAttached();
         if (left > 0) await expect(page.getByTestId("commit-scout"), at).toHaveAccessibleName(new RegExp(`\\b${left}\\b|${left}번|${left}回`));
-        const axe = await new AxeBuilder({ page }).include(".gx-gauge-read").withRules(["label-in-name", "aria-hidden-focus", "color-contrast"]).analyze();
-        expect(axe.violations.map((violation) => `${violation.id}: ${violation.nodes.map((node) => node.target.join(" ")).join(", ")}`), at).toEqual([]);
+        const axe = await new AxeBuilder({ page }).include(".gx-gauge-read").withRules(["label-content-name-mismatch", "aria-hidden-focus", "color-contrast"]).analyze();
+        expect.soft(axe.violations.map((violation) => `${violation.id}: ${violation.nodes.map((node) => node.target.join(" ")).join(", ")}`), at).toEqual([]);
         const row = await page.evaluate(measureRow);
-        expect(row.overflow, `${at}: the row is not wider than the gauge`).toBeLessThanOrEqual(0);
-        expect(row.lines, `${at}: the row is one line`).toBe(1);
-        expect(row.right, `${at}: the pulse is on the screen`).toBeLessThanOrEqual(row.innerWidth);
+        // Soft, and said in the log: the draft wants the whole table of 안 × screen, not the first miss.
+        console.log(`SCOUTCOUNT ${variant}안 ${at}: overflow ${row.overflow}, lines ${row.lines}, axe ${axe.violations.length}`);
+        expect.soft(row.overflow, `${at}: the row is not wider than the gauge`).toBeLessThanOrEqual(0);
+        expect.soft(row.lines, `${at}: the row is one line`).toBe(1);
+        expect.soft(row.right, `${at}: the pulse is on the screen`).toBeLessThanOrEqual(row.innerWidth);
       }
     }
   });
