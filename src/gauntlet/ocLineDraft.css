@@ -78,6 +78,14 @@
     flex: 1 100 auto;
   }
 
+  /* The streak's note (쌓는 중, building) gives way with its direction words. */
+  .gauntlet-stage .gx-hud:is(.oc-draft-1, .oc-draft-3):not(.has-audit) .gx-streak > em {
+    min-width: 0;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+
   /* The row is 315px here: LOCK goes without its crosshair, as on an English phone. */
   .gauntlet-stage .gx-hud:is(.oc-draft-1, .oc-draft-3):not(.has-audit) .gx-focus-signal svg {
     display: none;
