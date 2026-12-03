@@ -629,6 +629,9 @@ const fileBudgets = {
   // beside the card's words on a desk and under them on a phone, in a file of its own so briefing.css's budget is not touched.
   // Measured 166 / 2794 +4.
   "record-slip.css": { lines: 170, bytes: 2798 },
+  // New on 2026-12-03 (g16cd, 16-d 2안): the season's seat inside the 이어하기 card of a return after three days (ReturnSeat.jsx),
+  // in a file of its own so messages.css's budget is not touched. Measured 59 / 1232 +4.
+  "return-seat.css": { lines: 63, bytes: 1236 },
 };
 
 /** Every rule, in cascade order, tagged with the at-rules it sits inside. */
