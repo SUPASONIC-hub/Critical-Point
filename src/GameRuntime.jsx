@@ -927,7 +927,8 @@ export function GameRuntime({ onSuppressSaves, saveControls, initialStartState =
     },
   });
   if (!started) {
-    return <LazyScreen quiet><IntroScreen view={introView} renderers={{ renderSaveStatus, renderRecoveryNotice, renderErrorLogPanel }} /></LazyScreen>;
+    const sideBank = { run: gauntletRun, apply: applyRun, locked: staleSave }; // 12-03: a story's KD은행 계좌 (sideRun.js `carryToSeason`)
+    return <LazyScreen quiet><IntroScreen view={introView} renderers={{ renderSaveStatus, renderRecoveryNotice, renderErrorLogPanel, sideBank }} /></LazyScreen>;
   }
   const resultView = createResultViewModel(report, {
     AdaptiveMusic, musicModeKey, screenReaderStatus, currentCase, playerName, activeCaseMeta, renderSceneLines, renderSceneMinutes,

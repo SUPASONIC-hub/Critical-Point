@@ -9,8 +9,9 @@ import { createStorage } from "./helpers/browser.mjs";
  *
  * A side case is outside the season: not in CASE_SEQUENCE, no server row, no
  * ranking row, no settled-window log, nothing in the season save, NEW GAME+,
- * the season record or the past picks -- a completion mark on this device and
- * nothing else. These tests hold it to that (설계안 6절, tests 1-8).
+ * the season record or the past picks -- a completion mark on this device and,
+ * since 12-03, what it won or lost moved into the season's vault once
+ * (gauntlet/sideCarry.js). These tests hold it to that (설계안 6절, tests 1-8).
  */
 
 const {
@@ -92,9 +93,9 @@ const { nodes } = await import("../../src/gameData.js");
 const CASHED = { status: "cashed", cause: "cash", gauge: 42, wall: 90, pushes: 3, elapsed: 6 };
 const BUST = { status: "bust", cause: "wall", gauge: 92, wall: 90, pushes: 5, elapsed: 9 };
 
-/** Every scene to the end, first card, cashed (or bust on every second window). */
-function playThrough(pack, { pick = 0, window = () => CASHED, save = false } = {}) {
-  let state = sideRun.createSideRun(pack, { runId: "side-test" });
+/** Every scene to the end, first card, cashed (or bust on every second window); `vault` the season's it opens on. */
+function playThrough(pack, { pick = 0, window = () => CASHED, save = false, vault = 0 } = {}) {
+  let state = sideRun.createSideRun(pack, { runId: "side-test", vault });
   let index = 0;
   while (!state.outcomeChoiceId) {
     const card = pack.nodes[state.nodeId].choices[pick];
@@ -1009,10 +1010,13 @@ test("a card the scene does not deal, or one after the close, changes nothing", 
   assert.equal(sideRun.advanceSideRun(pack, closed, { choice: pack.nodes[closed.nodeId].choices[1], window: CASHED }), closed);
 });
 
-test("4: a whole side run leaves every season key as it was, to the byte, and writes only its own", () => {
+test("4: a whole side run leaves every season key as it was, to the byte, but the season save's vault, and writes only its own besides", () => {
+  // The season as the report of 사건 12 leaves it: case12 closed, its open snapshot the run's.
+  const seasonRun = engine.serializeRunState({ vault: 50_000, handVault: 20_000, windowIndex: 30, seasonGained: 60_000, seasonLost: 10_000, open: { caseId: "case12" } });
+  const seasonSave = { currentCase: "case12", nodeId: "c12_market", started: false, caseResults: { final: { endingVariant: "open-question" } }, dynamics: seasonRun };
   // A plain map behind the storage the app reads, so every write can be listed.
   const values = new Map([
-    [STORAGE_KEY, JSON.stringify({ currentCase: "case12", nodeId: "c12_market", started: false, caseResults: { final: { endingVariant: "open-question" } } })],
+    [STORAGE_KEY, JSON.stringify(seasonSave)],
     [NEW_GAME_PLUS_KEY, "true"],
     [NEW_GAME_PLUS_MEMORY_KEY, JSON.stringify({ final: { endingVariant: "open-question" } })],
     [SEASON_RECORD_KEY, JSON.stringify({ seasons: 1, endingsSeen: ["open-question"] })],
@@ -1035,12 +1039,33 @@ test("4: a whole side run leaves every season key as it was, to the byte, and wr
       values.delete(name);
     },
   };
+  // The runtime's `sideBank`: the season's run, and an apply that writes it into the save as applyRun does.
+  const bank = {
+    run: seasonRun,
+    apply: ({ gauntletRun }) => values.set(STORAGE_KEY, JSON.stringify({ ...JSON.parse(values.get(STORAGE_KEY)), dynamics: gauntletRun })),
+    locked: false,
+  };
   try {
     const pack = sideRun.prepareSidePack(side00);
-    const closed = playThrough(pack, { pick: 1, save: true });
+    const closed = playThrough(pack, { pick: 1, save: true, vault: seasonRun.vault });
+    assert.deepEqual([...new Set(written)], [SIDE_CASES_KEY], "the run under way writes only its own key");
+    const carried = sideRun.carryToSeason(bank, closed, "case12");
     assert.equal(sideRun.closeSideCase(closed, { now: new Date("2026-12-05T10:00:00.000Z") }), true);
-    assert.deepEqual([...new Set(written)], [SIDE_CASES_KEY]);
-    for (const [name, value] of before) assert.equal(values.get(name), value, `${name} changed`);
+    for (const [name, value] of before) if (name !== STORAGE_KEY) assert.equal(values.get(name), value, `${name} changed`);
+    // The season save: its vault moved by what the story won, the record of it carried, nothing else.
+    const amount = closed.run.runPot + closed.run.vault - seasonRun.vault;
+    assert.ok(amount > 0, "the story won something");
+    assert.deepEqual(carried, { caseId: "side00", after: "case12", amount });
+    const { dynamics: after, ...restAfter } = JSON.parse(values.get(STORAGE_KEY));
+    const { dynamics: _before, ...restBefore } = seasonSave;
+    assert.deepEqual(restAfter, restBefore);
+    assert.deepEqual(after, {
+      ...seasonRun,
+      vault: 50_000 + amount,
+      seasonGained: 60_000 + amount,
+      lastChange: amount,
+      side: carried,
+    });
     assert.deepEqual(sideCases.readSideRecord(), {
       side00: { closedAt: "2026-12-05T10:00:00.000Z", outcomeChoiceId: "s0_after_record", inProgress: null },
     });
@@ -1049,6 +1074,59 @@ test("4: a whole side run leaves every season key as it was, to the byte, and wr
   } finally {
     globalThis.localStorage = previous;
   }
+});
+
+test("12-03: a story opens on the season's vault, and a resumed run keeps the vault it opened on", () => {
+  globalThis.localStorage = createStorage();
+  const pack = sideRun.prepareSidePack(side00);
+  const opened = sideRun.createSideRun(pack, { runId: "bank", vault: 42_345.4 });
+  assert.equal(opened.startVault, 42_345);
+  assert.equal(opened.run.vault, 42_345, "the KD은행 계좌 reads the season's money, not $0");
+  assert.equal(opened.run.runPot, 0);
+  assert.equal(sideRun.createSideRun(pack, { vault: -5 }).run.vault, 0);
+  assert.equal(sideRun.createSideRun(pack).startVault, 0, "with no season handed in, $0 as before");
+  const stepped = sideRun.advanceSideRun(pack, opened, { choice: pack.nodes.s0_start.choices[2], window: CASHED });
+  sideRun.saveSideProgress(stepped);
+  const resumed = sideRun.resumeSideRun(pack, sideCases.readSideRecord().side00.inProgress);
+  assert.equal(resumed.startVault, 42_345);
+  assert.equal(resumed.run.vault, stepped.run.vault);
+  // A run kept before 12-03 holds no start: it opened on $0.
+  const { startVault: _start, ...older } = sideCases.readSideRecord().side00.inProgress;
+  assert.equal(sideRun.resumeSideRun(pack, older).startVault, 0);
+});
+
+test("12-03: the close moves the net into the season vault once; a loss as well; a run left mid-way moves nothing", () => {
+  const pack = sideRun.prepareSidePack(side00);
+  const seasonRun = engine.serializeRunState({ vault: 30_000, handVault: 30_000, open: { caseId: "case12" } });
+  const applied = [];
+  const bankOn = (run) => ({ run, apply: (patch) => applied.push(patch), locked: false });
+  // Mid-way: no carry, nothing applied.
+  const midway = sideRun.advanceSideRun(pack, sideRun.createSideRun(pack, { vault: 30_000 }), { choice: pack.nodes.s0_start.choices[0], window: CASHED });
+  assert.equal(midway.outcomeChoiceId, null);
+  assert.equal(sideRun.sideCarryOf(midway, "case12"), null);
+  assert.equal(sideRun.carryToSeason(bankOn(seasonRun), midway, "case12"), null);
+  assert.deepEqual(applied, []);
+  // Closed: the purse less the start, once.
+  const won = playThrough(pack, { vault: 30_000 });
+  const net = won.run.runPot + won.run.vault - 30_000;
+  assert.deepEqual(sideRun.sideCarryOf(won, "case12"), { caseId: "side00", after: "case12", amount: net });
+  assert.equal(sideRun.sideCarryOf(won, null), null);
+  const first = sideRun.carryToSeason(bankOn(seasonRun), won, "case12");
+  assert.equal(first.amount, net);
+  assert.equal(applied.length, 1);
+  const carriedRun = applied[0].gauntletRun;
+  assert.equal(carriedRun.vault, 30_000 + net);
+  // The same close handed again (a reload before the mark was written, a second press): the season run already holds it.
+  assert.equal(sideRun.carryToSeason(bankOn(carriedRun), won, "case12"), null);
+  assert.equal(applied.length, 1, "applied twice");
+  // A save that is another tab's, or no bank at all (the shell, the debug address): nothing.
+  assert.equal(sideRun.carryToSeason({ ...bankOn(seasonRun), locked: true }, won, "case12"), null);
+  assert.equal(sideRun.carryToSeason(null, won, "case12"), null);
+  // A story that only lost: every window a bust takes what the case pot held; the vault it opened on is the floor of the purse.
+  const lost = playThrough(pack, { vault: 30_000, window: () => BUST });
+  const lostNet = sideRun.sideCarryOf(lost, "case12").amount;
+  assert.ok(lostNet <= 0, `a story of busts won ${lostNet}`);
+  assert.ok(lostNet >= -30_000);
 });
 
 test("a run put down resumes where it was; one the pack cannot place starts over", () => {
@@ -1247,7 +1325,7 @@ test("a side run made without a run id gets one of its own, and an unreadable re
 
 test("the runtime hands the side screen the side run and the scene readers", async () => {
   const { sideCaseKit } = await import("../../src/state/sideCaseKit.js");
-  for (const name of ["prepareSidePack", "createSideRun", "resumeSideRun", "advanceSideRun", "touchSideRun", "sideWindowSeed", "saveSideProgress", "closeSideCase", "keepReadingTally"]) {
+  for (const name of ["prepareSidePack", "createSideRun", "resumeSideRun", "advanceSideRun", "touchSideRun", "sideWindowSeed", "saveSideProgress", "closeSideCase", "carryToSeason", "sideCarryOf", "keepReadingTally"]) {
     assert.equal(typeof sideCaseKit[name], "function", name);
   }
   assert.equal(sideCaseKit.getSpeakerPortrait(side00.nodes.s0_start.speaker), "/portrait-ban-jaeuk.webp");

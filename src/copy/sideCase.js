@@ -19,6 +19,8 @@ const sideCaseCopy = {
   leave: "시작 화면으로",
   // Q3 (1): the story's table is its own; the season's score is not touched.
   outOfRanking: "이 이야기의 판단은 시즌 점수와 랭킹에 더하지 않습니다.",
+  // 12-03 (gauntlet/sideCarry.js): what the story won or lost, moved into the season's KD은행 계좌 as it closed.
+  banked: "KD은행 계좌에 반영: {amount}",
   failed: {
     title: "이야기를 불러오지 못했습니다.",
     text: "연결을 확인한 뒤 다시 열어 주세요. 시즌 저장은 그대로입니다.",
