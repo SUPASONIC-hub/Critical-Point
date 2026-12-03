@@ -7,7 +7,7 @@ import { DEFAULT_RELIC_POOL, getRelicPool, getRelicUnlocks, RELIC_IDS, RELIC_SLO
 import { SCOUT_NARROW_TRUST, SCOUT_TRUST } from "../src/gauntlet/tableRules.js";
 import { STAGED } from "../src/gauntlet/tableUnlocks.js";
 import { getQuietClueRate } from "../src/seasonStanding.js";
-import { isMarkFifteenOn, isMarkFourteenOn, isMarkNineOn, isMarkTenOn, isMarkThirteenOn } from "../src/gauntlet/nextTableRules.js";
+import { isMarkFifteenOn, isMarkFourteenOn, isMarkNineOn, isMarkTenOn, isMarkThirteenOn, thirtyByDefault } from "../src/gauntlet/nextTableRules.js";
 import { PAIRED as PAIR_RUN, pairSeed } from "./sim/round-twelve.mjs";
 import { formatSideLine } from "./sim/side-play.mjs";
 import { cascadeSeason, formatCascadeSplit, formatDraftRow, lateSwaps, newCascadeSplit, toolCombos, topHeldTool } from "./sim/round-eleven.mjs";
@@ -173,6 +173,8 @@ const populationSide = [];
 const populationArchetypes = [];
 // G34: the prices each season above paid its covers at (season-bot.mjs `pays`: money only).
 const populationCovers = [];
+// 14-b (RECORD_BUY=act, season-bot.mjs `buyRecords`): each season's record prices, and what its vault closed on.
+const populationBought = [];
 // G40: each standing season's ending under the finale's three answers (`answerEndings`), and its archetype.
 const lastAnswers = [];
 const ANSWERS = ["witness", "control", "burn"];
@@ -195,6 +197,8 @@ const addLinks = (tally, season) => {
   tally.windows += season.windows;
   tally.seasonBusts += season.strain.seasonBusts;
 };
+// 15-a (RULES_MARK 30): which door each archetype's collapses came through.
+const collapseCauseOf = {};
 for (let index = 0; index < SEASONS; index += 1) {
   const archetype = POPULATION[index % POPULATION.length];
   // Y3 짝 측정: each season on its own seed (round-twelve.mjs `PAIRED`); Q7 below is paired already.
@@ -210,6 +214,7 @@ for (let index = 0; index < SEASONS; index += 1) {
   populationBuilds.push(season.relics);
   populationArchetypes.push(archetype);
   populationCovers.push(season.covers ?? []);
+  populationBought.push({ costs: season.bought ?? [], vault: season.caseResults.final?.gauntlet?.vault ?? 0, clues: season.clues });
   populationHeldAt.push(season.relicsAt ?? {});
   populationLateSwaps.push(lateSwaps(season.caseDynamics));
   if (season.audits.caught > 0) auditTally.seasons += 1;
@@ -229,6 +234,7 @@ for (let index = 0; index < SEASONS; index += 1) {
   if (closesOn(0) !== closesOn(LOGIC_SLACK_STREAK)) doorCouldMove += 1;
   if (season.ending.id !== "collapse") lastAnswers.push({ archetype, endings: answerEndings(season) });
   counts.set(season.ending.id, (counts.get(season.ending.id) ?? 0) + 1);
+  if (season.ending.cause) collapseCauseOf[archetype] = { ...collapseCauseOf[archetype], [season.ending.cause.id]: (collapseCauseOf[archetype]?.[season.ending.cause.id] ?? 0) + 1 };
   const listenRow = (listenCollapse[`${archetype}:${season.policy?.listens ? "listens" : "deaf"}`] ??= { seasons: 0, collapse: 0 });
   listenRow.seasons += 1;
   if (season.ending.id === "collapse") listenRow.collapse += 1;
@@ -399,6 +405,12 @@ const fiveNumbers = (values) => `${Math.min(...values)}/${band(values)}/${Math.m
 const byHand = (samplesByHand) => Object.entries(samplesByHand).map(([name, values]) => `${name} ${fiveNumbers(values)}`).join(", ");
 console.log(`Logic streak (season best, min/p10/p50/p90/max: all ${fiveNumbers(Object.values(logicBest).flat())}; ${byHand(logicBest)}; hold rate: all ${fiveNumbers(Object.values(logicHold).flat())}; ${byHand(logicHold)})`);
 console.log(`Slack door (a season's best streak of ${LOGIC_SLACK_STREAK} or more): open in ${doorOpen} of ${SEASONS} seasons (${((doorOpen / SEASONS) * 100).toFixed(1)}%); ${doorMoved} of them close on a different ending than they would with the door shut`);
+if (process.env.RECORD_BUY) {
+  const counts = populationBought.map((row) => row.costs.length);
+  const paid = populationBought.map((row) => row.costs.reduce((sum, cost) => sum + cost, 0));
+  const shares = populationBought.map((row, index) => Math.round((paid[index] / Math.max(1, paid[index] + row.vault)) * 1000) / 10);
+  console.log(`Record buy (14-b, measured, RECORD_BUY=${process.env.RECORD_BUY}): ${fiveNumbers(counts)} records a season, paid ${fiveNumbers(paid)}, ${fiveNumbers(shares)}% of the vault the season made; records ${fiveNumbers(populationBought.map((row) => row.clues))}`);
+}
 if (AUDIT_ON) console.log(`Audit (measured, values ${AUDIT_VALUES}): ${auditTally.caught} closes caught in ${auditTally.seasons} of ${SEASONS} seasons (${(auditTally.caught / SEASONS).toFixed(2)} a season), ${((auditTally.lost / Math.max(1, auditTally.secured)) * 100).toFixed(1)}% of what the closes moved to the vault`);
 
 /**
@@ -423,6 +435,12 @@ if (AUDIT_ON) console.log(`Audit (measured, values ${AUDIT_VALUES}): ${auditTall
   const archetypeNames = [...new Set(POPULATION)];
   const collapseOf = (name) => `${name} ${(share(byArchetype[name], "collapse", archetypeTotal(name)) * 100).toFixed(1)}%`;
   console.log(`Collapse by archetype (measured, the ${SEASONS} seasons above, ${POPULATION.length} population slots, random in 2): ${archetypeNames.map(collapseOf).join(", ")}; all ${(share(counts, "collapse", SEASONS) * 100).toFixed(1)}%`);
+  // 15-a (RULES_MARK 30): the door each collapse came through (harm / overreach / reckless, seasons).
+  const doorsOf = (name) => `${name} ${["harm", "overreach", "reckless"].map((door) => collapseCauseOf[name]?.[door] ?? 0).join("/")}`;
+  console.log(`Collapse by door (measured, harm/overreach/reckless seasons): ${archetypeNames.map(doorsOf).join(", ")}`);
+  // 15-a: the third door is what lets a hand that keeps people collapse at all, and only blind.
+  const reckless = archetypeNames.reduce((sum, name) => sum + (collapseCauseOf[name]?.reckless ?? 0), 0);
+  if (thirtyByDefault() && !process.env.ENDING_BASELINE) assert.ok(reckless > 0, "15-a: no season collapsed through the BUST rate alone (RULES_MARK 30)");
   // G34 보상금 (RULES_MARK 9): the archetypes that pay (season-bot.mjs `pays`), how often and at what share of their vault.
   const payers = archetypeNames.filter((name) => ARCHETYPES[name]?.pays);
   for (const name of payers) {

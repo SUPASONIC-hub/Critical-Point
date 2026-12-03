@@ -80,7 +80,7 @@ test("the stage tells a swap from a bought one more's second pick, and pays thro
   const runtime = read("src/GameRuntime.jsx");
   assert.match(runtime, /function spendAtDraft\(kind, id = null\) \{\s*const paid = relicTable\.spend\(gauntletRun, kind, id\);\s*if \(!staleSave && paid !== gauntletRun\) applyRun/);
   assert.match(runtime, /pickRelic, spendAtDraft,/);
-  assert.match(read("src/gauntlet/useRelicTable.js"), /spend: spendAtDraft \}/);
+  assert.match(read("src/gauntlet/useRelicTable.js"), /spend: spendAtDraft(?:, buyRecord: buyAtActCard)? \}/);
   assert.match(read("src/screens/PlayScreen.jsx"), /onSpendAtDraft=\{spendAtDraft\}/);
   const keys = read("src/gauntlet/useTableKeys.js");
   assert.match(keys, /if \(\(letter === "r" \|\| letter === "b"\) && current\.spendAtDraft\) return take\(\(\) => current\.spendAtDraft\(letter === "r" \? "reroll" : "extra"\)\);/);

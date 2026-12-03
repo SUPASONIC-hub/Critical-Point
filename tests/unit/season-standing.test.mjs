@@ -90,9 +90,10 @@ test("near is one constant's share of each gate, and overreach needs both of its
   assert.equal(getSeasonStanding({ caseResults: season(nearHarm, nearBusts - 1) }).overreach.level, "clear");
   assert.equal(getSeasonStanding({ caseResults: season(nearHarm - 1, nearBusts) }).overreach.level, "clear");
 
-  // A table that busts half its windows and hurts nobody is not on the way to collapse.
+  // A table that busts half its windows and hurts nobody is not on the overreach door's way to collapse;
+  // from RULES_MARK 30 (15-a) it is through the third door, the BUST rate alone.
   const reckless = getSeasonStanding({ caseResults: season(0, 50) });
-  assert.deepEqual([reckless.overreach.bustLevel, reckless.overreach.harmLevel, reckless.overreach.level, reckless.level], ["over", "clear", "clear", "clear"]);
+  assert.deepEqual([reckless.overreach.bustLevel, reckless.overreach.harmLevel, reckless.overreach.level, reckless.reckless.level, reckless.level], ["over", "clear", "clear", "over", "over"]);
   assert.equal(reckless.nearShare, SEASON_STANDING_NEAR);
 });
 
@@ -240,7 +241,7 @@ test("summaries from before a field existed, and holes, add nothing", () => {
   assert.deepEqual(readCollapseTally(), { casesPlayed: 0, seasonWindows: 0, seasonHumanCost: 0, seasonCovers: 0, seasonBusts: 0 });
   const { standing } = assertAgrees({ caseResults });
   assert.deepEqual([standing.casesClosed, standing.harm.total, standing.overreach.busts, standing.overreach.windows], [3, 20, 2, 5]);
-  assert.deepEqual(readCollapseGate(), { cases: CASE_SEQUENCE.length, harmTotal: 0, harm: 0, bustRate: 0, over: { harm: false, overreachHarm: false, bustRate: false }, cause: null });
+  assert.deepEqual(readCollapseGate(), { cases: CASE_SEQUENCE.length, harmTotal: 0, harm: 0, bustRate: 0, over: { harm: false, overreachHarm: false, bustRate: false, reckless: false }, cause: null });
 });
 
 test("on seasons of every shape the standing and the ending never disagree", () => {

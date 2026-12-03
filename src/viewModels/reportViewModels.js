@@ -55,8 +55,9 @@ export { HELD_LINE_CAPITAL_SHARE, readHeldLine } from "../seasonStanding.js";
  * Both are words only: the ending is the one the season reached.
  */
 export function createSeasonStandingReadout({ caseResults, resources, cases = [], closing = null, endingId = "", finale = null, nearest = null } = {}) {
-  const { level, harm, overreach, casesCounted, harmCases } = getSeasonStanding({ caseResults, resources });
-  const route = level === harm.level ? "harm" : "overreach";
+  const { level, harm, overreach, reckless, casesCounted, harmCases } = getSeasonStanding({ caseResults, resources });
+  // 15-a (RULES_MARK 30): the BUST rate alone, when it is what brought the season near and not the 10-a-case door.
+  const route = level === harm.level ? "harm" : level === overreach.level ? "overreach" : "reckless";
   const perCase = cutPerCase(harm.total, casesCounted);
   const bustPercent = overreach.windows > 0 ? Math.floor((overreach.busts * 100) / overreach.windows) : 0;
   const harmLabel = easyResourceLabels.humanCost;
@@ -70,7 +71,9 @@ export function createSeasonStandingReadout({ caseResults, resources, cases = []
     label: STANDING[level],
     text: route === "harm"
       ? fill(STANDING.harm, { harmLabel, perCase, gate: harm.gate, bustPercent })
-      : fill(STANDING.overreach, { harmLabel, perCase, gate: overreach.harmGate, bustPercent, bustGate: Math.round(overreach.bustGate * 100) }),
+      : route === "overreach"
+        ? fill(STANDING.overreach, { harmLabel, perCase, gate: overreach.harmGate, bustPercent, bustGate: Math.round(overreach.bustGate * 100) })
+        : fill(STANDING.reckless, { harmLabel, perCase, bustPercent, bustGate: Math.round(reckless.gate * 100) }),
     held: heldLine
       ? fill(STANDING.held, { capitalLabel, capitalParticle: topicParticle(capitalLabel), capital: heldLine.capital, harmLabel, harmParticle: topicParticle(harmLabel) })
       : null,

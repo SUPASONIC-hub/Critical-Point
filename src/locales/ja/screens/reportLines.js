@@ -25,6 +25,7 @@ export default {
     over: "崩壊線を超過",
     harm: "シーズン平均 {harmLabel} {perCase} / {gate} · 弾けた勝負 {bustPercent}%",
     overreach: "シーズン平均 {harmLabel} {perCase} / {gate} · 弾けた勝負 {bustPercent}% / {bustGate}%",
+    reckless: "弾けた勝負 {bustPercent}% / {bustGate}% · シーズン平均 {harmLabel} {perCase}",
     harmCase: "{caseLabel} 再挑戦 · {harmLabel} {harm}",
     held: "{capitalLabel}は平均{capital}まで下がりましたが、{harmLabel}は崩壊線の下にとどまっています。",
   },

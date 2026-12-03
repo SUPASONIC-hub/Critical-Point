@@ -55,6 +55,7 @@ export default {
       "field-pact": "Reached by a season whose Trust runs well ahead of its Fairness.",
       "quiet-cover": "Reached by a season that opens less than half the records, or closes its cases without much risk. A season that burns all the data in the finale reaches it too.",
       collapse: "A season collapses if the Human cost it leaves averages {harm} or more per case, or if {bust}% or more of its hands hit the Wall while that cost averages {overreach} or more.",
+      collapseReckless: "It also collapses, whatever the cost, if {reckless}% or more of its hands hit the Wall.",
       "open-question": "Reached by a season that leans hard in no direction.",
     },
     paths: { ending_seal: "the way that seals it", ending_reform: "the way that puts rules on it", ending_expose: "the way that hands it outside" },
