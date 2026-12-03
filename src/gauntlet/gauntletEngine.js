@@ -57,10 +57,10 @@ import { COLD_BLOOD_WALL, listRefinable, NEXT_REROLL_COST, readRelicBoost, REFIN
 import { BEFORE_EIGHT_RULE, BEFORE_SEVEN_RULE, COIN_GAIN_KEYS, COIN_GAIN_WEIGHT, getHotCashMultiplier, HOT_CASH_BPM, isHotCash, isMarkNineOn, isMarkTwelveOn, readEdgeCash, withEdgeBonus, BREATH_GAUGE, BREATH_HOT_FROM, BREATH_HOT_GAUGE, BREATH_HOT_WALL, BREATH_SECONDS, BREATH_WALL, CHARGE_LEAK_GRACE, CHARGE_LEAK_STEP, EIGHT_RULE, isMarkEightOn, isRefineOn, isOpeningCase, METRONOME_HOLD, OPEN_BIG_CHIPS, OPEN_BIG_WALL, OPEN_WAYS, trialByDefault, EXPOSURE_HEAT, getCatchChance, getExposure, isMarkSevenOn, isNextOn, narrowTrustAt, NEXT_RULE, OLD_RULE, SEVEN_RULE, SIGN_CHIPS, SIGN_MARK, STEADY_NEXT } from "./nextTableRules.js";
 import { getExposeCarry, getSteadyLine, getStrikeHotCap, getStrikeHotGauge, isMarkSixteenOn, STEADY_LINE_SIXTEEN } from "./nextTableRules.js";
 import { getFrontPageStep, RULES_SEVENTEEN_MARK, runPlaysSeventeen, scoutPriceUnder, START_HEAT_DRAW } from "./nextTableRules.js";
-import { runPlaysTwentyFour, RULES_TWENTY_FIVE_MARK } from "./nextTableRules.js";
+import { runPlaysTwentyFour } from "./nextTableRules.js";
 import { isMarkTwentyThreeOn, SHALLOW_BLACKOUT_CASES, SHALLOW_BLACKOUT_WALL } from "./nextTableRules.js";
 import { getLogicCapFor, isMarkTwentyOn } from "./nextTableRules.js";
-import { runPlaysTwentyOne } from "./nextTableRules.js";
+import { runPlaysTwentyOne, RULES_TWENTY_SEVEN_MARK } from "./nextTableRules.js";
 import { CASCADE_MUTATION, CASCADE_MUTATION_TOP, describeLinkMade, getLinkShift, normalizeLinks } from "./cascadeRisk.js";
 import mutationsCopy from "../copy/mutations.js";
 import runLines from "../copy/runLines.js";
@@ -1246,9 +1246,9 @@ export const RUN_INITIAL_STATE = Object.freeze({
   // The RULES_MARK the season was begun under (RULES_MARK 17, 9-a and 9-e):
   // stamped once at its start and carried to its end, so a season begun
   // before a mark plays that mark's ladder and start heat off to its end
-  // (nextTableRules.js `runPlaysSeventeen`, 18's FRONT PAGE `runPlaysEighteen`, 19's free look `runPlaysNineteen`, 20's streak caps `runPlaysTwenty`, 21's hearing clock `runPlaysTwentyOne`). A save from before 17 has none
+  // (nextTableRules.js `runPlaysSeventeen`, 18's FRONT PAGE `runPlaysEighteen`, 19's free look `runPlaysNineteen`, 20's streak caps `runPlaysTwenty`, 21's hearing clock `runPlaysTwentyOne`, 27's three looks a case `runPlaysTwentySeven`). A save from before 17 has none
   // and is read as 16 (`withSeasonMark`, as the save is read). The page's mark, `RULES_MARK`.
-  rulesMark: RULES_TWENTY_FIVE_MARK,
+  rulesMark: RULES_TWENTY_SEVEN_MARK,
   // B2's links across a case's close (cascadeRisk.js, SAVE_SCHEMA_VERSION 4):
   // those the case on the table opened with, and those its close hands the
   // next real case. Empty on a table without links.
@@ -2512,7 +2512,8 @@ export function resolveWindow({ run, window: closedWindow, card, forced, offered
     scouted: window?.scouted === true,
     // G13 (RULES_MARK 7): the first look's price, the case's nth (`scoutTrustAt`), written only when spent.
     // 10-b (RULES_MARK 19): 0 on the case's first look after it opened a record (`scoutPriceUnder`).
-    ...(window?.scouted === true && isMarkSevenOn(rules) ? { scoutTrust: scoutPriceUnder(rules, scouts, freeScout) } : {}),
+    // 14-a (RULES_MARK 27): 1 for a paid look (the case's cap is the table's to keep, and the recheck's: `paid` 0 here).
+    ...(window?.scouted === true && isMarkSevenOn(rules) ? { scoutTrust: scoutPriceUnder(rules, scouts, freeScout, 0) } : {}),
     // The second look (B1, 11-18), written only when spent: SCOUT_NARROW_TRUST more.
     ...(window?.scouted === true && window?.narrowed === true ? { narrowed: true, ...(next ? { narrowTrust: narrowTrustAt(narrows) } : {}) } : {}),
     // G30: the cash closed EDGE_CASH_REACH or less under the wall and was paid for it.
@@ -2814,7 +2815,12 @@ export function createTableRecord(log = []) {
 }
 
 /**
- * The mark of a case closed at the table of RULES_MARK 25 (13-d of the
+ * The mark of a case closed at the table of RULES_MARK 27 (14-a of the
+ * fourteenth gameplay notes, the user's 「전부 1」 of 2026-12-03 (Q14-1): a case
+ * sells three paid first looks (SCOUT) at 믿음 1 each, and none past them;
+ * the record's free look (10-b) is one more. nextTableRules.js
+ * `SCOUT_CASE_CAP`, `scoutPriceUnder`; a row of 26 or before is rechecked
+ * as before27, with G13's ladder). 26 is 13-e's draft beside it). 25 was (13-d of the
  * thirteenth gameplay notes, the user's 「전부 1」 of 2026-12-03 (Q13-4): EVIDENCE REFORM's 공정함 gate 84, not 86;
  * the page's ruling, as the gates of 11; nextTableRules.js `REFORM_LEGITIMACY_TWENTY_FIVE`). 24 was (12-b of the
  * twelfth gameplay notes, the user's 「전부 1」 of 2026-12-02 (Q-N): a case of 8막 signed with conditions (or not signed) stands the wall band SIGN_TERMS_WALL_TWENTY_FOUR (0, the user's Q1 (1) of 2026-12-03) further, not 3: the band stays, the chips ×0.9 as before.
@@ -2893,7 +2899,7 @@ export function createTableRecord(log = []) {
  * ranking only (src/state/useLocalRanking.js).
  */
 export const RULES_MARK_KEY = "tableRules";
-export const RULES_MARK = 25;
+export const RULES_MARK = 27;
 /**
  * The lowest mark a season may rank at (the user's 「1」 of 2026-12-02, Q-V):
  * the mark the last ranking wipe asked for (*_ranking_reset_1130.sql, `>= 7`,

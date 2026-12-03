@@ -77,6 +77,7 @@ import { coverCase, readPayOffer } from "../../src/gauntlet/settlementPay.js";
 import { LOCK_PRESS_SECONDS, SCOUT_NARROW_TRUST, SCOUT_TRUST } from "../../src/gauntlet/tableRules.js";
 import { ALL_RULES, getTableRules, MUTATION_RULES, STORY_OFF_RULES } from "../../src/gauntlet/tableUnlocks.js";
 import { countNarrows, countScouts, isMarkSevenOn, isMarkThirteenOn, isNextOn, isScoutFree, narrowTrustAt, scoutPriceUnder, scoutTrustAt, wantsNextRules, withNextRules } from "../../src/gauntlet/nextTableRules.js";
+import { countPaidScouts, isMarkTwentySevenOn, SCOUT_CASE_CAP } from "../../src/gauntlet/nextTableRules.js";
 import { readWindowAgainstSeer } from "../../src/gauntlet/tableAfterword.js";
 import { createInheritedChallenge, createSceneChallenge } from "../../src/viewModels/sceneViewModels.js";
 import { describeCaseOpening, getBlackoutSkip, getReframeTarget, keepsSceneOnBust } from "../../src/state/caseRoutes.js";
@@ -687,7 +688,7 @@ export function createSeasonBot({ seed: start, staged, archetypes = { ...ARCHETY
         const autoCash = isAutoCashTable({ run, caseId, node, playAll: storyPlayAll });
         // 11-c: the seed and the table the window is dealt from, handed to `watch` as dealt (report-near-miss.mjs no longer rebuilds them).
         const dealtSeed = windowSeed({ seasonIndex, windowIndex: run.windowIndex, nodeId });
-        const window = autoCash ? playAutoWindow(run, dealtSeed, rules) : playWindow(policy, run, dealtSeed, rules, tools?.hand ? tools.dealHand() : null, resources.trust, isNextOn(rules) ? narrowTrustAt(countNarrows(log)) : SCOUT_NARROW_TRUST, isMarkSevenOn(rules) ? scoutPriceUnder(rules, countScouts(log), isScoutFree(log)) : SCOUT_TRUST);
+        const window = autoCash ? playAutoWindow(run, dealtSeed, rules) : playWindow(policy, run, dealtSeed, rules, tools?.hand ? tools.dealHand() : null, resources.trust, isNextOn(rules) ? narrowTrustAt(countNarrows(log)) : SCOUT_NARROW_TRUST, isMarkSevenOn(rules) ? scoutPriceUnder(rules, countScouts(log), isScoutFree(log), countPaidScouts(log)) : SCOUT_TRUST);
         windows += 1;
         if (!autoCash) handWindows += 1;
         const responseTimeSec = Math.max(1, Math.round(window.elapsed));
@@ -1045,7 +1046,10 @@ export function createCaseBot({ windowsPerCase: WINDOWS_PER_CASE, card, sceneFor
         }
       }
       // G13: a hand with a first-look budget (`decide.scoutBudget`, 믿음 a case) looks only while the case's next price fits in it.
-      const scoutFits = () => !Number.isFinite(decide.scoutBudget) || trustSpent + (isMarkSevenOn(rules) ? scoutTrustAt(scoutsBought) : SCOUT_TRUST) <= decide.scoutBudget;
+      // 14-a (RULES_MARK 27): and only while the case has a look left (SCOUT_CASE_CAP, at 믿음 1 each).
+      const scoutFits = () => (isMarkTwentySevenOn(rules)
+        ? scoutsBought < SCOUT_CASE_CAP && (!Number.isFinite(decide.scoutBudget) || trustSpent + 1 <= decide.scoutBudget)
+        : !Number.isFinite(decide.scoutBudget) || trustSpent + (isMarkSevenOn(rules) ? scoutTrustAt(scoutsBought) : SCOUT_TRUST) <= decide.scoutBudget);
       if (scoutFits()) win = scoutWindow(win, decide.scout, rules, reduce);
       for (let press = 0; press < 30 && win.status === "live"; press += 1) {
         // A timed look (B1, `scoutDue`): the first push before which the hand's own timing says so.

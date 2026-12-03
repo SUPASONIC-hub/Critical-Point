@@ -28,6 +28,7 @@ import {
   withMarkSeven,
   withNextRules,
 } from "../../src/gauntlet/nextTableRules.js";
+import { withMarkTwentySeven } from "../../src/gauntlet/nextTableRules.js";
 import { getRelicBoost, readRelicBoost, RELIC_BOOST_CAP, RELIC_BOOSTS } from "../../src/gauntlet/relicsNext.js";
 import { SIGN_LAST_CASE, SIGN_NAME_CHIPS, SIGN_NAME_WALL, SIGN_NAME_WALL_HIGH, SIGN_NAME_WALL_LOW } from "../../src/gauntlet/actTwists.js";
 import { LOCK_DRAG, LOCK_PRESS_SECONDS, SCOUT_TRUST } from "../../src/gauntlet/tableRules.js";
@@ -50,7 +51,8 @@ import jaRelics from "../../src/locales/ja/screens/relics.js";
  * G13, G16, G18): what each rule does, and that a row of 6 is played as it
  * was. What they are worth is check:pressure's (`--compare`, the `mark7` rows).
  */
-const SEVEN = withMarkSeven(ALL_RULES, true);
+// 14-a (RULES_MARK 27) replaced G13's ladder with three looks a case: SEVEN is the ladder's rules (26's).
+const SEVEN = withMarkTwentySeven(withMarkSeven(ALL_RULES, true), false);
 const SIX = withMarkSeven(ALL_RULES, false);
 const OLD = withNextRules(ALL_RULES, false);
 const card = { id: "c", label: "c", effect: { trust: 10, capital: -4 } };
@@ -110,7 +112,7 @@ test("G13: the case's first looks climb in price 1, 1, 1, 2, 2, 3, and the settl
   assert.equal(applyGauntletEffect({ trust: 0 }, { outcome: "cash", gauge: 50, scouted: true, narrowed: true, narrowTrust: 4, scoutTrust: 2 }).trust, -6, "both looks");
   // The table sells the look only to a run that can pay the case's price.
   const win = createWindow({ schema: BASE_SCHEMA, seed: "g13" });
-  const meters = (trust, scoutCount) => readTableMeters({ win, schema: win.schema, selectedCard: null, run: null, audit: null, resources: { trust }, caseId: "case20", scoutCount });
+  const meters = (trust, scoutCount) => readTableMeters({ win, schema: win.schema, selectedCard: null, run: { rulesMark: 26 }, audit: null, resources: { trust }, caseId: "case20", scoutCount });
   assert.equal(meters(2, 5).scoutPrice, 3);
   assert.equal(meters(2, 5).canPayScout, false);
   assert.equal(meters(2, 2).canPayScout, true);

@@ -49,6 +49,7 @@ import { describeCaseOpening } from "./state/caseRoutes.js";
 import { routeChoice } from "./state/settleChoice.js";
 import { rowRules, WINDOW_RECORD_KEY } from "./rankingRecheck.js";
 import { applySoftEffect, halveSkilledHarm, isMarkElevenOn, isMarkFifteenOn, isMarkThirteenOn } from "./gauntlet/nextTableRules.js";
+import { isMarkTwentySevenOn, SCOUT_CASE_CAP } from "./gauntlet/nextTableRules.js";
 
 /** The six resources a decision moves (resourcesBefore / resourcesAfter). */
 const RESOURCE_KEYS = ["time", "capital", "trust", "legitimacy", "humanCost", "fatigue"];
@@ -153,6 +154,9 @@ export function recheckCaseSettlement(row, before = null) {
   const open = row?.dynamics?.open;
   const thirteen = isMarkThirteenOn(rowRules(row));
   const fifteen = isMarkFifteenOn(rowRules(row));
+  // 14-a (RULES_MARK 27): a case sells SCOUT_CASE_CAP paid first looks; one past them is a break (the record's free look, 믿음 0, is not counted).
+  const capped = isMarkTwentySevenOn(rowRules(row));
+  let paidScouts = 0;
   let reframeCount = 0;
   log.forEach((entry, index) => {
     if (!isObject(entry)) return;
@@ -173,6 +177,7 @@ export function recheckCaseSettlement(row, before = null) {
       else if (off) unchecked.add("scene");
     }
     if (entry.reframeOpenedRoute === true) reframeCount += 1;
+    if (capped && entry.threshold?.scouted === true && entry.threshold.scoutTrust !== 0 && ++paidScouts > SCOUT_CASE_CAP) breaks.push({ entry: index, field: "scout", expected: SCOUT_CASE_CAP, found: paidScouts });
   });
   return { breaks, unchecked: [...unchecked] };
 }

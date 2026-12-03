@@ -1,5 +1,5 @@
 import { canBreathe, getCaseTwist, getLockPressSeconds, getPaidChips, LOCK_CAP } from "./gauntletEngine.js";
-import { getStrikeHotCap, getStrikeHotGauge, isMarkSevenOn, isNextOn, narrowTrustAt, scoutPriceUnder } from "./nextTableRules.js";
+import { getStrikeHotCap, getStrikeHotGauge, isMarkSevenOn, isNextOn, narrowTrustAt, scoutPriceUnder, scoutsLeftUnder } from "./nextTableRules.js";
 import { getTableRules } from "./tableUnlocks.js";
 import { decisionWindowSeconds, GAUGE_MAX, getFocusBonus, getFocusModeProfile, getHeartbeatBpm, getMultiplier, getRemainingSeconds, getWindowBand, getWindowSeconds } from "./gauntletEngine.js";
 import { AUDIT_HEAT, readAudit } from "./auditRisk.js";
@@ -99,13 +99,14 @@ export const CLOCK_CUT_MS = 800;
  * what a cash now would make it (B3: the heat and the pushes, never the
  * wall), and is null on every other table.
  */
-export function readTableMeters({ win, schema, selectedCard, run = null, audit, resources = null, caseId = null, narrowCount = 0, scoutCount = 0, scoutFree = false }) {
+export function readTableMeters({ win, schema, selectedCard, run = null, audit, resources = null, caseId = null, narrowCount = 0, scoutCount = 0, scoutFree = false, scoutPaid = scoutCount }) {
   // G1~G7 (nextTableRules.js): whether the case plays the next rules, and what they change on this table.
   const next = isNextOn(getTableRules(caseId, run));
   const narrowPrice = next ? narrowTrustAt(narrowCount) : SCOUT_NARROW_TRUST;
   // G13 (RULES_MARK 7): the first look's price climbs with the case's first looks (`scoutTrustAt`).
   // 10-b (RULES_MARK 19): 0 once a case, after the case opened a record (`scoutFree`, nextTableRules.js isScoutFree).
-  const scoutPrice = isMarkSevenOn(getTableRules(caseId, run)) ? scoutPriceUnder(getTableRules(caseId, run), scoutCount, scoutFree) : SCOUT_TRUST;
+  // 14-a (RULES_MARK 27): 1 a look for the case's first three paid looks, none past them (`scoutPaid`, nextTableRules.js countPaidScouts).
+  const scoutPrice = isMarkSevenOn(getTableRules(caseId, run)) ? scoutPriceUnder(getTableRules(caseId, run), scoutCount, scoutFree, scoutPaid) : SCOUT_TRUST;
   const lockShut = next && schema.lockShut === true;
   const nextLow = Math.min(GAUGE_MAX, win.gauge + schema.stepMin);
   const nextHigh = Math.min(GAUGE_MAX, win.gauge + schema.stepMax);
@@ -137,6 +138,8 @@ export function readTableMeters({ win, schema, selectedCard, run = null, audit, 
     next,
     narrowPrice,
     scoutPrice,
+    // 14-a (RULES_MARK 27): the paid first looks the case has left (null where no cap holds), said on the SCOUT button.
+    scoutLeft: scoutsLeftUnder(getTableRules(caseId, run), scoutPaid),
     // G18 (RULES_MARK 7): what a LOCK press takes of this board's clock, as the button says it (one decimal).
     lockSeconds: Math.round(getLockPressSeconds(win, getTableRules(caseId, run)) * 10) / 10,
     // G3: LOCK shut on this board (its carried streak fills LOCK's cap). G7: whether 숨 고르기 can still be pressed.
