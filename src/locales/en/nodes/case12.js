@@ -74,7 +74,7 @@ export default {
         "Three days of Chuseok sales -- a usual month’s worth",
         "31 in the victims’ group have no paperwork",
         "Voluntary plan criteria: only people with loan papers",
-        "Since Do Yoonha collapsed, the list of 212 is in no criteria yet"
+        "Left out when the list became a group agenda, the 212 are in no criteria yet"
       ],
       "choices": {
         "c12_market_split": {
