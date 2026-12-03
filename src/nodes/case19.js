@@ -801,7 +801,7 @@ export const case19 = {
     c19_freight: {
       place: "회기동 헌책방 · 앞 골목",
       clock: "1월 · 눈발 · 철거까지 36h",
-      question: "운송비 612만 원이 운영비 잔액의 세 배입니다. 312상자를 어떻게 싣겠습니까?",
+      question: "운송비 612만 원이 운영비 잔액의 세 배 가까이 됩니다. 312상자를 어떻게 싣겠습니까?",
     },
     c19_freight_reaction: {
       place: "회기동 헌책방 · 앞 골목",

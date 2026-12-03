@@ -515,7 +515,7 @@ season case has to keep. What each one states for the first time is below.
 | The tally | on the break-room whiteboard at the break: conveyor fixed 3 times, 38 boxes re-packed, water bundles "스물몇 번". 유하온 finds the tape on the roller came off the split boxes: one line with 배수경's |
 | The sheet | goes to head office by itself at 06:00. Each stopped minute takes an idle reason from four: 휴식, 교육, 설비 대기, 기타. The night manager: "비고는 어차피 아무도 안 읽어요" |
 | 강태민 | first on the ranking; still buys his cup noodles two at a time and still does not say why (c16_roof does). He says "내년에도 이렇게만 했으면 좋겠네요" on the loading dock |
-| The endings | what is left that morning (a note on the whiteboard, which the day-shift lead adds to and nobody erases that week / 유하온's first line of notes on what he fixes / every reason typed into the 비고 and sent, unanswered). None says the measurement changed anything |
+| The endings | what is left that morning (a note on the whiteboard, which the day-shift lead adds to and nobody erases that week / 유하온's first line of notes on what she fixes / every reason typed into the 비고 and sent, unanswered). None says the measurement changed anything |
 
 ### 번외 4, 연말 정산 (side04)
 

@@ -77,7 +77,7 @@ export default {
           "label": "Cut the failure-cost section to fit the scoring"
         },
         "c3_score_deep": {
-          "label": "Trace Ban Jaewook and the tipster’s post at Novaworks"
+          "label": "With Ban Jaewook, trace the tipster’s post at Novaworks"
         },
         "c3_score_invert": {
           "label": "Table the strategy office’s scoring edit formally"
@@ -738,7 +738,7 @@ export default {
     "c3_split_invert": "Thinking the question itself may be wrong, you turn the client’s comparison into a failure-cost race.",
     "c3_score_fast": "Going with the shape the scoring sheet wants, you cut the failure-cost section to fit the scoreboard.",
     "c3_score_invert": "Since nobody can be right on this sheet, you table the Group Strategy Office’s scoring edit formally.",
-    "c3_score_deep": "Since the tipster’s post matters before the tip, you trace Ban Jaewook and the tipster’s place at Novaworks.",
+    "c3_score_deep": "Since the tipster’s post matters before the tip, you and Ban Jaewook trace the tipster’s place at Novaworks.",
     "c3_trap_mirror": "Choosing to win on order and emphasis over content, you play the stage in the order that beats Oh Jinwoo.",
     "c3_trap_invert": "Saying you must first name who designed this contest, you reveal its design to the Novaworks client.",
     "c3_trap_deep": "Since not being wrong beats winning, you open your files to Oh Jinwoo next door and draft a joint bid.",
