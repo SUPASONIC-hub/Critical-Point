@@ -61,7 +61,7 @@ test("the ending fields are read from the ending's id, and the constants are the
   assert.equal(typeof view.clamp, "function");
 });
 
-test("a failure ending carries the two objectives that would have avoided it", () => {
+test("a failure ending carries the objectives that would have avoided it (three doors from RULES_MARK 30)", () => {
   const view = createResultViewModel(reportWith({ id: "collapse", failure: true }), runtime());
-  assert.equal(view.failureObjectives.length, 2);
+  assert.equal(view.failureObjectives.length, 3);
 });

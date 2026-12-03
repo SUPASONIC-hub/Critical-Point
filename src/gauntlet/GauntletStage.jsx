@@ -96,7 +96,7 @@ export function GauntletStage({
   onResolve,
   onTouch,
   onPickRelic,
-  onSpendAtDraft = null, onSign = null,
+  onSpendAtDraft = null, onSign = null, recordSlip = null,
   onSuspendable = null,
   staleSave = false,
   onReload,
@@ -140,7 +140,8 @@ export function GauntletStage({
   const awaitingClaim = heldByOtherTab && !claimed;
   const hidden = isAdvancing || revealOpen || locked || awaitingClaim;
   // B-11(1): an act's first case opens on its title card, before the draft and the briefing.
-  const act = useActCard({ scene, seed, windowIndex: run?.windowIndex, resumed: Boolean(resume) || abandoned, hidden });
+  // 14-b (RULES_MARK 28): acts 2 to 8 carry the KD은행 slip, with the run as this table holds it.
+  const act = useActCard({ scene, seed, windowIndex: run?.windowIndex, resumed: Boolean(resume) || abandoned, hidden, slip: recordSlip && !staleSave ? { ...recordSlip, run } : null });
   const draftOpen = draftPending && !hidden && !act.open;
   /**
    * The window opens on the briefing page, with the table's clock held.

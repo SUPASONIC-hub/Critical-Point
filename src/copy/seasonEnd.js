@@ -42,12 +42,15 @@ const seasonEndCopy = {
   failureObjectives: {
     harm: "사건마다 {harm}{particle} 평균 {gate} 아래로 닫기",
     overreach: "벽에 닿은 판을 전체의 {bust}% 아래로 줄이거나, {harm}{particle} 평균 {gate} 아래로 닫기",
+    // 15-a (RULES_MARK 30): the BUST rate alone.
+    reckless: "벽에 닿은 판을 전체의 {bust}% 아래로 줄이기",
   },
   unnamedChoice: "이름 없는 선택",
   failureCause: {
     harm: "사건마다 {harm}{particle} 평균 {perCase}{direction} 닫혔습니다.",
     overreach: "판의 {bust}%가 벽에 닿았고, {harmLine}",
     overreachRecovery: "심박이 빨라지면 확정하십시오.",
+    reckless: "판의 {bust}%가 벽에 닿았습니다. 사람 피해와 상관없이 시즌이 버티지 못했습니다.",
     harmRecovery: "{harm}{particle} 줄이는 카드를 먼저 고르십시오.",
   },
   authority: {

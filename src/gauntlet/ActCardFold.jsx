@@ -9,14 +9,14 @@ import { getActCard, markActCardShown, runOfSeed } from "./actCardGate.js";
  */
 let loaded = null;
 
-function ActCardFold({ caseId, onDone }) {
+function ActCardFold({ caseId, onDone, slip }) {
   const [ActCard, setActCard] = useState(() => loaded);
   useEffect(() => {
     if (!ActCard) quietImport(() => import("./ActCard.jsx")).then((module) => setActCard(() => (loaded = module.ActCard)), onDone);
     // Asked for once, as the card is wanted.
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
-  return ActCard && <ActCard caseId={caseId} onDone={onDone} />;
+  return ActCard && <ActCard caseId={caseId} onDone={onDone} slip={slip} />;
 }
 
 /**
@@ -25,12 +25,12 @@ function ActCardFold({ caseId, onDone }) {
  * window mounts -- the stage is keyed by the window's seed -- and the card
  * waits under the verdict of the window before (`hidden`).
  */
-export function useActCard({ scene, seed, windowIndex, resumed, hidden }) {
+export function useActCard({ scene, seed, windowIndex, resumed, hidden, slip = null }) {
   const [caseId, setCaseId] = useState(() => getActCard({ node: scene.node, nodeId: scene.nodeId, windowIndex, resumed, runId: runOfSeed(seed) }));
   const open = caseId !== null && !hidden;
   const close = () => {
     markActCardShown(runOfSeed(seed), caseId);
     setCaseId(null);
   };
-  return { open, card: open ? <ActCardFold caseId={caseId} onDone={close} /> : null };
+  return { open, card: open ? <ActCardFold caseId={caseId} onDone={close} slip={slip} /> : null };
 }
