@@ -23,13 +23,16 @@ test("RULES_MARK 29: on by default, off in a script with RULES_MARK29=0, a new s
 
 test("15-d: every one of the nine endings places one group, always moving at least one twist, inside its group", () => {
   assert.deepEqual(Object.keys(ENDING_TWIST_ORDERS).sort(), Object.keys(ENDING_NAMES).sort());
-  for (const [ending, { group, order }] of Object.entries(ENDING_TWIST_ORDERS)) {
-    assert.deepEqual([...order].sort(), [...TWIST_SHUFFLE_GROUPS[group]].sort(), `${ending}: a reordering of its group`);
-    assert.ok(order.some((twist, at) => twist !== TWIST_SHUFFLE_GROUPS[group][at]), `${ending}: moves a twist`);
+  for (const [ending, groups] of Object.entries(ENDING_TWIST_ORDERS)) {
+    assert.ok(Object.hasOwn(groups, "0"), `${ending}: every ending moves 3·5·7막 (1·2막 or 4·6막 alone moved too little)`);
+    for (const [group, order] of Object.entries(groups)) {
+      assert.deepEqual([...order].sort(), [...TWIST_SHUFFLE_GROUPS[group]].sort(), `${ending}: a reordering of its group`);
+      assert.ok(order.some((twist, at) => twist !== TWIST_SHUFFLE_GROUPS[group][at]), `${ending}: moves a twist`);
+    }
     assert.ok(getEndingTwistActs(ending).length >= 2, ending);
   }
-  assert.deepEqual(getEndingTwistActs("collapse"), [1, 2]);
-  assert.deepEqual(getEndingTwistActs("open-oversight"), [4, 6]);
+  assert.deepEqual(getEndingTwistActs("collapse"), [1, 2, 3, 7]);
+  assert.deepEqual(getEndingTwistActs("open-oversight"), [3, 4, 5, 6, 7]);
   assert.deepEqual(getEndingTwistActs("evidence-reform"), [3, 7]);
   assert.deepEqual(getEndingTwistActs("cold-justice"), [3, 5, 7]);
   assert.deepEqual(getEndingTwistActs("profitable-silence"), [5, 7]);
@@ -41,16 +44,17 @@ test("15-d: the ending lays its group; the other groups are the seed's; no endin
   for (const seed of ["run-1", "run-2", "a", "ng:veteran:7"]) {
     assert.equal(getTwistShuffle(seed, null), getTwistShuffle(seed), "no ending: the same places");
     assert.equal(getTwistShuffle(seed, "nope"), getTwistShuffle(seed), "an unknown ending: the same places");
-    for (const [ending, { group, order }] of Object.entries(ENDING_TWIST_ORDERS)) {
+    for (const [ending, groups] of Object.entries(ENDING_TWIST_ORDERS)) {
       const shuffle = getTwistShuffle(seed, ending);
-      TWIST_SHUFFLE_GROUPS[group].forEach((slot, at) => assert.equal(shuffle[slot] ?? slot, order[at], `${seed} ${ending} ${slot}`));
+      for (const [group, order] of Object.entries(groups)) TWIST_SHUFFLE_GROUPS[group].forEach((slot, at) => assert.equal(shuffle[slot] ?? slot, order[at], `${seed} ${ending} ${slot}`));
       assert.ok(!Object.hasOwn(shuffle, "signedByName"), "8막 stays");
       for (const [slot, twist] of Object.entries(shuffle)) assert.ok(TWIST_SHUFFLE_GROUPS.some((members) => members.includes(slot) && members.includes(twist)));
     }
   }
   // The other groups as the seed draws them on its first attempt.
   const seeds = Array.from({ length: 40 }, (_, index) => `run-${index}`);
-  assert.ok(new Set(seeds.map((seed) => JSON.stringify(getTwistShuffle(seed, "collapse")))).size >= 4, "seasons after the same ending still differ");
+  assert.ok(new Set(seeds.map((seed) => JSON.stringify(getTwistShuffle(seed, "evidence-reform")))).size >= 4, "seasons after the same ending still differ");
+  assert.equal(new Set(seeds.map((seed) => JSON.stringify(getTwistShuffle(seed, "collapse")))).size, 2, "collapse places two groups: 4·6막 is the seed's");
 });
 
 test("15-d: a NEW GAME+ run reads its last ending under 29 only; a first season and a season of 27 keep their places", () => {
@@ -70,7 +74,9 @@ test("15-d: a NEW GAME+ run reads its last ending under 29 only; a first season 
 });
 
 test("15-d: the opening echo says which acts the last ending moved, after the ruling's line", () => {
-  assert.equal(getTwistEcho("collapse"), `지난 시즌 결말 「${ENDING_NAMES.collapse}」에 따라 이번 시즌은 1·2막의 판이 자리를 바꿉니다.`);
+  assert.equal(getTwistEcho("collapse"), `지난 시즌 결말 「${ENDING_NAMES.collapse}」에 따라 이번 시즌은 1·2·3·7막의 판이 자리를 바꿉니다.`);
+  assert.equal(getTwistEcho("open-question"), `지난 시즌 결말 「${ENDING_NAMES["open-question"]}」에 따라 이번 시즌은 3·4·5·6·7막의 판이 자리를 바꿉니다.`);
+  assert.equal(getTwistEcho("evidence-reform"), `지난 시즌 결말 「${ENDING_NAMES["evidence-reform"]}」에 따라 이번 시즌은 3·7막의 판이 자리를 바꿉니다.`);
   assert.equal(getTwistEcho("cold-justice"), `지난 시즌 결말 「${ENDING_NAMES["cold-justice"]}」에 따라 이번 시즌은 3·5·7막의 판이 자리를 바꿉니다.`);
   assert.equal(getTwistEcho("nope"), null);
   assert.equal(getTwistEcho(null), null);

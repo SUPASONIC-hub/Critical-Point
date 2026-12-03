@@ -71,11 +71,11 @@ const openingTable = (veteran, story, weekRule = null, runId = null, lastEnding 
  */
 export function getTwistEcho(lastEnding) {
   const acts = twentyNineByDefault() ? getEndingTwistActs(lastEnding) : [];
-  // Every ending moves two twists or three (ENDING_TWIST_ORDERS).
-  const line = acts.length === 3 ? seasonLines.twistEcho.three : acts.length === 2 ? seasonLines.twistEcho.two : null;
+  // Every ending moves two to five twists (ENDING_TWIST_ORDERS).
+  const line = seasonLines.twistEcho[["two", "three", "four", "five"][acts.length - 2]];
   if (!line) return null;
-  const [a, b, c] = acts;
-  return fill(line, { ending: ENDING_NAMES[lastEnding] ?? lastEnding, a, b, c });
+  const [a, b, c, d, e] = acts;
+  return fill(line, { ending: ENDING_NAMES[lastEnding] ?? lastEnding, a, b, c, d, e });
 }
 /** The route a case opened on with no case before it (F1 step 2): its scene, or the season's first. */
 const seasonRoute = (nodeId = SEASON_ENTRY_NODE) => ({ after: null, rank: null, nodeId: nodeId || SEASON_ENTRY_NODE });

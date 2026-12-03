@@ -222,44 +222,48 @@ function unitOf(seed) {
 
 /**
  * 15-d (RULES_MARK 29, the user's 「전부 1」 of 2026-12-03, Q15-4 (1)): the
- * group a NEW GAME+ season's last ending places, and how: the twist each of
- * the group's slots deals (in `TWIST_SHUFFLE_GROUPS` order). Every order here
- * moves at least one twist, so a season that follows an ending always has a
- * moved group. Told by the ending:
+ * groups a NEW GAME+ season's last ending places, and how: for each, the
+ * twist each of the group's slots deals (in `TWIST_SHUFFLE_GROUPS` order).
+ * Every order here moves at least one twist, so a season that follows an
+ * ending always has a moved group. Told by the ending:
  *
- * - collapse (압박과 붕괴), quiet-cover (보호와 은폐): the bill comes first --
- *   뒤늦은 청구서 in 1막, the loss handed down in 2막.
- * - open-oversight (공개와 개입), open-question (질문과 계승): what was said
- *   in the open is held early -- 진술 고정 in 4막, the learned wall in 6막.
- * - evidence-reform (증거와 개혁): the hearing opens the season's middle
- *   (청문회 in 3막, 흩어진 자리 5막, 합병 7막).
+ * - collapse (압박과 붕괴): the bill comes first (뒤늦은 청구서 1막, the loss
+ *   handed down 2막), and the hearing opens the middle (청문회 3막, 합병 7막).
+ * - quiet-cover (보호와 은폐): the bill comes first, and the people scatter
+ *   first (흩어진 자리 3막, 합병 5막).
+ * - open-oversight (공개와 개입): what was said in the open is held early
+ *   (진술 고정 4막, the learned wall 6막), and 청문회 3막, 합병 5막, 흩어진 자리 7막.
+ * - open-question (질문과 계승): 진술 고정 4막, and 흩어진 자리 3막, 청문회 5막, 합병 7막.
+ * - evidence-reform (증거와 개혁): 청문회 3막, 흩어진 자리 5막, 합병 7막.
  * - cold-justice (절차와 책임): 청문회 3막, 합병 5막, 흩어진 자리 7막.
- * - human-record (사람과 기록): the people scatter first (흩어진 자리 3막,
- *   합병 5막, 청문회 7막).
+ * - human-record (사람과 기록): 흩어진 자리 3막, 합병 5막, 청문회 7막.
  * - field-pact (현장과 협약): 흩어진 자리 3막, 청문회 5막, 합병 7막.
- * - profitable-silence (성과와 침묵): the merger stays, the hearing comes
- *   sooner (청문회 5막, 흩어진 자리 7막).
+ * - profitable-silence (성과와 침묵): the merger stays, 청문회 5막, 흩어진 자리 7막.
  *
- * The other groups are drawn from the season's seed, as G36 draws them.
+ * 1·2막 or 4·6막 alone moved the next season's endings by 0.5~1.7 points (600
+ * paired NEW GAME+ seasons, 15차-측정 15-d), so those four endings move 3·5·7막
+ * too. The other groups are drawn from the season's seed, as G36 draws them.
  */
+const twistOrder = (...twists) => Object.freeze(twists);
+const BILL_FIRST = twistOrder("lateBill", "passedDown");
+const SAID_FIRST = twistOrder("onRecord", "trainedWall");
 export const ENDING_TWIST_ORDERS = Object.freeze({
-  collapse: Object.freeze({ group: 1, order: Object.freeze(["lateBill", "passedDown"]) }),
-  "quiet-cover": Object.freeze({ group: 1, order: Object.freeze(["lateBill", "passedDown"]) }),
-  "open-oversight": Object.freeze({ group: 2, order: Object.freeze(["onRecord", "trainedWall"]) }),
-  "open-question": Object.freeze({ group: 2, order: Object.freeze(["onRecord", "trainedWall"]) }),
-  "evidence-reform": Object.freeze({ group: 0, order: Object.freeze(["hearing", "scattered", "merger"]) }),
-  "cold-justice": Object.freeze({ group: 0, order: Object.freeze(["hearing", "merger", "scattered"]) }),
-  "human-record": Object.freeze({ group: 0, order: Object.freeze(["scattered", "merger", "hearing"]) }),
-  "field-pact": Object.freeze({ group: 0, order: Object.freeze(["scattered", "hearing", "merger"]) }),
-  "profitable-silence": Object.freeze({ group: 0, order: Object.freeze(["merger", "hearing", "scattered"]) }),
+  collapse: Object.freeze({ 1: BILL_FIRST, 0: twistOrder("hearing", "scattered", "merger") }),
+  "quiet-cover": Object.freeze({ 1: BILL_FIRST, 0: twistOrder("scattered", "merger", "hearing") }),
+  "open-oversight": Object.freeze({ 2: SAID_FIRST, 0: twistOrder("hearing", "merger", "scattered") }),
+  "open-question": Object.freeze({ 2: SAID_FIRST, 0: twistOrder("scattered", "hearing", "merger") }),
+  "evidence-reform": Object.freeze({ 0: twistOrder("hearing", "scattered", "merger") }),
+  "cold-justice": Object.freeze({ 0: twistOrder("hearing", "merger", "scattered") }),
+  "human-record": Object.freeze({ 0: twistOrder("scattered", "merger", "hearing") }),
+  "field-pact": Object.freeze({ 0: twistOrder("scattered", "hearing", "merger") }),
+  "profitable-silence": Object.freeze({ 0: twistOrder("merger", "hearing", "scattered") }),
 });
 
 /** The acts (1-8, ascending) whose twist the ending `ending` moves (15-d), or [] for an ending that places none. */
 export function getEndingTwistActs(ending) {
   if (typeof ending !== "string" || !Object.hasOwn(ENDING_TWIST_ORDERS, ending)) return [];
-  const { group, order } = ENDING_TWIST_ORDERS[ending];
-  return TWIST_SHUFFLE_GROUPS[group]
-    .filter((slot, at) => order[at] !== slot)
+  return Object.entries(ENDING_TWIST_ORDERS[ending])
+    .flatMap(([group, placed]) => TWIST_SHUFFLE_GROUPS[group].filter((slot, at) => placed[at] !== slot))
     .map((slot) => ALL_ACT_TWIST_RULES[slot].act)
     .sort((a, b) => a - b);
 }
@@ -268,7 +272,7 @@ const shuffles = new Map();
 /**
  * The twist each slot deals in a season of seed `seed`: { slot: twist }, only
  * the slots that moved. 15-d: with `ending` (the last season's, under RULES_MARK
- * 29) the group that ending places is laid as `ENDING_TWIST_ORDERS` has it; the
+ * 29) the groups that ending places are laid as `ENDING_TWIST_ORDERS` has them; the
  * rest as the seed draws them. With none it is G36's, as it was.
  */
 export function getTwistShuffle(seed, ending = null) {
@@ -279,7 +283,7 @@ export function getTwistShuffle(seed, ending = null) {
     for (let attempt = 0; attempt < 16 && !Object.keys(moved).length; attempt += 1) {
       moved = {};
       GROUP_ORDERS.forEach((orders, group) => {
-        const order = placed?.group === group ? placed.order : orders[Math.floor(unitOf(`${seed}:${group}:${attempt}`) * orders.length)];
+        const order = placed?.[group] ?? orders[Math.floor(unitOf(`${seed}:${group}:${attempt}`) * orders.length)];
         TWIST_SHUFFLE_GROUPS[group].forEach((slot, at) => {
           if (order[at] !== slot) moved[slot] = order[at];
         });

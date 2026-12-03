@@ -9,6 +9,8 @@ export default {
   twistEcho: {
     two: "Because last season ended in “{ending},” the tables of acts {a} and {b} trade places this season.",
     three: "Because last season ended in “{ending},” the tables of acts {a}, {b} and {c} trade places this season.",
+    four: "Because last season ended in “{ending},” the tables of acts {a}, {b}, {c} and {d} trade places this season.",
+    five: "Because last season ended in “{ending},” the tables of acts {a}, {b}, {c}, {d} and {e} trade places this season.",
   },
   comparison: {
     same: "You reached the same ending as last season again: {ending}.",
