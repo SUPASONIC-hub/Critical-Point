@@ -539,7 +539,7 @@ export default {
     "c41_corridor_cup": "You walk past, and the paper cup stays in his hand. He never finishes that coffee.",
     "c41_chamber_notebook": "Yoon Seojin puts her bag on her lap and nods. When that line comes out, the third row of the gallery will go quiet.",
     "c41_chamber_receipt": "A receipt log can’t be refuted. Except that the person who received it doesn’t remember.",
-    "c41_chamber_invest": "Bring out the 4 billion won and it will be news. The moment it is news, the 1,740 people in the gallery get pushed off the screen.",
+    "c41_chamber_invest": "Bring out the 4 billion won and it will be news. The moment it is news, the 1,740 people beyond the gallery get pushed off the screen.",
     "c41_final_name": "He answers, 'I don’t recall.' The 23rd time. In the gallery, Moon Gaeul stands and says her husband’s name clearly, syllable by syllable, and the transcript takes it down.",
     "c41_final_page": "He answers, 'I don’t recall.' The 23rd time. Given over a blank field, that answer itself becomes the first record to fill the field.",
     "c41_final_chair": "The chair hesitates, then says, 'We will consider it.' For the first time, Yoon Sanghyuk gets 1 minute with nothing to answer.",

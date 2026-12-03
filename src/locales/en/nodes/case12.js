@@ -41,7 +41,7 @@ export default {
       "text": "At the dispute mediation briefing, the 200 chairs are not enough and more than a hundred people stand. When you are introduced, a murmur spreads, and Moon Gaeul stands up in the front row. 'They say you wrote a dissent. So why didn’t you stop it? After you wrote it and went down to the basement, what did you do for 3 years?' Someone says 'Enough,' and someone else says 'No, we need to hear this.'",
       "memo": [
         "340 at the briefing -- 200 seats",
-        "Moon Gaeul: husband ran supplier Gaon Precision, died right after it went bankrupt last fall",
+        "Moon Gaeul: husband ran supplier Gaon Precision, died a month after it went bankrupt last fall",
         "Many attendees are weighing whether to take the voluntary payment",
         "The question is about you: your 3 years"
       ],

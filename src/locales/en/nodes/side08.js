@@ -215,7 +215,7 @@ export default {
       "title": "Nine O’Clock",
       "place": "KD Capital Head Office · Meeting room",
       "clock": "08:50, 10 minutes before the collection review",
-      "text": "Three things lie on the meeting table. The agenda to take the four injection machines and the 42 million won delivery payment, the January memo with the seven late-payment notices, and Binod Thapa’s mould notebook. He landed in Kathmandu two days ago. Chae Ian takes the pencil from behind his ear and lays it in front of you. 'There’s one opinion box. Not a box for reducing risk. A box that decides whose name the risk is written under.' He looks at the clock. 'It’s 9. What to write is yours to decide.'",
+      "text": "Three things lie on the meeting table. The agenda to take the four injection machines and the 42 million won delivery payment, the January memo with the seven late-payment notices, and Binod Thapa’s mould notebook. He landed in Kathmandu yesterday. Chae Ian takes the pencil from behind his ear and lays it in front of you. 'There’s one opinion box. Not a box for reducing risk. A box that decides whose name the risk is written under.' He looks at the clock. 'It’s 9. What to write is yours to decide.'",
       "question": "The opinion box has one first line. What will you write?",
       "memo": [
         "Agenda: 4 injection machines + 42 million won delivery payment",

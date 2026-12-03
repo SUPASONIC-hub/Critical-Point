@@ -343,7 +343,7 @@ export default {
       premise: [
         "그룹이 2023-0412 대출 피해자에게 300억을 주는 '자율 배상안'을 발표합니다. 1인당 평균 1,700만 원. 조건은 하나, 부제소 합의(앞으로 이 일로 소송하지 않겠다는 약속)에 서명하는 것입니다. 금융감독원 분쟁조정 신청 마감까지는 10일이 남았습니다.",
         "도윤하가 공지문을 들고 와 전합니다. 피해자 모임 대표가 당신을 만나고 싶어 한다고. 망원시장에서 떡집을 하는 문가을이라는 사람이고, 고맙다는 말을 하려는 자리는 아닐 거라고. 피해자 모임에는 1,021명이 등록되어 있습니다. 지금까지 1,740이라는 숫자로만 불리던 사람들을, 당신은 처음으로 얼굴로 만나러 갑니다. 이 사건은 설명회장에서 시작해 가게와 공장, 그리고 추모공원으로 이어집니다.",
-        "분쟁조정(금융회사와 고객 사이의 다툼을 법원 대신 중재하는 절차) 설명회장에는 340명이 모였습니다. 의자 200개로는 모자라 백 명 넘게 서 있습니다. 당신이 소개되자 웅성거림이 번지고, 맨 앞줄의 문가을이 일어섭니다. 반대 의견을 썼다면서 왜 막지 않았느냐고, 지하로 내려가 3년 동안 무엇을 했느냐고. 그의 남편은 협력사 가온정밀의 대표였고, 작년 가을 부도 직후 세상을 떠났습니다. 그 질문은 다른 누구도 아닌 당신의 3년을 향해 있습니다.",
+        "분쟁조정(금융회사와 고객 사이의 다툼을 법원 대신 중재하는 절차) 설명회장에는 340명이 모였습니다. 의자 200개로는 모자라 백 명 넘게 서 있습니다. 당신이 소개되자 웅성거림이 번지고, 맨 앞줄의 문가을이 일어섭니다. 반대 의견을 썼다면서 왜 막지 않았느냐고, 지하로 내려가 3년 동안 무엇을 했느냐고. 그의 남편은 협력사 가온정밀의 대표였고, 작년 가을 부도 한 달 뒤 세상을 떠났습니다. 그 질문은 다른 누구도 아닌 당신의 3년을 향해 있습니다.",
         "객석에서 '그만해요'와 '들어야죠'가 엇갈립니다. 많은 사람이 그 돈을 받을지 망설이고 있습니다. 빨리 받는 배상은 대개 조용함을 함께 삽니다. 그 조용함의 값은 기준 밖에 있는 사람이 치릅니다. 서류가 없어 기준에 들지 못한 212명까지 품을 수 있는지가 이번 사건의 무게입니다. 당신의 권한은 배상 기준에 누구를 넣을지, 서명의 조건을 어떻게 할지 제안하는 것입니다.",
       ],
       cast: [
@@ -357,7 +357,7 @@ export default {
       premise: [
         "The group announces a ‘voluntary compensation plan’: 30 billion won for the people harmed by loan 2023-0412, about 17 million won per person on average. There is one condition. Each recipient must sign a no-suit agreement, a promise never to take this matter to court. The deadline to apply for dispute mediation at the Financial Supervisory Service is ten days away.",
         "Do Yoonha brings in the notice with a message. The head of the victims’ group wants to meet you. Her name is Moon Gaeul, she runs a rice cake shop in Mangwon Market, and she is not, he warns, asking you over to say thank you. The victims’ group has 1,021 registered members. For the first time, you go to meet the people who until now have only been a number: 1,740. This case starts in a briefing hall and leads on to shops, a factory and a memorial park.",
-        "At the dispute mediation briefing, where a regulator explains how disputes between banks and customers can be settled outside court, 340 people have turned up for 200 chairs. More than a hundred are standing. When you are introduced, a murmur spreads, and Moon Gaeul rises in the front row. You wrote a dissent, she says, so why didn’t you stop it? What did you do for three years after you went down to the basement? Her husband ran Gaon Precision, a supplier, and died right after it went bankrupt last autumn. The question is aimed at no one but you, and your three years.",
+        "At the dispute mediation briefing, where a regulator explains how disputes between banks and customers can be settled outside court, 340 people have turned up for 200 chairs. More than a hundred are standing. When you are introduced, a murmur spreads, and Moon Gaeul rises in the front row. You wrote a dissent, she says, so why didn’t you stop it? What did you do for three years after you went down to the basement? Her husband ran Gaon Precision, a supplier, and died a month after it went bankrupt last autumn. The question is aimed at no one but you, and your three years.",
         "From the seats, ‘That’s enough’ collides with ‘No, we need to hear this.’ Many in the room are still deciding whether to take the money. Fast compensation usually buys silence along with it, and the price of that silence is paid by the people outside the criteria. Whether 212 people with no paperwork can be brought inside is the weight of this case. Your authority is to propose who goes into the compensation criteria and on what terms people sign.",
       ],
       cast: [
@@ -371,7 +371,7 @@ export default {
       premise: [
         "グループが、2023-0412融資の被害者に300億ウォンを支払う'自主賠償案'を発表します。一人あたり平均1,700万ウォン。条件は一つ、不提訴合意(今後この件で訴訟を起こさないという約束)への署名です。金融監督院の紛争調停の申請締め切りまで、あと10日です。",
         "ト・ユナが告知文を持ってきて伝えます。被害者の会の代表があなたに会いたがっていると。マンウォン市場で餅屋を営むムン・ガウルという人で、お礼を言うための場ではないだろうと。被害者の会には1,021人が登録しています。これまで1,740という数字でしか呼ばれてこなかった人たちに、あなたは初めて顔を合わせに行きます。この事件は説明会場から始まり、店へ、工場へ、そして追悼公園へと続いていきます。",
-        "紛争調停(金融会社と顧客の争いを、裁判所の代わりに仲裁する手続き)の説明会場には340人が集まりました。椅子200脚では足りず、百人以上が立っています。あなたが紹介されるとざわめきが広がり、最前列のムン・ガウルが立ち上がります。反対意見を書いたのなら、なぜ止めなかったのか。地下に降りて、3年間何をしていたのか。彼女の夫は協力会社カオン精密の代表で、昨年の秋、不渡りの直後に亡くなりました。問いの矛先は、ほかの誰でもなく、あなたの3年に向いています。",
+        "紛争調停(金融会社と顧客の争いを、裁判所の代わりに仲裁する手続き)の説明会場には340人が集まりました。椅子200脚では足りず、百人以上が立っています。あなたが紹介されるとざわめきが広がり、最前列のムン・ガウルが立ち上がります。反対意見を書いたのなら、なぜ止めなかったのか。地下に降りて、3年間何をしていたのか。彼女の夫は協力会社カオン精密の代表で、昨年の秋、不渡りの一か月後に亡くなりました。問いの矛先は、ほかの誰でもなく、あなたの3年に向いています。",
         "客席では'やめてください'と'聞くべきでしょう'が交差します。多くの人が、そのお金を受け取るかどうか迷っています。早く受け取る賠償は、たいてい沈黙も一緒に買います。その沈黙の代価を払うのは、基準の外にいる人たちです。書類がなく基準に入れない212人まで抱えられるかどうか。それがこの事件の重さです。あなたの権限は、賠償基準に誰を入れるか、署名の条件をどうするかを提案することです。",
       ],
       cast: [
