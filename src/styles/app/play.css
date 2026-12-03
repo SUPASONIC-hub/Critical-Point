@@ -1021,6 +1021,43 @@
   cursor: default;
 }
 
+/* 14-a DISPLAY DRAFT (12-03, ?scoutcount=1|2|3 on the dev server): the
+   case's paid looks left. 1안·3안's words sit beside the pill, outside it, so
+   its name still starts with what it shows (axe label-in-name); 2안·3안's
+   ticks lie on the pill's lower edge, out of the flow, so the row is no wider
+   and no taller. */
+.gx-scout-left {
+  font-size: 0.85em;
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+  opacity: 0.85;
+}
+
+.gx-band-label.has-ticks {
+  position: relative;
+}
+
+.gx-scout-ticks {
+  position: absolute;
+  inset-inline: 6px;
+  bottom: -2px;
+  display: flex;
+  gap: 2px;
+  height: 3px;
+  pointer-events: none;
+}
+
+.gx-scout-ticks > i {
+  flex: 1;
+  border-radius: 1px;
+  background: currentColor;
+  opacity: 0.22;
+}
+
+.gx-scout-ticks > .is-left {
+  opacity: 1;
+}
+
 .gx-bpm {
   display: inline-flex;
   align-items: center;

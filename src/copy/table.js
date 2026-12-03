@@ -163,6 +163,8 @@ const tableCopy = {
     scoutLabel: "벽 {min}–{max} · 조회, 믿음 {trust} · 시간 {seconds}초",
     // 14-a (RULES_MARK 27): a case sells six paid looks (SCOUT_CASE_CAP); {left} of them are left (the record's free look is outside them), said in the button's name.
     scoutLeftLabel: "이 사건 조회 {left}번 남음",
+    // 14-a DISPLAY DRAFT (12-03, ?scoutcount=1|3 on the dev server): what the row says once the case's paid looks are spent.
+    scoutSpent: "조회 끝",
     narrow: "좁히기",
     narrowLabel: "벽 {min}–{max} · 좁히기, {width}칸으로 · 믿음 {trust} · 시간 {seconds}초",
     glossaryCard: "카드 {number}: {label} ({type})",
