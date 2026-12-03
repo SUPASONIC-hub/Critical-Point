@@ -97,6 +97,8 @@ what the copy actually says today.
 | 툭 | THUD | ドサッ | #739 (10-d). BUST 뒤 다음 장면 그림의 흩어진 서류 옆 의성어 |
 | 결재까지 N판 / 판돈 ×1.5 적용됨 | Sign-off in N / Stake ×1.5 applied | 決裁まであとN勝負 / 賭け金 ×1.5 適用済み | 2026-12-02 #753 (11-e). 판돈 이름 밑 줄, 표시만 |
 | 이번 막 n번 일함 / 지난 막 n번 일함 | Worked n× this act / Worked n× last act | この幕でn回働いた / 前の幕でn回働いた | 2026-12-03 #767 (12-d). 도구 내려놓기 카드의 줄 |
+| 다른 분석관 N% BUST (판단 M번) | Others N% BUST (M calls) | ほかの分析官 N% BUST（判断M回） | 2026-12-03 #765 (D3). 열기 막대 아래 읽기 줄 끝, 판단 20번 이상일 때만 |
+| → 첫 조회 무료 | → first scout free | → 最初の照会は無料 | #745, #780에서 「첫 보기 무료」를 화면 용어 조회에 맞춤 |
 
 ## People (prologue 01 to case 07)
 
