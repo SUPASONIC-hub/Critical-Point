@@ -60,8 +60,8 @@ import { getFrontPageStep, RULES_SEVENTEEN_MARK, runPlaysSeventeen, scoutPriceUn
 import { runPlaysTwentyFour } from "./nextTableRules.js";
 import { isMarkTwentyThreeOn, SHALLOW_BLACKOUT_CASES, SHALLOW_BLACKOUT_WALL } from "./nextTableRules.js";
 import { getLogicCapFor, isMarkTwentyOn } from "./nextTableRules.js";
-import { runPlaysTwentyOne, runPlaysTwentySix, RULES_TWENTY_SEVEN_MARK } from "./nextTableRules.js";
-import { runPlaysThirtyOne } from "./nextTableRules.js";
+import { runPlaysTwentyOne, runPlaysTwentySix } from "./nextTableRules.js";
+import { RULES_THIRTY_ONE_MARK, runPlaysThirtyOne } from "./nextTableRules.js";
 import { CASCADE_MUTATION, CASCADE_MUTATION_TOP, describeLinkMade, getLinkShift, normalizeLinks } from "./cascadeRisk.js";
 import mutationsCopy from "../copy/mutations.js";
 import runLines from "../copy/runLines.js";
@@ -1253,7 +1253,7 @@ export const RUN_INITIAL_STATE = Object.freeze({
   // before a mark plays that mark's ladder and start heat off to its end
   // (nextTableRules.js `runPlaysSeventeen`, 18's FRONT PAGE `runPlaysEighteen`, 19's free look `runPlaysNineteen`, 20's streak caps `runPlaysTwenty`, 21's hearing clock `runPlaysTwentyOne`, 26's climbing act chips `runPlaysTwentySix`, 27's six looks a case `runPlaysTwentySeven`). A save from before 17 has none
   // and is read as 16 (`withSeasonMark`, as the save is read). The page's mark, `RULES_MARK`.
-  rulesMark: RULES_TWENTY_SEVEN_MARK,
+  rulesMark: RULES_THIRTY_ONE_MARK,
   // B2's links across a case's close (cascadeRisk.js, SAVE_SCHEMA_VERSION 4):
   // those the case on the table opened with, and those its close hands the
   // next real case. Empty on a table without links.
@@ -2820,7 +2820,13 @@ export function createTableRecord(log = []) {
 }
 
 /**
- * The mark of a case closed at the table of RULES_MARK 27 (14-a of the
+ * The mark of a case closed at the table of RULES_MARK 31 (15-b of the
+ * fifteenth gameplay notes, the user's Q15-2 (1) of 2026-12-03: the season's
+ * 8막 signatures, counted, move the ending's 믿음 gates -- by name 3 times or
+ * more, OPEN OVERSIGHT's and HUMAN RECORD's lower; with conditions 4 times,
+ * PROFITABLE SILENCE's higher; nextTableRules.js `SIGN_ENDING_TRUST`; 28 to
+ * 30 are held by 14-b, 15-s and 15-a, and the marks are numbered again in the
+ * order they merge). 27 was (14-a of the
  * fourteenth gameplay notes, the user's 「전부 1」 of 2026-12-03 (Q14-1): a case
  * sells six paid first looks (SCOUT) at 믿음 1 each, and none past them;
  * the record's free look (10-b) is one more. nextTableRules.js
@@ -2909,7 +2915,7 @@ export function createTableRecord(log = []) {
  * ranking only (src/state/useLocalRanking.js).
  */
 export const RULES_MARK_KEY = "tableRules";
-export const RULES_MARK = 27;
+export const RULES_MARK = 31;
 /**
  * The lowest mark a season may rank at (the user's 「1」 of 2026-12-02, Q-V):
  * the mark the last ranking wipe asked for (*_ranking_reset_1130.sql, `>= 7`,
