@@ -99,7 +99,7 @@ export default {
     },
     "c9_timing": {
       "title": "Inspection Day",
-      "text": "Han Seoyun filed a request to withdraw Oh Jinwoo’s resignation. Ban Jaewook’s resignation never left the Internal Audit head’s drawer either. Oh Jinwoo taps the circle on the calendar. 'The Financial Supervisory Service goes into Bridge Bank at 9 tomorrow morning. A regular inspection. If we file the trace sheet tonight, the inspection team looks at the deal that bought the collateral ranking from day one.' If Bridge Bank is sanctioned, its senior collateral gets frozen and the liquidation vote loses its force. But Kwon Dohyun works at that bank.",
+      "text": "Han Seoyun filed a request to withdraw Oh Jinwoo’s resignation, and it was reversed. Ban Jaewook’s resignation never left the Internal Audit head’s drawer either. Oh Jinwoo taps the circle on the calendar. 'The Financial Supervisory Service goes into Bridge Bank at 9 tomorrow morning. A regular inspection. If we file the trace sheet tonight, the inspection team looks at the deal that bought the collateral ranking from day one.' If Bridge Bank is sanctioned, its senior collateral gets frozen and the liquidation vote loses its force. But Kwon Dohyun works at that bank.",
       "memo": [
         "FSS regular inspection of Bridge Bank starts: tomorrow 09:00",
         "A tip before it starts makes the improperly gained collateral the first item",

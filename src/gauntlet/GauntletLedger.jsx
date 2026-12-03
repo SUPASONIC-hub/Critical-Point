@@ -1,6 +1,6 @@
 import { describeAuditLedger } from "./auditRisk.js";
 import { createGauntletLedger } from "./gauntletEngine.js";
-import { normalizeRelicIds, RELICS } from "./relics.js";
+import { normalizeRelicIds, relicOf, RELICS } from "./relics.js";
 import { RelicIcon } from "./RelicDraft.jsx";
 import { formatMultiplier, formatMoney } from "./tableReadout.js";
 import { objectParticle } from "../playerLanguage.js";
@@ -92,7 +92,7 @@ export function GauntletLedger({ log = [], summary = null, caseId = null }) {
           {relics.map((id) => (
             <b key={id}>
               <RelicIcon id={id} size={12} /> {RELICS[id].name}
-              <span className="sr-only">: {RELICS[id].text}</span>
+              <span className="sr-only">: {relicOf(id, { rulesMark: summary?.tableRules }).text}</span>
             </b>
           ))}
         </p>

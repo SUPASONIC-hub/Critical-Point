@@ -1,5 +1,5 @@
 import { getSeasonLogic } from "./gameLogic.js";
-import { RULES_MARK, RULES_MARK_KEY } from "./gauntlet/gauntletEngine.js";
+import { isRankedRulesMark, RULES_MARK_KEY } from "./gauntlet/gauntletEngine.js";
 import { directionParticle, easyCognitionLabels } from "./playerLanguage.js";
 import { fill } from "./locale.js";
 import W from "./copy/logicReport.js";
@@ -105,10 +105,17 @@ export function readStanding(data, value) {
  * close's row, so that season is told only when the server refuses it.
  */
 export function hasBeatTableCase(caseResults = {}) {
+  // Q-V (the user's 「1」 of 2026-12-02): a season begun at an older mark from
+  // the last wipe's (RANKED_RULES_FLOOR) on ranks too, rechecked under its own
+  // rules (rankingRecheck.js); its cases all carry the one mark it began at.
+  // A season whose cases say different marks, or one below the floor, does not.
+  let seasonMark = null;
   return Object.values(caseResults ?? {}).some((result) => {
     const summary = result?.gauntlet;
     const mark = summary?.[RULES_MARK_KEY];
-    return typeof summary?.logicStreak !== "number" || !(typeof mark === "number" && mark >= RULES_MARK);
+    if (typeof summary?.logicStreak !== "number" || !isRankedRulesMark(mark)) return true;
+    seasonMark ??= mark;
+    return mark !== seasonMark;
   });
 }
 

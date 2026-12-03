@@ -29,8 +29,9 @@
  *
  * `recheckRun` reads one run's rows together and names the marks the
  * checker would add to its ranking row (the 10-21 answer 6): `score-off-log`
- * and `window-off-replay`. A row played under other table rules than this
- * engine's (`dynamics.tableRules`) is not checked (answer 8).
+ * and `window-off-replay`. A run is read under the table mark its rows carry
+ * (`dynamics.tableRules`, from the last wipe's on: Q-V of 2026-12-02); one
+ * this engine cannot replay is not checked (answer 8, `getRunTableMark`).
  *
  * The score reads a decision's briefing (`readSec`, `readClock`, gameLogic's
  * readThrough) since 2026-11-03: a quick pick after a page read through is not
@@ -45,7 +46,7 @@
 import { nodes } from "./gameData.js";
 import { CASE_SEQUENCE } from "./gameCases.js";
 import { getGameplayStats, getRiskPressure } from "./gameLogic.js";
-import { drawRelicOffer, drawStep, getMultiplier, getOpeningGauge, getRelicDraftCost, getRerollSeed, getSealedCardId, normalizeRelicDraft, normalizeSchema, RULES_MARK, RULES_MARK_KEY } from "./gauntlet/gauntletEngine.js";
+import { drawRelicOffer, drawStep, getMultiplier, getOpeningGauge, getRelicDraftCost, getRerollSeed, getSealedCardId, normalizeRelicDraft, normalizeSchema, isRankedRulesMark, RULES_MARK_KEY } from "./gauntlet/gauntletEngine.js";
 import { RELIC_IDS } from "./gauntlet/relics.js";
 import { getTableRules } from "./gauntlet/tableUnlocks.js";
 import { isMarkNineOn, isNextOn, RULES_EIGHT_MARK, RULES_NEXT_MARK, RULES_NINE_MARK, RULES_SEVEN_MARK, RULES_TEN_MARK, withMarkEight, withMarkNine, withMarkSeven, withMarkTen, withNextRules } from "./gauntlet/nextTableRules.js";
@@ -331,9 +332,19 @@ export function getRowDraftCost(row) {
   return log.reduce((sum, entry) => sum + (entry?.relicDraft ? Math.max(0, numberOf(entry.relicDraft.cost) ?? 0) : 0), 0);
 }
 
-/** Whether a row was played under this engine's table rules (`dynamics.tableRules`). */
-function isCurrentTable(row) {
-  return Number(row?.dynamics?.[RULES_MARK_KEY]) === RULES_MARK;
+/**
+ * The one table mark a run's case rows were played under (`dynamics.tableRules`),
+ * or null when this engine cannot replay them: a mark below RANKED_RULES_FLOOR
+ * or past RULES_MARK, none, or rows that say different marks. Until Q-V (the
+ * user's 「1」 of 2026-12-02) only RULES_MARK itself was read (the 10-21 answer
+ * 8); a season begun at an older mark keeps its rules to its end, and
+ * `getRowRules` plays each row again under the mark it carries.
+ */
+export function getRunTableMark(caseRows = []) {
+  const marks = new Set(caseRows.map((row) => row?.dynamics?.[RULES_MARK_KEY]));
+  if (marks.size !== 1) return null;
+  const [mark] = marks;
+  return isRankedRulesMark(mark) ? mark : null;
 }
 
 /**
@@ -375,7 +386,8 @@ export const RECHECK_MARKS = Object.freeze(["score-off-log", "window-off-replay"
  *               the record (or one that left every record out). The scores are
  *               still worked out again, but the run is not "checked": the
  *               database keeps the two apart (`rechecked_at`).
- *   unverified  a case row under other table rules than this engine's; not read.
+ *   unverified  case rows under table rules this engine cannot replay (below
+ *               the last wipe's mark, or marks that differ: `getRunTableMark`); not read.
  *
  * Which rows must carry records. RULES_MARK does not say (it is 2 before and
  * after the record), and the case summary carries no build mark, so the run
@@ -393,7 +405,7 @@ export function recheckRun(rows = []) {
     return at < 0 ? CASE_SEQUENCE.length : at;
   };
   const cases = rows.filter((row) => row && row.case_id !== "season-final").sort((a, b) => order(a) - order(b));
-  if (cases.some((row) => !isCurrentTable(row))) return { status: "unverified", marks: [], cases: [] };
+  if (cases.length && getRunTableMark(cases) === null) return { status: "unverified", marks: [], cases: [] };
   const marks = new Set();
   let recorded = false;
   // G4: under the next rules a season buys 「하나 더」 once (gauntletEngine.js `buyExtraRelic`).

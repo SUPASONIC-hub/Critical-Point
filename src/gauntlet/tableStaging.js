@@ -1,5 +1,5 @@
 import { CASE_RESULT_NODES, CASE_START_NODES } from "../gameCases.js";
-import { getUnlockIntro, STAGED } from "./tableUnlocks.js";
+import { getTableRules, getUnlockIntro, STAGED } from "./tableUnlocks.js";
 import { caseRuleFor } from "./caseRules.js";
 import { runPlaysNineteen } from "./nextTableRules.js";
 
@@ -9,10 +9,12 @@ import { runPlaysNineteen } from "./nextTableRules.js";
  * next first look free (nextTableRules.js `isScoutFree`), so the player sees
  * the benefit before picking. Not on a scene every card of which closes the
  * case (its 결재 판, storyAutoCash.js `isSignNode`): no table of the case is
- * left there to look at.
+ * left there to look at. Nor in a case whose rules have no SCOUT yet (프롤로그
+ * 01·02 on the ladder, `getTableRules`): there is no look to be free (review
+ * of 2026-12-02, 낮음2).
  */
 export function recordFreesLook(node, run) {
-  if (!node || !runPlaysNineteen(run)) return false;
+  if (!node || !runPlaysNineteen(run) || !getTableRules(node.caseId, run).has("scout")) return false;
   const result = CASE_RESULT_NODES[node.caseId];
   const choices = (node.choices ?? []).filter((choice) => choice?.type !== "reframe");
   return !(result && choices.length > 0 && choices.every((choice) => choice.next === result));

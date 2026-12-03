@@ -559,7 +559,7 @@ export default {
     "c18_snow_choice_2": "As you work out how to tell them, the stack of cards becomes a contact list. Song Miran’s number is just as it is on her card.",
     "c18_snow_choice_3": "Boarding first, you see through the window father and son standing in the snow. Neither goes inside first.",
     "c18_appendix_reaction_choice_1": "When Kwon Dohyun explains, he points first to the box his name will go in. For the first time, Oh Jinwoo reads Kwon Dohyun’s sheet to the end.",
-    "c18_appendix_reaction_choice_2": "When you pass it on as is, Oh Jinwoo laughs. 'He tells you a test is a test. That’s scarier.'",
+    "c18_appendix_reaction_choice_2": "When you pass it on as is, Oh Jinwoo laughs. 'She tells you a test is a test. That’s scarier.'",
     "c18_appendix_reaction_choice_3": "With it shelved, the party starts quietly. Appendix 3 waits another day in Kwon Dohyun’s bag.",
     "c18_ledger_reaction_choice_1": "Hearing them out, the coffee goes cold. Na Junhyuk insists he likes his instant coffee cold anyway.",
     "c18_ledger_reaction_choice_2": "Writing it out, you get a table. Oh Jinwoo sees that the 'one who goes' column has more to do than he thought.",

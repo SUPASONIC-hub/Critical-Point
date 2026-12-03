@@ -30,6 +30,9 @@ export const SCENE_TRACE_COPY = {
   line: (percent, windows) => fill(W.trace, { percent, windows: grouped(windows) }),
   // N44: under the floor, or a percent the server held back (too few runs).
   collecting: (windows) => fill(W.collecting, { windows: grouped(windows) }),
+  // D3 1안 (12-02): the table's short line and its spoken sentence; a percent only.
+  short: (percent, windows) => fill(W.short, { percent, windows: grouped(windows) }),
+  shortSpoken: (percent, windows) => fill(W.shortSpoken, { percent, windows: grouped(windows) }),
 };
 
 /**
@@ -59,4 +62,17 @@ export function getSceneTraceLine(data, caseId, nodeId, online = true) {
   const rate = readSceneBustRate(data, caseId, nodeId);
   if (!rate) return null;
   return rate.percent === null ? SCENE_TRACE_COPY.collecting(rate.windows) : SCENE_TRACE_COPY.line(rate.percent, rate.windows);
+}
+
+/**
+ * D3 1안 (12-02 Q-M 「전부 1」): the same answer on the table's heat bar, in
+ * words only -- `{ text, spoken }`, or null. Only a printed percent (the floor
+ * reached): 「모으는 중」 stays the briefing's. Offline, none, as above. The
+ * answer is the one the briefing already asked for; nothing more is asked.
+ */
+export function getSceneTraceShort(data, caseId, nodeId, online = true) {
+  if (online === false) return null;
+  const rate = readSceneBustRate(data, caseId, nodeId);
+  if (!rate || rate.percent === null) return null;
+  return { text: SCENE_TRACE_COPY.short(rate.percent, rate.windows), spoken: SCENE_TRACE_COPY.shortSpoken(rate.percent, rate.windows) };
 }

@@ -206,9 +206,16 @@
   }
 
   /* 9-a's 시작 열기 +N wrapped the row to a second line here and the table
-     scrolled 16px; the heat beside it already reads the start. */
+     scrolled 16px; the heat beside it already reads the start. Hidden the
+     way .sr-only is: its sentence stays for a screen reader. */
   .gx-gauge-read .gx-start-heat {
-    display: none;
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    margin: -1px;
+    overflow: hidden;
+    clip: rect(0 0 0 0);
+    white-space: nowrap;
   }
 
   /* The music pills sit lower than a one-line header is tall; drawn at the
@@ -336,6 +343,21 @@
     grid-template-columns: repeat(2, minmax(0, 1fr));
   }
 
+  /* Two cards a row leave each one half the column: with the stats beside it
+     the label was a letter wide (사건 01's 결재 판, 667x375, 12-02 probe), so a
+     paired card puts its stats under the label. */
+  .gauntlet-stage :is(.hand-3, .hand-5, .hand-6) > .gx-card {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  /* A story's ending (SideCaseScreen.jsx): its door on names the next case in
+     full, and in a row that button took the panel, leaving the ending a letter
+     wide (사건 14-1, en, 12-02 probe). Stacked as on a phone held upright. */
+  .game-shell > .resume-panel {
+    flex-direction: column;
+    align-items: stretch;
+  }
+
   .gauntlet-stage .gx-card {
     gap: 4px;
     min-height: 0;
@@ -456,6 +478,8 @@
   .score-breakdown i,
   .ranking-comparison em,
   .ending-axis-grid em,
+  .gx-unlock-meter i.is-on,
+  .gx-unlock-slots i.is-on,
   .gx-focus-modes i b,
   .gx-gauge-band,
   .gx-gauge-wall {

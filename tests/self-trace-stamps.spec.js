@@ -1,5 +1,5 @@
 import path from "node:path";
-import { expect, test } from "./helpers/network.js";
+import { BACKEND_ORIGIN, expect, test } from "./helpers/network.js";
 import { cashStakedCard, completeCurrentCase, startDebugNode } from "./helpers/gameFlow.js";
 
 /**
@@ -63,6 +63,47 @@ test("the heat bar shows where the runs before cashed and BUST, apart from the n
     id: PINNED_RUN_UUID,
     at: { c5_voice: [expect.any(Number), "c"] },
   });
+});
+
+// D3 3안 (12-02, the user's pick): the other players' BUST rate the briefing
+// already asked for, a line of its own at the foot of the reading row under
+// the heat bar, inside the bar's ends, with no sideways scroll and no new
+// request. 10-c's row above the bar keeps its own words.
+test("the other players' BUST rate is a line of its own under the heat bar, in words only", { tag: "@once" }, async ({ page }, testInfo) => {
+  test.setTimeout(90_000);
+  const asked = [];
+  await page.route(`${BACKEND_ORIGIN}/**`, (route) => route.fulfill({ status: 200, contentType: "application/json", body: route.request().method() === "GET" ? "[]" : "null" }));
+  await page.route(`${BACKEND_ORIGIN}/rest/v1/rpc/scene_bust_rates`, (route) => {
+    asked.push(route.request().url());
+    return route.fulfill({ status: 200, contentType: "application/json", body: JSON.stringify({ case05: { c5_voice: [1340, 12] } }) });
+  });
+  await page.addInitScript((url) => {
+    localStorage.setItem("critical-point-telemetry-url", url);
+    localStorage.setItem("critical-point-telemetry-key", "anon");
+  }, BACKEND_ORIGIN);
+  await page.setViewportSize({ width: 390, height: 844 });
+  await page.goto("/?debug=1");
+  await page.evaluate(({ key }) => {
+    localStorage.setItem(key, JSON.stringify({ v: 1, runs: [{ id: "run-older", at: { c5_voice: [48, "b"] } }, { id: "run-before", at: { c5_voice: [71, "c"] } }] }));
+  }, { key: SELF_TRACE_KEY });
+  await page.reload();
+  await startDebugNode(page, "case05", "c5_voice", { navigate: false, resetStorage: false });
+  await page.addStyleTag({ content: ".debug-overlay { display: none !important; }" });
+  await page.locator(".choices .choice:not([aria-disabled='true'])").first().click();
+
+  await expect(page.getByTestId("self-trace-flag")).toHaveText("지난번 71에서 확정 · 그전 48에서 BUST");
+  const others = page.locator(".gx-gauge-read").getByTestId("others-trace");
+  await expect(others.locator("[aria-hidden='true']")).toHaveText("다른 분석관 12% BUST (판단 1,340번)");
+  await expect(others.locator(".sr-only")).toHaveText("이 판에서 다른 분석관의 12%가 BUST였습니다. 판단 1,340번 기준입니다.");
+  // A line of its own: nothing else of the reading row sits on it.
+  expect(await others.evaluate((line) => [...line.parentElement.children].filter((item) => item !== line && item.getClientRects().length && Math.abs(item.getBoundingClientRect().top - line.getBoundingClientRect().top) < 4).length)).toBe(0);
+  const track = await box(page.locator(".gx-gauge-track"));
+  const read = await box(others);
+  expect(read.left).toBeGreaterThanOrEqual(track.left - 1);
+  expect(read.right).toBeLessThanOrEqual(track.right + 1);
+  expect(await page.evaluate(() => document.documentElement.scrollWidth - document.documentElement.clientWidth)).toBeLessThanOrEqual(1);
+  expect(asked, "the briefing's one ask, none of the table's own").toHaveLength(1);
+  await page.locator(".gx-gauge").screenshot({ path: shotPath(testInfo, "d3-heat-bar-390.png") });
 });
 
 test("a closed case shows its three stamps, and the roadmap card names the ones it holds", { tag: "@once" }, async ({ page }, testInfo) => {

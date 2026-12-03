@@ -189,7 +189,7 @@ export function readLogic({ logic, card, offered, relics = [], next = false, wat
     held,
     note,
     line: [fill(say.combo, { streak: now.streak }), hold, note].filter(Boolean).join(" · "),
-    spoken: `${fill(say.spoken, { streak: now.streak, bonus: bonus.toFixed(2), hold })}${did ? fill(say.spokenMove, { move: did }) : open && !staked ? say.spokenOpen : ""}${heldCapped ? fill(say.spokenHeldCap, caps) : ""}${exposure?.spoken ? ` ${exposure.spoken}` : ""}`,
+    spoken: `${fill(say.spoken, { streak: now.streak, bonus: bonus.toFixed(2), hold })}${did ? fill(say.spokenMove, { move: did }) : open && !staked && !heldCapped ? say.spokenOpen : ""}${heldCapped ? fill(say.spokenHeldCap, caps) : ""}${exposure?.spoken ? ` ${exposure.spoken}` : ""}`,
   };
 }
 

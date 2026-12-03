@@ -1,8 +1,9 @@
 import assert from "node:assert/strict";
-import { readFileSync } from "node:fs";
+import { readdirSync, readFileSync } from "node:fs";
 import { test } from "node:test";
 
 import { seasonCasesBase } from "../../src/gameCases.js";
+import { RANKED_RULES_FLOOR, RULES_MARK } from "../../src/gauntlet/gauntletEngine.js";
 import { createCaseSummary, getSeasonLogic } from "../../src/gameLogic.js";
 import {
   createLogicReport,
@@ -216,6 +217,26 @@ test("a season with a case from before the logic table is on no ranking, and its
     assert.equal(hasBeatTableCase(season), true, label);
     assert.equal(getRankedLogicHold(season), null, label);
   }
+});
+
+test("Q-V (2026-12-02): a season begun at an older mark from the last wipe's on ranks; one of mixed marks or past RULES_MARK does not", () => {
+  const seasonAt = (mark) => Object.fromEntries(Object.entries(SEASON).map(([id, result]) => [id, { ...result, gauntlet: { ...(result.gauntlet ?? { logicStreak: 0 }), tableRules: mark } }]));
+  for (const mark of [RANKED_RULES_FLOOR, 16, 19, RULES_MARK]) {
+    assert.equal(hasBeatTableCase(seasonAt(mark)), false, `a season of ${mark}`);
+    assert.equal(getRankedLogicHold(seasonAt(mark)), getSeasonLogic(seasonAt(mark)).logicHold, `a season of ${mark}`);
+    assert.notEqual(getRankedLogicHold(seasonAt(mark)), null);
+  }
+  for (const mark of [RANKED_RULES_FLOOR - 1, RULES_MARK + 1, 19.5]) assert.equal(hasBeatTableCase(seasonAt(mark)), true, `a season of ${mark}`);
+  const mixed = seasonAt(19);
+  mixed[CASES[5].id] = { ...mixed[CASES[5].id], gauntlet: { ...mixed[CASES[5].id].gauntlet, tableRules: 20 } };
+  assert.equal(hasBeatTableCase(mixed), true, "cases of 19 and 20 in one season");
+});
+
+test("RANKED_RULES_FLOOR is the mark the newest ranking wipe asks the server for", () => {
+  const dir = new URL("../../supabase/migrations/", import.meta.url);
+  const resets = readdirSync(dir).filter((name) => /_ranking_reset[^.]*\.sql$/.test(name)).sort();
+  const text = readFileSync(new URL(resets.at(-1), dir), "utf8");
+  assert.equal(Number(text.match(/'tableRules'\)::numeric >= (\d+) end/)?.[1]), RANKED_RULES_FLOOR, resets.at(-1));
 });
 
 test("the report says 열기 and never 압박, and every character it can print is in the game's font", () => {

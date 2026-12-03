@@ -1,7 +1,7 @@
 import { existsSync, readFileSync } from "node:fs";
 import path from "node:path";
 import { pathToFileURL } from "node:url";
-import { caseSource, compareWords, sideSource } from "./locale-words.mjs";
+import { caseSource, compareWords, flatten, sideSource } from "./locale-words.mjs";
 import {
   CASE_DOCS,
   allStrings,
@@ -16,6 +16,7 @@ import {
   speakersOf,
   unnamedSpeakers,
 } from "./case-kit.mjs";
+import { staleTranslations } from "./season-at.mjs";
 
 /**
  * `npm run check:case -- [ids...] [--docs-only] [--summary | --json]`: writing-a-case.md's
@@ -43,7 +44,7 @@ const warn = (unit, kind, items) => {
   for (const item of items) warnings.push({ unit, kind, item });
 };
 
-async function checkCase(id, runtime) {
+async function checkCase(id, runtime, base) {
   const side = sideNumber(id) !== null;
   let nodes;
   let words;
@@ -76,6 +77,12 @@ async function checkCase(id, runtime) {
       continue;
     }
     const compared = compareWords(words, answer, lang);
+    // F3 X2: Korean changed on this branch, the translation of the same path did not.
+    const was = base ? (side ? base.sides[id] && sideSource(base.sides[id]) : base.runtime.cases[id] && caseSource(base.runtime, id)) : null;
+    if (was && base.locales[lang][id]) {
+      const stale = staleTranslations({ koBefore: flatten(was), koAfter: flatten(words), before: flatten(base.locales[lang][id]), after: flatten(answer) });
+      warn(id, `${lang} 다시 볼 것`, stale.map((entry) => `한국어가 바뀜 ${entry}`));
+    }
     warn(id, `${lang} 키`, compared.missing.map((entry) => `빠짐 ${entry}`));
     warn(id, `${lang} 키`, compared.stale.map((entry) => `원문에 없음 ${entry}`));
     const answered = allStrings(answer);
@@ -96,15 +103,31 @@ const runtime = async () => {
   return runtimeData;
 };
 
+/**
+ * F3 X2 (2026-12-02): the season at the merge-base (scripts/season-at.mjs),
+ * for the 「[en 다시 볼 것]」/「[ja 다시 볼 것]」 warnings. No merge-base, or a
+ * copy that will not load, and the warnings are simply not given.
+ */
+async function baseSeason(ids) {
+  try {
+    const { loadSeasonAt, mergeBase } = await import("./season-at.mjs");
+    const sha = mergeBase(root);
+    return sha ? await loadSeasonAt(root, sha, { localeIds: ids }) : null;
+  } catch {
+    return null;
+  }
+}
+
 let ids = argv.filter((arg) => !arg.startsWith("--"));
 if (!ids.length && !docsOnly) {
   const { SIDE_CASES } = await import(pathToFileURL(path.join(root, "src/nodes/sidePacks.js")).href);
   ids = SIDE_CASES.map((entry) => entry.id);
 }
 if (!docsOnly) {
+  const base = await baseSeason(ids);
   for (const id of ids) {
     try {
-      await checkCase(id, runtime);
+      await checkCase(id, runtime, base);
     } catch (error) {
       warn(id, "읽기", [String(error?.message ?? error).split("\n")[0]]);
     }
@@ -123,13 +146,34 @@ for (const doc of CASE_DOCS) {
 const credits = read("docs/portrait-credits.md") ?? "";
 warn("docs/portrait-credits.md", "TODO", credits.split(/\r?\n/).filter((line) => line.startsWith("|") && /\bTODO\b/.test(line)).map((line) => line.slice(0, 60)));
 
+/**
+ * F3 X5 (2026-12-02): the 판 데이터 지문. The assembled graph and the listed
+ * side packs with their words taken out (scripts/season-at.mjs `boardOf`: ids,
+ * `next`, `effect`, `cognition`, gates, plans), hashed per case and compared
+ * with the merge-base's. 「같음」 says a branch changed words only; 「다름」
+ * names the cases whose board moved -- a warning, never a failure.
+ */
+async function boardLine() {
+  try {
+    const { boardFingerprints, changedUnits, loadSeasonAt, loadSeasonIn, mergeBase } = await import("./season-at.mjs");
+    const base = mergeBase(root);
+    if (!base) return "판 데이터 지문: 기준 없음 (merge-base를 찾지 못함)";
+    const changed = changedUnits(boardFingerprints(await loadSeasonAt(root, base)), boardFingerprints(await loadSeasonIn(root)));
+    const at = `merge-base ${base.slice(0, 8)}`;
+    if (!changed.length) return `판 데이터 지문: 같음 (${at}, 글만 바뀜)`;
+    return `판 데이터 지문: 다름 (${at}) — 판이 바뀐 곳 ${changed.length}: ${changed.slice(0, 12).join(", ")}${changed.length > 12 ? " …" : ""}`;
+  } catch (error) {
+    return `판 데이터 지문: 기준 없음 (${String(error?.message ?? error).split("\n")[0]})`;
+  }
+}
+
 // N47 (2026-11-18): `--json` is what report:season-ready reads, `--summary`
 // the one line a case that a side case PR gets (.github/workflows/case-check.yml).
 if (argv.includes("--json")) {
   console.log(JSON.stringify({ ids, warnings }));
 } else if (argv.includes("--summary")) {
   const { summaryLines } = await import("./season-ready.mjs");
-  console.log(summaryLines(ids, warnings).join("\n"));
+  console.log([...summaryLines(ids, warnings), await boardLine()].join("\n"));
 } else {
   const units = [...new Set(warnings.map((entry) => entry.unit))];
   console.log(`check:case (경고만, 실패하지 않음): ${ids.length ? ids.join(", ") : "문서만"} — 경고 ${warnings.length}개`);

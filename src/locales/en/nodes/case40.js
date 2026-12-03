@@ -438,7 +438,7 @@ export default {
     },
     "c40_start_warm": {
       "title": "A Text Put Off Until Morning",
-      "text": "Staying beside the interviewees, you opened Hajun’s text the next day. The result of the 12-minute aptitude test called an 'AI interview': organizational fit score 41, rejected. Moon Gaeul stops her rice cake knife. 'You’re saying the company in Part 5 of that documentary rejected my kid?' Hajun adds, 'The application fees. I was going to earn them myself.'",
+      "text": "Staying beside the interviewees, you opened Hajun’s text the next day. The result of the 12-minute game-style test called an 'AI interview': organizational fit score 41, rejected. Moon Gaeul stops her rice cake knife. 'You’re saying the company in Part 5 of that documentary rejected my kid?' Hajun adds, 'The application fees. I was going to earn them myself.'",
       "memo": [
         "The text put off overnight -- organizational fit 41, rejected",
         "'AI interview' 12 minutes, human interview 0 minutes",
@@ -468,7 +468,7 @@ export default {
     },
     "c40_start_record": {
       "title": "6 Minutes in the Preservation Folder",
-      "text": "The day after you bound the 20 minutes of originals into a preservation document, Lee Minseo plays the 6 minutes of Part 5 again: Trigger Lab’s response records being sold to FitScore. Then a text comes from Moon Hajun. His weekend part-time 'AI interview' aptitude test: organizational fit score 41, rejected. Lee Minseo says, 'The company in these 6 minutes we bound up rejected Hajun the very night the documentary aired.'",
+      "text": "The day after you bound the 20 minutes of originals into a preservation document, Lee Minseo plays the 6 minutes of Part 5 again: Trigger Lab’s response records being sold to FitScore. Then a text comes from Moon Hajun. His weekend part-time 'AI interview' result: organizational fit score 41, rejected. Lee Minseo says, 'The company in these 6 minutes we bound up rejected Hajun the very night the documentary aired.'",
       "memo": [
         "Preservation folder: the 20 minutes of originals the 'reference opinion' flagged, and their edit history",
         "Part 5, 6 minutes -- response records sold to FitScore",
@@ -498,7 +498,7 @@ export default {
     },
     "c40_start_rush": {
       "title": "Glass Door Before Dawn",
-      "text": "When the informant left you at Hapjeong Station Exit 7, Hajun’s text was waiting. The result of the 12-minute aptitude test the shop called an 'AI interview': organizational fit score 41, rejected. One in the morning: on the wall of FitScore’s dark lobby, a slogan shines in the emergency light. 'The right people, faster.' Hajun asks. 'Did I fail because I’m slow? I read the questions to the end.'",
+      "text": "When the informant left you at Hapjeong Station Exit 7, Hajun’s text was waiting. The result of the 12-minute game-style test the shop called an 'AI interview': organizational fit score 41, rejected. One in the morning: on the wall of FitScore’s dark lobby, a slogan shines in the emergency light. 'The right people, faster.' Hajun asks. 'Did I fail because I’m slow? I read the questions to the end.'",
       "memo": [
         "From Hapjeong Station straight to FitScore’s building in Seongsu-dong -- lights off",
         "Lobby slogan: 'The right people, faster'",

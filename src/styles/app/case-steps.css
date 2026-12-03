@@ -33,9 +33,16 @@
   color: var(--ledger-white);
 }
 
-/* A phone on its side (height 500 or less) keeps the whole decision on one screen: the line goes, as 9-f's flag row does. */
+/* A phone on its side (height 500 or less) keeps the whole decision on one screen: the line goes, as 9-f's flag row does,
+   hidden the way .sr-only is so a screen reader still reads it. */
 @media (max-height: 500px) {
   .gx-step-line {
-    display: none;
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    margin: -1px;
+    overflow: hidden;
+    clip: rect(0 0 0 0);
+    white-space: nowrap;
   }
 }
