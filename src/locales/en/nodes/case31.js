@@ -38,7 +38,7 @@ export default {
     },
     "c31_archive": {
       "title": "Question 42",
-      "text": "Han Jiwoo fires questions on the Pyeongtaek PF (a loan made against future sale proceeds before a building goes up) by number. Choi Seojin brings coffee, and Han Jiwoo does not look up. 'From a company under examination, I don’t take anything. Not even coffee.' At Question 42, her highlighter stops. 'The maturity was extended (the repayment date pushed back) four times. Each time, the loan-loss reserve (money set aside against loans going bad) went down.' 'I know three of the four came before you arrived. Even so, right now you have to answer in this department’s name.'",
+      "text": "Han Jiwoo fires questions on the Pyeongtaek PF (a loan made against future sale proceeds before a building goes up) by number. Choi Seojin brings coffee, and Han Jiwoo does not look up. 'From a company under examination, I don’t take anything. Not even coffee.' At Question 42, her highlighter stops. 'The maturity was extended (the repayment date pushed back) four times. Each time, the loan-loss reserve (money set aside against loans going bad) went down.' 'I know all four came before you arrived. Even so, right now you have to answer in this department’s name.'",
       "memo": [
         "Pyeongtaek PF maturity extended 4 times -- reserves cut with each one",
         "Electronic approval IDs for the extensions: all Risk Management",

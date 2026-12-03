@@ -3,6 +3,7 @@ export default {
   name: "The story continues",
   leave: "Back to the start screen",
   outOfRanking: "Your calls in this story aren’t added to the season score or the rankings.",
+  banked: "Carried to your KD Bank account: {amount}",
   failed: {
     title: "The story couldn’t be loaded.",
     text: "Check your connection and open it again. Your season save is safe.",

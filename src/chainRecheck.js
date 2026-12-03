@@ -26,7 +26,8 @@
  *                   least the busts that case logged and at most those plus the
  *                   practice windows, `cashes` by at most its windows, `vault`
  *                   and `handVault` never down but by what the case's draft
- *                   paid (C9, `relicDraft.cost`) and, under IDLE MONEY's
+ *                   paid (C9, `relicDraft.cost`), what a story between
+ *                   the two lost (`open.side`, 12-03) and, under IDLE MONEY's
  *                   week (B4), its share of the close before (`getIdleErosion`;
  *                   a practice run restores them,
  *                   the audit takes from what is being secured, not from the
@@ -34,7 +35,9 @@
  *   the opening     the snapshot each case row carries as `dynamics.open`
  *                   (S3, question 8 (1); gauntletEngine's `createCaseOpen`)
  *                   against the close before it, "닫힘 = 다음 열림": the vault
- *                   and its hand share the same, the window count not behind
+ *                   and its hand share the same (less a G34 payment,
+ *                   `open.paid`, and moved by a story between the two,
+ *                   `open.side`, sideCarry.js), the window count not behind
  *                   the close and at least the case's decisions behind its
  *                   own close, every tool one the close held or was offering
  *                   (`relicOffer`), NEW GAME+ the same as the case before's;
@@ -68,6 +71,7 @@
 import { CASE_SEQUENCE } from "./gameCases.js";
 import { getIdleErosion, RULES_MARK_KEY, STANCE_CARRY_MUTATIONS } from "./gauntlet/gauntletEngine.js";
 import { normalizePaid } from "./gauntlet/settlementPay.js";
+import { normalizeSideCarry } from "./gauntlet/sideCarry.js";
 
 /**
  * What a case row's drafts paid out of the vault (C9): the first decision
@@ -159,6 +163,22 @@ export function recheckCaseLinks(row, { settled = false } = {}) {
   return { status: breaks.length ? "broken" : "linked", breaks, unchecked };
 }
 
+/**
+ * 12-03: the story-between-cases carry an opening snapshot holds (`open.side`,
+ * sideCarry.js) against the case row before it: `amount` what it moved (0 with
+ * none), `broken` when it is there and not one the story after `before` could
+ * make -- unreadable, after another case, or a loss deeper than the vault the
+ * case before closed on (less a G34 payment).
+ */
+function readSide(snapshot, before) {
+  if (snapshot?.side === undefined) return { amount: 0, broken: false };
+  const side = normalizeSideCarry(snapshot.side);
+  const paid = normalizePaid(snapshot.paid);
+  const vault = (numberOf(before?.dynamics?.vault) ?? 0) - (paid?.caseId === before?.case_id ? paid.cost : 0);
+  if (!side || side.after !== before?.case_id || side.amount < -Math.max(0, vault)) return { amount: side?.after === before?.case_id ? side.amount : 0, broken: true };
+  return { amount: side.amount, broken: false };
+}
+
 const loggedBusts = (log) => log.filter((entry) => entry?.threshold?.busted === true).length;
 
 const sameList = (left, right) => JSON.stringify(left) === JSON.stringify(right);
@@ -211,6 +231,8 @@ function recheckOpening(before, after, snapshot, breaks, unchecked) {
   const relics = Array.isArray(snapshot.relics) ? snapshot.relics : null;
   const links = Array.isArray(snapshot.linksIn) ? snapshot.linksIn : null;
   if (!before) {
+    // 12-03: no story lies before the season's first case.
+    if (snapshot.side !== undefined) breaks.push({ field: "open.side", expected: null, found: snapshot.side });
     for (const key of ["vault", "handVault"]) {
       if (snapshot[key] !== 0) breaks.push({ field: `open.${key}`, expected: 0, found: snapshot[key] ?? null });
     }
@@ -240,7 +262,10 @@ function recheckOpening(before, after, snapshot, breaks, unchecked) {
   const paid = normalizePaid(snapshot.paid);
   if (snapshot.paid !== undefined && (!paid || paid.caseId !== before.case_id)) breaks.push({ field: "open.paid", expected: before.case_id, found: snapshot.paid });
   const owed = paid?.caseId === before.case_id ? paid.cost : 0;
-  const opensOn = { vault: numberOf(close.vault) === null ? null : close.vault - owed };
+  // 12-03 (sideCarry.js): the story between the two moved the vault by its `amount`, once, never under $0.
+  const side = readSide(snapshot, before);
+  if (side.broken) breaks.push({ field: "open.side", expected: { after: before.case_id, vault: `${-Math.max(0, (numberOf(close.vault) ?? 0) - owed)} or more` }, found: snapshot.side });
+  const opensOn = { vault: numberOf(close.vault) === null ? null : close.vault - owed + side.amount };
   opensOn.handVault = numberOf(close.handVault) === null ? null : Math.min(close.handVault, opensOn.vault ?? close.handVault);
   for (const key of ["vault", "handVault"]) {
     const expected = opensOn[key];
@@ -313,7 +338,9 @@ export function recheckCaseGap(before, after, { opening = null } = {}) {
   // before left (the vault it held through the case is that less a price).
   // G34 (RULES_MARK 9): and a 보상금 the case before was paid off with, as the opening snapshot carries it.
   const paid = normalizePaid(open.open?.paid);
-  const spent = draftSpend(log) + (paid && paid.caseId === before?.case_id ? paid.cost : 0);
+  // 12-03: and what the story between the two lost, as the opening snapshot carries it (sideCarry.js).
+  const sideLoss = before && isObject(open.open) ? Math.max(0, -readSide(open.open, before).amount) : 0;
+  const spent = draftSpend(log) + (paid && paid.caseId === before?.case_id ? paid.cost : 0) + sideLoss;
   for (const key of ["vault", "handVault"]) {
     const down = spent + (before ? getIdleErosion(close.weekRule, numberOf(close[key]) ?? 0) : 0);
     if (delta(key) !== null && delta(key) < -down) breaks.push({ field: key, expected: down ? `-${down} or more` : "+0 or more", found: delta(key) });
