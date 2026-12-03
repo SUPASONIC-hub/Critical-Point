@@ -143,9 +143,9 @@ export const SIGN_WAYS = Object.freeze({
 export const CLIMB_CHIPS = Object.freeze({ onRecord: 1.05, hearing: 1.3, signedByName: 1.1 });
 
 /**
- * 15-c (RULES_MARK 32, the user's Q15c-1 (1) of 2026-12-03): every 8막 board's
+ * 15-c (RULES_MARK 31, the user's Q15c-1 (1) of 2026-12-03): every 8막 board's
  * chips this many times more, over the case's twist (nextTableRules.js
- * `RULES_THIRTY_TWO_MARK`; gauntletEngine.js `getTableSchema`).
+ * `RULES_THIRTY_ONE_MARK`; gauntletEngine.js `getTableSchema`).
  */
 export const FINAL_ACT_CHIPS = 1.2;
 /** 8막's cases, 사건 43 to the finale (actCardGate.js `ACT_START_CASES` opens it at 43). */

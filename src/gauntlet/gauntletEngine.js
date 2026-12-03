@@ -61,7 +61,7 @@ import { getFrontPageStep, RULES_SEVENTEEN_MARK, runPlaysSeventeen, scoutPriceUn
 import { runPlaysTwentyFour } from "./nextTableRules.js";
 import { isMarkTwentyThreeOn, SHALLOW_BLACKOUT_CASES, SHALLOW_BLACKOUT_WALL } from "./nextTableRules.js";
 import { getLogicCapFor, isMarkTwentyOn } from "./nextTableRules.js";
-import { runPlaysThirtyTwo, runPlaysTwentyOne, runPlaysTwentySix, RULES_THIRTY_TWO_MARK } from "./nextTableRules.js";
+import { runPlaysThirtyOne, runPlaysTwentyOne, runPlaysTwentySix, RULES_THIRTY_ONE_MARK } from "./nextTableRules.js";
 import { CASCADE_MUTATION, CASCADE_MUTATION_TOP, describeLinkMade, getLinkShift, normalizeLinks } from "./cascadeRisk.js";
 import mutationsCopy from "../copy/mutations.js";
 import runLines from "../copy/runLines.js";
@@ -780,10 +780,10 @@ export function getTableSchema(run) {
   return big || leak || tell || clock || draw ? getOpenedBoard(board, big, leak, tell, clock, draw) : board;
 }
 
-/** 15-c (RULES_MARK 32): an 8막 board (not a story case's) deals its chips FINAL_ACT_CHIPS times; one object per board. */
+/** 15-c (RULES_MARK 31): an 8막 board (not a story case's) deals its chips FINAL_ACT_CHIPS times; one object per board. */
 const finalActBoards = new WeakMap();
 function liftFinalAct(board, run) {
-  if (run?.story === true || !FINAL_ACT_CASES.includes(run?.open?.caseId) || !runPlaysThirtyTwo(run)) return board;
+  if (run?.story === true || !FINAL_ACT_CASES.includes(run?.open?.caseId) || !runPlaysThirtyOne(run)) return board;
   if (!finalActBoards.has(board)) finalActBoards.set(board, { ...board, chipsScale: normalizeSchema({ ...board, chipsScale: board.chipsScale * FINAL_ACT_CHIPS }).chipsScale });
   return finalActBoards.get(board);
 }
@@ -1259,9 +1259,9 @@ export const RUN_INITIAL_STATE = Object.freeze({
   // The RULES_MARK the season was begun under (RULES_MARK 17, 9-a and 9-e):
   // stamped once at its start and carried to its end, so a season begun
   // before a mark plays that mark's ladder and start heat off to its end
-  // (nextTableRules.js `runPlaysSeventeen`, 18's FRONT PAGE `runPlaysEighteen`, 19's free look `runPlaysNineteen`, 20's streak caps `runPlaysTwenty`, 21's hearing clock `runPlaysTwentyOne`, 26's climbing act chips `runPlaysTwentySix`, 27's six looks a case `runPlaysTwentySeven`, 32's 8막 chips `runPlaysThirtyTwo`). A save from before 17 has none
+  // (nextTableRules.js `runPlaysSeventeen`, 18's FRONT PAGE `runPlaysEighteen`, 19's free look `runPlaysNineteen`, 20's streak caps `runPlaysTwenty`, 21's hearing clock `runPlaysTwentyOne`, 26's climbing act chips `runPlaysTwentySix`, 27's six looks a case `runPlaysTwentySeven`, 31's 8막 chips `runPlaysThirtyOne`). A save from before 17 has none
   // and is read as 16 (`withSeasonMark`, as the save is read). The page's mark, `RULES_MARK`.
-  rulesMark: RULES_THIRTY_TWO_MARK,
+  rulesMark: RULES_THIRTY_ONE_MARK,
   // B2's links across a case's close (cascadeRisk.js, SAVE_SCHEMA_VERSION 4):
   // those the case on the table opened with, and those its close hands the
   // next real case. Empty on a table without links.
@@ -2941,7 +2941,7 @@ export function createTableRecord(log = []) {
  * ranking only (src/state/useLocalRanking.js).
  */
 export const RULES_MARK_KEY = "tableRules";
-export const RULES_MARK = 32;
+export const RULES_MARK = 31;
 /**
  * The lowest mark a season may rank at (the user's 「1」 of 2026-12-02, Q-V):
  * the mark the last ranking wipe asked for (*_ranking_reset_1130.sql, `>= 7`,
