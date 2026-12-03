@@ -51,7 +51,7 @@ import jaRelics from "../../src/locales/ja/screens/relics.js";
  * G13, G16, G18): what each rule does, and that a row of 6 is played as it
  * was. What they are worth is check:pressure's (`--compare`, the `mark7` rows).
  */
-// 14-a (RULES_MARK 27) replaced G13's ladder with three looks a case: SEVEN is the ladder's rules (26's).
+// 14-a (RULES_MARK 27) replaced G13's ladder with six looks a case: SEVEN is the ladder's rules (26's).
 const SEVEN = withMarkTwentySeven(withMarkSeven(ALL_RULES, true), false);
 const SIX = withMarkSeven(ALL_RULES, false);
 const OLD = withNextRules(ALL_RULES, false);

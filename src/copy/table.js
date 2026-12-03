@@ -161,7 +161,7 @@ const tableCopy = {
     scoutFreeLabel: "조회 무료: 이 사건 기록 덕분 · 벽 {min}–{max} · 시간 {seconds}초",
     // G13: {trust} climbs within a case (2, 3, ...), so no particle rides on the number.
     scoutLabel: "벽 {min}–{max} · 조회, 믿음 {trust} · 시간 {seconds}초",
-    // 14-a (RULES_MARK 27): a case sells three paid looks; {left} of them are left (the record's free look is outside them).
+    // 14-a (RULES_MARK 27): a case sells six paid looks (SCOUT_CASE_CAP); {left} of them are left (the record's free look is outside them).
     scoutLeft: "{left}/{cap}",
     scoutLeftLabel: "이 사건 조회 {left}번 남음",
     scoutSpent: "이 사건 조회 끝",

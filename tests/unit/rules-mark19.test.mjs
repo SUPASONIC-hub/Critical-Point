@@ -20,7 +20,7 @@ import koBriefing from "../../src/copy/briefing.js";
 import enBriefing from "../../src/locales/en/screens/briefing.js";
 import jaBriefing from "../../src/locales/ja/screens/briefing.js";
 
-// 14-a (RULES_MARK 27) replaced G13's ladder with three looks a case: these are the rules of 26, the ladder's.
+// 14-a (RULES_MARK 27) replaced G13's ladder with six looks a case: these are the rules of 26, the ladder's.
 const NINETEEN = withMarkTwentySeven(withMarkNineteen(ALL_RULES, true), false);
 const BEFORE = withMarkNineteen(ALL_RULES, false);
 const card = { id: "card", label: "card", effect: { trust: 0 } };

@@ -105,7 +105,7 @@ export function readTableMeters({ win, schema, selectedCard, run = null, audit, 
   const narrowPrice = next ? narrowTrustAt(narrowCount) : SCOUT_NARROW_TRUST;
   // G13 (RULES_MARK 7): the first look's price climbs with the case's first looks (`scoutTrustAt`).
   // 10-b (RULES_MARK 19): 0 once a case, after the case opened a record (`scoutFree`, nextTableRules.js isScoutFree).
-  // 14-a (RULES_MARK 27): 1 a look for the case's first three paid looks, none past them (`scoutPaid`, nextTableRules.js countPaidScouts).
+  // 14-a (RULES_MARK 27): 1 a look for the case's first six paid looks, none past them (`scoutPaid`, nextTableRules.js countPaidScouts).
   const scoutPrice = isMarkSevenOn(getTableRules(caseId, run)) ? scoutPriceUnder(getTableRules(caseId, run), scoutCount, scoutFree, scoutPaid) : SCOUT_TRUST;
   const lockShut = next && schema.lockShut === true;
   const nextLow = Math.min(GAUGE_MAX, win.gauge + schema.stepMin);

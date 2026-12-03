@@ -1488,23 +1488,24 @@ export function runPlaysTwentyFive(run) {
 
 /**
  * 14-a (게임성 14차, the user's 「전부 1」 of 2026-12-03, Q14-1 (1)): rules that
- * ship as RULES_MARK 27, after 25 (26 is 13-e's draft beside it): a case sells SCOUT_CASE_CAP (3) first looks
+ * ship as RULES_MARK 27, after 25 (26 is 13-e's draft beside it): a case sells SCOUT_CASE_CAP (6) first looks
  * at 믿음 1 each (SCOUT_TRUST; G13's ladder 1·1·1·2·2·3… is gone) and no more,
  * so when to look is the choice (check:pressure z0: looking always +42% over
  * never, and at any timing within 32.6k~34.2k). 10-b's free look after a
- * record (RULES_MARK 19) is one more, outside the three. The second look
+ * record (RULES_MARK 19) is one more, outside the six. The second look
  * (narrow) keeps G2's price and is bought on a board already looked at. A row
  * is rechecked under them only when its mark is `RULES_TWENTY_SEVEN_MARK` or
  * later (rankingRecheck.js `getRowRules`; settlementRecheck.js counts the
  * case's paid looks). `TWENTY_SEVEN_RULE` in a set plays them,
  * `BEFORE_TWENTY_SEVEN_RULE` the rules before. `RULES_MARK27=0` turns them off
- * in a script. Q7 (≥ 40p) is measured on it; under 40p the cap goes to 4.
+ * in a script. The user's Q14a-1 (1): 6, not 3 -- at 3 a look was worth 2~4% over
+ * the heartbeat (check:pressure 12-03: 3 +2.2%, 4 +6.5~10.1%, 6 +18.1~23.7%, looking late best).
  */
 export const RULES_TWENTY_SEVEN_MARK = 27;
 export const TWENTY_SEVEN_RULE = "mark27";
 export const BEFORE_TWENTY_SEVEN_RULE = "before27";
-/** 14-a: the paid first looks a case sells (Q14-1 (1): 3; 4 if Q7 falls under 40p). `SCOUT_CAP` in a script measures another. */
-export const SCOUT_CASE_CAP = Number(globalThis.process?.env?.SCOUT_CAP) || 3;
+/** 14-a: the paid first looks a case sells (Q14a-1 (1): 6). `SCOUT_CAP` in a script measures another. */
+export const SCOUT_CASE_CAP = Number(globalThis.process?.env?.SCOUT_CAP) || 6;
 
 /** Whether this page (or this script) plays RULES_MARK 27's rules: `RULES_MARK27=0` turns them off in a script. */
 export function wantsMarkTwentySeven(scope = globalThis) {

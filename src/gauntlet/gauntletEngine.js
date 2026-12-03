@@ -1246,7 +1246,7 @@ export const RUN_INITIAL_STATE = Object.freeze({
   // The RULES_MARK the season was begun under (RULES_MARK 17, 9-a and 9-e):
   // stamped once at its start and carried to its end, so a season begun
   // before a mark plays that mark's ladder and start heat off to its end
-  // (nextTableRules.js `runPlaysSeventeen`, 18's FRONT PAGE `runPlaysEighteen`, 19's free look `runPlaysNineteen`, 20's streak caps `runPlaysTwenty`, 21's hearing clock `runPlaysTwentyOne`, 27's three looks a case `runPlaysTwentySeven`). A save from before 17 has none
+  // (nextTableRules.js `runPlaysSeventeen`, 18's FRONT PAGE `runPlaysEighteen`, 19's free look `runPlaysNineteen`, 20's streak caps `runPlaysTwenty`, 21's hearing clock `runPlaysTwentyOne`, 27's six looks a case `runPlaysTwentySeven`). A save from before 17 has none
   // and is read as 16 (`withSeasonMark`, as the save is read). The page's mark, `RULES_MARK`.
   rulesMark: RULES_TWENTY_SEVEN_MARK,
   // B2's links across a case's close (cascadeRisk.js, SAVE_SCHEMA_VERSION 4):
@@ -2817,7 +2817,7 @@ export function createTableRecord(log = []) {
 /**
  * The mark of a case closed at the table of RULES_MARK 27 (14-a of the
  * fourteenth gameplay notes, the user's 「전부 1」 of 2026-12-03 (Q14-1): a case
- * sells three paid first looks (SCOUT) at 믿음 1 each, and none past them;
+ * sells six paid first looks (SCOUT) at 믿음 1 each, and none past them;
  * the record's free look (10-b) is one more. nextTableRules.js
  * `SCOUT_CASE_CAP`, `scoutPriceUnder`; a row of 26 or before is rechecked
  * as before27, with G13's ladder). 26 is 13-e's draft beside it). 25 was (13-d of the
