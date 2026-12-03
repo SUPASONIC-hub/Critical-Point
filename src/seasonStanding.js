@@ -94,6 +94,8 @@ export function withUpkeepGates(gates, moved) {
  * module loads (as `withUpkeepGates`).
  */
 export const withReformGate = (gate) => (twentyFiveByDefault() ? REFORM_LEGITIMACY_TWENTY_FIVE : gate);
+/** The six ending gates (gameLogic.js) with 11's 유지비 moves (`withUpkeepGates`) and 25's EVIDENCE REFORM gate (`withReformGate`, the second). */
+export const withEndingGates = (gates, moved) => withUpkeepGates(gates, moved).map((gate, index) => (index === 1 ? withReformGate(gate) : gate));
 /**
  * G38 유지비 on the ending (RULES_MARK 11, the user's (1) of 2026-11-26): the
  * season's mean 믿음·공정함·돈 count a third less of what stands over 80 (100
