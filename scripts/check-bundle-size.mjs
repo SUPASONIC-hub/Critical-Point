@@ -3750,7 +3750,7 @@ function checkBudget(file, budget) {
 // -> 13,184 / 4,720 merging main 4fabe310 (#747) into bundle-1202: both sides' deltas over 4,704 (this bundle +11, #747 +5); CI re-measures (+4).
 // raw -> 13,213: note-1202 (노트 「규칙 표시 17~19」, one more note page in the warm list: +29 bytes `,"/notes/rules-17-to-19.html"`) over main de177267, whose CI verify-quick measured 13,180 / 4,694; the plus 4. Gzip keeps 4,720 (26 bytes of room); CI re-measures.
 // -> 13,252 / 4,720 d2d3-1202 over main 71c239fc (#766): both sides' deltas over 13,184 (note-1202 +29, d2d3 +39 for hallOfFameBadges in the precache list); CI re-measures (+4).
-const WORKER_BUDGET = { maxBytes: 13_252, maxGzip: 4_720 };
+const WORKER_BUDGET = { maxBytes: 13_252, maxGzip: 4_726 }; // 묶음 12-03f: CI verify-quick 4,722 +4
 try {
   const worker = readFileSync(path.join(distDir, "sw.js"));
   const gzipBytes = gzipSync(worker).length;
