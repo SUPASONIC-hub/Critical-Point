@@ -338,7 +338,8 @@ const budgets = [
   // F3 X4 2026-12-02: gzip 15,676 -> 15,647, re-measured with the chunk names' hashes fixed (scripts/bundle-gzip.mjs): CI verify-quick run 46846552308 measured 15,643, the plus 4.
   // 40,205 / 15,647 -> 40,205 / 15,654 on 2026-12-03, F3 X4 over bundle-1203b (#788, hash-fixed gzip), CI verify-quick run 47019189315 measured - / 15,650 (over budget only), the plus 4.
   // -> 40,281 / 15,717 g13d (13-d RULES_MARK 25, withEndingGates) over main db515828: local build (Windows) 40,277 / 15,713 plus 4; CI verify-quick re-measures.
-  { pattern: /^gameLogic-.*\.js$/, maxBytes: 40_281, maxGzip: 15_717 },
+  // -> 40,317 g15s Q-S1 (RULES_MARK 29, PROFITABLE SILENCE 믿음 49, withSilenceTrustGate): CI verify-quick 40,313 +4.
+  { pattern: /^gameLogic-.*\.js$/, maxBytes: 40_317, maxGzip: 15_717 },
   // Rolldown names this shared file after src/gauntlet/RelicDraft.jsx: the
   // modules the table and the runtime both import since #233, split out on
   // 2026-10-24 like gameLogic above.
@@ -1909,7 +1910,7 @@ const budgets = [
   // F3 X4 merge with bundle-1203b (2026-12-03): gzip 28,840 -> 28,809, bundle-1203b's budget plus X4's hash-fixed re-measure delta over 71c239fc (28,055 -> 28,024, -31); CI verify-quick re-measures (+4).
   // F3 X4 over main db515828 (#791): main's gzip 29,447 plus X4's hash-fixed delta (-31) = 29,416; CI verify-quick re-measures (+4).
   // -> 81,565 / 29,447 g13d (13-d RULES_MARK 25) over main db515828: local build (Windows) 81,561 plus 4, gzip under; CI verify-quick re-measures.
-  { pattern: /^gauntletEngine-.*\.js$/, maxBytes: 82_606, maxGzip: 29_732 }, // g13e 13-e (RULES_MARK 26, climb chips): CI verify-quick 81,794 / 29,522 +4; g14a 14-a (mark27 rule set, scout price): CI 82,602 / 29,728 +4
+  { pattern: /^gauntletEngine-.*\.js$/, maxBytes: 82_700, maxGzip: 29_746 }, // g15s Q-S1 (RULES_MARK 29): CI verify-quick 82,696 / 29,742 +4; g13e 13-e (RULES_MARK 26, climb chips): CI verify-quick 81,794 / 29,522 +4; g14a 14-a (mark27 rule set, scout price): CI 82,602 / 29,728 +4
   // The season's result card: the two buttons at the ending, the card's
   // model and the canvas code that draws it, in one chunk the ending asks for
   // when it opens. 8,271 / 3,996 on 2026-10-09, plus 5%. The buttons are in
