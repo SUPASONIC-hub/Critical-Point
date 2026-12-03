@@ -130,7 +130,8 @@ test("acts 3, 5 and 7 each deal their twist, behind a case's own rule and never 
   const scattered = engine.getTableSchema({ open: { caseId: "case26" } });
   assert.equal(scattered.wallMin, plain.wallMin - SCATTER_SPREAD);
   assert.equal(scattered.wallMax, Math.min(98, plain.wallMax + SCATTER_SPREAD));
-  const hearing = engine.getTableSchema({ open: { caseId: "case38" } });
+  // G5's own chips: a season begun at 25, before 13-e's climb (rules-mark26.test.mjs).
+  const hearing = engine.getTableSchema({ open: { caseId: "case38" }, rulesMark: 25 });
   assert.equal(hearing.seconds, Math.max(12, Math.round(plain.seconds * 0.7)));
   assert.equal(hearing.chipsScale, plain.chipsScale * HEARING_CHIPS);
 });

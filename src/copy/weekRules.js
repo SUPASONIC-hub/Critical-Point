@@ -95,11 +95,14 @@ const weekRulesCopy = {
       title: "진술 고정",
       text: "이번 사건은 첫 판에 확정한 자세를 사건 끝까지 바꿀 수 없다. 대신 확정할 때마다 충전이 모자라도 그 자세가 다음 판에 남는다.",
       world: "한 번 한 진술은 조서에 남고, 다음 질문은 그 줄에서 시작한다.",
+      // 13-e (RULES_MARK 26): said after the line in a season begun at 26 or later (weeklyRules.js `getCaseRule`).
+      climbLine: "판돈이 오르는 막: 모든 카드의 칩이 {climb}배다.",
     },
     signedByName: {
       title: "실명 서명",
       text: "이번 사건은 첫 판 전에 서명 방식을 고른다. 이름만 쓰면 모든 카드의 칩이 {nameChips}배, 벽 띠가 사건마다 {nameWallLow}~{nameWallHigh} 앞당겨 선다(서명란에 이번 값). {termsLine}",
       world: "이제 서명란에 빈칸은 없다. 이름 옆에 조건을 달 수 있을 뿐이다.",
+      climbLine: "판돈이 오르는 막: 어느 쪽으로 서명해도 칩이 한 번 더 {climb}배다.",
     },
   },
   caseRules: {

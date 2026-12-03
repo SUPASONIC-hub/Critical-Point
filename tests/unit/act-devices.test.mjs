@@ -207,7 +207,8 @@ test("6막 진술 고정: the case's first cash puts its stance on record, every
   assert.equal(caseRuleFor("case34", {}), "onRecord");
 });
 test("8막 실명 서명: the case is signed before its first board, by name or with conditions, and not choosing is conditions", () => {
-  const opened = engine.stampCaseOpen(engine.normalizeRunState({ windowIndex: 7 }), { caseId: "case46" });
+  // G5's own chips: a season begun at 25, before 13-e's climb (rules-mark26.test.mjs).
+  const opened = engine.stampCaseOpen(engine.normalizeRunState({ windowIndex: 7, rulesMark: 25 }), { caseId: "case46" });
   const plain = engine.getTableSchema({ schema: opened.schema });
   assert.equal(engine.asksToSign(opened), true);
   const terms = engine.getTableSchema(opened);
