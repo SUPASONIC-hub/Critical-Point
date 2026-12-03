@@ -12,6 +12,7 @@ import { encodeSeen } from "../src/state/seenScenes.js";
 import { SIDE_CASES } from "../src/nodes/sidePacks.js";
 import { encodePicks } from "../src/state/pastPicks.js";
 import { createCaseSummary, getDiscoveryClue } from "../src/gameLogic.js";
+import { RULES_MARK } from "../src/gauntlet/gauntletEngine.js";
 import { getLogicDirection, getLogicType } from "../src/gauntlet/logicStreak.js";
 import { getDirectionName } from "../src/gauntlet/tableReadout.js";
 import { easyCognitionLabels, easyResourceLabels } from "../src/playerLanguage.js";
@@ -513,7 +514,8 @@ test("14-b (RULES_MARK 28): the act card's KD은행 slip opens one shut record o
   const vault = caseResults.case18.gauntlet.vault;
   const before = vault - caseResults.case12.gauntlet.vault;
   expect(before / 6).toBe(26_000);
-  await resumeAtAct(page, "case19", { caseResults, dynamics: { vault, handVault: 0 }, discoveredClues: opened });
+  // A save that names no mark is read as one from before RULES_MARK 17 (withSeasonMark): this season is stamped with the page's.
+  await resumeAtAct(page, "case19", { caseResults, dynamics: { vault, handVault: 0, rulesMark: RULES_MARK }, discoveredClues: opened });
   const slip = page.getByTestId("act-record-slip");
   await expect(slip).toBeVisible({ timeout: TRANSITION_TIMEOUT_MS });
   await expect(slip.getByRole("radio")).toHaveCount(4);

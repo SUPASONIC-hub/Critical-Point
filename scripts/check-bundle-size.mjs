@@ -471,7 +471,7 @@ const budgets = [
   // -> 54,845 / 22,687 g12-24: local e2e build (Windows) after the merge with main and SIGN_TERMS_WALL_TWENTY_FOUR moved to actTwists.js, measured plus 4; CI verify-quick re-measures.
   // gzip 22,687 -> 22,708 g12-24: CI verify-quick run 47005543767 measured 22704 (over budget only), the plus 4.
   // -> 54,869 / 22,747 bundle-1203c (#775 + #776) over main 6e528ff5 (#786): main's 53,898 / 22,508 plus g12-24's delta over 53,874 / 22,469 (+971 / +239); CI verify-quick re-measures (+4).
-  { pattern: /^RelicDraft-.*\.js$/, maxBytes: 54_876, maxGzip: 22_747 }, // bundle-1203c: CI verify-quick 54,872 +4
+  { pattern: /^RelicDraft-.*\.js$/, maxBytes: 55_065, maxGzip: 22_809 }, // 14-b (RULES_MARK 28): useRelicTable's buyAtActCard, local build 55,049 / 22,793 +16, CI re-measure
   // The season's store as the app build reads it (src/runtime/gameData.app.js
   // and virtual:season, scripts/vite-season-data.mjs), split out of the
   // runtime's chunk by Rolldown on 2026-10-24 (see GameRuntime above). It is
@@ -1532,7 +1532,7 @@ const budgets = [
   // phone-fix-1202 (12-02 phone probe fixes) over main 71c239fc: measured in a local build, plus 4; provisional until this PR's CI re-measures.
   // -> 237,925 / 45,812 bundle-1202f (+ #782 phone-fix) over 71c239fc: both sides' deltas over 237,135 (#769+d2d3 +468, phone-fix +322); CI re-measures (+4).
   // bundle-1203 (from #783 CI run 46997853064): CI verify-quick measured 238377 bytes / 45987 gzip (over budget only), the plus 4.
-  { pattern: /^index-.*\.css$/, maxBytes: 240_727, maxGzip: 46_416 }, // 14-b (RULES_MARK 28, 막 카드 기록 열람 전표): local build 240,711 / 46,400 +16 (the slip CSS), CI re-measure
+  { pattern: /^index-.*\.css$/, maxBytes: 240_764, maxGzip: 46_432 }, // 14-b (RULES_MARK 28, 막 카드 기록 열람 전표): local build 240,748 / 46,416 +16 (the slip CSS, record-slip.css), CI re-measure
   // The one font file (scripts/build-fonts.mjs), already compressed, so the raw
   // size is the transfer size. 270,000 bytes on 2026-09-27; it replaced 92
   // dynamic subsets, of which the intro alone pulled ~537KB.
