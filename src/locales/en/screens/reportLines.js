@@ -25,6 +25,7 @@ export default {
     over: "Over the collapse line",
     harm: "Season average {harmLabel} {perCase} / {gate} · busted hands {bustPercent}%",
     overreach: "Season average {harmLabel} {perCase} / {gate} · busted hands {bustPercent}% / {bustGate}%",
+    reckless: "busted hands {bustPercent}% / {bustGate}% · Season average {harmLabel} {perCase}",
     harmCase: "Retry {caseLabel} · {harmLabel} {harm}",
     held: "{capitalLabel} fell to an average of {capital}, but {harmLabel} stayed below the collapse line.",
   },

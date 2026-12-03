@@ -37,13 +37,17 @@ export const BOOK_VERDICTS = Object.freeze(Object.keys(VERDICT_ENDINGS));
  * gates `getEndingVariant` (gameLogic.js) closes on. Season means, said
  * without the numbers the screen does not show elsewhere.
  */
-const hintOf = (id) =>
-  fill(W.hints[id], {
+const hintOf = (id) => {
+  const hint = fill(W.hints[id], {
     clue: Math.round(ENDING_GATES.clueRate * 100),
     harm: ENDING_GATES.collapseHarmPerCase,
     bust: Math.round(ENDING_GATES.collapseBustRate * 100),
     overreach: ENDING_GATES.collapseOverreachHarm,
   });
+  // 15-a (RULES_MARK 30): the collapse's third door, the BUST rate alone.
+  const reckless = ENDING_GATES.collapseRecklessRate;
+  return id === "collapse" && reckless !== null ? `${hint} ${fill(W.hints.collapseReckless, { reckless: Math.round(reckless * 100) })}` : hint;
+};
 
 /** The rulings by the short name the panel already uses (VERDICT_NAMES, seasonRecord.js), in the page's language. */
 const verdictLabel = (verdict) => introPanels.verdicts[verdict];

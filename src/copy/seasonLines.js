@@ -72,6 +72,7 @@ const seasonLinesCopy = {
       "field-pact": "믿음이 공정함보다 크게 앞선 시즌이 닿습니다.",
       "quiet-cover": "기록을 절반도 열지 않았거나, 큰 위험 없이 사건을 닫아 온 시즌이 닿습니다. 피날레에서 모든 데이터를 태운 시즌도 닿습니다.",
       collapse: "사건마다 남긴 사람 피해가 평균 {harm} 이상이거나, 벽에 닿은 판이 전체의 {bust}% 이상인 채 피해가 평균 {overreach} 이상이면 시즌이 무너집니다.",
+      collapseReckless: "피해와 상관없이 벽에 닿은 판이 전체의 {reckless}% 이상이어도 무너집니다.",
       "open-question": "어느 쪽으로도 크게 기울지 않은 시즌이 닿습니다.",
     },
     // Each ruling's way, in the words of the finale scene's memo (f_choice, finalCase.js), with its particle.

@@ -31,12 +31,14 @@ export default {
   failureObjectives: {
     harm: "事件ごとに{harm}を平均{gate}未満で閉じる",
     overreach: "壁に触れた勝負を全体の{bust}%未満に減らすか、{harm}を平均{gate}未満で閉じる",
+    reckless: "壁に触れた勝負を全体の{bust}%未満に減らす",
   },
   unnamedChoice: "名前のない選択",
   failureCause: {
     harm: "事件ごとに{harm}が平均{perCase}で閉じました。",
     overreach: "勝負の{bust}%が壁に触れ、{harmLine}",
     overreachRecovery: "心拍が速くなったら確定してください。",
+    reckless: "勝負の{bust}%が壁に触れました。人的被害に関係なく、シーズンは持ちこたえられませんでした。",
     harmRecovery: "{harm}を減らすカードを先に選んでください。",
   },
   authority: {

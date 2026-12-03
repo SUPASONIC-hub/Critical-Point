@@ -108,7 +108,7 @@ test("on seasons of every shape the line's level is the standing's, and it lists
   let seed = 20261013;
   const random = () => ((seed = (seed * 1664525 + 1013904223) >>> 0) / 4294967296);
   const upTo = (limit) => Math.floor(random() * (limit + 1));
-  const seen = { harm: 0, overreach: 0 };
+  const seen = { harm: 0, overreach: 0, reckless: 0 };
   for (let round = 0; round < 2000; round += 1) {
     const cases = CASE_SEQUENCE.slice(0, upTo(CASE_SEQUENCE.length));
     const heavy = random() < 0.5;
@@ -117,10 +117,13 @@ test("on seasons of every shape the line's level is the standing's, and it lists
     const standing = getSeasonStanding({ caseResults, resources });
     const line = readout(caseResults, { resources });
     assert.equal(line.level, standing.level, `round ${round}`);
-    assert.equal(line.route === "overreach", standing.overreach.level !== "clear" && standing.harm.level !== standing.level, `round ${round}`);
+    assert.equal(line.route === "overreach", standing.overreach.level === standing.level && standing.harm.level !== standing.level, `round ${round}`);
+    // 15-a (RULES_MARK 30): the BUST rate alone, when neither of the other doors is what brought the season near.
+    assert.equal(line.route === "reckless", standing.reckless.level === standing.level && standing.overreach.level !== standing.level && standing.harm.level !== standing.level, `round ${round}`);
     assert.deepEqual(line.harmCases.map(({ caseId, harm }) => ({ caseId, harm })), standing.harmCases, `round ${round}`);
     // What is printed never reaches a gate the season is still under.
-    const [printedHarm, printedGate] = line.text.match(/피해 ([\d.]+) \/ (\d+)/).slice(1).map(Number);
+    const [printedHarm, printedGate] = (line.text.match(/피해 ([\d.]+) \/ (\d+)/) ?? line.text.match(/(\d+)% \/ (\d+)%/)).slice(1).map(Number);
+    if (line.route === "reckless") assert.equal(printedHarm >= printedGate, standing.reckless.level === "over", `round ${round}: ${line.text}`);
     if (line.route === "harm") assert.equal(printedHarm >= printedGate, standing.harm.level === "over", `round ${round}: ${line.text}`);
     seen[line.route] += 1;
   }

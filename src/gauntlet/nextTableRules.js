@@ -1629,3 +1629,44 @@ export function runPlaysTwentyNine(run) {
   if (mark !== undefined && mark !== null && !(Number(mark) >= RULES_TWENTY_NINE_MARK)) return false;
   return twentyNineByDefault();
 }
+
+/* ------------------------------------------ RULES_MARK 30 (게임성 15차 15-a) */
+
+/**
+ * 15-a (게임성 15차, the user's 「전부 1」 of 2026-12-03, Q15-1 (1)): RULES_MARK
+ * 30: a third door to SYSTEM COLLAPSE, the season's BUST rate alone at
+ * RECKLESS_BUST_RATE_THIRTY or more, whatever its harm (seasonStanding.js
+ * `readCollapseGate`, cause "reckless"; gameConstants.js
+ * `ENDING_GATES.collapseRecklessRate`). Before it only the two money hands
+ * ever collapsed: random, balanced, min-risk and people-first stood through
+ * 53~71 BUSTs a season played blind (check:endings 600, 0.0% each). The rate
+ * is the gate's own (BUSTs over the boards cashed or busted), which in
+ * check:endings' 600 paired seasons sits near 5% for a hand that listens and
+ * 27~40% for one that does not, so the 0.16~0.18 the notes guessed (on the
+ * near-miss count of every window) took a third of the season (collapse 35%,
+ * cold-justice 3.3%, profitable-silence 3.7%); see 메모-20261203 15차-측정.md.
+ * No table rule moves, so a row is rechecked with the table rules before it;
+ * like 13's collapse gate and 25's reform gate it is the page's ruling, read
+ * once as the module loads. `RULES_MARK30=0` turns it off in a script.
+ */
+export const RULES_THIRTY_MARK = 30;
+export const RECKLESS_BUST_RATE_THIRTY = 0.4;
+
+/** Whether this page (or this script) plays RULES_MARK 30: `RULES_MARK30=0` turns it off in a script. */
+export function wantsMarkThirty(scope = globalThis) {
+  return scope.process?.env?.RULES_MARK30 !== "0";
+}
+
+/** This page's (or script's) choice, read once. It rides on 29. */
+let thirtyChoice;
+export const thirtyByDefault = () => (thirtyChoice ??= wantsMarkThirty() && twentyNineByDefault());
+
+/**
+ * Whether a run plays RULES_MARK 30: a season stamped with `rulesMark` 30 or
+ * later, or a run that says nothing of it, as this page plays.
+ */
+export function runPlaysThirty(run) {
+  const mark = run?.rulesMark;
+  if (mark !== undefined && mark !== null && !(Number(mark) >= RULES_THIRTY_MARK)) return false;
+  return thirtyByDefault();
+}

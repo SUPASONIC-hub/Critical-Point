@@ -31,12 +31,14 @@ export default {
   failureObjectives: {
     harm: "Close each case with average {harm} under {gate}",
     overreach: "Keep the hands that hit the Wall under {bust}% of the total, or close with average {harm} under {gate}",
+    reckless: "Keep the hands that hit the Wall under {bust}% of the total",
   },
   unnamedChoice: "An unnamed choice",
   failureCause: {
     harm: "On average, each case closed with {harm} at {perCase}.",
     overreach: "{bust}% of hands hit the Wall. {harmLine}",
     overreachRecovery: "Commit when your heartbeat quickens.",
+    reckless: "{bust}% of hands hit the Wall. Whatever the Human cost, the season could not hold.",
     harmRecovery: "Pick the cards that reduce {harm} first.",
   },
   authority: {
