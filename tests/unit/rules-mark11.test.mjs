@@ -1,6 +1,6 @@
 import assert from "node:assert/strict";
 import test from "node:test";
-import { BEFORE_ELEVEN_RULE, CLUE_CASH_MULTIPLIER, cashOpensClue, ELEVEN_RULE, getUpkeep, isMarkElevenOn, isMarkThirteenOn, RULES_ELEVEN_MARK, thirtyTwoByDefault, wantsMarkEleven, withMarkEleven, withMarkNine, withMarkTen, withNextRules } from "../../src/gauntlet/nextTableRules.js";
+import { BEFORE_ELEVEN_RULE, CLUE_CASH_MULTIPLIER, cashOpensClue, ELEVEN_RULE, getUpkeep, isMarkElevenOn, isMarkThirteenOn, RULES_ELEVEN_MARK, thirtyOneByDefault, wantsMarkEleven, withMarkEleven, withMarkNine, withMarkTen, withNextRules } from "../../src/gauntlet/nextTableRules.js";
 import { getRowRules } from "../../src/rankingRecheck.js";
 import { RULES_MARK } from "../../src/gauntlet/gauntletEngine.js";
 import { ALL_RULES } from "../../src/gauntlet/tableUnlocks.js";
@@ -62,8 +62,8 @@ test("G38 유지비 on the ending: the season's means read a third less over 80,
   assert.deepEqual(weighUpkeep({ trust: 100, legitimacy: 80, capital: 97, time: 90 }), isMarkThirteenOn() ? { trust: 93, legitimacy: 87, capital: 93, time: 90 } : { trust: 93, legitimacy: 80, capital: 91, time: 90 });
   assert.deepEqual(weighFinale({ trust: 100, legitimacy: 70, capital: 50 }, "witness"), { trust: 93 + getFinaleWeight(), legitimacy: 70, capital: 50 });
   assert.deepEqual(weighFinale({ trust: 100, legitimacy: 70, capital: 50 }, "burn"), { trust: 93, legitimacy: 70, capital: 50 });
-  // 13-f (RULES_MARK 32): PROFITABLE SILENCE's 돈 91 -> 90 (rules-mark32.test.mjs).
-  assert.equal(ENDING_THRESHOLDS.silenceCapital, thirtyTwoByDefault() ? 90 : 91);
+  // 13-f (RULES_MARK 31): PROFITABLE SILENCE's 돈 91 -> 90 (rules-mark31.test.mjs).
+  assert.equal(ENDING_THRESHOLDS.silenceCapital, thirtyOneByDefault() ? 90 : 91);
   assert.equal(ENDING_THRESHOLDS.coldLegitimacy, 85);
   assert.equal(ENDING_THRESHOLDS.storyColdGap, 6);
   assert.equal(ENDING_THRESHOLDS.storyOpenTrust, 85, "G43's 9/87 after 유지비");

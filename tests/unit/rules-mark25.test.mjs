@@ -25,7 +25,7 @@ const season = ({ legitimacy, trust = 60, answer = "control" }) =>
 
 test("RULES_MARK 25: on by default, off in a script with RULES_MARK25=0, riding on 24, and a new season stamped 25 or later", () => {
   assert.equal(RULES_TWENTY_FIVE_MARK, 25);
-  assert.ok(engine.RULES_MARK >= 25, "RULES_MARK 32 keeps 25's gate");
+  assert.ok(engine.RULES_MARK >= 25, "RULES_MARK 31 keeps 25's gate");
   assert.equal(wantsMarkTwentyFive({}), true);
   assert.equal(wantsMarkTwentyFive({ process: { env: { RULES_MARK25: "0" } } }), false);
   assert.equal(twentyFiveByDefault(), true);
