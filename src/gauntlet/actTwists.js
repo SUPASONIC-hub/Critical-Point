@@ -132,6 +132,23 @@ export const SIGN_WAYS = Object.freeze({
   terms: Object.freeze({ wallShift: SIGN_TERMS_WALL, chipsFactor: SIGN_TERMS_CHIPS }),
 });
 
+/**
+ * 13-e (RULES_MARK 26, the user's 「전부 1」 of 2026-12-03, Q13-5 (1)): the act
+ * twists' chips from 6막 on, in a season begun at 26 or later: 진술 고정's
+ * board pays x1.05 (it moved no chips before), 청문회's x1.3 in place of
+ * HEARING_CHIPS, and 실명 서명's either way x1.1 on top of its own (12-b's
+ * walls untouched). The chips follow the twist, as a NEW GAME+ shuffle (G36)
+ * moves it.
+ */
+export const CLIMB_CHIPS = Object.freeze({ onRecord: 1.05, hearing: 1.3, signedByName: 1.1 });
+
+/** The numbers twist `id` lays over a board under 13-e's climb: `moves` (a way of signing) or the twist's own, with the climb's chips. */
+export function getClimbMoves(id, moves = null) {
+  if (!Object.hasOwn(CLIMB_CHIPS, id)) return moves;
+  if (id === "signedByName") return moves ? { ...moves, chipsFactor: (moves.chipsFactor ?? 1) * CLIMB_CHIPS.signedByName } : moves;
+  return { ...(ALL_ACT_TWIST_RULES[id].schema ?? null), chipsFactor: CLIMB_CHIPS[id] };
+}
+
 /** The way a case was signed (its open snapshot's `signed`): `name` when chosen, `terms` otherwise. */
 export const readSignWay = (signed) => (signed === "name" ? "name" : "terms");
 /** The devices an act's twist may switch on; one a twist names outside it is not on. */

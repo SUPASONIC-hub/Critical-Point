@@ -1475,3 +1475,40 @@ export function runPlaysTwentyFive(run) {
 }
 
 // 12-b's number, SIGN_TERMS_WALL_TWENTY_FOUR, is in actTwists.js beside SIGN_TERMS_WALL: weeklyRules.js reads it, and importing it from here put this file in the weeklyRules chunk (12,082 -> 22,758 bytes).
+
+/* ------------------------------------------ RULES_MARK 26 (게임성 13차 13-e) */
+
+/**
+ * 13-e (게임성 13차, the user's 「전부 1」 of 2026-12-03, Q13-5 (1)): RULES_MARK
+ * 26: the act twists' chips climb gently from 6막 on, so the season's last
+ * tables are its biggest (사건당 금고 peaked at 3막, 33.3k, and 8막 was 27.3k):
+ * 6막 진술 고정 x1.05, 7막 청문회 x1.3 (not x1.2), 8막 실명 서명 x1.1 over
+ * either way of signing (actTwists.js `CLIMB_CHIPS`). G10·G11a's 「each act's
+ * vault within ±15% of the act mean」 becomes 「a gentle climb」. The chips ride
+ * on the board (`chipsScale`), so a row is rechecked on the board it was dealt
+ * (rankingRecheck.js `getRowRules` moves nothing); a season begun before 26
+ * keeps the old chips to its end (`runPlaysTwentySix`). `RULES_MARK26=0`
+ * turns it off in a script. (13-c's storyTilt draft and 13-a's late-act
+ * weight were folded on 2026-12-03, Q7 and Q13a-1.)
+ */
+export const RULES_TWENTY_SIX_MARK = 26;
+
+/** Whether this page (or this script) plays RULES_MARK 26: `RULES_MARK26=0` turns it off in a script. */
+export function wantsMarkTwentySix(scope = globalThis) {
+  return scope.process?.env?.RULES_MARK26 !== "0";
+}
+
+/** This page's (or script's) choice, read once. It rides on 25. */
+let twentySixChoice;
+export const twentySixByDefault = () => (twentySixChoice ??= wantsMarkTwentySix() && twentyFiveByDefault());
+
+/**
+ * Whether a run plays RULES_MARK 26's climbing act chips: a season stamped
+ * with `rulesMark` 26 or later (gauntletEngine.js `RUN_INITIAL_STATE`), or a
+ * run that says nothing of it, as this page plays.
+ */
+export function runPlaysTwentySix(run) {
+  const mark = run?.rulesMark;
+  if (mark !== undefined && mark !== null && !(Number(mark) >= RULES_TWENTY_SIX_MARK)) return false;
+  return twentySixByDefault();
+}

@@ -117,7 +117,8 @@ test("G13: the case's first looks climb in price 1, 1, 1, 2, 2, 3, and the settl
 });
 
 test("G16: by name, the wall stands 1 to 3 closer as the case drew it, 사건 49 always 3, and the board deals it", () => {
-  const open = (caseId, windowIndex) => stampCaseOpen(normalizeRunState({ windowIndex }), { caseId });
+  // G16's own chips: a season begun at 25, before 13-e's climb (rules-mark26.test.mjs).
+  const open = (caseId, windowIndex) => stampCaseOpen(normalizeRunState({ windowIndex, rulesMark: 25 }), { caseId });
   const drawn = new Set();
   for (let windowIndex = 0; windowIndex < 60; windowIndex += 1) {
     for (const caseId of ["case44", "case46", "case48"]) {
