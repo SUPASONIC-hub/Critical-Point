@@ -1,6 +1,6 @@
 import { useRef, useState } from "react";
 
-import { tallyCaseLabel } from "../actTally.js";
+import { caseDisplayCode } from "../gameCases.js";
 import { formatMoney } from "../gameConstants.js";
 import { fill } from "../locale.js";
 import actRecordSlipCopy from "../copy/actRecordSlip.js";
@@ -40,7 +40,7 @@ export default function ActRecordSlip({ offer, act, bought, onBuy }) {
       <h3 id="gx-slip-title">{words.title}</h3>
       {bought ? (
         <p ref={doneRef} tabIndex={-1} className="gx-slip-done" role="status" data-testid="act-record-bought">
-          {fill(words.bought, { case: tallyCaseLabel(bought.caseId), cost: formatMoney(bought.cost) })}
+          {fill(words.bought, { code: caseDisplayCode(bought.caseId), cost: formatMoney(bought.cost) })}
         </p>
       ) : (
         <>
@@ -50,7 +50,7 @@ export default function ActRecordSlip({ offer, act, bought, onBuy }) {
             {offer.shut.map(({ caseId }) => (
               <label key={caseId} className={caseId === pick ? "gx-slip-option is-picked" : "gx-slip-option"}>
                 <input type="radio" name="gx-slip-pick" value={caseId} checked={caseId === pick} onChange={() => setPick(caseId)} />
-                <span>{fill(words.pick, { case: tallyCaseLabel(caseId) })}</span>
+                <span>{fill(words.pick, { code: caseDisplayCode(caseId) })}</span>
               </label>
             ))}
           </fieldset>

@@ -1,7 +1,7 @@
 import { useRef, useState } from "react";
 import { readStoredValue, writeStoredValue } from "../appConfig.js";
 import { settleAgainstCodex } from "../state/settleChoice.js";
-import { buyExtraRelic, equipRelic, refineRelic, rerollRelicOffer } from "./gauntletEngine.js";
+import { buyActRecord, buyExtraRelic, equipRelic, refineRelic, rerollRelicOffer } from "./gauntletEngine.js";
 import { readDraftSpend } from "./draftSpend.js";
 import { normalizeRelicIds } from "./relics.js";
 
@@ -70,6 +70,18 @@ export function spendAtDraft(run, kind, id = null) {
   return paid.vault === run.vault ? run : paid;
 }
 
+/**
+ * 14-b (RULES_MARK 28, recordBuy.js): the record the act card's slip picked
+ * (`pick`, recordBuy.js `pickRecord`), paid out of the vault: the run's patch
+ * -- the run holding the buy, the record in the season's -- or null when it
+ * does not buy (the run holds one already, or the engine refuses it).
+ */
+export function buyAtActCard(run, discoveredClues, pick) {
+  if (!pick?.buy || !pick.clue || run?.recordBuy) return null;
+  const bought = buyActRecord(run, pick.buy);
+  return bought.recordBuy ? { gauntletRun: bought, discoveredClues: [...discoveredClues, pick.clue] } : null;
+}
+
 export function useRelicTable() {
   const [codex, setCodex] = useState(readRelicCodex);
   const codexRef = useRef(codex);
@@ -86,5 +98,5 @@ export function useRelicTable() {
     setCodex(next);
   }
 
-  return { codex, settle, keepUnlocks, equip: equipRelic, spend: spendAtDraft };
+  return { codex, settle, keepUnlocks, equip: equipRelic, spend: spendAtDraft, buyRecord: buyAtActCard };
 }

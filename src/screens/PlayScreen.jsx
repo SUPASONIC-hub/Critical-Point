@@ -23,8 +23,8 @@ export function PlayScreen({ view, renderers, sceneTitleRef: titleRef, actions }
     debug: { debugToolsEnabled, fallbackCaseId, silentFailureCount },
   } = view;
   const { renderDecisionReveal, renderRecoveryNotice, renderErrorLogPanel, renderSaveStatus } = renderers;
-  const { saveCurrentGame, resolveGauntlet, markWindowTouched, reloadFromStorage, pickRelic, spendAtDraft = null, signCase = null, onSuspendable = null, recordSlip = null } = actions;
-  const { reset, copyReplayLink, copyDiagnosticTrace } = actions;
+  const { saveCurrentGame, resolveGauntlet, markWindowTouched, reloadFromStorage, pickRelic, spendAtDraft = null, signCase = null, onSuspendable = null } = actions;
+  const { reset, copyReplayLink, copyDiagnosticTrace, recordSlip = null } = actions;
 
   return (
     <main className="shell game-shell gauntlet-shell">

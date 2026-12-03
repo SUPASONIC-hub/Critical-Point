@@ -11,14 +11,14 @@ const actRecordSlipCopy = {
   act: "{n}막",
   lead: "{act}에서 못 연 기록 {count}개 · 막마다 한 번",
   choose: "열 기록 고르기",
-  pick: "{case}의 기록",
+  pick: "사건 {code}의 기록",
   rows: { have: "지금 금고", price: "기록 값", after: "남는 금고" },
   how: "이 막 사건당 금고 {perCase} × 2",
   buy: "{cost}에 열기",
   short: "금고가 {gap} 모자랍니다",
   note: "판에서 읽어 열면 값이 들지 않습니다. 산 기록도 결말의 기록 수에 셉니다.",
   // Said once the record is bought, in place of the list (a status line, read aloud).
-  bought: "{case}의 기록을 {cost}에 열었습니다. 결말의 기록 수에 셉니다.",
+  bought: "사건 {code}의 기록을 {cost}에 열었습니다. 결말의 기록 수에 셉니다.",
 };
 export default actRecordSlipCopy;
 

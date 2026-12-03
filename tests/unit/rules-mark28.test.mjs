@@ -94,3 +94,15 @@ test("14-b: a bought record counts toward the ending like a record read open", (
   const asRead = [...read, ...Array.from({ length: 7 }, (_, index) => ({ id: `bought-${index}` }))];
   assert.equal(season(withBought).id, season(asRead).id);
 });
+
+test("14-b: the page's buy (useRelicTable's buyRecord) patches the run and the season's records once", async () => {
+  const { buyAtActCard } = await import("../../src/gauntlet/useRelicTable.js");
+  const offer = buy.readRecordOffer({ opener: "case19", caseResults, discoveredClues: [], run: run(), clueOf });
+  const pick = buy.pickRecord(offer, "case14");
+  const patch = buyAtActCard(run(), [], pick);
+  assert.equal(patch.gauntletRun.vault, 204_000);
+  assert.deepEqual(patch.discoveredClues.map((clue) => clue.bought), ["case19"]);
+  assert.equal(buyAtActCard(patch.gauntletRun, patch.discoveredClues, pick), null, "a run holding a buy buys no second one");
+  assert.equal(buyAtActCard(run({ vault: 1_000 }), [], pick), null);
+  assert.equal(buyAtActCard(run(), [], null), null);
+});
