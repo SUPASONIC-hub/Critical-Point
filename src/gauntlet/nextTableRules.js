@@ -1700,3 +1700,41 @@ export function runPlaysThirty(run) {
   if (mark !== undefined && mark !== null && !(Number(mark) >= RULES_THIRTY_MARK)) return false;
   return thirtyByDefault();
 }
+
+/* ------------------------------------------ RULES_MARK 32 (게임성 15차 15-c) */
+
+/**
+ * 15-c (게임성 15차, the user's 「전부 1」 of 2026-12-03, Q15c-1 (1)): RULES_MARK
+ * 32: every 8막 board (사건 43 to the finale) deals its chips
+ * `FINAL_ACT_CHIPS` (x1.2) times, over whatever the case's twist does. The
+ * near-miss case lines (15차-측정 15-c, 600 seasons) put 8막 at 76.7% of 3막
+ * a case, and found the cause on the boards, not the cards: 3막 is the
+ * merger's x1.35 (93.0% without it) and 8막's board is a plain one (a signed
+ * case's terms x0.9 times 13-e's x1.1 is x0.99; 43, 45, 47 and the finale
+ * have no twist), so 8막 sat at 78.5% of 7막 and 13-e's climb stopped short
+ * of the season's last act. The walls and the clock stay. The chips ride on
+ * the board (`chipsScale`), so a row is rechecked on the board it was dealt;
+ * a season begun before 32 keeps 8막 as it was (`runPlaysThirtyTwo`).
+ * `RULES_MARK32=0` turns it off in a script. 31 is 15-b's; the number is the
+ * next free one at the time of writing, renumbered in merge order.
+ */
+export const RULES_THIRTY_TWO_MARK = 32;
+
+/** Whether this page (or this script) plays RULES_MARK 32: `RULES_MARK32=0` turns it off in a script. */
+export function wantsMarkThirtyTwo(scope = globalThis) {
+  return scope.process?.env?.RULES_MARK32 !== "0";
+}
+
+/** This page's (or script's) choice, read once. It rides on 30. */
+let thirtyTwoChoice;
+export const thirtyTwoByDefault = () => (thirtyTwoChoice ??= wantsMarkThirtyTwo() && thirtyByDefault());
+
+/**
+ * Whether a run plays RULES_MARK 32's 8막 chips: a season stamped with
+ * `rulesMark` 32 or later, or a run that says nothing of it, as this page plays.
+ */
+export function runPlaysThirtyTwo(run) {
+  const mark = run?.rulesMark;
+  if (mark !== undefined && mark !== null && !(Number(mark) >= RULES_THIRTY_TWO_MARK)) return false;
+  return thirtyTwoByDefault();
+}
