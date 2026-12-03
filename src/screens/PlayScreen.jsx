@@ -24,7 +24,7 @@ export function PlayScreen({ view, renderers, sceneTitleRef: titleRef, actions }
   } = view;
   const { renderDecisionReveal, renderRecoveryNotice, renderErrorLogPanel, renderSaveStatus } = renderers;
   const { saveCurrentGame, resolveGauntlet, markWindowTouched, reloadFromStorage, pickRelic, spendAtDraft = null, signCase = null, onSuspendable = null } = actions;
-  const { reset, copyReplayLink, copyDiagnosticTrace } = actions;
+  const { reset, copyReplayLink, copyDiagnosticTrace, recordSlip = null } = actions;
 
   return (
     <main className="shell game-shell gauntlet-shell">
@@ -68,7 +68,7 @@ export function PlayScreen({ view, renderers, sceneTitleRef: titleRef, actions }
         isAdvancing={isAdvancing}
         revealOpen={decisionRevealOpen}
         onResolve={resolveGauntlet}
-        onTouch={markWindowTouched} onPickRelic={pickRelic} onSpendAtDraft={spendAtDraft} onSign={signCase} onSuspendable={onSuspendable}
+        onTouch={markWindowTouched} onPickRelic={pickRelic} onSpendAtDraft={spendAtDraft} onSign={signCase} onSuspendable={onSuspendable} recordSlip={recordSlip}
         staleSave={staleSave} onReload={reloadFromStorage}
         scene={{
           node, nodeId: resolvedNodeId,

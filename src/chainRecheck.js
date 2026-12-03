@@ -79,10 +79,13 @@ import { normalizeSideCarry } from "./gauntlet/sideCarry.js";
  * may be down by this much from the close before, and no more; whether the
  * cost is a price the draft could come to is rankingRecheck.js's
  * `recheckRelicDraft`. Counted here, not imported, so this file keeps to the
- * engine's one import.
+ * engine's one import. 14-b (RULES_MARK 28, recordBuy.js): a record bought at
+ * the act card is paid the same way, after the case opened, and its first
+ * decision carries it (`recordBuy.cost`); a row stamped before 28 cannot have one.
  */
-function draftSpend(log) {
-  return (Array.isArray(log) ? log : []).reduce((sum, entry) => sum + Math.max(0, numberOf(entry?.relicDraft?.cost) ?? 0), 0);
+function draftSpend(log, mark = null) {
+  const bought = (entry) => (mark === null || mark >= 28 ? Math.max(0, numberOf(entry?.recordBuy?.cost) ?? 0) : 0);
+  return (Array.isArray(log) ? log : []).reduce((sum, entry) => sum + Math.max(0, numberOf(entry?.relicDraft?.cost) ?? 0) + bought(entry), 0);
 }
 
 /**
@@ -257,7 +260,7 @@ function recheckOpening(before, after, snapshot, breaks, unchecked) {
   }
   const close = before.dynamics;
   // A draft paid for and the case then opened again (left half way) opens on the vault less what was paid.
-  const spent = draftSpend(after.decision_log);
+  const spent = draftSpend(after.decision_log, numberOf(after.dynamics?.[RULES_MARK_KEY]));
   // G34 (RULES_MARK 9): the case before paid off at its close (`open.paid`) opens on its vault less the price, once.
   const paid = normalizePaid(snapshot.paid);
   if (snapshot.paid !== undefined && (!paid || paid.caseId !== before.case_id)) breaks.push({ field: "open.paid", expected: before.case_id, found: snapshot.paid });
@@ -340,7 +343,7 @@ export function recheckCaseGap(before, after, { opening = null } = {}) {
   const paid = normalizePaid(open.open?.paid);
   // 12-03: and what the story between the two lost, as the opening snapshot carries it (sideCarry.js).
   const sideLoss = before && isObject(open.open) ? Math.max(0, -readSide(open.open, before).amount) : 0;
-  const spent = draftSpend(log) + (paid && paid.caseId === before?.case_id ? paid.cost : 0) + sideLoss;
+  const spent = draftSpend(log, numberOf(open[RULES_MARK_KEY])) + (paid && paid.caseId === before?.case_id ? paid.cost : 0) + sideLoss;
   for (const key of ["vault", "handVault"]) {
     const down = spent + (before ? getIdleErosion(close.weekRule, numberOf(close[key]) ?? 0) : 0);
     if (delta(key) !== null && delta(key) < -down) breaks.push({ field: key, expected: down ? `-${down} or more` : "+0 or more", found: delta(key) });

@@ -1,6 +1,6 @@
 import { CASE_SEQUENCE } from "./gameCases.js";
 import { ENDING_GATES, initialResources } from "./gameConstants.js";
-import { cashOpensClue, CLUE_CASH_MULTIPLIER, FINALE_WEIGHT_FOURTEEN, getUpkeep, isMarkEightOn, isMarkElevenOn, isMarkFourteenOn, isMarkTenOn, isMarkThirteenOn, readSoft, SOFT_KEYS, BURN_COVER_QUIET, REFORM_LEGITIMACY_TWENTY_FIVE, twentyFiveByDefault } from "./gauntlet/nextTableRules.js";
+import { cashOpensClue, CLUE_CASH_MULTIPLIER, FINALE_WEIGHT_FOURTEEN, getUpkeep, isMarkEightOn, isMarkElevenOn, isMarkFourteenOn, isMarkTenOn, isMarkThirteenOn, readSoft, SOFT_KEYS, BURN_COVER_QUIET, REFORM_LEGITIMACY_TWENTY_FIVE, twentyFiveByDefault, SILENCE_TRUST_TWENTY_NINE, twentyNineByDefault } from "./gauntlet/nextTableRules.js";
 
 /**
  * Where a season stands against SYSTEM COLLAPSE, read the one way the ending
@@ -11,7 +11,7 @@ import { cashOpensClue, CLUE_CASH_MULTIPLIER, FINALE_WEIGHT_FOURTEEN, getUpkeep,
  * the scene graph: it reads case summaries and two constants.
  */
 
-const { collapseHarmPerCase: HARM_PER_CASE, collapseBustRate: BUST_RATE, collapseOverreachHarm: OVERREACH_HARM } = ENDING_GATES;
+const { collapseHarmPerCase: HARM_PER_CASE, collapseBustRate: BUST_RATE, collapseOverreachHarm: OVERREACH_HARM, collapseRecklessRate: RECKLESS_RATE } = ENDING_GATES;
 
 // G26 (RULES_MARK 8): the slack door opens further: the record bar 0.5, and OPEN OVERSIGHT's legitimacy and trust this much lower (6.1% of open doors change the ending).
 const CLUE_RATE_SLACK_EIGHT = 0.5;
@@ -94,8 +94,15 @@ export function withUpkeepGates(gates, moved) {
  * module loads (as `withUpkeepGates`).
  */
 export const withReformGate = (gate) => (twentyFiveByDefault() ? REFORM_LEGITIMACY_TWENTY_FIVE : gate);
-/** The six ending gates (gameLogic.js) with 11's 유지비 moves (`withUpkeepGates`) and 25's EVIDENCE REFORM gate (`withReformGate`, the second). */
-export const withEndingGates = (gates, moved) => withUpkeepGates(gates, moved).map((gate, index) => (index === 1 ? withReformGate(gate) : gate));
+/**
+ * Q-S1 (RULES_MARK 29, the user's (1) of 2026-12-03): PROFITABLE SILENCE's
+ * 믿음 gate, `gate` (45) before 29 and SILENCE_TRUST_TWENTY_NINE (49) from it,
+ * so the silence ending is not held under the 5% floor. Read once, as the
+ * module loads (as `withUpkeepGates`).
+ */
+export const withSilenceTrustGate = (gate) => (twentyNineByDefault() ? SILENCE_TRUST_TWENTY_NINE : gate);
+/** The six ending gates (gameLogic.js) with 11's 유지비 moves (`withUpkeepGates`), 25's EVIDENCE REFORM gate (`withReformGate`, the second) and 29's PROFITABLE SILENCE 믿음 gate (`withSilenceTrustGate`, the fifth). */
+export const withEndingGates = (gates, moved) => withUpkeepGates(gates, moved).map((gate, index) => (index === 1 ? withReformGate(gate) : index === 4 ? withSilenceTrustGate(gate) : gate));
 /**
  * G38 유지비 on the ending (RULES_MARK 11, the user's (1) of 2026-11-26): the
  * season's mean 믿음·공정함·돈 count a third less of what stands over 80 (100
@@ -168,8 +175,8 @@ export function readCollapseTally(summaries = []) {
  * The collapse gate itself. `cases` is what the season's means are taken
  * over: the cases closed, or the whole season for a caller that names none.
  * Harm is the larger of the season's sum and the harm on the table now, per
- * case. `cause` is the door the collapse came through -- harm before
- * overreach -- or null while the season stands.
+ * case. `cause` is the door the collapse came through -- harm, then
+ * overreach, then (RULES_MARK 30) reckless -- or null while the season stands.
  *
  * @param {object} [input]
  * @param {number} [input.seasonHumanCost]
@@ -183,8 +190,9 @@ export function readCollapseGate({ seasonHumanCost = 0, resources = {}, casesPla
   const harmTotal = Math.max(Number(seasonHumanCost) || 0, Number(resources.humanCost) || 0);
   const harm = harmTotal / cases;
   const bustRate = seasonWindows > 0 ? seasonBusts / seasonWindows : 0;
-  const over = { harm: harm >= HARM_PER_CASE, overreachHarm: harm >= OVERREACH_HARM, bustRate: bustRate >= BUST_RATE };
-  const cause = over.harm ? "harm" : over.overreachHarm && over.bustRate ? "overreach" : null;
+  // 15-a (RULES_MARK 30): the third door, the BUST rate alone (`RECKLESS_RATE`, null before 30).
+  const over = { harm: harm >= HARM_PER_CASE, overreachHarm: harm >= OVERREACH_HARM, bustRate: bustRate >= BUST_RATE, reckless: RECKLESS_RATE !== null && seasonWindows > 0 && bustRate >= RECKLESS_RATE };
+  const cause = over.harm ? "harm" : over.overreachHarm && over.bustRate ? "overreach" : over.reckless ? "reckless" : null;
   return { cases, harmTotal, harm, bustRate, over, cause };
 }
 
@@ -236,11 +244,12 @@ export function getSeasonStanding({ caseResults = {}, pending = null, resources 
   const overreachHarmLevel = levelOf(over.overreachHarm, harm, OVERREACH_HARM);
   const bustLevel = levelOf(over.bustRate, bustRate, BUST_RATE);
   const overreachLevel = LEVELS[Math.min(LEVELS.indexOf(overreachHarmLevel), LEVELS.indexOf(bustLevel))];
+  const recklessLevel = RECKLESS_RATE === null ? "clear" : levelOf(over.reckless, bustRate, RECKLESS_RATE);
   return {
     casesClosed: tally.casesPlayed,
     casesCounted: cases,
     nearShare: SEASON_STANDING_NEAR,
-    level: LEVELS[Math.max(LEVELS.indexOf(harmLevel), LEVELS.indexOf(overreachLevel))],
+    level: LEVELS[Math.max(LEVELS.indexOf(harmLevel), LEVELS.indexOf(overreachLevel), LEVELS.indexOf(recklessLevel))],
     cause,
     harm: { total: harmTotal, closed: tally.seasonHumanCost, source: harmTotal > tally.seasonHumanCost ? "table" : "closed", perCase: harm, gate: HARM_PER_CASE, level: harmLevel },
     overreach: {
@@ -253,6 +262,8 @@ export function getSeasonStanding({ caseResults = {}, pending = null, resources 
       harmLevel: overreachHarmLevel,
       level: overreachLevel,
     },
+    // 15-a (RULES_MARK 30): the BUST rate alone; `gate` null (and `level` "clear") before 30.
+    reckless: { bustRate, gate: RECKLESS_RATE, level: recklessLevel },
     harmCases: closed
       .map(([caseId, summary]) => ({ caseId: caseId ?? null, harm: caseHarm(summary) }))
       .filter((entry) => entry.harm > 0)

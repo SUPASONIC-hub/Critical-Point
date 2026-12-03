@@ -1594,3 +1594,109 @@ export function countPaidScouts(log = []) {
 
 /** 14-a: the paid first looks a case has left under `rules` (`paid` bought already), or null where no cap holds. */
 export const scoutsLeftUnder = (rules, paid = 0) => (isMarkTwentySevenOn(rules) ? Math.max(0, SCOUT_CASE_CAP - (Number(paid) || 0)) : null);
+
+/* ------------------------------------------ RULES_MARK 28 (게임성 14차 14-b) */
+
+/**
+ * 14-b (게임성 14차, the user's Q14-2 (1) and 화면 2안 of 2026-12-03): RULES_MARK
+ * 28: the act card of acts 2 to 8 sells, once an act, one record the act just
+ * closed left shut, out of the KD은행 계좌 (src/gauntlet/recordBuy.js). No
+ * table rule moves, so a row is rechecked with the table rules before it. A
+ * season stamped before 28 is never offered one. `RULES_MARK28=0` turns it
+ * off in a script. (After 13-e 26 and 14-a 27; it rides on 27.)
+ */
+export const RULES_TWENTY_EIGHT_MARK = 28;
+
+/** Whether this page (or this script) plays RULES_MARK 28: `RULES_MARK28=0` turns it off in a script. */
+export function wantsMarkTwentyEight(scope = globalThis) {
+  return scope.process?.env?.RULES_MARK28 !== "0";
+}
+
+/** This page's (or script's) choice, read once. It rides on the mark before it. */
+let twentyEightChoice;
+export const twentyEightByDefault = () => (twentyEightChoice ??= wantsMarkTwentyEight() && twentySevenByDefault());
+
+/**
+ * Whether a run plays RULES_MARK 28: a season stamped with `rulesMark` 28 or
+ * later, or a run that says nothing of it, as this page plays.
+ */
+export function runPlaysTwentyEight(run) {
+  const mark = run?.rulesMark;
+  if (mark !== undefined && mark !== null && !(Number(mark) >= RULES_TWENTY_EIGHT_MARK)) return false;
+  return twentyEightByDefault();
+}
+
+/* ---------------------------------------- RULES_MARK 29 (게임성 15차 15-s) */
+
+/**
+ * Q-S1 (the user's (1) of 2026-12-03, after the PROFITABLE SILENCE probe):
+ * RULES_MARK 29, after 28 (14-b): PROFITABLE SILENCE's 믿음 gate is
+ * SILENCE_TRUST_TWENTY_NINE (49), not 45 (gameLogic.js `SILENCE_TRUST`,
+ * through seasonStanding.js `withSilenceTrustGate`), so all nine endings stand
+ * at 5% or more (600 paired seasons: 5.0% -> 5.7%). No table rule moves, so a
+ * row is rechecked with 27's table rules; like the ending gates of RULES_MARK
+ * 11 and 25 it is the page's ruling, read once as the module loads. A new
+ * season is stamped 29 (`RULES_MARK`). `RULES_MARK29=0` turns it off in a script.
+ */
+export const RULES_TWENTY_NINE_MARK = 29;
+export const SILENCE_TRUST_TWENTY_NINE = 49;
+
+/** Whether this page (or this script) plays RULES_MARK 29: `RULES_MARK29=0` turns it off in a script. */
+export function wantsMarkTwentyNine(scope = globalThis) {
+  return scope.process?.env?.RULES_MARK29 !== "0";
+}
+
+/** This page's (or script's) choice, read once. It rides on 28. */
+let twentyNineChoice;
+export const twentyNineByDefault = () => (twentyNineChoice ??= wantsMarkTwentyNine() && twentyEightByDefault());
+
+/**
+ * Whether a run plays RULES_MARK 29: a season stamped with `rulesMark` 29 or
+ * later, or a run that says nothing of it, as this page plays.
+ */
+export function runPlaysTwentyNine(run) {
+  const mark = run?.rulesMark;
+  if (mark !== undefined && mark !== null && !(Number(mark) >= RULES_TWENTY_NINE_MARK)) return false;
+  return twentyNineByDefault();
+}
+
+/* ------------------------------------------ RULES_MARK 30 (게임성 15차 15-a) */
+
+/**
+ * 15-a (게임성 15차, the user's 「전부 1」 of 2026-12-03, Q15-1 (1)): RULES_MARK
+ * 30: a third door to SYSTEM COLLAPSE, the season's BUST rate alone at
+ * RECKLESS_BUST_RATE_THIRTY or more, whatever its harm (seasonStanding.js
+ * `readCollapseGate`, cause "reckless"; gameConstants.js
+ * `ENDING_GATES.collapseRecklessRate`). Before it only the two money hands
+ * ever collapsed: random, balanced, min-risk and people-first stood through
+ * 53~71 BUSTs a season played blind (check:endings 600, 0.0% each). The rate
+ * is the gate's own (BUSTs over the boards cashed or busted), which in
+ * check:endings' 600 paired seasons sits near 5% for a hand that listens and
+ * 27~40% for one that does not, so the 0.16~0.18 the notes guessed (on the
+ * near-miss count of every window) took a third of the season (collapse 35%,
+ * cold-justice 3.3%, profitable-silence 3.7%); see 메모-20261203 15차-측정.md.
+ * No table rule moves, so a row is rechecked with the table rules before it;
+ * like 13's collapse gate and 25's reform gate it is the page's ruling, read
+ * once as the module loads. `RULES_MARK30=0` turns it off in a script.
+ */
+export const RULES_THIRTY_MARK = 30;
+export const RECKLESS_BUST_RATE_THIRTY = 0.4;
+
+/** Whether this page (or this script) plays RULES_MARK 30: `RULES_MARK30=0` turns it off in a script. */
+export function wantsMarkThirty(scope = globalThis) {
+  return scope.process?.env?.RULES_MARK30 !== "0";
+}
+
+/** This page's (or script's) choice, read once. It rides on 29. */
+let thirtyChoice;
+export const thirtyByDefault = () => (thirtyChoice ??= wantsMarkThirty() && twentyNineByDefault());
+
+/**
+ * Whether a run plays RULES_MARK 30: a season stamped with `rulesMark` 30 or
+ * later, or a run that says nothing of it, as this page plays.
+ */
+export function runPlaysThirty(run) {
+  const mark = run?.rulesMark;
+  if (mark !== undefined && mark !== null && !(Number(mark) >= RULES_THIRTY_MARK)) return false;
+  return thirtyByDefault();
+}

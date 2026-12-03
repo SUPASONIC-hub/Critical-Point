@@ -35,6 +35,7 @@ const epilogueCopy = {
   open: "당신이 닫지 못한 질문은 폴더에 그대로 남았습니다. 다음 분석관은 답이 아니라 그 질문에서 사건을 시작합니다.",
   recovery: {
     overreach: "다음 시즌에는 벽에 닿은 판을 전체의 {bust}% 아래로 줄이거나, 사건마다 {harm}{particle} 평균 {gate} 아래로 닫으면 무너지지 않습니다.",
+    reckless: "다음 시즌에는 벽에 닿은 판을 전체의 {bust}% 아래로 줄이면 이 문으로는 무너지지 않습니다.",
     harm: "다음 시즌에는 사건마다 {harm}{particle} 평균 {gate} 아래로 닫으면 무너지지 않습니다.",
   },
   collapsedMark: "붕괴한 시즌",

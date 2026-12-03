@@ -50,6 +50,7 @@ import { settleAudit } from "./auditRisk.js";
 import { addRelicWork } from "./relicWork.js";
 import { getStoryTilt } from "./storyTilt.js";
 import { normalizePaid } from "./settlementPay.js";
+import { normalizeRecordBuy } from "./recordBuy.js";
 import { normalizeSideCarry } from "./sideCarry.js";
 import { CASE_RULES_ON, caseRuleFor } from "./caseRules.js";
 import { getClimbMoves, HEARING_STAKE_CUT, LATE_BILL_CHIPS, LATE_BILL_KEEP, MERGER_EIGHT, PASSED_DOWN_HARM, readSignWay, SIGN_LAST_CASE, SIGN_NAME_CHIPS, SIGN_NAME_WALL, SIGN_NAME_WALL_HIGH, SIGN_NAME_WALL_LOW, SIGN_TERMS_WALL_TWENTY_FOUR, SIGN_WAYS, TRAINED_ABOVE, TRAINED_BELOW, TRAINED_MIN_WIDTH, twistHasDevice } from "./actTwists.js";
@@ -60,7 +61,7 @@ import { getFrontPageStep, RULES_SEVENTEEN_MARK, runPlaysSeventeen, scoutPriceUn
 import { runPlaysTwentyFour } from "./nextTableRules.js";
 import { isMarkTwentyThreeOn, SHALLOW_BLACKOUT_CASES, SHALLOW_BLACKOUT_WALL } from "./nextTableRules.js";
 import { getLogicCapFor, isMarkTwentyOn } from "./nextTableRules.js";
-import { runPlaysTwentyOne, runPlaysTwentySix, RULES_TWENTY_SEVEN_MARK } from "./nextTableRules.js";
+import { runPlaysTwentyOne, runPlaysTwentySix, RULES_THIRTY_MARK } from "./nextTableRules.js";
 import { CASCADE_MUTATION, CASCADE_MUTATION_TOP, describeLinkMade, getLinkShift, normalizeLinks } from "./cascadeRisk.js";
 import mutationsCopy from "../copy/mutations.js";
 import runLines from "../copy/runLines.js";
@@ -1252,7 +1253,7 @@ export const RUN_INITIAL_STATE = Object.freeze({
   // before a mark plays that mark's ladder and start heat off to its end
   // (nextTableRules.js `runPlaysSeventeen`, 18's FRONT PAGE `runPlaysEighteen`, 19's free look `runPlaysNineteen`, 20's streak caps `runPlaysTwenty`, 21's hearing clock `runPlaysTwentyOne`, 26's climbing act chips `runPlaysTwentySix`, 27's six looks a case `runPlaysTwentySeven`). A save from before 17 has none
   // and is read as 16 (`withSeasonMark`, as the save is read). The page's mark, `RULES_MARK`.
-  rulesMark: RULES_TWENTY_SEVEN_MARK,
+  rulesMark: RULES_THIRTY_MARK,
   // B2's links across a case's close (cascadeRisk.js, SAVE_SCHEMA_VERSION 4):
   // those the case on the table opened with, and those its close hands the
   // next real case. Empty on a table without links.
@@ -1414,6 +1415,9 @@ export function normalizeRunState(value) {
   // G34 (RULES_MARK 9): a payment made as the last case closed, carried to the next case's open snapshot; only ever written when set.
   const paid = normalizePaid(source.paid);
   if (paid) run.paid = paid;
+  // 14-b (RULES_MARK 28): a record bought at this case's act card, held until the case's first decision logs it; only ever written when set.
+  const recordBuy = normalizeRecordBuy(source.recordBuy);
+  if (recordBuy) run.recordBuy = recordBuy;
   // 12-03: what a story between cases moved in the vault, carried to the next case's open snapshot (`carrySideCase`); only ever written when set.
   const side = normalizeSideCarry(source.side);
   if (side) run.side = side;
@@ -1964,7 +1968,7 @@ export function openCaseRun(run, { replayOf = null, rules = ALL_RULES, caseId = 
   // vault -- onto the next real case's snapshot, and onto it again when that
   // case is opened again after being left half way. A replay leaves it on the
   // run for the case it is waiting for.
-  const { side: heldSide, ...unstamped } = current;
+  const { side: heldSide, recordBuy: _recordBuy, ...unstamped } = current;
   const carried = replayOf ? null : heldSide ?? (caseId && current.open?.caseId === caseId ? current.open.side ?? null : null);
   const { paid: _paid, side: _side, ...stamped } = stampCaseOpen({
     ...unstamped,
@@ -2001,6 +2005,20 @@ export function payCaseHarm(run, offer) {
   if (!paid || current.vault < paid.cost) return current;
   const vault = current.vault - paid.cost;
   return normalizeRunState({ ...current, vault, handVault: Math.min(current.handVault, vault), seasonSpent: current.seasonSpent + paid.cost, lastChange: -paid.cost, paid });
+}
+
+/**
+ * 14-b (RULES_MARK 28, recordBuy.js): `run` with an act's record bought out of
+ * the vault at its act card, held as `recordBuy` for the case's first decision
+ * to log (useChoiceCommit). The same run when the buy does not read, the vault
+ * cannot hold it, or the run already holds one.
+ */
+export function buyActRecord(run, buy) {
+  const current = normalizeRunState(run);
+  const bought = normalizeRecordBuy(buy);
+  if (!bought || current.recordBuy || current.practice || current.story || current.vault < bought.cost) return current;
+  const vault = current.vault - bought.cost;
+  return normalizeRunState({ ...current, vault, handVault: Math.min(current.handVault, vault), seasonSpent: current.seasonSpent + bought.cost, lastChange: -bought.cost, recordBuy: bought });
 }
 
 /**
@@ -2819,7 +2837,14 @@ export function createTableRecord(log = []) {
 }
 
 /**
- * The mark of a case closed at the table of RULES_MARK 27 (14-a of the
+ * The mark of a case closed at the table of RULES_MARK 30 (15-a of the
+ * fifteenth gameplay notes, the user's 「전부 1」 of 2026-12-03 (Q15-1): a third door to SYSTEM COLLAPSE,
+ * the season's BUST rate alone at 0.4 or more, whatever its harm; the page's ruling, as the gates of 13;
+ * nextTableRules.js `RECKLESS_BUST_RATE_THIRTY`). 29 was (Q-S1 of
+ * 2026-12-03, the user's (1) after the PROFITABLE SILENCE probe: PROFITABLE SILENCE's 믿음 gate 49, not 45;
+ * the page's ruling, as the gates of 11 and 25; nextTableRules.js `SILENCE_TRUST_TWENTY_NINE`). 28 was (14-b of the
+ * fourteenth gameplay notes, the user's Q14-2 (1) of 2026-12-03: the act card of acts 2 to 8 sells one shut record of the act
+ * out of the vault, once an act; recordBuy.js, nextTableRules.js `runPlaysTwentyEight`). 27 was (14-a of the
  * fourteenth gameplay notes, the user's 「전부 1」 of 2026-12-03 (Q14-1): a case
  * sells six paid first looks (SCOUT) at 믿음 1 each, and none past them;
  * the record's free look (10-b) is one more. nextTableRules.js
@@ -2908,7 +2933,7 @@ export function createTableRecord(log = []) {
  * ranking only (src/state/useLocalRanking.js).
  */
 export const RULES_MARK_KEY = "tableRules";
-export const RULES_MARK = 27;
+export const RULES_MARK = 30;
 /**
  * The lowest mark a season may rank at (the user's 「1」 of 2026-12-02, Q-V):
  * the mark the last ranking wipe asked for (*_ranking_reset_1130.sql, `>= 7`,

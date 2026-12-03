@@ -184,8 +184,10 @@ const BUDGETS = {
   // one line: called bare, the React Compiler could no longer keep the memo of the choices read from `node`.
   // 977 -> 978 lines on 2026-12-03 (side-bank-1203, measured): `sideBank`, the season's run handed to the
   // start screen's story between cases, which opens on its vault and hands its money back (sideRun.js carryToSeason).
+  // 978 -> 979 lines on 2026-12-03 (g14b, 14-b RULES_MARK 28, measured): `recordSlip`, the act card's KD은행 slip,
+  // its buy paid through useRelicTable's buyRecord (no new import).
   "src/GameRuntime.jsx": {
-    lines: 978,
+    lines: 979,
     longestLine: 190,
     importedNames: 98,
     hooks: { useState: 10, useMemo: 8, useEffect: 5, useRef: 7 },
