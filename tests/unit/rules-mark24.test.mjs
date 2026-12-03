@@ -37,7 +37,8 @@ test("RULES_MARK 24: on by default, off in a script with RULES_MARK24=0, riding 
 test("12-b: with conditions the band stays (0 further) in a season begun at 24 and 3 in one begun at 23; the chips and 「이름만」 as before", () => {
   assert.deepEqual([SIGN_TERMS_WALL_TWENTY_FOUR, SIGN_TERMS_WALL], [0, 3]);
   for (const caseId of ["case44", "case46", "case48", "case49"]) {
-    const fresh = openIn(caseId);
+    // 12-b's own chips: a season begun at 25, before 13-e's climb (rules-mark26.test.mjs).
+    const fresh = openIn(caseId, { rulesMark: 25 });
     const old = openIn(caseId, { rulesMark: 23 });
     assert.equal(engine.asksToSign(fresh), true, caseId);
     const plain = engine.getTableSchema({ schema: fresh.schema });

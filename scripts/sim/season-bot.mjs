@@ -77,6 +77,7 @@ import { coverCase, readPayOffer } from "../../src/gauntlet/settlementPay.js";
 import { LOCK_PRESS_SECONDS, SCOUT_NARROW_TRUST, SCOUT_TRUST } from "../../src/gauntlet/tableRules.js";
 import { ALL_RULES, getTableRules, MUTATION_RULES, STORY_OFF_RULES } from "../../src/gauntlet/tableUnlocks.js";
 import { countNarrows, countScouts, isMarkSevenOn, isMarkThirteenOn, isNextOn, isScoutFree, narrowTrustAt, scoutPriceUnder, scoutTrustAt, wantsNextRules, withNextRules } from "../../src/gauntlet/nextTableRules.js";
+import { countPaidScouts, isMarkTwentySevenOn, SCOUT_CASE_CAP } from "../../src/gauntlet/nextTableRules.js";
 import { readWindowAgainstSeer } from "../../src/gauntlet/tableAfterword.js";
 import { createInheritedChallenge, createSceneChallenge } from "../../src/viewModels/sceneViewModels.js";
 import { describeCaseOpening, getBlackoutSkip, getReframeTarget, keepsSceneOnBust } from "../../src/state/caseRoutes.js";
@@ -693,7 +694,7 @@ export function createSeasonBot({ seed: start, staged, archetypes = { ...ARCHETY
         const autoCash = isAutoCashTable({ run, caseId, node, playAll: storyPlayAll });
         // 11-c: the seed and the table the window is dealt from, handed to `watch` as dealt (report-near-miss.mjs no longer rebuilds them).
         const dealtSeed = windowSeed({ seasonIndex, windowIndex: run.windowIndex, nodeId });
-        const window = autoCash ? playAutoWindow(run, dealtSeed, rules) : playWindow(policy, run, dealtSeed, rules, tools?.hand ? tools.dealHand() : null, resources.trust, isNextOn(rules) ? narrowTrustAt(countNarrows(log)) : SCOUT_NARROW_TRUST, isMarkSevenOn(rules) ? scoutPriceUnder(rules, countScouts(log), isScoutFree(log)) : SCOUT_TRUST);
+        const window = autoCash ? playAutoWindow(run, dealtSeed, rules) : playWindow(policy, run, dealtSeed, rules, tools?.hand ? tools.dealHand() : null, resources.trust, isNextOn(rules) ? narrowTrustAt(countNarrows(log)) : SCOUT_NARROW_TRUST, isMarkSevenOn(rules) ? scoutPriceUnder(rules, countScouts(log), isScoutFree(log), countPaidScouts(log)) : SCOUT_TRUST);
         windows += 1;
         if (!autoCash) handWindows += 1;
         const responseTimeSec = Math.max(1, Math.round(window.elapsed));
@@ -892,7 +893,7 @@ export function handUnit(seed) {
  * many pushes each window made; the `lock` numbers are the cashes that held a
  * charge, how many of them LOCK added nothing to, and the pots told apart.
  */
-export const newSeen = () => ({ windows: 0, streakSum: 0, moves: {}, bustAt: {}, pushed: {}, lockCashed: 0, lockUnpaid: 0, pot: 0, logicPot: 0, focusPot: 0, scouts: 0, narrows: 0, pushedBoards: 0, narrowTrust: 0, caught: 0, exposedCashes: 0, signBoards: 0, signBusts: 0, signPot: 0, breaths: 0, linksMade: 0, linksLanded: 0, linksLandedIn: 0, linksCarried: 0, linksLapsed: 0, cascadeBoards: 0, cascadeBusts: 0, audits: 0, auditLost: 0, auditSecured: 0, overclockDealt: 0, ...newChainSeen() });
+export const newSeen = () => ({ windows: 0, streakSum: 0, moves: {}, bustAt: {}, pushed: {}, lockCashed: 0, lockUnpaid: 0, pot: 0, logicPot: 0, focusPot: 0, scouts: 0, narrows: 0, pushedBoards: 0, scoutedPushed: 0, narrowTrust: 0, caught: 0, exposedCashes: 0, signBoards: 0, signBusts: 0, signPot: 0, breaths: 0, linksMade: 0, linksLanded: 0, linksLandedIn: 0, linksCarried: 0, linksLapsed: 0, cascadeBoards: 0, cascadeBusts: 0, audits: 0, auditLost: 0, auditSecured: 0, overclockDealt: 0, ...newChainSeen() });
 /**
  * The bust chain (improvement notes C-14, 2026-10-22): boards played right
  * after a bust in the same case, against the rest. `afterBust*` is every such
@@ -916,6 +917,8 @@ function see(seen, verdict) {
   // G1~G7 (the next rules): the second look's 믿음, the boards that pushed, 눈에 띔, 결재 판 and 숨 고르기.
   if (verdict.narrowed) seen.narrowTrust += verdict.narrowTrust ?? SCOUT_NARROW_TRUST;
   if (verdict.pushes > 0) seen.pushedBoards += 1;
+  // 14-a (RULES_MARK 27): the pushed boards it had looked at, where a second look could be bought (a case sells SCOUT_CASE_CAP first looks).
+  if (verdict.pushes > 0 && verdict.scouted) seen.scoutedPushed += 1;
   if (verdict.exposure && verdict.outcome === "cash") seen.exposedCashes += 1;
   if (verdict.exposure?.caught) seen.caught += 1;
   if (verdict.sign) {
@@ -1066,7 +1069,10 @@ export function createCaseBot({ windowsPerCase: WINDOWS_PER_CASE, card, sceneFor
         }
       }
       // G13: a hand with a first-look budget (`decide.scoutBudget`, 믿음 a case) looks only while the case's next price fits in it.
-      const scoutFits = () => !Number.isFinite(decide.scoutBudget) || trustSpent + (isMarkSevenOn(rules) ? scoutTrustAt(scoutsBought) : SCOUT_TRUST) <= decide.scoutBudget;
+      // 14-a (RULES_MARK 27): and only while the case has a look left (SCOUT_CASE_CAP, at 믿음 1 each).
+      const scoutFits = () => (isMarkTwentySevenOn(rules)
+        ? scoutsBought < SCOUT_CASE_CAP && (!Number.isFinite(decide.scoutBudget) || trustSpent + 1 <= decide.scoutBudget)
+        : !Number.isFinite(decide.scoutBudget) || trustSpent + (isMarkSevenOn(rules) ? scoutTrustAt(scoutsBought) : SCOUT_TRUST) <= decide.scoutBudget);
       if (scoutFits()) win = scoutWindow(win, decide.scout, rules, reduce);
       for (let press = 0; press < 30 && win.status === "live"; press += 1) {
         // A timed look (B1, `scoutDue`): the first push before which the hand's own timing says so.

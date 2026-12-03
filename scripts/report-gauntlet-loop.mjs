@@ -22,7 +22,7 @@ import {
   stampCaseOpen,
 } from "../src/gauntlet/gauntletEngine.js";
 import { getLogicDirection, getLogicType, LOGIC_DIRECTIONS, LOGIC_EVEN } from "../src/gauntlet/logicStreak.js";
-import { COIN_GAIN_WEIGHT, getHotCashMultiplier, HOT_CASH_BPM, isMarkFourteenOn, isMarkNineOn, isMarkSeventeenOn, isMarkSixteenOn, isMarkTenOn, isMarkTwelveOn, isMarkTwentyOn, isNextOn, withMarkNine, withMarkSeven } from "../src/gauntlet/nextTableRules.js";
+import { COIN_GAIN_WEIGHT, getHotCashMultiplier, HOT_CASH_BPM, isMarkFourteenOn, isMarkNineOn, isMarkSeventeenOn, isMarkSixteenOn, isMarkTenOn, isMarkTwelveOn, isMarkTwentyOn, isMarkTwentySevenOn, isNextOn, withMarkNine, withMarkSeven } from "../src/gauntlet/nextTableRules.js";
 import { RELIC_BOOSTS } from "../src/gauntlet/relicsNext.js";
 import { DEFAULT_RELIC_POOL, RELIC_EXTRA_COST, RELIC_IDS, RELIC_SLOTS, RELICS } from "../src/gauntlet/relics.js";
 import { SCOUT_NARROW_TRUST, SCOUT_TRUST, SEAL_BREAK_GAUGE } from "../src/gauntlet/tableRules.js";
@@ -265,8 +265,13 @@ const oracle = measure("sees the wall", (win) => win.gauge + win.schema.stepMax 
 // SCOUT (B1): the one look a window, bought with table clock, then pushes
 // while the next step stays this far past the near end of the band it drew.
 // It is information, so it must sit between the heartbeat and the wall seen.
+// 14-a (RULES_MARK 27): a case sells three paid looks, so on a board it did not look at the hand
+// listens as the heartbeat's best hand does (SCOUT_FALLBACK_BPM); before 27 every board is looked at and this never plays.
+const SCOUT_FALLBACK_BPM = 110;
 const scoutRows = [0, 3, 6, 9].map((margin) =>
-  measure(`scout, margin ${margin}`, Object.assign((win) => win.gauge + win.schema.stepMax - margin < getWindowBand(win).wallMin, { scout: true })),
+  measure(`scout, margin ${margin}`, Object.assign((win) => (win.scouted
+    ? win.gauge + win.schema.stepMax - margin < getWindowBand(win).wallMin
+    : getHeartbeatBpm(win.gauge, win.wall + win.tellOffset, win.schema.sedated) < SCOUT_FALLBACK_BPM), { scout: true })),
 );
 /** The most a scouting hand may bank, as a share of a hand that sees the wall. */
 const SCOUT_SEES_CAP = 0.8;
@@ -1381,7 +1386,8 @@ if (NEXT_ON) {
   )));
   for (const row of narrowRows) console.log(`next G2 둘째 조회 ${row.label.padEnd(22)} vault ${String(row.meanVault).padStart(7)}  narrowed ${pct(share(row.seen.narrows, row.seen.pushedBoards))} of pushed boards  second looks' 믿음 ${(row.seen.narrowTrust / CASES).toFixed(1)}/case  scout/sees ${(row.meanVault / oracle.meanVault).toFixed(3)}`);
   const bestNarrow = bestOfRows(narrowRows);
-  const narrowShare = share(bestNarrow.seen.narrows, bestNarrow.seen.pushedBoards);
+  // 14-a (RULES_MARK 27): a case sells SCOUT_CASE_CAP first looks, so the share is read over the pushed boards it looked at (every pushed board before 27).
+  const narrowShare = share(bestNarrow.seen.narrows, isMarkTwentySevenOn(ALL_RULES) ? bestNarrow.seen.scoutedPushed : bestNarrow.seen.pushedBoards);
   assert.ok(narrowShare >= 0.5 && narrowShare <= 0.85, `G2: the best narrowing hand should narrow on some pushed boards and not others: ${pct(narrowShare)}`);
   assert.ok(bestNarrow.meanVault < oracle.meanVault * SCOUT_SEES_CAP, `G2: the second look must not be an answer key: ${bestNarrow.meanVault} against ${oracle.meanVault}`);
   // G3

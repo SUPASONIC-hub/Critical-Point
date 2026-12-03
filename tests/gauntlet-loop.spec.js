@@ -356,6 +356,43 @@ test.describe("the signals row on a phone on its side", () => {
   }
 });
 
+// E1 (12-03): the codex strip's twelve icons in one row (332px) held the
+// draft 38px wider than a 360px phone in en/ja, scrolling sideways and cutting
+// the pass button's right edge. The strip wraps now; nothing in the draft
+// scrolls sideways and the pass button sits whole inside the panel.
+for (const lang of ["ko", "en", "ja"]) {
+  test(`the relic draft fits a 360x740 phone in ${lang}, its pass button whole @once`, async ({ page }) => {
+    await page.addInitScript(([key, code]) => localStorage.setItem(key, code), [LOCALE_KEY, lang]);
+    await page.setViewportSize({ width: 360, height: 740 });
+    await openTable(page, "case01", "c1_aftershock");
+    await page.locator(".choices .choice:not([aria-disabled='true'])").first().click();
+    await page.getByTestId("commit-push").click();
+    await page.getByTestId("commit-confirm").click();
+    await page.getByTestId("decision-next").click();
+    await page.locator(".next-case-panel button").click();
+    const draft = page.getByTestId("relic-draft");
+    await expect(draft).toBeVisible({ timeout: TRANSITION_TIMEOUT_MS });
+    await expect(page.locator("html")).toHaveAttribute("lang", lang);
+    await page.evaluate(() => document.fonts.ready);
+    const fit = await draft.evaluate((el) => {
+      const panel = el.querySelector(".gx-draft-panel").getBoundingClientRect();
+      const skip = el.querySelector("[data-testid='relic-skip']");
+      const box = skip.getBoundingClientRect();
+      return {
+        scroll: el.scrollWidth - el.clientWidth,
+        panelRight: Math.round(panel.right),
+        room: el.clientWidth,
+        skipCut: skip.scrollWidth - skip.clientWidth,
+        skipPast: Math.round(box.right - Math.min(panel.right, el.clientWidth)),
+      };
+    });
+    expect(fit.scroll, "the draft scrolls sideways").toBeLessThanOrEqual(0);
+    expect(fit.panelRight, "the panel runs past the screen").toBeLessThanOrEqual(fit.room);
+    expect(fit.skipCut, "the pass button's words are cut").toBeLessThanOrEqual(0);
+    expect(fit.skipPast, "the pass button runs past the panel").toBeLessThanOrEqual(0);
+  });
+}
+
 test("a closed case deals a relic draft that holds the clock and re-deals the table", async ({ page }) => {
   await page.setViewportSize({ width: 390, height: 844 });
   // Installed before the page loads so the clock proof below controls time.

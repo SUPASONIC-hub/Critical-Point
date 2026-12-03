@@ -25,7 +25,7 @@ const season = ({ legitimacy, trust = 60, answer = "control" }) =>
 
 test("RULES_MARK 25: on by default, off in a script with RULES_MARK25=0, riding on 24, and a new season stamped 25", () => {
   assert.equal(RULES_TWENTY_FIVE_MARK, 25);
-  assert.equal(engine.RULES_MARK, 25);
+  assert.ok(engine.RULES_MARK >= 25, "RULES_MARK 27 keeps 25's gate");
   assert.equal(wantsMarkTwentyFive({}), true);
   assert.equal(wantsMarkTwentyFive({ process: { env: { RULES_MARK25: "0" } } }), false);
   assert.equal(twentyFiveByDefault(), true);
@@ -33,10 +33,10 @@ test("RULES_MARK 25: on by default, off in a script with RULES_MARK25=0, riding 
   assert.equal(marksOnByDefault(25, { process: { env: { RULES_MARK24: "0" } } }), false, "25 rides on the marks before");
   const fresh = engine.normalizeRunState(engine.RUN_INITIAL_STATE);
   const old = engine.normalizeRunState({ ...engine.RUN_INITIAL_STATE, rulesMark: 24 });
-  assert.equal(fresh.rulesMark, 25);
+  assert.ok(fresh.rulesMark >= 25);
   assert.equal(runPlaysTwentyFive(fresh), true);
   assert.equal(runPlaysTwentyFive(old), false);
-  assert.equal(engine.createRunSummary(fresh)[engine.RULES_MARK_KEY], 25);
+  assert.ok(engine.createRunSummary(fresh)[engine.RULES_MARK_KEY] >= 25);
   assert.equal(engine.createRunSummary(old)[engine.RULES_MARK_KEY], 24);
   // No table rule moves: a row of 25 is rechecked with 24's table rules.
   assert.deepEqual([...getRowRules("case44", {}, 25)].sort(), [...getRowRules("case44", {}, 24)].sort());
