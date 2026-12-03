@@ -49,7 +49,7 @@ function season({ trust = 60, legitimacy = 60, capital = 80, clues = 0, reframes
 const ruled = (input) => getEndingVariant(input).id;
 const nearest = (input) => nearestEnding({ ...input, endingId: ruled(input) });
 
-// PROFITABLE SILENCE's 돈: 97, 91 from RULES_MARK 11 (G38, the mean's 97 reads as 91), and 90 from RULES_MARK 31 (13-f).
+// PROFITABLE SILENCE's 돈: 97, 91 from RULES_MARK 11 (G38, the mean's 97 reads as 91), and 90 from RULES_MARK 30 (13-f).
 const SILENCE = ENDING_THRESHOLDS.silenceCapital;
 // Each ending, a season one step under one of its gates, and the step.
 const ROWS = [

@@ -323,7 +323,7 @@ const budgets = [
   // 40,191 / 15,670 -> 40,191 / 15,676 9-b 3안 마지막 답 카드 줄 (로컬 실측 +4). Measured - / 15672 (over budget only) in the e2e build, the plus 4.
   // 40,191 / 15,676 -> 40,198 / 15,676 g9b-final over main 93a047da (Windows e2e build 실측 +4, CI가 다시 잼). Measured 40194 / - (over budget only) in the e2e build, the plus 4.
   // -> 40,205 / 15,676 bundle-1201b (#733 #741 #731 #742 #739) over main 2eb5a572: main's budget plus each PR's own delta; CI re-measures (+4) (main 40,191 / 15,670 + #731 +7 / 0, #742 +7 / +6).
-  // -> 40,317 / 15,731 g13f (RULES_MARK 25 + 31: withReformGate, withSilenceGate) over g13d 247ded4a: CI verify-quick (run 47044017046) measured 40,313 / 15,727, the plus 4.
+  // -> 40,317 / 15,731 g13f (RULES_MARK 25 + 30: withReformGate, withSilenceGate) over g13d 247ded4a: CI verify-quick (run 47044017046) measured 40,313 / 15,727, the plus 4.
   { pattern: /^gameLogic-.*\.js$/, maxBytes: 40_317, maxGzip: 15_731 },
   // Rolldown names this shared file after src/gauntlet/RelicDraft.jsx: the
   // modules the table and the runtime both import since #233, split out on
@@ -1865,7 +1865,7 @@ const budgets = [
   // -> 80,465 / 29,079 g12-24: local e2e build (Windows) after the merge with main and SIGN_TERMS_WALL_TWENTY_FOUR moved to actTwists.js, measured plus 4; CI verify-quick re-measures.
   // -> 80,671 / 29,178 bundle-1203c (#775 + #776) over main 6e528ff5 (#786): main's 78,015 / 28,571 plus g12-24's delta over 77,809 / 28,472 (+2,656 / +607); CI verify-quick re-measures (+4).
   // -> 81,463 / 29,447 bundle-1203c (+ #790 case-text-1203b over bundle-1203b #788): bundle-1203b's 78,807 / 28,840 plus g12-24's delta (+2,656 / +607); CI verify-quick re-measures (+4).
-  // -> 81,672 / 29,473 g13f (RULES_MARK 25 + 31) over g13d 247ded4a: CI verify-quick (run 47044017046) measured 81,668 / 29,469, the plus 4.
+  // -> 81,672 / 29,473 g13f (RULES_MARK 25 + 30) over g13d 247ded4a: CI verify-quick (run 47044017046) measured 81,668 / 29,469, the plus 4.
   { pattern: /^gauntletEngine-.*\.js$/, maxBytes: 81_672, maxGzip: 29_473 },
   // The season's result card: the two buttons at the ending, the card's
   // model and the canvas code that draws it, in one chunk the ending asks for

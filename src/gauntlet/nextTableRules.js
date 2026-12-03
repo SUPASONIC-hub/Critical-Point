@@ -1474,39 +1474,39 @@ export function runPlaysTwentyFive(run) {
   return twentyFiveByDefault();
 }
 
-/* ---------------------------------------- RULES_MARK 31 (게임성 13차 13-f) */
+/* ---------------------------------------- RULES_MARK 30 (게임성 13차 13-f) */
 
 /**
- * 13-f (게임성 13차, the user's Q13d-1 (1) of 2026-12-03): RULES_MARK 31
- * (a provisional number: 26 to 30 are held by 13-e, 14-d, 14-a, 14-b and
+ * 13-f (게임성 13차, the user's Q13d-1 (1) of 2026-12-03): RULES_MARK 30
+ * (a provisional number: 26 to 29 are held by 13-e, 14-a, 14-b and
  * 14-c, and the marks are numbered again in the order they merge), after 25:
- * PROFITABLE SILENCE's 돈 gate is SILENCE_CAPITAL_THIRTY_ONE (90), not 91
+ * PROFITABLE SILENCE's 돈 gate is SILENCE_CAPITAL_THIRTY (90), not 91
  * (gameLogic.js `SILENCE_CAPITAL`, through seasonStanding.js
  * `withSilenceGate`). No table rule moves, so a row is rechecked with 24's
  * table rules; like the ending gates of RULES_MARK 11 and 25 it is the page's
- * ruling, read once as the module loads. A new season is stamped 31
- * (`RULES_MARK`). `RULES_MARK31=0` turns it off in a script.
+ * ruling, read once as the module loads. A new season is stamped 30
+ * (`RULES_MARK`). `RULES_MARK30=0` turns it off in a script.
  */
-export const RULES_THIRTY_ONE_MARK = 31;
-export const SILENCE_CAPITAL_THIRTY_ONE = 90;
+export const RULES_THIRTY_MARK = 30;
+export const SILENCE_CAPITAL_THIRTY = 90;
 
-/** Whether this page (or this script) plays RULES_MARK 31: `RULES_MARK31=0` turns it off in a script. */
-export function wantsMarkThirtyOne(scope = globalThis) {
-  return scope.process?.env?.RULES_MARK31 !== "0";
+/** Whether this page (or this script) plays RULES_MARK 30: `RULES_MARK30=0` turns it off in a script. */
+export function wantsMarkThirty(scope = globalThis) {
+  return scope.process?.env?.RULES_MARK30 !== "0";
 }
 
 /** This page's (or script's) choice, read once. It rides on 25. */
-let thirtyOneChoice;
-export const thirtyOneByDefault = () => (thirtyOneChoice ??= wantsMarkThirtyOne() && twentyFiveByDefault());
+let thirtyChoice;
+export const thirtyByDefault = () => (thirtyChoice ??= wantsMarkThirty() && twentyFiveByDefault());
 
 /**
- * Whether a run plays RULES_MARK 31: a season stamped with `rulesMark` 31 or
+ * Whether a run plays RULES_MARK 30: a season stamped with `rulesMark` 30 or
  * later, or a run that says nothing of it, as this page plays.
  */
-export function runPlaysThirtyOne(run) {
+export function runPlaysThirty(run) {
   const mark = run?.rulesMark;
-  if (mark !== undefined && mark !== null && !(Number(mark) >= RULES_THIRTY_ONE_MARK)) return false;
-  return thirtyOneByDefault();
+  if (mark !== undefined && mark !== null && !(Number(mark) >= RULES_THIRTY_MARK)) return false;
+  return thirtyByDefault();
 }
 
 // 12-b's number, SIGN_TERMS_WALL_TWENTY_FOUR, is in actTwists.js beside SIGN_TERMS_WALL: weeklyRules.js reads it, and importing it from here put this file in the weeklyRules chunk (12,082 -> 22,758 bytes).
