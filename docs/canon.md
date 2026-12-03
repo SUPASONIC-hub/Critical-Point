@@ -472,7 +472,16 @@ is written to hold after any of the season's endings, so it says nothing a
 season case has to keep. What each one states for the first time is below.
 `check:canon` holds their dated weekdays like any other (12월 20일 (토), 11월 8일 (토),
 12월 11일 (목), 9월 13일 (토), 9월 14일 (일) and 9월 15일 (월) fit 2025, 1월 9일 (금), 2월 12일 (목), 5월 8일 (금), 6월 12일 (금), 7월 10일 (금),
-7월 11일 (토), 7월 13일 (월), 5월 14일 (목), 8월 13일 (목), 8월 14일 (금), 8월 18일 (화) and 8월 29일 (토) fit 2026) and nothing else here.
+7월 11일 (토), 7월 13일 (월), 5월 14일 (목), 8월 13일 (목), 8월 14일 (금), 8월 18일 (화) and 8월 29일 (토) fit 2026).
+Since F3 (2026-12-02) a side file's weekdays are read in the year of the case it
+follows (`unlockAfter` in `src/nodes/sidePacks.js`) and of the next case -- both
+for side02, after 사건 18 and before 사건 19 -- not in any of the four. Each
+「| When |」 row below has to fall between the first date the case before prints
+and the first date of the case after, and the side's first dated clock has to be
+that day. A clock that prints a date and counts to an event (「12월 15일 ·
+인사위원회까지 D-4」) has to reach the event's day in the calendar above, or,
+for an event the calendar does not date, the day the case's first such clock
+gives (`EVENT_DATES` in `scripts/check-canon.mjs`).
 
 ### 번외 1, 아직 찾아가지 못한 일곱 명 (side01)
 
