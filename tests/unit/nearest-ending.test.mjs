@@ -53,7 +53,8 @@ const nearest = (input) => nearestEnding({ ...input, endingId: ruled(input) });
 const SILENCE = ENDING_THRESHOLDS.silenceCapital;
 // Each ending, a season one step under one of its gates, and the step.
 const ROWS = [
-  { ending: "evidence-reform", below: { finale: "control", legitimacy: 85, trust: 60, clues: 9 }, gap: { key: "legitimacy", value: 1 }, at: { legitimacy: 86 } },
+  // EVIDENCE REFORM's 공정함: 86, and 84 from RULES_MARK 25 (13-d).
+  { ending: "evidence-reform", below: { finale: "control", legitimacy: 83, trust: 60, clues: 9 }, gap: { key: "legitimacy", value: 1 }, at: { legitimacy: 84 } },
   { ending: "open-oversight", below: { legitimacy: 82, trust: 84, clues: 9 }, gap: { key: "trust", value: 1 }, at: { trust: 85 } },
   { ending: "human-record", below: { trust: 75, clues: 10, reframes: 6 }, gap: { key: "reframes", value: 1 }, at: { reframes: 7 } },
   { ending: "cold-justice", below: { legitimacy: 88, trust: 77 }, gap: { key: "coldGap", value: 1 }, at: { trust: 76 } },
@@ -72,7 +73,7 @@ test("a season one step under an ending's gate names that ending and that step, 
 });
 
 test("the gates it reads are the ruling's own", () => {
-  assert.equal(ENDING_THRESHOLDS.reformLegitimacy, 86);
+  assert.equal(ENDING_THRESHOLDS.reformLegitimacy, 84);
   assert.equal(ENDING_THRESHOLDS.oversightTrust, 85);
   assert.equal(ENDING_THRESHOLDS.clueRate, 0.9);
   assert.ok(Object.isFrozen(ENDING_THRESHOLDS));

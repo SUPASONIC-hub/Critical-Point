@@ -337,7 +337,8 @@ const budgets = [
   // -> 40,205 / 15,676 bundle-1201b (#733 #741 #731 #742 #739) over main 2eb5a572: main's budget plus each PR's own delta; CI re-measures (+4) (main 40,191 / 15,670 + #731 +7 / 0, #742 +7 / +6).
   // F3 X4 2026-12-02: gzip 15,676 -> 15,647, re-measured with the chunk names' hashes fixed (scripts/bundle-gzip.mjs): CI verify-quick run 46846552308 measured 15,643, the plus 4.
   // 40,205 / 15,647 -> 40,205 / 15,654 on 2026-12-03, F3 X4 over bundle-1203b (#788, hash-fixed gzip), CI verify-quick run 47019189315 measured - / 15,650 (over budget only), the plus 4.
-  { pattern: /^gameLogic-.*\.js$/, maxBytes: 40_205, maxGzip: 15_654 },
+  // -> 40,281 / 15,717 g13d (13-d RULES_MARK 25, withEndingGates) over main db515828: local build (Windows) 40,277 / 15,713 plus 4; CI verify-quick re-measures.
+  { pattern: /^gameLogic-.*\.js$/, maxBytes: 40_281, maxGzip: 15_717 },
   // Rolldown names this shared file after src/gauntlet/RelicDraft.jsx: the
   // modules the table and the runtime both import since #233, split out on
   // 2026-10-24 like gameLogic above.
@@ -1907,7 +1908,8 @@ const budgets = [
   // -> 81,463 / 29,447 bundle-1203c (+ #790 case-text-1203b over bundle-1203b #788): bundle-1203b's 78,807 / 28,840 plus g12-24's delta (+2,656 / +607); CI verify-quick re-measures (+4).
   // F3 X4 merge with bundle-1203b (2026-12-03): gzip 28,840 -> 28,809, bundle-1203b's budget plus X4's hash-fixed re-measure delta over 71c239fc (28,055 -> 28,024, -31); CI verify-quick re-measures (+4).
   // F3 X4 over main db515828 (#791): main's gzip 29,447 plus X4's hash-fixed delta (-31) = 29,416; CI verify-quick re-measures (+4).
-  { pattern: /^gauntletEngine-.*\.js$/, maxBytes: 81_463, maxGzip: 29_416 },
+  // -> 81,565 / 29,447 g13d (13-d RULES_MARK 25) over main db515828: local build (Windows) 81,561 plus 4, gzip under; CI verify-quick re-measures.
+  { pattern: /^gauntletEngine-.*\.js$/, maxBytes: 81_565, maxGzip: 29_447 },
   // The season's result card: the two buttons at the ending, the card's
   // model and the canvas code that draws it, in one chunk the ending asks for
   // when it opens. 8,271 / 3,996 on 2026-10-09, plus 5%. The buttons are in

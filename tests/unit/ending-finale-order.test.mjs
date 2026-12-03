@@ -39,8 +39,8 @@ test("개혁 reads EVIDENCE REFORM before OPEN OVERSIGHT; 폭로 and no answer k
 });
 
 test("개혁 moves the order, not the gates", () => {
-  // Legitimacy over OPEN OVERSIGHT's 82 but under EVIDENCE REFORM's 86: 개혁 does not lower the bar.
-  assert.equal(season({ legitimacy: 84, answer: "control" }).id, "open-oversight");
+  // Legitimacy over OPEN OVERSIGHT's 82 but under EVIDENCE REFORM's 84 (86 before RULES_MARK 25, 13-d): 개혁 does not lower the bar.
+  assert.equal(season({ legitimacy: 83, answer: "control" }).id, "open-oversight");
   // Records closed (half the clues): neither record ending, whatever the answer.
   for (const answer of ["control", "witness", null]) {
     const ending = season({ clueRate: 0.5, answer });

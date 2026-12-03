@@ -538,7 +538,7 @@ const HUMAN_RECORD_REFRAME_RATE = 0.7; // a reframed route in seven cases of ten
 // harm and people-first decisions could not tell them from a balanced season.
 // With it (2026-10-15) that hand closes 67.5% as HUMAN RECORD, all 13.7% (14.0%).
 const HUMAN_RECORD_CLUE_RATE = 1;
-const [OVERSIGHT_LEGITIMACY, REFORM_LEGITIMACY, RECORD_TRUST, SILENCE_CAPITAL, SILENCE_TRUST, COLD_LEGITIMACY] = seasonStanding.withUpkeepGates([82, 86, 75, 97, 45, 88], { 3: 91, 5: 85 });
+const [OVERSIGHT_LEGITIMACY, REFORM_LEGITIMACY, RECORD_TRUST, SILENCE_CAPITAL, SILENCE_TRUST, COLD_LEGITIMACY] = seasonStanding.withEndingGates([82, 86, 75, 97, 45, 88], { 3: 91, 5: 85 });
 const COLD_GAP = 12; // legitimacy this far ahead of trust left its people behind;
 // G37: a story season has no bust, so COLD JUSTICE and OPEN QUESTION were thin (check:endings); G43 10/83 -> 9/87; RULES_MARK 11 after 유지비: 6/85.
 const [STORY_COLD_GAP, STORY_OPEN_TRUST] = seasonStanding.withUpkeepGates([9, 87], { 0: 6, 1: 85 }); // and a burned story season this trusted leaves the question open (G37)
