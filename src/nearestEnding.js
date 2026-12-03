@@ -1,5 +1,5 @@
 import { ENDING_THRESHOLDS as GATE, getFinaleOutcome } from "./gameLogic.js";
-import { getSlackGates, readCollapseGate, weighFinale } from "./seasonStanding.js";
+import { getSignGates, getSlackGates, readCollapseGate, weighFinale } from "./seasonStanding.js";
 
 /**
  * The ending a season came closest to and did not reach, for the finale's one
@@ -44,6 +44,7 @@ export function nearestEnding(input = {}) {
   const {
     endingId = "", resources = {}, discoveredClues = [], log = [], seasonHumanCost = 0, casesPlayed = 0, seasonBusts = 0, seasonWindows = 0,
     seasonBestMultiplier = 1, seasonVaultPerCase = 0, seasonBestLogic = 0, seasonReframeRoutes, seasonResources = null, storySeason = false,
+    seasonCovers = 0, seasonSignedByName = 0, seasonSignedTerms = 0,
   } = input ?? {};
   if (!endingId || endingId === "collapse") return null;
   const finale = getFinaleOutcome(log);
@@ -61,13 +62,15 @@ export function nearestEnding(input = {}) {
   const gates = getSlackGates(GATE.clueRateSlack);
   const recordClues = share(clues, cases, slack ? gates.clueRate : GATE.clueRate);
   const oversightBar = GATE.oversightLegitimacy - (slack ? gates.oversight : 0);
+  // 15-b (RULES_MARK 31): the 믿음 gates as the season's signatures moved them, as the ruling reads them.
+  const signs = getSignGates({ seasonSignedByName, seasonSignedTerms });
 
   const lacks = {
-    "human-record": { reframes: share(reframes, cases, GATE.recordReframeRate), clues: share(clues, cases, GATE.recordClueRate), trust: atLeast(trust, GATE.recordTrust) },
+    "human-record": { reframes: share(reframes, cases, GATE.recordReframeRate), clues: share(clues, cases, GATE.recordClueRate), trust: atLeast(trust, GATE.recordTrust - signs.openTrust) },
     "evidence-reform": { clues: recordClues, legitimacy: atLeast(legitimacy, GATE.reformLegitimacy) },
-    "open-oversight": { clues: recordClues, legitimacy: atLeast(legitimacy, oversightBar), trust: atLeast(trust, GATE.oversightTrust - (slack ? gates.trust : 0)) },
+    "open-oversight": { clues: recordClues, legitimacy: atLeast(legitimacy, oversightBar), trust: atLeast(trust, GATE.oversightTrust - (slack ? gates.trust : 0) - signs.openTrust) },
     "cold-justice": { legitimacy: atLeast(legitimacy, GATE.coldLegitimacy), coldGap: atLeast(legitimacy - trust, storySeason ? GATE.storyColdGap : GATE.coldGap) },
-    "profitable-silence": { capital: atLeast(capital, GATE.silenceCapital), trustOver: under(trust, GATE.silenceTrust) },
+    "profitable-silence": { capital: atLeast(capital, GATE.silenceCapital), trustOver: under(trust, GATE.silenceTrust + signs.silenceTrust) },
     "field-pact": { pactGap: atLeast(trust - legitimacy, GATE.pactGap) },
   };
   const counted = new Set(["clues", "reframes"]);

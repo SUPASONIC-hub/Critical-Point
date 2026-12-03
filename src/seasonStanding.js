@@ -1,6 +1,6 @@
 import { CASE_SEQUENCE } from "./gameCases.js";
 import { ENDING_GATES, initialResources } from "./gameConstants.js";
-import { cashOpensClue, CLUE_CASH_MULTIPLIER, FINALE_WEIGHT_FOURTEEN, getUpkeep, isMarkEightOn, isMarkElevenOn, isMarkFourteenOn, isMarkTenOn, isMarkThirteenOn, readSoft, SOFT_KEYS, BURN_COVER_QUIET, REFORM_LEGITIMACY_TWENTY_FIVE, twentyFiveByDefault } from "./gauntlet/nextTableRules.js";
+import { cashOpensClue, CLUE_CASH_MULTIPLIER, FINALE_WEIGHT_FOURTEEN, getUpkeep, isMarkEightOn, isMarkElevenOn, isMarkFourteenOn, isMarkTenOn, isMarkThirteenOn, readSoft, SOFT_KEYS, BURN_COVER_QUIET, REFORM_LEGITIMACY_TWENTY_FIVE, twentyFiveByDefault, SIGN_ENDING_TRUST, SIGN_NAME_ENDING, SIGN_TERMS_ENDING } from "./gauntlet/nextTableRules.js";
 
 /**
  * Where a season stands against SYSTEM COLLAPSE, read the one way the ending
@@ -142,6 +142,32 @@ export const coversBeforeSilence = (seasonCovers) => isMarkTenOn() && seasonCove
  * G45: spend-people 3 endings, collapse 60.0 / silence 21.3 / quiet cover 18.7).
  */
 export const coversBurnedSilence = (seasonCovers) => isMarkThirteenOn() && seasonCovers >= BURN_COVER_QUIET;
+
+/**
+ * 15-b (RULES_MARK 31): the season's 8막 signatures, counted off the case
+ * summaries (`gauntlet.signed`, written only in a season of 31): how many cases
+ * were signed by name, and how many with conditions (not choosing is
+ * conditions). A season before 31 has none, and its ending stays as it was.
+ */
+export function readSignTally(summaries = []) {
+  const ways = summaries.map((summary) => summary?.gauntlet?.signed);
+  return { seasonSignedByName: ways.filter((way) => way === "name").length, seasonSignedTerms: ways.filter((way) => way === "terms").length };
+}
+/**
+ * 15-b (RULES_MARK 31, the user's Q15-2 (1) of 2026-12-03): what the
+ * signatures move on the ending's 믿음 gates. SIGN_NAME_ENDING cases or more
+ * signed by name: OPEN OVERSIGHT's and HUMAN RECORD's 믿음 gates stand
+ * SIGN_ENDING_TRUST lower (`openTrust`); SIGN_TERMS_ENDING or more with
+ * conditions: PROFITABLE SILENCE's 믿음 bar stands SIGN_ENDING_TRUST higher
+ * (`silenceTrust`), as a G41 cover raises it. Read by the ruling and by the act
+ * card's nearest ending alike.
+ */
+export function getSignGates({ seasonSignedByName = 0, seasonSignedTerms = 0 } = {}) {
+  return {
+    openTrust: seasonSignedByName >= SIGN_NAME_ENDING ? SIGN_ENDING_TRUST : 0,
+    silenceTrust: seasonSignedTerms >= SIGN_TERMS_ENDING ? SIGN_ENDING_TRUST : 0,
+  };
+}
 
 /**
  * The season's closed cases as `[caseId, summary]`, the case that is closing

@@ -609,6 +609,7 @@ export function getSeasonStrain(caseResults = {}, pending = null) {
     ),
     seasonResources,
     seasonHumanCost: collapse.seasonHumanCost, seasonCovers: collapse.seasonCovers,
+    ...seasonStanding.readSignTally(summaries), // 15-b (RULES_MARK 31): the 8막 signatures, counted
     peakRiskPressure: summaries.reduce((peak, summary) => Math.max(peak, Number(summary.peakRiskPressure) || 0), 0),
     seasonBusts: collapse.seasonBusts,
     seasonBestMultiplier: summaries.reduce((best, summary) => Math.max(best, Number(summary.pushRecord?.bestMultiplier) || 1), 1),
@@ -667,6 +668,7 @@ export function getEndingVariant({
   seasonReframeRoutes,
   seasonResources = null,
   seasonCovers = 0, storySeason = false,
+  seasonSignedByName = 0, seasonSignedTerms = 0,
 } = {}) {
   // A caller that still passes only the old six fields (a report built before
   // `getSeasonStrain` moved here) reads as a whole season with the last case
@@ -689,7 +691,9 @@ export function getEndingVariant({
   if (cause) return { ...ENDINGS.collapse, cause: { id: cause, harmPerCase: Math.round(harm), bustRate: Math.round(bustRate * 100) / 100 } };
 
   const cold = legitimacy >= COLD_LEGITIMACY && legitimacy - trust >= (storySeason ? STORY_COLD_GAP : COLD_GAP);
-  const silent = capital >= SILENCE_CAPITAL && trust < SILENCE_TRUST + seasonCovers * seasonStanding.COVER_SILENCE_TRUST;
+  // 15-b (RULES_MARK 31): the season's signatures, counted, move the 믿음 gates (`getSignGates`).
+  const signs = seasonStanding.getSignGates({ seasonSignedByName, seasonSignedTerms });
+  const silent = capital >= SILENCE_CAPITAL && trust < SILENCE_TRUST + seasonCovers * seasonStanding.COVER_SILENCE_TRUST + signs.silenceTrust;
   const pact = trust - legitimacy >= PACT_GAP;
   // Burning every record closes the endings made of records. What is left is what the season valued, or a quiet it bought by burning.
   if (finale === "burn") {
@@ -705,11 +709,11 @@ export function getEndingVariant({
   const slackGates = seasonStanding.getSlackGates(CLUE_RATE_SLACK_BAR);
   const recordsOpen = clueRate >= (slack ? slackGates.clueRate : CLUE_RATE_BAR);
   const reform = recordsOpen && legitimacy >= REFORM_LEGITIMACY;
-  if (reframeRate >= HUMAN_RECORD_REFRAME_RATE && clueRate >= seasonStanding.getRecordClueRate(HUMAN_RECORD_CLUE_RATE) && trust >= RECORD_TRUST) return ENDINGS["human-record"];
+  if (reframeRate >= HUMAN_RECORD_REFRAME_RATE && clueRate >= seasonStanding.getRecordClueRate(HUMAN_RECORD_CLUE_RATE) && trust >= RECORD_TRUST - signs.openTrust) return ENDINGS["human-record"];
   // As burning closes the record endings, answering 개혁 opens the one named for it: EVIDENCE REFORM before
   // OPEN OVERSIGHT, which took nearly every reform season (5.3% of 600, 2026-11-05, note C2). The gates are the same.
   if (finale === "control" && reform) return ENDINGS["evidence-reform"];
-  if (recordsOpen && legitimacy >= OVERSIGHT_LEGITIMACY - (slack ? slackGates.oversight : 0) && trust >= OVERSIGHT_TRUST - (slack ? slackGates.trust : 0)) return ENDINGS["open-oversight"];
+  if (recordsOpen && legitimacy >= OVERSIGHT_LEGITIMACY - (slack ? slackGates.oversight : 0) && trust >= OVERSIGHT_TRUST - (slack ? slackGates.trust : 0) - signs.openTrust) return ENDINGS["open-oversight"];
   if (cold) return ENDINGS["cold-justice"];
   if (reform) return ENDINGS["evidence-reform"];
   if (silent) return ENDINGS[seasonStanding.coversBeforeSilence(seasonCovers) ? "quiet-cover" : "profitable-silence"]; // G41

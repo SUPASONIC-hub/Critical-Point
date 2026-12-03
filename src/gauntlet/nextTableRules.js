@@ -1594,3 +1594,45 @@ export function countPaidScouts(log = []) {
 
 /** 14-a: the paid first looks a case has left under `rules` (`paid` bought already), or null where no cap holds. */
 export const scoutsLeftUnder = (rules, paid = 0) => (isMarkTwentySevenOn(rules) ? Math.max(0, SCOUT_CASE_CAP - (Number(paid) || 0)) : null);
+
+/* ---------------------------------------- RULES_MARK 31 (게임성 15차 15-b) */
+
+/**
+ * 15-b (the user's Q15-2 (1) of 2026-12-03): RULES_MARK 31, after 27 (28 to 30
+ * are held by 14-b, 15-s and 15-a; the marks are numbered again in the order
+ * they merge). The season's 8막 signatures (actTwists.js `signedByName`, the
+ * way each case was signed, `readSignWay`) reach the ending, counted rather
+ * than averaged (13-a: weighing the late cases' means moved nothing): a season
+ * that signed SIGN_NAME_ENDING (3) cases or more by name stands OPEN OVERSIGHT's
+ * and HUMAN RECORD's 믿음 gates SIGN_ENDING_TRUST lower, and one that signed
+ * SIGN_TERMS_ENDING (4) cases or more with conditions stands PROFITABLE
+ * SILENCE's 믿음 bar SIGN_ENDING_TRUST higher, where a G41 cover raises it
+ * (seasonStanding.js `getSignGates`). A case closed in a season of 31 writes
+ * the way it was signed on its summary (gauntletEngine.js `createRunSummary`,
+ * `signed`); a season begun before 31 writes none, so its ending stays as it
+ * was. No table rule moves, so a row is rechecked with 27's table rules.
+ * `RULES_MARK31=0` turns it off in a script.
+ */
+export const RULES_THIRTY_ONE_MARK = 31;
+export const SIGN_NAME_ENDING = 3;
+export const SIGN_TERMS_ENDING = 4;
+export const SIGN_ENDING_TRUST = 4;
+
+/** Whether this page (or this script) plays RULES_MARK 31: `RULES_MARK31=0` turns it off in a script. */
+export function wantsMarkThirtyOne(scope = globalThis) {
+  return scope.process?.env?.RULES_MARK31 !== "0";
+}
+
+/** This page's (or script's) choice, read once. It rides on 27. */
+let thirtyOneChoice;
+export const thirtyOneByDefault = () => (thirtyOneChoice ??= wantsMarkThirtyOne() && twentySevenByDefault());
+
+/**
+ * Whether a run plays RULES_MARK 31: a season stamped with `rulesMark` 31 or
+ * later, or a run that says nothing of it, as this page plays.
+ */
+export function runPlaysThirtyOne(run) {
+  const mark = run?.rulesMark;
+  if (mark !== undefined && mark !== null && !(Number(mark) >= RULES_THIRTY_ONE_MARK)) return false;
+  return thirtyOneByDefault();
+}
