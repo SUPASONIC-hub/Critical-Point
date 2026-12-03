@@ -69,7 +69,7 @@ export default {
         "The 18 on the night shift will likely have contracts ended",
         "3 suppliers shut down if payment is 30 days late",
         "Rumors spreading inside before any staff notice",
-        "Do Yoonha sold this loan at the counter"
+        "Do Yoonha sold that trust product at the counter"
       ],
       "choices": {
         "payday_negotiate": {

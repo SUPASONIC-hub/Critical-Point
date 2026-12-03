@@ -414,6 +414,8 @@ export function IntroScreen({ view, renderers = {} }) {
           nextCase={nextCase}
           // 10-a: the story opens on what the case before it closed on (sideStart.js).
           closingResources={caseResults?.[sideEntry?.unlockAfter]?.finalResources ?? null}
+          // 12-03: the season's KD은행 계좌 it opens on and hands its money back to, once the case before has closed (the runtime's; none on the shell).
+          bank={caseResults?.[sideEntry?.unlockAfter] ? renderers.sideBank ?? null : null}
           onClose={() => setSideCaseId(null)}
           onContinue={() => {
             setSideCaseId(null);

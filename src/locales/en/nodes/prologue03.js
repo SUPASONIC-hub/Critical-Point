@@ -504,11 +504,11 @@ export default {
     },
     "p3_start_soften": {
       "title": "A Sentence That Doesn’t Read as Dissent",
-      "text": "On the last night you changed the conclusion from 'This must not be approved' to 'This can be approved if the conditions are met'. The 179.6% moved to a footnote. On the agenda, Attachment 7 is titled 'Approvable if conditions are met'. The word dissent survives only, in small type, in the filing category box. Assistant Manager Oh Jinwoo looks at the agenda. 'Going by the title, this looks like a supporting document.' He sets down a paper cup. 'Write softly and you won’t get caught. But a document that doesn’t get caught doesn’t get read.'",
+      "text": "On the last night you changed the conclusion from 'This must not be approved' to 'This can be approved if the conditions are met'. The 184.2% moved to a footnote. On the agenda, Attachment 7 is titled 'Approvable if conditions are met'. The word dissent survives only, in small type, in the filing category box. Assistant Manager Oh Jinwoo looks at the agenda. 'Going by the title, this looks like a supporting document.' He sets down a paper cup. 'Write softly and you won’t get caught. But a document that doesn’t get caught doesn’t get read.'",
       "memo": [
         "Attachment 7 title: 'Approvable if conditions are met'",
         "Conclusion paragraph -- changed to 'can be approved if the conditions are met'",
-        "179.6% -- moved from the body to a footnote",
+        "184.2% -- moved from the body to a footnote",
         "5 hours 40 minutes until the meeting"
       ],
       "choices": {
