@@ -231,6 +231,12 @@ export const NOTES = [
     title: "명예의 전당과 사건 도장: 점수 밖의 기록",
     summary: "사건 도장은 이 기기에만, 명예의 전당은 검사를 거친 시즌만 남깁니다. 둘을 점수 밖에 둔 이유와 다섯 시즌 문턱을 적었습니다.",
   },
+  {
+    slug: "rules-30-to-33",
+    published: "2026-12-04",
+    title: "막 친 시즌의 문, 마지막 막의 값: 규칙 표시 30~33을 재고 바꾼 이유",
+    summary: "BUST 40%의 문, 주간 규칙의 50%, 8막 칩 1.2배, 서명의 무게. 재서 넣은 넷과, 가정이 틀려 넣지 않은 문 하나를 적었습니다.",
+  },
 ];
 
 /** The notes' byline, the makers' names as every plain page's foot prints them (src/credits.js). */
