@@ -629,6 +629,9 @@ const fileBudgets = {
   // beside the card's words on a desk and under them on a phone, in a file of its own so briefing.css's budget is not touched.
   // Measured 166 / 2794 +4.
   "record-slip.css": { lines: 170, bytes: 2798 },
+  // New on 2026-12-04 (pc-home-1204, PC 테스트 12-03): the three proposals for a return's start screen at 1240px and wider
+  // (debug `?pc-home=1|2|3`), in a file of its own so no intro file's budget is touched. The two not picked go, and this comes down. Measured.
+  "pc-home.css": { lines: 144, bytes: 4110 },
 };
 
 /** Every rule, in cascade order, tagged with the at-rules it sits inside. */
