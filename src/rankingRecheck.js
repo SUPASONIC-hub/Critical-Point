@@ -138,6 +138,7 @@ export function getRowRules(caseId, summary, mark = undefined) {
   // RULES_MARK 26 (13-e) moves no rule set: 6막·7막·8막's climbing chips ride on the board (`chipsScale`), paid and replayed as dealt.
   const twentyFour = withMarkTwentyFour(twentyThree, Number(mark) >= RULES_TWENTY_FOUR_MARK);
   // RULES_MARK 27 (14-a): a row of 26 or before is played again as before27 (G13's ladder, no cap on looks).
+  // RULES_MARK 35 (17-d) moves no rule set: the settlement recheck reads the share of a ×64 cash's harm off the row's mark (`skillHarmShareAt`).
   return withMarkTwentySeven(twentyFour, Number(mark) >= RULES_TWENTY_SEVEN_MARK);
 }
 
