@@ -46,6 +46,8 @@ import { AUDIT_VALUES, AUDIT_ON, CASCADE_ON, CHIP_MARGIN, createSeasonBot, LINK_
  */
 
 const SEASONS = Number(process.env.ENDING_SEASONS) || 600;
+/** 17차 측정: `PAIR_SEED` reads the paired seasons (PAIR_RUN's population and Q7's hands) off another seed; unset, 20260927 as always. */
+const PAIR_SEED = Number(process.env.PAIR_SEED) || 20260927;
 const reportMode = process.argv.includes("--report");
 /**
  * The seasons are played under the rules each case has, as the runtime deals
@@ -202,7 +204,7 @@ const collapseCauseOf = {};
 for (let index = 0; index < SEASONS; index += 1) {
   const archetype = POPULATION[index % POPULATION.length];
   // Y3 짝 측정: each season on its own seed (round-twelve.mjs `PAIRED`); Q7 below is paired already.
-  if (PAIR_RUN) reseed(pairSeed(20260927, index));
+  if (PAIR_RUN) reseed(pairSeed(PAIR_SEED, index));
   const seen = watchSeason();
   const cascade = cascadeSeason();
   const season = playSeason(index, archetype, false, (settled) => {
@@ -484,7 +486,7 @@ if (AUDIT_ON) console.log(`Audit (measured, values ${AUDIT_VALUES}): ${auditTall
     const row = { blind: 0, listens: 0 };
     for (let index = 0; index < PAIR_SEASONS; index += 1) {
       for (const board of ["blind", "listens"]) {
-        pairBot.reseed(((20260927 ^ (index * 2654435761)) >>> 0) + handIndex);
+        pairBot.reseed(((PAIR_SEED ^ (index * 2654435761)) >>> 0) + handIndex);
         if (pairBot.playSeason(`pair:${name}:${index}`, `${name}@${board}`, false).ending.id === "collapse") row[board] += 1;
       }
     }
