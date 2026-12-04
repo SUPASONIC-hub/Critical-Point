@@ -271,7 +271,7 @@ const budgets = [
   // F3 X4 2026-12-02: gzip 64,980 -> 64,024, re-measured with the chunk names' hashes fixed (scripts/bundle-gzip.mjs): CI verify-quick run 46846552308 measured 64,020, the plus 4.
   // 174,010 / 64,024 -> 174,318 / 64,775 on 2026-12-03, F3 X4 over bundle-1203b (#788, hash-fixed gzip), CI verify-quick run 47019189315 measured 174,314 / 64,771 (over budget only), the plus 4.
   // F3 X4 over main beca1557 (#788): main's 65,153 gzip was measured the old way (chunk hashes not fixed); X4's hash-fixed CI measure 64,771 +4 stays. Raw 174,318 is the same on both sides.
-  { pattern: /^GameRuntime-.*\.js$/, maxBytes: 174_987, maxGzip: 64_958 }, // g14a 14-a (RULES_MARK 27, scoutPaid): CI verify-quick 174,358 / 64,801 +4; 14-b (RULES_MARK 28) over d8fb4191: main + 14-b +138 / +51 (CI 174,452 / 64,822 over 174,314 / 64,771) // 묶음 12-03h CI verify-quick 실측 +4
+  { pattern: /^GameRuntime-.*\.js$/, maxBytes: 175_010, maxGzip: 64_966 }, // g14a 14-a (RULES_MARK 27, scoutPaid): CI verify-quick 174,358 / 64,801 +4; 14-b (RULES_MARK 28) over d8fb4191: main + 14-b +138 / +51 (CI 174,452 / 64,822 over 174,314 / 64,771) // 묶음 12-03h CI verify-quick 실측 +4 // #824 CI verify-quick 실측 +4
   // src/gameLogic.js and the code it brings, shared by the runtime's chunk and
   // the table's settlement (settleChoice.js, #233), split out by Rolldown on
   // 2026-10-24 (see GameRuntime above). It loads with whichever of the two
@@ -339,7 +339,7 @@ const budgets = [
   // 40,205 / 15,647 -> 40,205 / 15,654 on 2026-12-03, F3 X4 over bundle-1203b (#788, hash-fixed gzip), CI verify-quick run 47019189315 measured - / 15,650 (over budget only), the plus 4.
   // -> 40,281 / 15,717 g13d (13-d RULES_MARK 25, withEndingGates) over main db515828: local build (Windows) 40,277 / 15,713 plus 4; CI verify-quick re-measures.
   // -> 40,317 g15s Q-S1 (RULES_MARK 29, PROFITABLE SILENCE 믿음 49, withSilenceTrustGate): CI verify-quick 40,313 +4.
-  { pattern: /^gameLogic-.*\.js$/, maxBytes: 40_481, maxGzip: 15_792 }, // 묶음 12-03h CI verify-quick 실측 +4
+  { pattern: /^gameLogic-.*\.js$/, maxBytes: 40_811, maxGzip: 15_922 }, // 묶음 12-03h CI verify-quick 실측 +4 // #824 CI verify-quick 실측 +4
   // Rolldown names this shared file after src/gauntlet/RelicDraft.jsx: the
   // modules the table and the runtime both import since #233, split out on
   // 2026-10-24 like gameLogic above.
@@ -937,7 +937,7 @@ const budgets = [
   // -> 236,458 / 86,524 merging main 2eb5a572 (#738) into g10ce (10-c 지난 회차 손, 10-e 사건 도장): g10ce's CI measure 236,279 / 86,427 plus main's delta (+175 / +93), the plus 4; CI re-measures.
   // -> 236,486 / 86,541 bundle-1202 (+ #737 g10ce): this bundle's budget plus g10ce's delta over 42b38010 (+2,144 / +763); CI re-measures (+4).
   // F3 X4 2026-12-02: gzip 86,541 -> 84,779, re-measured with the chunk names' hashes fixed (scripts/bundle-gzip.mjs): CI verify-quick run 46846552308 measured 84,775, the plus 4.
-  { pattern: /^index-.*\.js$/, maxBytes: 236_486, maxGzip: 84_779 },
+  { pattern: /^index-.*\.js$/, maxBytes: 236_486, maxGzip: 84_791 }, // #824 CI verify-quick 실측 +4
   // 첫 30분 자동 기록 (first-hour-1127, 2026-11-27): the record itself, fetched after the first paint only on a first-visit device (or one holding its record). Measured 4,001 / 1,917 in the e2e build, the plus 4.
   // F3 X4 2026-12-02: gzip 1,921 -> 1,908, re-measured with the chunk names' hashes fixed (scripts/bundle-gzip.mjs): CI verify-quick run 46846552308 measured 1,904, the plus 4.
   { pattern: /^firstHourLog-.*\.js$/, maxBytes: 4_005, maxGzip: 1_908 },
@@ -1981,7 +1981,7 @@ const budgets = [
   // 3,989 -> 3,998 gzip on 2026-11-05, tab-title-situation over main 24af89d7: the raw bytes are the same (8,487); the chunk names it imports. Measured 3,994 gzip in the e2e build, the gzip plus 4.
   // 8,487 / 4,002 -> 8,498 / 4,002 n1-act-card over main 53845978. Measured 8494 / - (over budget only) in the e2e build, the plus 4.
   // F3 X4 2026-12-02: gzip 4,002 -> 3,987, re-measured with the chunk names' hashes fixed (scripts/bundle-gzip.mjs): CI verify-quick run 46846552308 measured 3,983, the plus 4.
-  { pattern: /^runtimeSystems-.*\.js$/, maxBytes: 8_874, maxGzip: 4_088 }, // 묶음 12-03h CI verify-quick 실측 +4
+  { pattern: /^runtimeSystems-.*\.js$/, maxBytes: 8_897, maxGzip: 4_097 }, // 묶음 12-03h CI verify-quick 실측 +4 // #824 CI verify-quick 실측 +4
   // The season's copy between and around cases (src/caseCopy.js): the
   // next-case teasers and interludes, chapter rules, rank legacy lines and
   // 에코's opening lines. It was in the runtime's chunk, which had 255 gzip
@@ -3514,7 +3514,7 @@ const FIRST_PAINT_IMAGE = "triggerlab-key-visual-960.webp";
 // -> 394,095 / 463,368 / 472,192 merging main 42b38010 (#731 g9cd) into g10ce (10-c 지난 회차 손, 10-e 사건 도장): main's budget plus g10ce's CI-measured delta (+954 / +1,185 / +1,208); CI re-measures (+4).
 // -> 394,128 / 463,391 / 472,217 2026-12-01 g10ce over main 42b38010 (#731): CI verify-quick 실측 +4. Measured first paint, the plus 4.
 // -> 394,845 / 467,569 / 476,904 bundle-1202 (+ #737 g10ce): this bundle's budget plus g10ce's delta over 42b38010 (+987 / +1,208 / +1,233); CI re-measures (+4).
-const FIRST_PAINT_BUDGETS = { ko: 394_845, en: 467_864, ja: 477_310 }; // 14-b (RULES_MARK 28): the slip words in the ja dictionary, CI 476,915 +4
+const FIRST_PAINT_BUDGETS = { ko: 394_845, en: 467_880, ja: 477_310 }; // 14-b (RULES_MARK 28): the slip words in the ja dictionary, CI 476,915 +4
 const LOCALE_FIRST_PAINT = {
   en: [/^locale-overlay-.*\.js$/, /^locale-en-index-.*\.js$/],
   ja: [/^locale-overlay-.*\.js$/, /^locale-ja-index-.*\.js$/],
