@@ -1,0 +1,15 @@
+/* The table's bottom room on a tablet (2026-12-04, found at 1024x768).
+   responsive.css gives every .shell 16px of padding at 1024px and under, and
+   it is imported after play.css: the game's shell lost the room it keeps for
+   its fixed action bar (96px). From 720px the table is centred in what is
+   left of the screen, so it was centred in a box that ran 60px under the bar:
+   a hand that grew by a staked card's detail line ended 11px under it
+   (cards to 703, the bar from 692), with nothing to scroll to. The room is
+   given back where the table is centred; a phone's table starts at the top
+   and is fitted there by its own rules, and a phone on its side keeps its
+   58px (responsive.css). */
+@media (min-width: 720px) and (max-width: 1024px) and (min-height: 481px) {
+  .game-shell {
+    padding-bottom: calc(96px + env(safe-area-inset-bottom));
+  }
+}

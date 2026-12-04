@@ -638,6 +638,9 @@ const fileBudgets = {
   // in a file of its own so messages.css's budget is not touched. Measured 59 / 1232 +4.
   // 63 / 1236 -> 69 / 1475 on 2026-12-04 (#828 단추 첫 화면): the seat as a row of its own after the button, and its three rows on one pair of columns. Measured.
   "return-seat.css": { lines: 69, bytes: 1475 },
+  // New on 2026-12-04 (pc-play): the game shell's bottom room over its action bar from 720px to 1024px, which responsive.css's .shell padding took
+  // (a staked hand ended 11px under the bar at 1024x768), in a file of its own because play.css is at its structure cap. Measured.
+  "tablet-dock.css": { lines: 6, bytes: 160 },
   // 시안 2026-12-04 (pc-wide-3): three proposals for the table and the result page on a wide monitor, behind `?pc-wide=1|2|3` in a debug build. Measured.
   "pc-wide-3.css": { lines: 74, bytes: 2072 },
 };
