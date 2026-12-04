@@ -5,12 +5,14 @@ import {
   CLOUD_SAVE_SYNC_KEY,
   DEVICE_RECORD_WRITTEN_EVENT,
   isSavedStateShapeValid,
+  LAST_PLAY_KEY,
   MESSAGE_INBOX_KEY,
   NEW_GAME_PLUS_KEY,
   parseCurrentSavedState,
   PAST_PICKS_KEY,
   readSettledWindowSeeds,
   readStoredValue,
+  removeStoredValue,
   SAVE_SCHEMA_VERSION,
   SEASON_RECORD_KEY,
   SEEN_SCENES_KEY,
@@ -604,6 +606,9 @@ export async function applyCloudSave({ code, save, settledWindows = [], deviceRe
     { force: true },
   );
   if (!written.saved) return false;
+  // The last-play stamp (returnVisit.js `LAST_PLAY_KEY`) names no run: it is the run this device was on, not the
+  // copy that just landed, and a later one made a days-old copy read as just played (12-02 리뷰 낮음 7).
+  removeStoredValue(LAST_PLAY_KEY);
   writeStoredValue(CLOUD_SAVE_CODE_KEY, code);
   // A season that reached its finale opens NEW GAME+, and the key that says so
   // is written on the device that closed the finale. The runtime also reads

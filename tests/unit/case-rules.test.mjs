@@ -9,7 +9,7 @@ import { BASE_SCHEMA, getTableSchema, openCaseRun, RUN_INITIAL_STATE } from "../
 import { getBriefingCaseRuleCase, getBriefingWeekRuleId } from "../../src/gauntlet/tableStaging.js";
 import { ACT_START_CASES } from "../../src/gauntlet/actCardGate.js";
 import { PEAK_CASES, UNLOCK_LADDER } from "../../src/gauntlet/tableUnlocks.js";
-import { getCaseRule, getWeekRule, NEAR_WALL_SHIFT, WEEK_RULE_CATALOGUE, WEEK_RULE_DEVICES } from "../../src/gauntlet/weeklyRules.js";
+import { getCaseRule, getWeekRule, NEAR_WALL_SHIFT_FIRST as NEAR_WALL_SHIFT, WEEK_RULE_CATALOGUE, WEEK_RULE_DEVICES } from "../../src/gauntlet/weeklyRules.js";
 
 /**
  * 「이번 사건만」 (N26): four cases in 사건 08-17 play under a rule the weekly
@@ -59,7 +59,7 @@ test("the board a rule case deals is the week's board for that rule, and the cas
   assert.equal(near.wallMin, plain.wallMin - NEAR_WALL_SHIFT);
   assert.equal(near.wallMax, plain.wallMax - NEAR_WALL_SHIFT);
   const week = getTableSchema({ ...opened("case10"), weekRule: "near-wall" });
-  assert.deepEqual(near, week, "the same board a NEAR WALL week deals");
+  assert.deepEqual(near, week, "the same board a NEAR WALL week dealt before its second edition (17-a: 사건 11 keeps the first numbers)");
   assert.equal(getTableSchema(opened("case12")).wallMin, opened("case12").schema.wallMin, "the peak is laid on the board, not here");
   // Only the week's: a short-clock season's 사건 11 is a short-clock board, not both.
   const both = getTableSchema({ ...opened("case11"), weekRule: "short-clock" });
@@ -90,7 +90,7 @@ test("every rule case's opening pages print its rule under the case kicker, and 
 test("a case's words: the catalogue's rule with the case's line and its numbers filled", () => {
   for (const [caseId, id] of Object.entries(CASE_RULES)) {
     const rule = getCaseRule(caseId, id);
-    const week = getWeekRule(id);
+    const week = getWeekRule(id, { first: true }); // 17-a: a case keeps a wall rule's first numbers
     assert.equal(rule.id, id);
     assert.equal(rule.label, week.label);
     assert.equal(rule.title, week.title);

@@ -1,6 +1,7 @@
 import { useMemo } from "react";
 
 import { getSeasonGoals } from "../advancedSystems.js";
+import { harmGateFor, readCollapseTally } from "../seasonStanding.js";
 import { getBalanceSignals, getDelayedConsequences } from "../runtimeSystems.js";
 import { getAchievementProgress, getOperationsSnapshot, getOperatorReveal } from "../featurePack.js";
 import { getCasesOpened } from "../gameLogic.js";
@@ -34,7 +35,9 @@ export function useCaseSystems({
   resources,
 }) {
   const delayedConsequences = useMemo(() => getDelayedConsequences(caseResults), [caseResults]);
-  const seasonGoals = getSeasonGoals();
+  // 17-a: PROTECT SEASON quotes the harm door this season reads (its closed cases carry the wall week's stamp).
+  const wallWeek = useMemo(() => readCollapseTally(Object.values(caseResults ?? {}).filter(Boolean)).seasonWallWeek, [caseResults]);
+  const seasonGoals = getSeasonGoals(harmGateFor(wallWeek));
   const balanceSignals = useMemo(() => getBalanceSignals(log), [log]);
   // The authority gate asks for a share of the cases opened so far, so every
   // reader of it -- the badge, the table, the commit -- passes the same count.

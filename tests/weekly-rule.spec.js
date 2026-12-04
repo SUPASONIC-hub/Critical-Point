@@ -1,6 +1,7 @@
 import { BACKEND_ORIGIN, expect, test } from "./helpers/network.js";
 
-import { NEAR_WALL_SHIFT, weekStartMs, WEEKLY_RULES } from "../src/gauntlet/weeklyRules.js";
+// 17-a: the week this spec plays (WEEKLY_RULES[0], 2026-W46) is before the wall rules' second edition, so its seasons keep the first wall.
+import { NEAR_WALL_SHIFT_FIRST as NEAR_WALL_SHIFT, weekStartMs, WEEKLY_RULES } from "../src/gauntlet/weeklyRules.js";
 import { LAST_VISIT_KEY, NEW_GAME_PLUS_KEY } from "../src/appConfig.js";
 import { WEEK_RULE_OFF_STORAGE_KEY, WEEK_RULE_ON_STORAGE_KEY } from "../src/state/weeklyRuleChoice.js";
 import { clickElement, dismissProtocolBreach, TRANSITION_TIMEOUT_MS } from "./helpers/gameFlow.js";

@@ -82,12 +82,12 @@ export function getTutorialSteps() {
   return ["read", "weigh", "commit", "replay"].map((id) => ({ id, ...W.tutorial[id] }));
 }
 
-export function getSeasonGoals() {
+export function getSeasonGoals(harmGate = ENDING_GATES.collapseHarmPerCase) {
   return [
     // Read from the ending's gates, in the labels the chips print. These were
     // six-case numbers ("단서 5개") and a 관계 퀘스트 the game never counted.
     // Labels read now, not at load: another language's are laid over them after this module is read.
-    { id: "protect", label: "PROTECT SEASON", text: fill(W.goals.protect, { harm: easyResourceLabels.humanCost, particle: objectParticle(easyResourceLabels.humanCost), gate: ENDING_GATES.collapseHarmPerCase }) },
+    { id: "protect", label: "PROTECT SEASON", text: fill(W.goals.protect, { harm: easyResourceLabels.humanCost, particle: objectParticle(easyResourceLabels.humanCost), gate: harmGate }) }, // 17-a: the harm door the season reads (14 on a wall week's second edition)
     { id: "evidence", label: "EVIDENCE SEASON", text: fill(W.goals.evidence, { percent: percent(ENDING_GATES.clueRate) }) },
     { id: "trust", label: "TRUST SEASON", text: fill(W.goals.trust, { trust: easyResourceLabels.trust, particle: objectParticle(easyResourceLabels.trust), gate: ENDING_GATES.oversightTrust }) },
   ];

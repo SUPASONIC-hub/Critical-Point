@@ -4,6 +4,9 @@ import {
   MARKET_SHOCK_BOARD,
   MARKET_SHOCK_WALL,
   MARKET_SHOCK_WOBBLE,
+  isWallWeekRule,
+  WALL_WEEK_FIRST,
+  weekEditionAt,
 } from "../../src/gauntlet/weeklyRules.js";
 import { WEEKLY_RULES, weekStartMs } from "../../src/gauntlet/weeklyCalendar.js";
 import { LOCK_DRAG } from "../../src/gauntlet/tableRules.js";
@@ -85,11 +88,12 @@ function ruleValues(schema = {}) {
 }
 
 /** A rule's title, text and line in the story in a language; null for a rule the page cannot say. */
-export function ruleIn(id, language) {
+export function ruleIn(id, language, start = Infinity) {
   const rule = WEEK_RULE_CATALOGUE[id];
   const words = COPY[language]?.rules?.[id];
   if (!rule || !words) return null;
-  const text = fill(words.text, ruleValues(rule.schema));
+  // 17-a: a week before the wall rules' second edition (2026-W49) is listed with the numbers its seasons played.
+  const text = fill(words.text, ruleValues(isWallWeekRule(id) && !weekEditionAt(start, id) ? WALL_WEEK_FIRST[id] : rule.schema));
   if (/\{\w+\}/.test(text)) return null;
   return { label: rule.label, title: words.title, text, world: words.world ?? null };
 }
@@ -118,7 +122,7 @@ export function weeklyBody(language, calendar = WEEKLY_RULES, gamePath = "/") {
   const words = WORDS[language];
   const items = listedWeeks(calendar)
     .map((entry) => {
-      const rule = ruleIn(entry.id, language);
+      const rule = ruleIn(entry.id, language, entry.start);
       if (!rule) return "";
       const [, year, num] = /^(\d{4})-W(\d{2})$/.exec(entry.week);
       const weekName = { ko: `${year}년 ${Number(num)}주차`, en: `week ${Number(num)} of ${year}`, ja: `${year}年 第${Number(num)}週` }[language];
