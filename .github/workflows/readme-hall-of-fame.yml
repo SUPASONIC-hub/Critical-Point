@@ -1,0 +1,202 @@
+name: README Hall of Fame
+
+# D2 「명예 보상」, the owner's Q-사 (1) of 2026-12-04: the README's top carries
+# one line with the hall of fame's first place, and this keeps it current.
+#
+# Once a day it reads the public view (`public_hall_of_fame`, the one read-only
+# SELECT Verify Ranking's page job already makes: verify-ranking-rows
+# --hall-of-fame-read-sql) and rewrites the one line between the README's
+# `<!-- hall-of-fame:start -->` and `<!-- hall-of-fame:end -->`
+# (scripts/readme-hall-of-fame.mjs). The line holds what the game's ranking
+# screen shows of that view and nothing else: the run number, the judgment
+# style, the score and the grade -- or, while no board keeps a place yet, the
+# screen's own sentence (「첫 세 자리는 5시즌이 모이면 열립니다 (지금 n/5)」).
+#
+# main is never written from here. No workflow in this repository commits to
+# main: its ruleset takes a commit only with `verify-quick` green, and every
+# push to it is a deploy candidate. So on a day the line differs this pushes
+# ONE commit (main's tip + the line) to the branch `auto/readme-hall-of-fame`
+# and asks for a pull request from it. The job alone holds `contents: write`
+# and pushes to that ref and nothing else, as Verify Ranking's page job does
+# for `hall-of-fame`.
+#
+# The pull request: this repository does not let Actions open one (Settings >
+# Actions > General > "Allow GitHub Actions to create and approve pull
+# requests" is off, 2026-12-04), so `gh pr create` is refused and a person or
+# the main session opens it -- the command is in the Job Summary. Opened that
+# way Verify runs on it as on any pull request. On the schedule a branch left
+# waiting with no pull request fails the run, so the failed-run mail is the
+# notice (Funnel's event-week deadlines work the same way). With the setting
+# on, the pull request is opened here, but one opened with GITHUB_TOKEN starts
+# no Verify: close and reopen it once. Nothing here merges.
+#
+# A day the line is the same does nothing. A branch that already carries
+# today's line is not pushed again, so an open pull request keeps its checks.
+#
+# The key is Verify Ranking's way: no new secret, the SELECT goes through the
+# Management API with SUPABASE_ACCESS_TOKEN. Without the token, or when the
+# read fails, or when a row is not in the shape the view gives it, the README
+# is left as it was and the run stays green with a warning: the next day reads
+# again.
+#
+# 00:40 KST every day, after Verify Ranking's 23:55 check has settled the
+# boards (GitHub may start either hours late; a day's lag is all it costs).
+# And by hand.
+
+on:
+  workflow_dispatch:
+  schedule:
+    # 00:40 KST, every day.
+    - cron: "40 15 * * *"
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ${{ github.workflow }}
+  cancel-in-progress: false
+
+jobs:
+  refresh:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    permissions:
+      contents: write
+      pull-requests: write
+    env:
+      # Not a secret: it is the host name in the site's own connect-src.
+      SUPABASE_PROJECT_REF: kiazzdbpkazwqhhimdib
+      LINE_BRANCH: auto/readme-hall-of-fame
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          ref: main
+          persist-credentials: false
+      - name: See whether an access token is configured
+        id: token
+        shell: bash
+        env:
+          SUPABASE_ACCESS_TOKEN: ${{ secrets.SUPABASE_ACCESS_TOKEN }}
+        run: |
+          if [ -n "$SUPABASE_ACCESS_TOKEN" ]; then echo "configured=true" >> "$GITHUB_OUTPUT"; fi
+      - name: Explain the skipped read
+        if: steps.token.outputs.configured != 'true'
+        run: |
+          echo "::warning title=The hall of fame was not read::SUPABASE_ACCESS_TOKEN is not configured, so this run asked the database nothing and the README is as it was."
+      - uses: ./.github/actions/setup
+        if: steps.token.outputs.configured == 'true'
+        with:
+          browser: none
+      # One read-only SELECT of the public view. What the CLI said on failure
+      # goes through Migration Drift's redaction before it reaches this public
+      # log; the failure is a warning, and the README is left as it was.
+      - name: Read the hall of fame
+        id: read
+        if: steps.token.outputs.configured == 'true'
+        shell: bash
+        env:
+          SUPABASE_ACCESS_TOKEN: ${{ secrets.SUPABASE_ACCESS_TOKEN }}
+          SUPABASE_DB_PASSWORD: ${{ secrets.SUPABASE_DB_PASSWORD }}
+        run: |
+          set +e -uo pipefail
+          node scripts/verify-ranking-rows.mjs --hall-of-fame-read-sql > "$RUNNER_TEMP/view.sql" || exit 1
+          npx supabase db query --linked --project-ref "$SUPABASE_PROJECT_REF" --output-format json -f "$RUNNER_TEMP/view.sql" > "$RUNNER_TEMP/view.json" 2> "$RUNNER_TEMP/view.err"
+          code=$?
+          if [ "$code" -ne 0 ]; then
+            echo "supabase db query exited $code; the README is left as it was:"
+            node scripts/check-migration-drift.mjs --say-failure "$RUNNER_TEMP/view.json" "$RUNNER_TEMP/view.err"
+            echo "::warning title=The hall of fame was not read::The query failed, so the README's line is as it was. The next run reads again."
+            rm -f "$RUNNER_TEMP/view.json"
+            exit 0
+          fi
+          echo "answered=true" >> "$GITHUB_OUTPUT"
+      # Rewrites README.md in the checkout only when the line differs. Rows it
+      # cannot read (or a first place out of shape) leave the file alone.
+      - name: Rewrite the README's line
+        id: line
+        if: steps.read.outputs.answered == 'true'
+        shell: bash
+        run: |
+          set -euo pipefail
+          node scripts/readme-hall-of-fame.mjs --rows "$RUNNER_TEMP/view.json" | tee -a "$GITHUB_STEP_SUMMARY"
+          rm -f "$RUNNER_TEMP/view.sql" "$RUNNER_TEMP/view.json" "$RUNNER_TEMP/view.err"
+      # The pull request this opens with GITHUB_TOKEN starts no Verify, so the
+      # README's own checks run here first: a line that broke them goes nowhere.
+      - name: Check the rewritten README
+        if: steps.line.outputs.changed == 'true'
+        shell: bash
+        run: |
+          set -euo pipefail
+          npm run -s check:readme
+          npm run -s check:doc-numbers
+          git diff --stat
+          test "$(git diff --name-only)" = "README.md"
+      - name: Push the line to its branch
+        id: push
+        if: steps.line.outputs.changed == 'true'
+        shell: bash
+        env:
+          GITHUB_TOKEN: ${{ github.token }}
+          LINE: ${{ steps.line.outputs.line }}
+        run: |
+          set -euo pipefail
+          # A branch that already carries this line is left alone: pushing it
+          # again would give an open pull request a commit with no checks.
+          if git fetch -q origin "+refs/heads/$LINE_BRANCH:refs/remotes/origin/$LINE_BRANCH" 2> /dev/null; then
+            git show "origin/$LINE_BRANCH:README.md" > "$RUNNER_TEMP/branch-readme.md"
+            if [ "$(node scripts/readme-hall-of-fame.mjs --current --readme "$RUNNER_TEMP/branch-readme.md")" = "$LINE" ]; then
+              echo "The branch $LINE_BRANCH already carries this line." | tee -a "$GITHUB_STEP_SUMMARY"
+              echo "waiting=true" >> "$GITHUB_OUTPUT"
+              exit 0
+            fi
+          fi
+          git add README.md
+          git -c user.name="github-actions[bot]" -c user.email="41898282+github-actions[bot]@users.noreply.github.com" commit -q -m "README: 명예의 전당 줄 갱신 ($(TZ=Asia/Seoul date +%F))"
+          auth=$(printf 'x-access-token:%s' "$GITHUB_TOKEN" | base64 -w0)
+          echo "::add-mask::$auth"
+          git -c http.extraheader="AUTHORIZATION: basic $auth" push --force "https://github.com/$GITHUB_REPOSITORY.git" "HEAD:refs/heads/$LINE_BRANCH"
+          echo "Pushed one commit to $LINE_BRANCH." | tee -a "$GITHUB_STEP_SUMMARY"
+          echo "waiting=true" >> "$GITHUB_OUTPUT"
+      # Asks for the pull request unless one is open. Refused while the
+      # repository does not let Actions open pull requests: then the summary
+      # carries the command, and a scheduled run fails so the mail says so.
+      - name: Ask for the pull request
+        if: steps.push.outputs.waiting == 'true'
+        shell: bash
+        env:
+          GH_TOKEN: ${{ github.token }}
+          GH_REPO: ${{ github.repository }}
+          LINE: ${{ steps.line.outputs.line }}
+          EVENT: ${{ github.event_name }}
+        run: |
+          set -uo pipefail
+          open=$(gh pr list --head "$LINE_BRANCH" --base main --state open --json number --jq '.[0].number // empty')
+          if [ -n "$open" ]; then
+            echo "Pull request #$open is open for this line." | tee -a "$GITHUB_STEP_SUMMARY"
+            exit 0
+          fi
+          title="README 명예의 전당 줄 갱신"
+          body=$(printf '%s\n\n%s\n\n%s\n' \
+            "README 머리의 명예의 전당 줄을 공개 표(\`public_hall_of_fame\`)의 오늘 값으로 바꿉니다. 줄 하나만 달라집니다." \
+            "> $LINE" \
+            "「README Hall of Fame」 워크플로가 열었습니다. Actions가 연 PR에는 Verify가 돌지 않으니, 닫았다가 다시 열어 검사를 돌린 뒤 병합합니다.")
+          if url=$(gh pr create --base main --head "$LINE_BRANCH" --title "$title" --body "$body" 2> "$RUNNER_TEMP/pr.err"); then
+            echo "Opened $url. Close and reopen it once so Verify runs on it." | tee -a "$GITHUB_STEP_SUMMARY"
+            exit 0
+          fi
+          {
+            echo "### README의 명예의 전당 줄이 바뀌었습니다"
+            echo
+            echo "> $LINE"
+            echo
+            echo "갈래 \`$LINE_BRANCH\`에 올려 두었습니다. 이 저장소는 Actions가 PR을 열 수 없어서($(tr '\n' ' ' < "$RUNNER_TEMP/pr.err" | cut -c1-200)) 사람이 엽니다."
+            echo
+            echo '```'
+            echo "gh pr create --repo $GH_REPO --base main --head $LINE_BRANCH --title \"$title\" --body \"README 머리의 명예의 전당 줄을 오늘 값으로 바꿉니다.\""
+            echo '```'
+          } >> "$GITHUB_STEP_SUMMARY"
+          if [ "$EVENT" = "schedule" ]; then
+            echo "::error title=README의 명예의 전당 줄이 PR을 기다립니다::갈래 $LINE_BRANCH 에 새 줄이 있습니다. Job Summary의 gh pr create 한 줄로 PR을 열어 주세요."
+            exit 1
+          fi
+          echo "::warning title=README의 명예의 전당 줄이 PR을 기다립니다::갈래 $LINE_BRANCH 에 새 줄이 있습니다. Job Summary의 gh pr create 한 줄로 PR을 엽니다."
