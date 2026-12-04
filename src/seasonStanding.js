@@ -257,7 +257,7 @@ export function readCollapseGate({ seasonHumanCost = 0, resources = {}, casesPla
   const harm = harmTotal / cases;
   const bustRate = seasonWindows > 0 ? seasonBusts / seasonWindows : 0;
   // 15-a (RULES_MARK 30): the third door, the BUST rate alone (null before 30); higher on a week's rule (Q16-2c).
-  const recklessGate = recklessGateFor(seasonWeekRule);
+  const recklessGate = recklessGateFor(Boolean(seasonWeekRule));
   const harmGate = harmGateFor(seasonWallWeek);
   const over = { harm: harm >= harmGate, overreachHarm: harm >= OVERREACH_HARM, bustRate: bustRate >= BUST_RATE, reckless: recklessGate !== null && seasonWindows > 0 && bustRate >= recklessGate };
   const cause = over.harm ? "harm" : over.overreachHarm && over.bustRate ? "overreach" : over.reckless ? "reckless" : null;
