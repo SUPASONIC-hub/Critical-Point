@@ -191,7 +191,7 @@ export function ResultScreen({ view, renderers, sceneTitleRef: titleRef, shortcu
             <div><h2 ref={titleRef} tabIndex={-1}>{caseOutcome.title}</h2><p>{caseOutcome.text}</p>{caseOutcome.past && <p data-testid="case-past">{caseOutcome.past}</p>}{caseOutcome.shock && <p data-testid="case-shock">{caseOutcome.shock}</p>}
               {seasonStanding.titleRise && <p data-testid="title-rise">{fill(resultCopy.titleRise, { title: seasonStanding.titleRise })}</p>}
               <p className={`season-standing ${seasonStanding.level}`} data-testid="season-standing"><b>{seasonStanding.mark} {seasonStanding.label}</b> {seasonStanding.text}{seasonStanding.held && <> <span data-testid="standing-held">{seasonStanding.held}</span></>}</p>
-              {seasonStanding.mirror && <p className="first-hour-mirror" data-testid="first-hour-mirror"><b>{seasonStanding.mirror.title}</b> {seasonStanding.mirror.text}</p>}
+              {seasonStanding.note && <p className="first-hour-mirror" data-testid={seasonStanding.note.id}><b>{seasonStanding.note.title}</b> {seasonStanding.note.text}</p>}
             <CaseStamps caseId={currentCase} result={view.score.caseResults[currentCase]} />{renderers.renderCaseCover?.(currentCase)}{renderers.renderActProgress?.(currentCase)}{renderers.renderSeasonHonour?.(currentCase)}</div>
           </section>
           {/* The pause. No bet, no clock, no choice -- six cases of crisis in one

@@ -29,6 +29,7 @@ export default {
     harmCase: "Retry {caseLabel} · {harmLabel} {harm}",
     mirrorTitle: "First-hour mirror",
     mirror: "Your tables: {busts} BUST of {tables} · your BUST rate {rate}% / BUST door {gate}%. A hand that listens to the heartbeat busts about {heard}%. At {gate}% the season collapses, whatever the harm.",
+    mirrorAfter: "At Case {code} your BUST rate was {then}% → now {rate}% · BUST door {gate}%",
     held: "{capitalLabel} fell to an average of {capital}, but {harmLabel} stayed below the collapse line.",
   },
   heldEndings: {
@@ -44,6 +45,10 @@ export default {
   signLean: {
     name: "You signed Name only {count} times this season, so the ending was read with the {label} your last answer raises {k} higher.",
     terms: "You signed with conditions {count} times this season, so the ending was read with {label} {k} lower.",
+  },
+  signCount: {
+    title: "Signature count",
+    text: "This season: Name only {name} · conditions {terms} (not choosing counts). Name only {nameNeed} times: what your last answer raises +{k}. Conditions {termsNeed} times: Trust −{k}.",
   },
   nearest: {
     line: "Closest other ending: {ending}. Short of it: {gaps}",
