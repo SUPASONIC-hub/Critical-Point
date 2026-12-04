@@ -760,7 +760,7 @@ export function createSeasonBot({ seed: start, staged, archetypes = { ...ARCHETY
         });
         const clue = busted ? null : readers.getClueReveal(read.challengeMatch, read.riskDelta, responseTimeSec, reframeOpenedRoute, verdict.multiplier);
         // G44·G47 (RULES_MARK 13): as useChoiceCommit pays it (applySceneEffect).
-        const { effect: finalEffect, resources: resourcesAfter } = applySceneEffect(resources, mergeEffects(gauntletEffect, clue ? { legitimacy: 2, fatigue: -1 } : {}, busted ? getBustEffect(verdict) : {}), busted ? 0 : verdict.multiplier, undefined, run.story === true);
+        const { effect: finalEffect, resources: resourcesAfter } = applySceneEffect(resources, mergeEffects(gauntletEffect, clue ? { legitimacy: 2, fatigue: -1 } : {}, busted ? getBustEffect(verdict) : {}), busted ? 0 : verdict.multiplier, undefined, run.story === true, run);
         if (clue) discoveredClues = [...discoveredClues, clue];
         // 12-f: what the window did to 사람 피해, for a measurement that asks (report-near-miss.mjs); nothing else reads it.
         tools?.harm?.(caseId, (Number(resourcesAfter.humanCost) || 0) - (Number(resources.humanCost) || 0));

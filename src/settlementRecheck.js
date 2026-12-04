@@ -44,12 +44,12 @@
 import { CASE_SEQUENCE } from "./gameCases.js";
 import { nodes } from "./gameData.js";
 import { applyEffect, REFRAME_EFFECT } from "./gameLogic.js";
-import { applyGauntletEffect, getBustEffect, normalizeSchema } from "./gauntlet/gauntletEngine.js";
+import { applyGauntletEffect, getBustEffect, normalizeSchema, RULES_MARK_KEY } from "./gauntlet/gauntletEngine.js";
 import { describeCaseOpening } from "./state/caseRoutes.js";
 import { routeChoice } from "./state/settleChoice.js";
 import { rowRules, WINDOW_RECORD_KEY } from "./rankingRecheck.js";
 import { applySoftEffect, halveSkilledHarm, isMarkElevenOn, isMarkFifteenOn, isMarkThirteenOn } from "./gauntlet/nextTableRules.js";
-import { isMarkTwentySevenOn, SCOUT_CASE_CAP } from "./gauntlet/nextTableRules.js";
+import { isMarkTwentySevenOn, SCOUT_CASE_CAP, skillHarmShareAt } from "./gauntlet/nextTableRules.js";
 
 /** The six resources a decision moves (resourcesBefore / resourcesAfter). */
 const RESOURCE_KEYS = ["time", "capital", "trust", "legitimacy", "humanCost", "fatigue"];
@@ -86,7 +86,7 @@ function findCard(entry) {
  * `resourcesAfter` of one entry: the effect applied, the effect merged, the
  * price worked out. Pushes onto `breaks` and `unchecked`.
  */
-function recheckResources(entry, index, card, breaks, unchecked, thirteen = false, fifteen = false) {
+function recheckResources(entry, index, card, breaks, unchecked, thirteen = false, fifteen = false, share = undefined) {
   const { resourcesBefore: before, resourcesAfter: after, effect } = entry;
   if (!isObject(before) || !isObject(after) || !isObject(effect) || !RESOURCE_KEYS.every((key) => isNumber(before[key]) && isNumber(after[key]))) {
     unchecked.add("resourcesAfter");
@@ -105,8 +105,8 @@ function recheckResources(entry, index, card, breaks, unchecked, thirteen = fals
   const clue = isObject(entry.clueReward?.effect) ? entry.clueReward.effect : entry.clue ? CLUE_EFFECT : {};
   const summed = mergeEffects(priced, busted ? {} : clue, busted ? getBustEffect(entry.threshold) : {});
   // G47 (RULES_MARK 13): a table cashed at ×32 or more paid half the 사람 피해.
-  // G48 (RULES_MARK 15, `fifteen`): a quarter at ×64 or more, a story entry still half.
-  const merged = thirteen ? halveSkilledHarm(summed, busted ? 0 : entry.threshold?.potMultiplier ?? null, fifteen && entry.assistStory !== true) : summed;
+  // G48 (RULES_MARK 15, `fifteen`): a quarter at ×64 or more, a story entry still half. 17-d (RULES_MARK 35): an eighth, by the row's own mark (`share`).
+  const merged = thirteen ? halveSkilledHarm(summed, busted ? 0 : entry.threshold?.potMultiplier ?? null, fifteen && entry.assistStory !== true, share) : summed;
   if (!sameEffect(merged, effect)) {
     breaks.push({ entry: index, field: "effect", expected: merged, found: effect });
     return;
@@ -156,12 +156,14 @@ export function recheckCaseSettlement(row, before = null) {
   const fifteen = isMarkFifteenOn(rowRules(row));
   // 14-a (RULES_MARK 27): a case sells SCOUT_CASE_CAP paid first looks; one past them is a break (the record's free look, 믿음 0, is not counted).
   const capped = isMarkTwentySevenOn(rowRules(row));
+  // 17-d (RULES_MARK 35): the share a ×64 cash left of the harm, as the row's mark paid it (34 or before: a quarter).
+  const share = skillHarmShareAt(row?.dynamics?.[RULES_MARK_KEY]);
   let paidScouts = 0;
   let reframeCount = 0;
   log.forEach((entry, index) => {
     if (!isObject(entry)) return;
     const card = findCard(entry);
-    recheckResources(entry, index, card, breaks, unchecked, thirteen, fifteen);
+    recheckResources(entry, index, card, breaks, unchecked, thirteen, fifteen, share);
     const choice = entry.reframe === true ? nodes[entry.nodeId]?.choices?.find((item) => item.type === "reframe") ?? null : card;
     if (!choice || !isObject(entry.resourcesBefore)) unchecked.add("scene");
     else {

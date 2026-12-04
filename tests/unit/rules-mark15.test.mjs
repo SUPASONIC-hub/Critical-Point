@@ -52,7 +52,7 @@ test("G48: ×64 or more takes a quarter of the 사람 피해 from 15, ×32 to ×
   assert.equal(quartersSkilledHarm(FIFTEEN, true), false, "story mode keeps the half");
   assert.equal(quartersSkilledHarm(BEFORE), false);
   const start = { time: 72, capital: 60, trust: 60, legitimacy: 60, humanCost: 0, fatigue: 0 };
-  assert.equal(applySceneEffect(start, { humanCost: 9 }, 64).effect.humanCost, 2);
+  assert.equal(applySceneEffect(start, { humanCost: 9 }, 64, undefined, false, { rulesMark: 34 }).effect.humanCost, 2, "a season of 15 to 34: the quarter (35 reads an eighth, rules-mark35.test.mjs)");
   assert.equal(applySceneEffect(start, { humanCost: 9 }, 64, undefined, true).effect.humanCost, 4);
   assert.match(tableCopy.hand.quarterHarm, /\{quarter\}/);
 });

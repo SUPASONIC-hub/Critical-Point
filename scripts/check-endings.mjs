@@ -46,6 +46,8 @@ import { AUDIT_VALUES, AUDIT_ON, CASCADE_ON, CHIP_MARGIN, createSeasonBot, LINK_
  */
 
 const SEASONS = Number(process.env.ENDING_SEASONS) || 600;
+/** 17차 측정: `PAIR_SEED` reads the paired seasons (PAIR_RUN's population and Q7's hands) off another seed; unset, 20260927 as always. */
+const PAIR_SEED = Number(process.env.PAIR_SEED) || 20260927;
 const reportMode = process.argv.includes("--report");
 /**
  * The seasons are played under the rules each case has, as the runtime deals
@@ -202,7 +204,7 @@ const collapseCauseOf = {};
 for (let index = 0; index < SEASONS; index += 1) {
   const archetype = POPULATION[index % POPULATION.length];
   // Y3 짝 측정: each season on its own seed (round-twelve.mjs `PAIRED`); Q7 below is paired already.
-  if (PAIR_RUN) reseed(pairSeed(20260927, index));
+  if (PAIR_RUN) reseed(pairSeed(PAIR_SEED, index));
   const seen = watchSeason();
   const cascade = cascadeSeason();
   const season = playSeason(index, archetype, false, (settled) => {
@@ -484,7 +486,7 @@ if (AUDIT_ON) console.log(`Audit (measured, values ${AUDIT_VALUES}): ${auditTall
     const row = { blind: 0, listens: 0 };
     for (let index = 0; index < PAIR_SEASONS; index += 1) {
       for (const board of ["blind", "listens"]) {
-        pairBot.reseed(((20260927 ^ (index * 2654435761)) >>> 0) + handIndex);
+        pairBot.reseed(((PAIR_SEED ^ (index * 2654435761)) >>> 0) + handIndex);
         if (pairBot.playSeason(`pair:${name}:${index}`, `${name}@${board}`, false).ending.id === "collapse") row[board] += 1;
       }
     }
@@ -655,8 +657,9 @@ if (AUDIT_ON) console.log(`Audit (measured, values ${AUDIT_VALUES}): ${auditTall
  * RULES_MARK 11 (G38 (1), 유지비 on the season's means) reads them after 유지비: 9 -> 6 (a gap over 80 counts
  * two thirds) and 87 -> 85: on 9/87 cold 0.5% and open question 1.7% of the 600 story seasons, on 6/85 2.3% / 3.0% (11-27).
  *
- * Played after everything above, on the same seeded stream, so the seasons
- * above are the ones they always were.
+ * Played after everything above, so the seasons above are the ones they always
+ * were, and each on a seed of its own, so a rule that moves the seasons above
+ * does not move these.
  */
 const STORY_SEASONS = Number(process.env.ENDING_STORY_SEASONS) || SEASONS;
 const STORY_ENDING_FLOOR = 0.02;
@@ -665,6 +668,9 @@ if (!process.env.ENDING_BASELINE) {
   const collapseCauses = new Map();
   const storySamples = { busts: [], windows: [], hands: [], skipped: [], vaultPerCase: [] };
   for (let index = 0; index < STORY_SEASONS; index += 1) {
+    // A seed a story season (17-d, 2026-12-04): a rule story mode never reads (35's eighth) still moved the seasons above, and with them the one
+    // stream these drew from, so quiet-cover fell under the floor with no story season changed (seed for seed the 600 are the same with 35 on or off).
+    reseed(pairSeed(PAIR_SEED, index));
     const season = playSeason(`story:${index}`, POPULATION[index % POPULATION.length], true);
     storyCounts.set(season.ending.id, (storyCounts.get(season.ending.id) ?? 0) + 1);
     if (season.ending.cause) collapseCauses.set(season.ending.cause.id, (collapseCauses.get(season.ending.cause.id) ?? 0) + 1);
