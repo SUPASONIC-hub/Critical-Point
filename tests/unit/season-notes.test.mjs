@@ -9,7 +9,8 @@ import enScreens from "../../src/locales/en/screens/index.js";
 import jaScreens from "../../src/locales/ja/screens/index.js";
 import { SIGN_ENDING_WEIGHT, SIGN_NAME_ENDING, SIGN_TERMS_ENDING } from "../../src/gauntlet/nextTableRules.js";
 import { getSeasonStanding } from "../../src/seasonStanding.js";
-import { MIRROR_AFTER_CASES, describeMirrorAfter, describeSignCount, readSignCount, signCountBlanks } from "../../src/seasonNotes.js";
+import { readSignCount, signCountBlanks } from "../../src/gauntlet/signCount.js";
+import { MIRROR_AFTER_CASES, describeMirrorAfter, describeSignCount } from "../../src/seasonNotes.js";
 import { createSeasonStandingReadout } from "../../src/viewModels/reportViewModels.js";
 
 // 게임성 17차 17-b·17-c (12-04): the signature count and the mirror's second line. Display only.

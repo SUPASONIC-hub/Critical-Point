@@ -1,7 +1,6 @@
 import { CASE_SEQUENCE, caseDisplayCode } from "./gameCases.js";
-import { readSignWay } from "./gauntlet/actTwists.js";
-import { SIGN_ENDING_WEIGHT, SIGN_NAME_ENDING, SIGN_TERMS_ENDING } from "./gauntlet/nextTableRules.js";
-import { getSeasonStanding, readSignTally } from "./seasonStanding.js";
+import { readSignCount, signCountBlanks } from "./gauntlet/signCount.js";
+import { getSeasonStanding } from "./seasonStanding.js";
 import reportLinesCopy from "./copy/reportLines.js";
 import { fill } from "./locale.js";
 
@@ -9,8 +8,8 @@ import { fill } from "./locale.js";
  * 게임성 17차 17-b·17-c (12-04, the user's 「전부 1」): two lines a season reads
  * about itself before its end. Display only -- both are counted off the case
  * summaries the season has already stored, through the readers the ending
- * uses (`readSignTally`, `getSeasonStanding`), and write nothing: no rule,
- * score, ending or mark moves.
+ * uses (`readSignTally` through gauntlet/signCount.js, `getSeasonStanding`),
+ * and write nothing: no rule, score, ending or mark moves.
  */
 
 /** The first hour's last case, where the mirror is first read (reportViewModels.js `FIRST_HOUR_MIRROR_CASE`). */
@@ -51,28 +50,6 @@ export function describeMirrorAfter({ caseId, caseResults = {}, standing, route 
     }),
   };
 }
-
-/**
- * 17-b: the season's 8막 signatures so far as two counts. `run` is the table's
- * run while a case asks how to sign: the case it has open is counted as it is
- * signed now (not choosing is conditions, `readSignWay`) in place of a summary
- * the season may already hold for it (a case played again), so the panel's
- * count moves with the choice. Without a run, the stored summaries alone.
- *
- * @param {Record<string, any> | null} [caseResults]
- * @param {Record<string, any> | null} [run]
- */
-export function readSignCount(caseResults = {}, run = null) {
-  const open = run?.open ?? null;
-  const stored = Object.entries(caseResults ?? {}).filter(([id]) => !open || id !== open.caseId).map(([, summary]) => summary);
-  const { seasonSignedByName: name, seasonSignedTerms: terms } = readSignTally(stored);
-  if (!open) return { name, terms };
-  const way = readSignWay(open.signed);
-  return { name: name + (way === "name" ? 1 : 0), terms: terms + (way === "terms" ? 1 : 0) };
-}
-
-/** What a count is filled into: the two counts and RULES_MARK 33's numbers (nextTableRules.js), for the panel's line and the report's. */
-export const signCountBlanks = ({ name, terms }) => ({ name, terms, nameNeed: SIGN_NAME_ENDING, termsNeed: SIGN_TERMS_ENDING, k: SIGN_ENDING_WEIGHT });
 
 /**
  * 17-b: the report's line on a case the season signed -- the count so far and

@@ -5,7 +5,7 @@ import { readSignWay } from "./actTwists.js";
 import { asksOpening, asksToSign, getNameWall } from "./gauntletEngine.js";
 import { OPEN_BIG_CHIPS, OPEN_BIG_WALL, OPEN_WAYS, runPlaysThirtyThree, runPlaysTwentySix, runPlaysTwentyOne, SIGN_ENDING_WEIGHT, SIGN_NAME_ENDING, SIGN_TERMS_ENDING } from "./nextTableRules.js";
 import { fill } from "../locale.js";
-import { readSignCount, signCountBlanks } from "../seasonNotes.js";
+import { readSignCount, signCountBlanks } from "./signCount.js";
 import { getAccessibility } from "../state/accessibilitySettings.js";
 import edgeCopy from "../copy/edge.js";
 

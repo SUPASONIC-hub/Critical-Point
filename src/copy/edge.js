@@ -43,7 +43,7 @@ const edgeCopy = {
     nameWall: "이번 서명란은 이름만 쓰면 벽 띠가 {wall} 앞당겨 선다.",
     // 15-b (RULES_MARK 33): the season's signatures, counted, lean on the last answer.
     ending: "결말: 이번 시즌 이름만 {name}번 이상 쓰면 마지막 답이 올리는 값(밖으로 넘기면 믿음, 규칙을 붙이면 공정함)이 {k} 더 오르고, 조건을 {terms}번 이상 달면 믿음이 {k} 내려간다.",
-    // 17-b (12-04): the season's count so far, this case as it is signed now included (seasonNotes.js `readSignCount`).
+    // 17-b (12-04): the season's count so far, this case as it is signed now included (gauntlet/signCount.js `readSignCount`).
     tally: "이번 시즌 셈(이 사건 포함): 이름만 {name}번 · 조건 {terms}번(안 고름 포함). 이름만 {nameNeed}번이면 마지막 답이 올리는 값 +{k}, 조건 {termsNeed}번이면 믿음 −{k}.",
   },
   // G23 여는 판돈 (WeekRulePanel.jsx OpeningAsk).
