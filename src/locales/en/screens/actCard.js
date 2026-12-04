@@ -4,6 +4,7 @@ export default {
   title: "“{name}”",
   left: " {count} Cases from this one to the last.",
   go: "Continue",
+  moved: "Because last season ended in “{ending},” this act plays act {from}’s table.",
   cards: {
     case01: { span: "Cases 01–07", name: "The Chain Begins", line: "The losses of a collapsed 31 billion won loan move onto another company’s books, into caregiving hours, onto the colleague at the next desk." },
     case08: { span: "Cases 08–12", name: "The Price of Obsession", line: "The same obsession wakes from different feelings, and a bill for its price lands in front of someone." },

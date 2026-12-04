@@ -29,6 +29,7 @@ export default {
     harmCase: "{caseLabel} 再挑戦 · {harmLabel} {harm}",
     mirrorTitle: "最初の1時間の鏡",
     mirror: "あなたの勝負 {tables}回中 BUST {busts}回 · あなたのBUST率 {rate}% / BUSTの門 {gate}%。心拍を聞いて打つ手は約{heard}%です。{gate}%に届くと被害に関係なくシーズンが崩れます。",
+    mirrorAfter: "事件{code}のときのBUST率 {then}% → いま {rate}% · BUSTの門 {gate}%",
     held: "{capitalLabel}は平均{capital}まで下がりましたが、{harmLabel}は崩壊線の下にとどまっています。",
   },
   heldEndings: {
@@ -44,6 +45,10 @@ export default {
   signLean: {
     name: "今シーズンの署名欄に名前だけを{count}回書いたので、最後の答えが上げる{label}がさらに{k}上がった状態で結末が決まりました。",
     terms: "今シーズンの署名欄に条件を{count}回つけたので、{label}が{k}下がった状態で結末が決まりました。",
+  },
+  signCount: {
+    title: "署名の数え",
+    text: "今シーズン：名前だけ{name}回 · 条件{terms}回（選ばない場合も含む）。名前だけ{nameNeed}回で最後の答えが上げる値+{k}、条件{termsNeed}回で信頼−{k}。",
   },
   nearest: {
     line: "最も近かった別の結末：{ending}まで{gaps}",
