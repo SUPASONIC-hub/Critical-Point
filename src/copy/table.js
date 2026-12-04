@@ -352,6 +352,9 @@ const tableCopy = {
     reach: "밀면 넘음",
     reachMaybe: "밀면 넘을 수 있음",
     spoken: "다음 문턱 열기 {heat}: {what}, {tail}",
+    // Q-나 (12-04, listenLine.js): 사건 06's first board, once, for a season whose BUST rate stood near the third door at the mirror. No digit here: every number is a blank.
+    listen: "내 BUST 비율 {rate}% / BUST 문 {gate}% · 심박이 빨라지면 확정 — 듣는 손은 약 {heard}%",
+    listenSpoken: "사건 {code}까지 내 BUST 비율은 {rate}%, BUST 문은 {gate}%입니다. 심박을 듣는 손은 심박이 빨라지면 확정하고, 그 손의 BUST 비율은 약 {heard}%입니다.",
     // 10-c 지난 회차 흔적 (selfTrace.js): the run before's hand on this table, never this run's wall.
     past: { last: "지난번 {what}", before: "그전 {what}", cash: "{heat}에서 확정", bust: "{heat}에서 BUST", spoken: "지난 회차 당신의 손: {list}. 벽은 회차마다 새로 정해집니다." },
   },

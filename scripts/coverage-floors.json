@@ -55,6 +55,7 @@
     "src/gauntlet/fxVariables.js": 100,
     "src/gauntlet/gauntletEngine.js": 99,
     "src/gauntlet/holdConfirm.js": 98,
+    "src/gauntlet/listenLine.js": 100,
     "src/gauntlet/logicStreak.js": 100,
     "src/gauntlet/modalBackground.js": 100,
     "src/gauntlet/moneyFeedback.js": 100,
