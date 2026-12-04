@@ -9,7 +9,7 @@ import enScreens from "../../src/locales/en/screens/index.js";
 import jaScreens from "../../src/locales/ja/screens/index.js";
 import { getSeasonStanding } from "../../src/seasonStanding.js";
 import { isMarkThirteenOn, writeSoft } from "../../src/gauntlet/nextTableRules.js";
-import { HELD_LINE_CAPITAL_SHARE, createSeasonStandingReadout, readHeldLine } from "../../src/viewModels/reportViewModels.js";
+import { FIRST_HOUR_MIRROR_CASE, HELD_LINE_CAPITAL_SHARE, LISTENING_BUST_SHARE, createSeasonStandingReadout, describeFirstHourMirror, readHeldLine } from "../../src/viewModels/reportViewModels.js";
 
 /**
  * The line each case's report prints about SYSTEM COLLAPSE, and the cases a
@@ -188,4 +188,24 @@ test("every ending that can be reached on lost cash has its sentence, and the co
   }
   assert.equal(typeof enScreens.reportLines.standing.held, "string");
   assert.equal(typeof jaScreens.reportLines.standing.held, "string");
+});
+
+// 16-c 첫 시간 거울 (12-03, the user's (1)): 사건 05's report reads the season's own BUST rate against the third door.
+test("16-c: the first-hour mirror is asked for on 사건 05 only, and reads the third door's own gate", () => {
+  assert.equal(FIRST_HOUR_MIRROR_CASE, "case05");
+  assert.equal(readout(season(20, 22, 67)).mirror, null, "not asked for");
+  const gate = Math.round(ENDING_GATES.collapseRecklessRate * 100);
+  const mirror = readout(season(20, 22, 67), { mirror: true }).mirror;
+  assert.deepEqual(mirror, {
+    title: reportLinesCopy.standing.mirrorTitle,
+    text: reportLinesCopy.standing.mirror.replaceAll("{tables}", "67").replaceAll("{busts}", "22").replaceAll("{rate}", "32").replaceAll("{gate}", String(gate)).replaceAll("{heard}", String(LISTENING_BUST_SHARE * 100)),
+  });
+  assert.equal(readout({}, { mirror: true }).mirror, null, "no table played");
+  assert.equal(describeFirstHourMirror({ overreach: { windows: 10, busts: 1 }, reckless: { gate: null } }), null, "no third door");
+  assert.equal(describeFirstHourMirror(null), null);
+  for (const words of [reportLinesCopy, enScreens.reportLines, jaScreens.reportLines]) {
+    assert.ok(words.standing.mirrorTitle);
+    assert.deepEqual(words.standing.mirror.match(/\{\w+\}/g).sort(), reportLinesCopy.standing.mirror.match(/\{\w+\}/g).sort());
+    assert.doesNotMatch(words.standing.mirror, /40/, "the door is the gate's, not a number in the words");
+  }
 });

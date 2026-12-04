@@ -130,6 +130,28 @@ export function readBustDoor(standing) {
   };
 }
 
+/**
+ * 16-c (12-03, the user's (1)): the collapse's third door (RULES_MARK 30,
+ * `getSeasonStanding().reckless`) on the act card, from SEASON_STANDING_NEAR
+ * of it -- 「피해 10 이상 또는 BUST >= 0.8×R」 with `readBustDoor` above. The
+ * door is the standing's own (`reckless.gate`), never a number here. Null
+ * under the share, or before 30.
+ */
+export function readRecklessDoor(standing) {
+  const door = standing?.reckless;
+  if (!door?.gate || door.level === "clear") return null;
+  return { rate: Math.floor(door.bustRate * 100 + 1e-9), gate: Math.round(door.gate * 100), reached: door.level === "over" };
+}
+
+/** The third door as the card prints it: its own line and the screen reader's, or (`after`) the tail put after the 10-a-case door's. */
+function describeRecklessDoor(door, after) {
+  const copy = actTallyCopy.collapse;
+  const values = { rate: door.rate, bustGate: door.gate };
+  if (after) return { tail: fill(copy.recklessAlso, values) };
+  const tail = fill(door.reached ? copy.recklessShut : copy.recklessOpen, values);
+  return { bust: fill(copy.bust, values) + tail, bustSpoken: fill(copy.bustSpoken, values) + tail };
+}
+
 const RESOURCE_GAPS = new Set(["trust", "legitimacy", "capital", "trustOver", "coldGap", "pactGap"]);
 /**
  * 9-d: the nearest ending's gaps as a pace. A mean short by `value` over the
@@ -174,6 +196,8 @@ export function buildStandingLine(caseId, season = {}, nearest = null, input = {
   const caseResults = season?.caseResults ?? {};
   const collapse = readCollapseLine(caseResults, { story: season?.dynamics?.story === true });
   const copy = actTallyCopy;
+  const recklessDoor = readRecklessDoor(getSeasonStanding({ caseResults }));
+  const reckless = recklessDoor ? describeRecklessDoor(recklessDoor, Boolean(collapse?.bust)) : null;
   if (collapse) {
     const covers = collapse.covers === null ? "" : fill(copy.collapse.covers, { n: collapse.covers });
     const words = collapse.allow === null || collapse.allow < 0 ? copy.collapse.shut : collapse.over ? copy.collapse.over : copy.collapse.under;
@@ -186,9 +210,9 @@ export function buildStandingLine(caseId, season = {}, nearest = null, input = {
       title: copy.collapse.title,
       short: fill(copy.collapse.short, { perCase: collapse.perCase.toFixed(1), gate: collapse.gate, harmLabel: easyResourceLabels.humanCost }),
       sentence: fill(words, { left: collapse.left, allow: collapse.allow === null ? "" : Math.max(0, collapse.allow).toFixed(1) }) + pay,
-      bust: bust ? fill(copy.collapse.bust, { rate: bust.rate, bustGate: bust.gate }) + door : "",
+      bust: bust ? fill(copy.collapse.bust, { rate: bust.rate, bustGate: bust.gate }) + door + (reckless?.tail ?? "") : (reckless?.bust ?? ""),
       // The same line as a sentence for a screen reader (ActTally.jsx), the two percents named.
-      bustSpoken: bust ? fill(copy.collapse.bustSpoken, { rate: bust.rate, bustGate: bust.gate }) + door : "",
+      bustSpoken: bust ? fill(copy.collapse.bustSpoken, { rate: bust.rate, bustGate: bust.gate }) + door + (reckless?.tail ?? "") : (reckless?.bustSpoken ?? ""),
     };
   }
   const closed = readClosedCases(caseResults).length;
@@ -200,8 +224,8 @@ export function buildStandingLine(caseId, season = {}, nearest = null, input = {
     title: copy.pace.title,
     short: pace.label,
     sentence: fill(copy.pace.lead, { left: pace.left, items: describePaceItems(pace) }),
-    bust: "",
-    bustSpoken: "",
+    bust: reckless?.bust ?? "",
+    bustSpoken: reckless?.bustSpoken ?? "",
   };
 }
 

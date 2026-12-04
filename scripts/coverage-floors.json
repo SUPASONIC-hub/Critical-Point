@@ -116,6 +116,7 @@
     "src/resultCardCopy.js": 100,
     "src/resultCardModel.js": 100,
     "src/returnMessages.js": 100,
+    "src/returnSeat.js": 100,
     "src/returnVisit.js": 100,
     "src/riskLogic.js": 100,
     "src/sceneEffect.js": 100,
