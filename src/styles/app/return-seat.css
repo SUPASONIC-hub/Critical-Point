@@ -4,9 +4,19 @@
 .resume-panel .return-seat {
   display: grid;
   gap: 6px;
-  margin: 4px 0 0;
   padding: 8px 0 0;
   border-top: 1px solid var(--ui-line-strong);
+}
+/* After the button (12-04), so the button keeps its place on the first screen
+   when these rows arrive: under it in a stacked card (a phone), and a row of
+   its own under the lines and the button where the two stand side by side. */
+@media (min-width: 481px) {
+  .resume-panel:has(> .return-seat) {
+    flex-wrap: wrap;
+  }
+  .resume-panel > .return-seat {
+    flex: 1 0 100%;
+  }
 }
 .resume-panel .return-seat-title {
   margin: 0;
@@ -16,12 +26,16 @@
 }
 .return-seat dl {
   display: grid;
-  gap: 6px;
+  grid-template-columns: minmax(5.5em, auto) 1fr;
+  gap: 6px 10px;
   margin: 0;
 }
+/* The three rows share the list's columns, so a longer label (ja) moves every value. */
 .resume-panel .return-seat dl > div {
   display: grid;
+  grid-column: 1 / -1;
   grid-template-columns: minmax(5.5em, auto) 1fr;
+  grid-template-columns: subgrid;
   gap: 10px;
   align-items: baseline;
 }
