@@ -41,6 +41,10 @@ export default {
     "open-question": "Cash fell, but the season was not lost: it kept human cost below the line and passed the question on.",
   },
   witnessHeld: "At the end you chose to blow the whistle. Cash fell and the score will not show it, but you brought the hidden record out while keeping human cost below the line. What this season won lies outside the numbers.",
+  signLean: {
+    name: "You signed Name only {count} times this season, so the ending was read with the {label} your last answer raises {k} higher.",
+    terms: "You signed with conditions {count} times this season, so the ending was read with {label} {k} lower.",
+  },
   nearest: {
     line: "Closest other ending: {ending}. Short of it: {gaps}",
     door: "The door you opened at the table: strong play lowered the bar for the record endings.",
