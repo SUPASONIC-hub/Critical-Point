@@ -24,7 +24,7 @@ const returnHomeCopy = {
     now: "지금",
     collapse: "붕괴선",
     nearest: "가장 가까운 결말",
-    bust: " · BUST {rate}% / {gate}%",
+    bust: "BUST {rate}% / {gate}%",
     bar: "붕괴선까지 {share}%",
   },
 };

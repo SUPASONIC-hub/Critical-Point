@@ -1,0 +1,120 @@
+/* PC 시작 화면, 재방문 (2026-12-04, PC 테스트 12-03 1873x1066, 3안 중 2안): a
+   return's start screen stacked the 이어하기 card, 오늘의 1면, 받은 톡 and the
+   rest in one 580px column and left two thirds of a desktop empty. From
+   1240px the copy column is a board of three as wide as the stage -- the card
+   and its small print | the paper | the messages and the credit. A return is
+   the one screen whose paper is inside the copy column (IntroScreen.jsx), so
+   that is the condition; under 1240px nothing here applies. Tab keeps the
+   page's own order (card, paper, messages): `reading-flow` could move the
+   paper after the messages, but Chromium then skips the cloud save's summary. */
+@media (min-width: 1240px) {
+  /* The brand row, the title and the kicker keep their rows. The `fill` row
+     takes whatever the paper is taller by, so no row of the side columns is
+     stretched and the paper's arrival moves nothing. The messages share the
+     card's row: where they are the taller, what is under the card moves by
+     the difference when they arrive (a column moved it by all of them). */
+  .intro-hero-copy:has(> .today-front) {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    grid-template-rows: repeat(10, auto) 1fr;
+    grid-template-areas:
+      "brand brand brand"
+      "mark mark mark"
+      "sub sub sub"
+      "kicker kicker kicker"
+      "resume paper talk"
+      "friend paper credit"
+      "friend2 paper credit"
+      "cloud paper credit"
+      "consent paper credit"
+      "stats paper credit"
+      "fill paper credit";
+    align-items: start;
+    justify-items: start;
+    column-gap: clamp(24px, 2.4vw, 40px);
+    width: 100%;
+  }
+  .intro-hero-copy:has(> .today-front) > .brand-row {
+    grid-area: brand;
+  }
+  .intro-hero-copy:has(> .today-front) > .game-wordmark {
+    grid-area: mark;
+    justify-self: stretch;
+    /* The copy column's 840px less its gutters: the logo's measure before. */
+    max-width: calc(840px - 2 * var(--ui-gutter));
+  }
+  .intro-hero-copy:has(> .today-front) > .wordmark-sub {
+    grid-area: sub;
+  }
+  .intro-hero-copy:has(> .today-front) > .intro-kicker {
+    grid-area: kicker;
+  }
+  .intro-hero-copy:has(> .today-front) > .resume-panel {
+    grid-area: resume;
+    width: 100%;
+  }
+  .intro-hero-copy:has(> .today-front) > .today-front {
+    grid-area: paper;
+    justify-self: stretch;
+    width: auto;
+    /* The card's top margin: the three start on one line. */
+    margin-top: clamp(24px, 4vh, 40px);
+  }
+  .intro-hero-copy:has(> .today-front) > .return-home {
+    grid-area: talk;
+    width: 100%;
+    margin-top: clamp(24px, 4vh, 40px);
+  }
+  .intro-hero-copy:has(> .today-front) > .intro-friend-line {
+    grid-area: friend;
+  }
+  .intro-hero-copy:has(> .today-front) > .intro-friend-line ~ .intro-friend-line {
+    grid-area: friend2;
+  }
+  .intro-hero-copy:has(> .today-front) > .cloud-save-panel {
+    grid-area: cloud;
+    width: 100%;
+  }
+  .intro-hero-copy:has(> .today-front) > .consent-note {
+    grid-area: consent;
+  }
+  .intro-hero-copy:has(> .today-front) > .intro-stats {
+    grid-area: stats;
+    margin-top: 28px;
+  }
+  .intro-hero-copy:has(> .today-front) > .studio-credit {
+    grid-area: credit;
+    margin-top: 28px;
+    transform: none;
+  }
+}
+/* Under 1600px the columns are about 375px each: the card is stacked as it
+   is on a phone, but with its button first -- under the lines, 16-d's season
+   seat pushed 이어하기 off the first screen of a 1280x720 and a 1366x768 laptop
+   (752 and 775). The page's own order, and Tab's, are unchanged. */
+@media (min-width: 1240px) and (max-width: 1599px) {
+  .intro-hero-copy:has(> .today-front) > .resume-panel {
+    flex-direction: column;
+    flex-wrap: nowrap;
+    align-items: stretch;
+  }
+  .intro-hero-copy:has(> .today-front) > .resume-panel > button {
+    order: -1;
+  }
+  .intro-hero-copy:has(> .today-front) > .resume-panel > .return-seat {
+    flex: none;
+  }
+}
+/* On a short screen the photo band is lower and its caption rode up under the
+   fixed music and language pills (1280x720): it sits lower there, and is
+   dropped where even that does not clear them. */
+@media (min-width: 1240px) and (max-height: 920px) {
+  .intro-hero:has(.intro-hero-copy > .today-front) .intro-visual figcaption {
+    bottom: 20px;
+  }
+}
+@media (min-width: 1240px) and (max-height: 800px) {
+  .intro-hero:has(.intro-hero-copy > .today-front) .intro-visual figcaption {
+    display: none;
+  }
+}

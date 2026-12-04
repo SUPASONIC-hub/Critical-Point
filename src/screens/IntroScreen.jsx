@@ -378,8 +378,6 @@ export function IntroScreen({ view, renderers = {} }) {
             <span className="resume-enter-hint"> · {returnHomeCopy.enter}</span>
           </small>
         )}
-        {/* 16-d: where the season stands, on a return after three days or more (ReturnSeatSlot.jsx). */}
-        {savedStory.returnVisit && <ReturnSeatSlot />}
         {/* 지난 이야기: the last case's ending and what this one is about, or
             the line the last decision left (introViewModel's getStoryRecap).
             A div, so the card's own grid rule lays it out and no style is added. */}
@@ -401,6 +399,9 @@ export function IntroScreen({ view, renderers = {} }) {
         <ChevronRight size={18} />
         {introCopy.resume.continue}
       </button>
+      {/* 16-d: where the season stands, on a return after three days or more (ReturnSeatSlot.jsx). After the button
+          (12-04): inside the lines it pushed 이어하기 under the first screen of a 360x740 phone (754). */}
+      {savedStory.returnVisit && <ReturnSeatSlot />}
     </div>
   );
   // A story between cases (사건 17-1), opened from the report of the case it
