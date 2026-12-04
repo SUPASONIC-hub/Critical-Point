@@ -193,15 +193,6 @@ function debugSideCaseFromAddress() {
   return SIDE_CASES.some((entry) => entry.id === id) ? id : null;
 }
 
-// 시작 화면 PC 시안 (2026-12-04, styles/app/pc-home-first.css): a debug build shows one of three proposals for the
-// first visit and for a save that is not a return, at 1240px and wider, from the address: `?pc-home=1|2|3`.
-// A release folds `__CP_DEBUG_BUILD__` to false and carries no switch.
-function debugPcHomeFromAddress() {
-  if (!__CP_DEBUG_BUILD__) return undefined;
-  const variant = new URLSearchParams(globalThis.location?.search ?? "").get("pc-home");
-  return ["1", "2", "3"].includes(variant) ? variant : undefined;
-}
-
 export function IntroScreen({ view, renderers = {} }) {
   // The case the burst is opening, or null when there is none.
   const [openingBurst, setOpeningBurst] = useState(null);
@@ -449,7 +440,7 @@ export function IntroScreen({ view, renderers = {} }) {
               backdrop of the whole first viewport, graded into the ground on
               the reading side, and the copy column sits on top of it with the
               wordmark, the premise and the only primary button on the page. */}
-          <div className="intro-hero" {...(__CP_DEBUG_BUILD__ && !savedStory.returnVisit ? { "data-pc-home": debugPcHomeFromAddress() } : null)}>
+          <div className="intro-hero">
             <div className="intro-hero-art">
               <figure className="intro-visual">
                 <picture>

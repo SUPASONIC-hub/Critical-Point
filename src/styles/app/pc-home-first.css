@@ -1,230 +1,107 @@
-/* 시작 화면 PC 시안 (2026-12-04): the first visit (A) and a save that is not a
-   return (B) keep everything in a 580px column at the left with the paper at
-   the top right, and the centre of a desktop empty. Three proposals, chosen by
-   `data-pc-home` on .intro-hero (a debug build's `?pc-home=1|2|3`,
-   IntroScreen.jsx, never on a return); without the attribute, and under
-   1240px, nothing here applies. Once one is picked the other two go. */
+/* PC 시작 화면, 첫 방문과 저장 있음 (2026-12-04, 3안 중 2안; a return's board is
+   pc-home.css): both kept everything in a 580px column at the left with the
+   paper at the top right, and the centre of a desktop empty. From 1240px they
+   are a board of three under the title, as a return's. The condition is the
+   paper standing beside the copy column, not inside it (IntroScreen.jsx: on a
+   return it is inside, and none of this applies); under 1240px nothing here
+   applies. The copy column draws no box there (`display: contents`): its
+   children and the paper share one grid as wide as the stage. The `fill` row
+   takes what the paper is taller by, so no row beside it is stretched. */
 @media (min-width: 1240px) {
-  /* 1안 기존 개선: the column and the paper stay; the start row (or the card)
-     comes up under the kicker, the premise after it. */
-  .intro-hero[data-pc-home="1"] .intro-hero-copy > p:not([class]) {
-    order: 1;
-    margin-top: 22px;
-  }
-  .intro-hero[data-pc-home="1"] :is(.intro-launch, .resume-panel) ~ * {
-    order: 2;
-  }
-
-  /* 2안·3안: the copy column's children and the paper are laid out together,
-     on a grid as wide as the stage (the column itself draws no box). */
-  .intro-hero:is([data-pc-home="2"], [data-pc-home="3"]) {
+  .intro-hero:has(> .today-front) {
     display: grid;
-    align-items: start;
-    justify-items: start;
-    column-gap: clamp(24px, 2.4vw, 40px);
-    padding: clamp(18px, 3vw, 32px) var(--ui-gutter) clamp(36px, 5vw, 60px);
-  }
-  .intro-hero:is([data-pc-home="2"], [data-pc-home="3"]) .intro-hero-copy {
-    display: contents;
-  }
-  .intro-hero:is([data-pc-home="2"], [data-pc-home="3"]) .brand-row {
-    grid-area: brand;
-  }
-  .intro-hero:is([data-pc-home="2"], [data-pc-home="3"]) .game-wordmark {
-    grid-area: mark;
-    justify-self: stretch;
-    max-width: calc(840px - 2 * var(--ui-gutter));
-  }
-  .intro-hero:is([data-pc-home="2"], [data-pc-home="3"]) .wordmark-sub {
-    grid-area: sub;
-  }
-  .intro-hero:is([data-pc-home="2"], [data-pc-home="3"]) .intro-kicker {
-    grid-area: kicker;
-  }
-  .intro-hero:is([data-pc-home="2"], [data-pc-home="3"]) .intro-hero-copy > p:not([class]) {
-    grid-area: premise;
-    margin-top: clamp(24px, 4vh, 40px);
-  }
-  .intro-hero:is([data-pc-home="2"], [data-pc-home="3"]) :is(.intro-launch, .intro-hero-copy > .resume-panel) {
-    grid-area: action;
-    width: 100%;
-  }
-  .intro-hero:is([data-pc-home="2"], [data-pc-home="3"]) > .today-front {
-    position: static;
-    grid-area: paper;
-    justify-self: stretch;
-    width: auto;
-    margin: clamp(24px, 4vh, 40px) 0 0;
-  }
-  .intro-hero:is([data-pc-home="2"], [data-pc-home="3"]) .intro-friend-line {
-    grid-area: friend;
-  }
-  .intro-hero:is([data-pc-home="2"], [data-pc-home="3"]) .intro-friend-line ~ .intro-friend-line {
-    grid-area: friend2;
-  }
-  .intro-hero:is([data-pc-home="2"], [data-pc-home="3"]) .cloud-save-panel {
-    grid-area: cloud;
-    width: 100%;
-  }
-  .intro-hero:is([data-pc-home="2"], [data-pc-home="3"]) .intro-hero-copy > [data-testid="since-last-card"] {
-    grid-area: since;
-    width: 100%;
-  }
-  .intro-hero:is([data-pc-home="2"], [data-pc-home="3"]) .intro-hero-copy > .consent-note {
-    grid-area: consent;
-  }
-  .intro-hero:is([data-pc-home="2"], [data-pc-home="3"]) .intro-stats {
-    grid-area: stats;
-    margin-top: 28px;
-  }
-  .intro-hero:is([data-pc-home="2"], [data-pc-home="3"]) .studio-credit {
-    grid-area: credit;
-    margin-top: 28px;
-    transform: none;
-  }
-
-  /* 2안 새 배치: a board of three under the title, as a return's --
-     시작 (or the card) and its small print | the paper | the premise, the
-     numbers and the credit. */
-  .intro-hero[data-pc-home="2"] {
     grid-template-columns: repeat(3, minmax(0, 1fr));
-    /* The premise spans the card's rows and the `fill` row, which takes what
-       the paper (or the premise) is taller by: the left column stays packed at
-       the top, and the numbers and the credit close the right one. */
-    grid-template-rows: repeat(10, auto) 1fr auto auto;
+    grid-template-rows: repeat(10, auto) 1fr;
+    /* 시작 (or the card) and its small print | the paper | the premise, the
+       numbers and the credit. The premise shares the door's row: the cloud
+       save starts under whichever of the two is the taller. */
     grid-template-areas:
       "brand brand brand"
       "mark mark mark"
       "sub sub sub"
       "kicker kicker kicker"
       "action paper premise"
-      "friend paper premise"
-      "friend2 paper premise"
-      "cloud paper premise"
-      "since paper premise"
-      "consent paper premise"
-      "fill paper premise"
-      ". paper stats"
-      ". paper credit";
+      "cloud paper stats"
+      "consent paper credit"
+      "friend paper credit"
+      "friend2 paper credit"
+      "since paper credit"
+      "fill paper credit";
+    align-items: start;
+    justify-items: start;
+    column-gap: clamp(24px, 2.4vw, 40px);
+    padding: clamp(18px, 3vw, 32px) var(--ui-gutter) clamp(36px, 5vw, 60px);
   }
-  .intro-hero[data-pc-home="2"] .intro-hero-copy > p:not([class]) {
+  .intro-hero:has(> .today-front) > .intro-hero-copy {
+    display: contents;
+  }
+  .intro-hero:has(> .today-front) .brand-row {
+    grid-area: brand;
+  }
+  .intro-hero:has(> .today-front) .game-wordmark {
+    grid-area: mark;
+    justify-self: stretch;
+    max-width: calc(840px - 2 * var(--ui-gutter));
+  }
+  .intro-hero:has(> .today-front) .wordmark-sub {
+    grid-area: sub;
+  }
+  .intro-hero:has(> .today-front) .intro-kicker {
+    grid-area: kicker;
+  }
+  .intro-hero:has(> .today-front) .intro-hero-copy > p:not([class]) {
+    grid-area: premise;
     max-width: none;
+    margin-top: clamp(24px, 4vh, 40px);
   }
-
-  /* 3안 결합: two columns -- the action first, then the premise and the small
-     print at the left; a wide paper at the right; numbers and credit under both. */
-  .intro-hero[data-pc-home="3"] {
-    grid-template-columns: minmax(0, 580px) minmax(0, 920px);
-    grid-template-rows: repeat(11, auto) 1fr auto;
-    grid-template-areas:
-      "brand brand"
-      "mark mark"
-      "sub sub"
-      "kicker kicker"
-      "action paper"
-      "premise paper"
-      "friend paper"
-      "friend2 paper"
-      "cloud paper"
-      "since paper"
-      "consent paper"
-      "fill paper"
-      "stats credit";
+  .intro-hero:has(> .today-front) :is(.intro-launch, .intro-hero-copy > .resume-panel:not([data-testid])) {
+    grid-area: action;
+    width: 100%;
   }
-  .intro-hero[data-pc-home="3"] .intro-hero-copy > p:not([class]) {
-    margin-top: 22px;
+  .intro-hero > .today-front {
+    position: static;
+    grid-area: paper;
+    justify-self: stretch;
+    width: auto;
+    /* The start row's (and the card's) top margin: the columns start on one line. */
+    margin: clamp(24px, 4vh, 40px) 0 0;
   }
-  .intro-hero[data-pc-home="3"] :is(.today-front-dateline, .today-front-summary) {
-    max-width: none;
+  .intro-hero:has(> .today-front) .intro-friend-line {
+    grid-area: friend;
   }
-  .intro-hero[data-pc-home="3"] :is(.intro-stats, .studio-credit) {
-    align-self: end;
+  .intro-hero:has(> .today-front) .intro-friend-line ~ .intro-friend-line {
+    grid-area: friend2;
+  }
+  .intro-hero:has(> .today-front) .cloud-save-panel {
+    grid-area: cloud;
+    width: 100%;
+  }
+  .intro-hero:has(> .today-front) .intro-hero-copy > [data-testid="since-last-card"] {
+    grid-area: since;
+    width: 100%;
+  }
+  .intro-hero:has(> .today-front) .intro-hero-copy > .consent-note {
+    grid-area: consent;
+  }
+  .intro-hero:has(> .today-front) .intro-stats {
+    grid-area: stats;
+    margin-top: 28px;
+  }
+  .intro-hero:has(> .today-front) .studio-credit {
+    grid-area: credit;
+    width: 100%;
+    margin-top: 28px;
+    transform: none;
   }
 }
-/* 2안 under 1600px: the columns are about 375px, so the card is stacked with
-   its button first, as a return's. */
+/* Under 1600px the columns are about 375px: the card is stacked with its
+   button first, as a return's (pc-home.css). */
 @media (min-width: 1240px) and (max-width: 1599px) {
-  .intro-hero[data-pc-home="2"] .intro-hero-copy > .resume-panel {
+  .intro-hero:has(> .today-front) .intro-hero-copy > .resume-panel:not([data-testid]) {
     flex-direction: column;
     align-items: stretch;
   }
-  .intro-hero[data-pc-home="2"] .intro-hero-copy > .resume-panel > button {
+  .intro-hero:has(> .today-front) .intro-hero-copy > .resume-panel:not([data-testid]) > button {
     order: -1;
-  }
-}
-@media (min-width: 1600px) {
-  /* 1안, where there is room: the copy column runs to the paper, the premise
-     stands beside the title, and the numbers beside the start row. */
-  .intro-hero[data-pc-home="1"] .intro-hero-copy {
-    display: grid;
-    grid-template-columns: calc(840px - 2 * var(--ui-gutter)) minmax(0, 1fr);
-    grid-template-areas:
-      "brand brand"
-      "mark premise"
-      "sub premise"
-      "kicker premise"
-      "action stats"
-      "friend stats"
-      "friend2 ."
-      "cloud credit"
-      "since credit"
-      "consent credit";
-    align-items: start;
-    justify-items: start;
-    column-gap: 40px;
-    width: calc(100% - clamp(340px, 28vw, 470px) - var(--ui-gutter));
-  }
-  .intro-hero[data-pc-home="1"] .brand-row {
-    grid-area: brand;
-  }
-  .intro-hero[data-pc-home="1"] .game-wordmark {
-    grid-area: mark;
-    justify-self: stretch;
-  }
-  .intro-hero[data-pc-home="1"] .wordmark-sub {
-    grid-area: sub;
-  }
-  .intro-hero[data-pc-home="1"] .intro-kicker {
-    grid-area: kicker;
-  }
-  .intro-hero[data-pc-home="1"] .intro-hero-copy > p:not([class]) {
-    grid-area: premise;
-    align-self: end;
-    margin: 0 0 14px;
-  }
-  .intro-hero[data-pc-home="1"] :is(.intro-launch, .intro-hero-copy > .resume-panel) {
-    grid-area: action;
-  }
-  .intro-hero[data-pc-home="1"] .intro-friend-line {
-    grid-area: friend;
-  }
-  .intro-hero[data-pc-home="1"] .intro-friend-line ~ .intro-friend-line {
-    grid-area: friend2;
-  }
-  .intro-hero[data-pc-home="1"] .cloud-save-panel {
-    grid-area: cloud;
-  }
-  .intro-hero[data-pc-home="1"] .intro-hero-copy > [data-testid="since-last-card"] {
-    grid-area: since;
-  }
-  .intro-hero[data-pc-home="1"] .intro-hero-copy > .consent-note {
-    grid-area: consent;
-  }
-  .intro-hero[data-pc-home="1"] .intro-stats {
-    grid-area: stats;
-    align-self: center;
-    margin-top: clamp(24px, 4vh, 40px);
-  }
-  .intro-hero[data-pc-home="1"] .studio-credit {
-    grid-area: credit;
-    margin-top: 12px;
-    transform: none;
-  }
-  /* 3안, where the paper is widest: the headline and summary larger. */
-  .intro-hero[data-pc-home="3"] .today-front-story h3 {
-    font-size: 2.125rem;
-  }
-  .intro-hero[data-pc-home="3"] .today-front-summary {
-    font-size: 1rem;
   }
 }
