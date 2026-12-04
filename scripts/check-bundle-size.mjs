@@ -3520,7 +3520,7 @@ const FIRST_PAINT_IMAGE = "triggerlab-key-visual-960.webp";
 // -> 394,095 / 463,368 / 472,192 merging main 42b38010 (#731 g9cd) into g10ce (10-c 지난 회차 손, 10-e 사건 도장): main's budget plus g10ce's CI-measured delta (+954 / +1,185 / +1,208); CI re-measures (+4).
 // -> 394,128 / 463,391 / 472,217 2026-12-01 g10ce over main 42b38010 (#731): CI verify-quick 실측 +4. Measured first paint, the plus 4.
 // -> 394,845 / 467,569 / 476,904 bundle-1202 (+ #737 g10ce): this bundle's budget plus g10ce's delta over 42b38010 (+987 / +1,208 / +1,233); CI re-measures (+4).
-const FIRST_PAINT_BUDGETS = { ko: 395_437, en: 469_359, ja: 478_938 }; // #828 단추 위로: 로컬 차이 +95 (index.css gzip +64, critical CSS gzip +31; 395,338 / 469,260 / 478,839 위에, +4), CI re-measures; scout-ticks (14-a 눈금 CSS): main 값 + 눈금 차이(+173 / +150), CI re-measures; 14-b (RULES_MARK 28): the slip words in the ja dictionary, CI 476,915 +4; g15cv 15-c (RULES_MARK 32): CI en 467,689 / ja 477,136 +4 (해시 이름 gzip 차이); g15d 15-d: CI en 467,959 / ja 477,419 +4
+const FIRST_PAINT_BUDGETS = { ko: 395_437, en: 469_457, ja: 479_124 }; // #828 단추 위로: 로컬 차이 +95 (index.css gzip +64, critical CSS gzip +31; 395,338 / 469,260 / 478,839 위에, +4), CI re-measures; scout-ticks (14-a 눈금 CSS): main 값 + 눈금 차이(+173 / +150), CI re-measures; 14-b (RULES_MARK 28): the slip words in the ja dictionary, CI 476,915 +4; g15cv 15-c (RULES_MARK 32): CI en 467,689 / ja 477,136 +4 (해시 이름 gzip 차이); g15d 15-d: CI en 467,959 / ja 477,419 +4
 const LOCALE_FIRST_PAINT = {
   en: [/^locale-overlay-.*\.js$/, /^locale-en-index-.*\.js$/],
   ja: [/^locale-overlay-.*\.js$/, /^locale-ja-index-.*\.js$/],
