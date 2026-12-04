@@ -26,6 +26,10 @@
 무료 · 설치 없음 · 휴대폰과 PC<br>
 **한국어** · [English](https://critical-point-wn6p.onrender.com/en/) · [日本語](https://critical-point-wn6p.onrender.com/ja/)
 
+<!-- hall-of-fame:start -->
+**명예의 전당** · 첫 세 자리는 5시즌이 모이면 열립니다
+<!-- hall-of-fame:end -->
+
 **STUDIO** 찹쌀떡 (Mochi Verse · もちぷよ) · **CREATOR** SUPASONIC & ALICE
 
 </div>
