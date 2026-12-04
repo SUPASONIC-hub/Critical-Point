@@ -734,3 +734,167 @@ test("랭킹 opened from a case's result page goes back to that page", async ({ 
   await expect(result).toBeVisible();
   await expect(page.locator(".intro")).toHaveCount(0);
 });
+
+/* ------------------------------------------------- two panes from 1240px */
+
+/**
+ * PC 테스트 12-03 (1873x1066): both screens were one narrow column with no post
+ * on the first screen. From 1240px each is two panes (styles/app/pc-wide.css):
+ * the heading, the pinned cards and the composer on the left, the makers'
+ * notice and the posts on the right; the ranking's heading and status card on
+ * the left, its table on the right. It is drawn with CSS alone, so the page's
+ * own order -- a screen reader's and Tab's -- is the one it always had.
+ */
+const WIDE_POSTS = Array.from({ length: 12 }, (_, index) => ({
+  id: 12 - index,
+  nickname: `분석관 ${12 - index}`,
+  body: "벽 바로 앞에서 손을 뗐는데, 다음 판에서 결국 터졌습니다.",
+  created_at: "2026-12-01T09:00:00Z",
+}));
+const wideRankRow = (index) => ({
+  run_tag: `WIDERUN${String(index).padStart(2, "0")}`,
+  player_name: "익명 분석관",
+  case_id: "season-final",
+  case_title: "SEASON 01 COMPLETE",
+  completed_at: "2026-11-20T09:00:00Z",
+  score: 95 - index * 3,
+  summary: { burstScore: 95 - index * 3, rank: "A", primary: ["curiosity", 90], seasonComplete: true, averageResponseTime: 14, reframeCount: 2 },
+});
+const DESKS = [
+  { width: 1280, height: 720 },
+  { width: 1873, height: 1066 },
+];
+
+/** Where the board's parts are, and the order the page holds them in. */
+const boardLayout = (page) =>
+  page.evaluate(() => {
+    const part = (selector) => {
+      const node = document.querySelector(selector);
+      if (!node) return null;
+      const box = node.getBoundingClientRect();
+      return { top: Math.round(box.top + scrollY), bottom: Math.round(box.bottom + scrollY), left: Math.round(box.left), right: Math.round(box.right) };
+    };
+    const order = ["[role=status]", "[data-testid=board-makers-notice]", "[data-testid=board-week-question]", ".board-composer", ".board-list-panel"]
+      .map((selector) => document.querySelector(`.board-page ${selector}`))
+      .filter(Boolean);
+    return {
+      hero: part(".board-hero"),
+      notice: part("[data-testid=board-makers-notice]"),
+      question: part("[data-testid=board-week-question]"),
+      composer: part(".board-composer"),
+      list: part(".board-list-panel"),
+      firstPost: part(".board-post"),
+      sticky: getComputedStyle(document.querySelector(".board-composer")).position,
+      inOrder: order.every((node, index) => index === 0 || Boolean(order[index - 1].compareDocumentPosition(node) & Node.DOCUMENT_POSITION_FOLLOWING)),
+      overflow: document.documentElement.scrollWidth - document.documentElement.clientWidth,
+    };
+  });
+
+for (const pinned of [true, false]) {
+  test(`the board is two panes at a desk's width ${pinned ? "with the notice and the question" : "with neither"}, and one column under it`, async ({ page }) => {
+    test.setTimeout(120_000);
+    await page.route(`${SUPABASE}/**`, (route) => route.fulfill(json([])));
+    await page.route(`${SUPABASE}/rest/v1/board_posts**`, (route) => route.fulfill(json(WIDE_POSTS)));
+    if (pinned) {
+      await page.route(`${SUPABASE}/rest/v1/board_notice**`, (route) => route.fulfill(json([NOTICE])));
+      await page.addInitScript((ms) => {
+        globalThis.__weeklyRuleClock = ms;
+      }, Date.parse("2026-11-24T12:00:00+09:00"));
+    }
+    await useMockSupabase(page);
+    for (const desk of DESKS) {
+      const at = `${desk.width}x${desk.height}`;
+      await page.setViewportSize(desk);
+      await openBoard(page);
+      await expect(page.locator(".board-post")).toHaveCount(WIDE_POSTS.length);
+      await expect(page.getByTestId("board-makers-notice")).toHaveCount(pinned ? 1 : 0);
+      await expect(page.getByTestId("board-week-question")).toHaveCount(pinned ? 1 : 0);
+      const layout = await boardLayout(page);
+      expect(layout.overflow, `${at}: no sideways scroll`).toBeLessThanOrEqual(0);
+      expect(layout.inOrder, `${at}: the page's own order is unchanged`).toBe(true);
+      // The right pane starts level with the heading: with the notice, or with the posts where there is none.
+      const rightTop = pinned ? layout.notice : layout.list;
+      expect(Math.abs(rightTop.top - layout.hero.top), `${at}: the panes start level (${rightTop.top} / ${layout.hero.top})`).toBeLessThanOrEqual(2);
+      expect(layout.list.left, `${at}: the posts are to the right of the composer`).toBeGreaterThanOrEqual(layout.composer.right);
+      expect(layout.composer.left, `${at}: the composer is under the heading`).toBe(layout.hero.left);
+      if (pinned) {
+        expect(layout.notice.left, `${at}: the notice is over the posts`).toBe(layout.list.left);
+        expect(layout.question.right, `${at}: the question is in the composer's pane`).toBeLessThanOrEqual(layout.list.left);
+        expect(layout.question.bottom, `${at}: the question is over the composer`).toBeLessThanOrEqual(layout.composer.top);
+      }
+      expect(layout.firstPost.top, `${at}: a post is on the first screen`).toBeLessThan(desk.height);
+      // The composer follows the posts down the page, and typing in it moves no post.
+      expect(layout.sticky, at).toBe("sticky");
+      await page.evaluate(() => window.scrollTo(0, 900));
+      await expect.poll(() => page.locator(".board-composer").evaluate((node) => Math.round(node.getBoundingClientRect().top)), { message: `${at}: the composer stays on the screen` }).toBe(16);
+      const before = await page.locator(".board-post").first().evaluate((node) => node.getBoundingClientRect().top);
+      await page.getByPlaceholder(/사건을 지나며/).focus();
+      expect(await page.locator(".board-post").first().evaluate((node) => node.getBoundingClientRect().top), `${at}: the composer grows in its own pane`).toBe(before);
+    }
+
+    // A tablet's width and under: the one column it always was.
+    await page.setViewportSize({ width: 1024, height: 768 });
+    await openBoard(page);
+    await expect(page.locator(".board-post")).toHaveCount(WIDE_POSTS.length);
+    const narrow = await boardLayout(page);
+    expect(narrow.sticky).not.toBe("sticky");
+    expect(narrow.list.top, "the posts are under the composer").toBeGreaterThanOrEqual(narrow.composer.bottom);
+    expect(narrow.list.left).toBe(narrow.composer.left);
+    expect(narrow.inOrder).toBe(true);
+    expect(narrow.overflow).toBeLessThanOrEqual(0);
+  });
+}
+
+test("the ranking is two panes at a desk's width, its status card follows the table, and it is one column under it", async ({ page }) => {
+  test.setTimeout(120_000);
+  const rows = Array.from({ length: 16 }, (_, index) => wideRankRow(index));
+  await page.route(`${SUPABASE}/**`, (route) => route.fulfill(json([])));
+  await page.route(`${SUPABASE}/rest/v1/public_rankings**`, (route) => route.fulfill(json(rows)));
+  await useMockSupabase(page);
+  const layoutOf = () =>
+    page.evaluate(() => {
+      const part = (selector) => {
+        const box = document.querySelector(selector).getBoundingClientRect();
+        return { top: Math.round(box.top + scrollY), bottom: Math.round(box.bottom + scrollY), left: Math.round(box.left), right: Math.round(box.right) };
+      };
+      const order = [".ranking-hero", ".ranking-status-bar", ".ranking-table-panel", ".ranking-footnote"].map((selector) => document.querySelector(selector));
+      return {
+        hero: part(".ranking-hero"),
+        status: part(".ranking-status-bar"),
+        table: part(".ranking-table-panel"),
+        firstRow: part(".ranking-row"),
+        sticky: getComputedStyle(document.querySelector(".ranking-status-bar")).position,
+        inOrder: order.every((node, index) => index === 0 || Boolean(order[index - 1].compareDocumentPosition(node) & Node.DOCUMENT_POSITION_FOLLOWING)),
+        overflow: document.documentElement.scrollWidth - document.documentElement.clientWidth,
+      };
+    });
+  const openRanking = async () => {
+    await page.goto("/");
+    await page.getByRole("button", { name: "랭킹" }).first().click();
+    await expect(page.locator(".ranking-row")).toHaveCount(rows.length);
+  };
+  for (const desk of DESKS) {
+    const at = `${desk.width}x${desk.height}`;
+    await page.setViewportSize(desk);
+    await openRanking();
+    const layout = await layoutOf();
+    expect(layout.overflow, `${at}: no sideways scroll`).toBeLessThanOrEqual(0);
+    expect(layout.inOrder, `${at}: the page's own order is unchanged`).toBe(true);
+    expect(Math.abs(layout.table.top - layout.hero.top), `${at}: the panes start level (${layout.table.top} / ${layout.hero.top})`).toBeLessThanOrEqual(2);
+    expect(layout.table.left, `${at}: the table is to the right of the status card`).toBeGreaterThanOrEqual(layout.status.right);
+    expect(layout.status.top, `${at}: the status card is under the heading`).toBeGreaterThanOrEqual(layout.hero.bottom);
+    expect(layout.firstRow.bottom, `${at}: a record is on the first screen`).toBeLessThan(desk.height);
+    expect(layout.sticky, at).toBe("sticky");
+    await page.evaluate(() => window.scrollTo(0, 900));
+    await expect.poll(() => page.locator(".ranking-status-bar").evaluate((node) => Math.round(node.getBoundingClientRect().top)), { message: `${at}: the status card stays on the screen` }).toBe(16);
+  }
+
+  await page.setViewportSize({ width: 1024, height: 768 });
+  await openRanking();
+  const narrow = await layoutOf();
+  expect(narrow.sticky).not.toBe("sticky");
+  expect(narrow.table.top, "the table is under the status card").toBeGreaterThanOrEqual(narrow.status.bottom);
+  expect(narrow.table.left).toBe(narrow.status.left);
+  expect(narrow.inOrder).toBe(true);
+  expect(narrow.overflow).toBeLessThanOrEqual(0);
+});

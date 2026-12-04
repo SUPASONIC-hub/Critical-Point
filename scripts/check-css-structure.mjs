@@ -644,6 +644,9 @@ const fileBudgets = {
   // New on 2026-12-04 (pc-home-start, 3안 중 2안): the first visit's and a same-day save's start screen as a board of three at
   // 1240px and wider (시작 or the card | the paper | the premise, numbers, credit), in a file of its own. Measured.
   "pc-home-first.css": { lines: 93, bytes: 2673 },
+  // New on 2026-12-04 (pc-wide, PC 테스트 12-03, 3안 중 2안): the 게시판 and the 랭킹 as two panes at 1240px and wider,
+  // in a file of its own so base-intro-ranking.css's budget is not touched. Measured.
+  "pc-wide.css": { lines: 104, bytes: 2229 },
 };
 
 /** Every rule, in cascade order, tagged with the at-rules it sits inside. */
