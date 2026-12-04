@@ -27,6 +27,8 @@ export default {
     overreach: "シーズン平均 {harmLabel} {perCase} / {gate} · 弾けた勝負 {bustPercent}% / {bustGate}%",
     reckless: "弾けた勝負 {bustPercent}% / {bustGate}% · シーズン平均 {harmLabel} {perCase}",
     harmCase: "{caseLabel} 再挑戦 · {harmLabel} {harm}",
+    mirrorTitle: "最初の1時間の鏡",
+    mirror: "あなたの勝負 {tables}回中 BUST {busts}回 · あなたのBUST率 {rate}% / BUSTの門 {gate}%。心拍を聞いて打つ手は約{heard}%です。{gate}%に届くと被害に関係なくシーズンが崩れます。",
     held: "{capitalLabel}は平均{capital}まで下がりましたが、{harmLabel}は崩壊線の下にとどまっています。",
   },
   heldEndings: {
@@ -39,6 +41,10 @@ export default {
     "open-question": "現金は失いましたが、負けたのではありません。人的被害を線の下に抑え、問いを引き継いだシーズンです。",
   },
   witnessHeld: "最後にあなたは告発を選びました。現金は減り、スコアにも残りませんが、人的被害を線の下に抑えたまま、隠された記録を外に出しました。このシーズンが勝ち取ったものは、数字の外にあります。",
+  signLean: {
+    name: "今シーズンの署名欄に名前だけを{count}回書いたので、最後の答えが上げる{label}がさらに{k}上がった状態で結末が決まりました。",
+    terms: "今シーズンの署名欄に条件を{count}回つけたので、{label}が{k}下がった状態で結末が決まりました。",
+  },
   nearest: {
     line: "最も近かった別の結末：{ending}まで{gaps}",
     door: "勝負で開いた扉：うまく打ったので、記録の結末の敷居が下がりました。",

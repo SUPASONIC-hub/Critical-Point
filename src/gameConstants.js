@@ -119,6 +119,10 @@ export const ENDING_GATES = Object.freeze({
   // -- or, 15-a (RULES_MARK 30), a season played blind: this share of its boards
   // busted, whatever its harm. Null before 30 (no such door).
   collapseRecklessRate: marksOnByDefault(30) ? 0.4 : null, // nextTableRules.js RECKLESS_BUST_RATE_THIRTY
+  // -- and, Q16-2c (the user's (1) of 2026-12-03), on a season begun under a rule
+  // of the week, this higher share: the week's rule stands in for the case rules
+  // and pulls the wall in, so a hand that does not listen busts more often.
+  collapseRecklessWeekRate: marksOnByDefault(30) ? 0.5 : null, // nextTableRules.js RECKLESS_BUST_RATE_WEEK
   // The record endings ask for nine in ten of the cases' records (p10 is about 0.93).
   clueRate: 0.9,
   // OPEN OVERSIGHT's trust, on the season's mean closing value (p50 77).

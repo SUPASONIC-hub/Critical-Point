@@ -4,10 +4,10 @@ const assert = (await import("node:assert/strict")).default;
 const { test } = await import("node:test");
 const { marksOnByDefault } = await import("../../src/gauntlet/rulesSwitch.js");
 const engine = await import("../../src/gauntlet/gauntletEngine.js");
-const { RECKLESS_BUST_RATE_THIRTY, RULES_THIRTY_MARK, runPlaysThirty, thirtyByDefault, wantsMarkThirty } = await import("../../src/gauntlet/nextTableRules.js");
+const { RECKLESS_BUST_RATE_THIRTY, RECKLESS_BUST_RATE_WEEK, RULES_THIRTY_MARK, runPlaysThirty, thirtyByDefault, wantsMarkThirty } = await import("../../src/gauntlet/nextTableRules.js");
 const { ENDING_GATES } = await import("../../src/gameConstants.js");
-const { readCollapseGate, getSeasonStanding } = await import("../../src/seasonStanding.js");
-const { getEndingVariant } = await import("../../src/gameLogic.js");
+const { readCollapseGate, readCollapseTally, getSeasonStanding, recklessGateFor } = await import("../../src/seasonStanding.js");
+const { getEndingVariant, getSeasonStrain } = await import("../../src/gameLogic.js");
 const { getFailureCause, getFailureObjectives } = await import("../../src/runtimeSystems.js");
 const { getFailureRecovery } = await import("../../src/featurePack.js");
 const { CASE_SEQUENCE } = await import("../../src/gameCases.js");
@@ -91,4 +91,43 @@ test("15-a: the report names the door and the way back, in the gate's own number
   const objectives = getFailureObjectives(ending);
   assert.equal(objectives.length, 3);
   assert.match(objectives[2], new RegExp(`${Math.round(RATE * 100)}%`));
+});
+
+test("Q16-2c: a season under a rule of the week reads the higher reckless door; an ordinary week keeps 0.40", () => {
+  const WEEK = RECKLESS_BUST_RATE_WEEK;
+  assert.equal(ENDING_GATES.collapseRecklessWeekRate, WEEK, "the gate the report quotes is nextTableRules.js's number");
+  assert.ok(WEEK > RATE && WEEK < 1);
+  assert.equal(recklessGateFor(false), RATE);
+  assert.equal(recklessGateFor(true), WEEK);
+  // The stamp rides on the case rows (createRunSummary's `weekRule`); one stamped row marks the season.
+  const row = (busts, cashes, weekRule = null) => ({ pushRecord: { busts, cashes }, humanCostDelta: 0, gauntlet: { weekRule } });
+  assert.equal(readCollapseTally([row(1, 1), row(1, 1, "crisis-week")]).seasonWeekRule, true);
+  assert.equal(readCollapseTally([row(1, 1), row(1, 1)]).seasonWeekRule, false);
+  assert.equal(readCollapseTally([{ pushRecord: { busts: 1, cashes: 1 } }]).seasonWeekRule, false, "an older row without the summary");
+  // Between the two doors: collapse on an ordinary week, standing under a week's rule.
+  const between = Math.ceil(((RATE + WEEK) / 2) * 400);
+  assert.equal(readCollapseGate({ casesPlayed: CASES, seasonBusts: between, seasonWindows: 400 }).cause, "reckless");
+  assert.equal(readCollapseGate({ casesPlayed: CASES, seasonBusts: between, seasonWindows: 400, seasonWeekRule: true }).cause, null);
+  const atWeek = Math.ceil(WEEK * 400);
+  assert.equal(readCollapseGate({ casesPlayed: CASES, seasonBusts: atWeek, seasonWindows: 400, seasonWeekRule: true }).cause, "reckless");
+  assert.equal(readCollapseGate({ casesPlayed: CASES, seasonBusts: atWeek - 1, seasonWindows: 400, seasonWeekRule: true }).cause, null);
+  // The strain carries it from the case rows to the ruling, and the ruling names the door it read.
+  const caseResults = { prologue01: row(between, 400 - between, "near-wall") };
+  const strain = getSeasonStrain(caseResults);
+  assert.equal(strain.seasonWeekRule, true);
+  const base = { resources: { trust: 60, legitimacy: 60, capital: 60, humanCost: 0 }, discoveredClues: [], log: [] };
+  assert.notEqual(getEndingVariant({ ...base, ...strain }).id, "collapse", "the same busts stand on a week's rule");
+  assert.equal(getEndingVariant({ ...base, ...getSeasonStrain({ prologue01: row(between, 400 - between) }) }).id, "collapse", "and collapse on an ordinary week");
+  const weekEnding = getEndingVariant({ resources: { trust: 60, legitimacy: 60, capital: 60, humanCost: 0 }, discoveredClues: [], log: [], casesPlayed: CASES, seasonWindows: 400, seasonBusts: atWeek, seasonWeekRule: true, sustainedPressure: 40, seasonReframeRoutes: 0 });
+  assert.equal(weekEnding.cause.id, "reckless");
+  assert.equal(weekEnding.cause.recklessGate, WEEK);
+  assert.equal(season({ busts: Math.ceil(RATE * 400) }).cause.recklessGate, RATE);
+  // The report quotes the door the season read, not the ordinary one.
+  assert.match(getFailureRecovery(weekEnding).text, new RegExp(`${Math.round(WEEK * 100)}%`));
+  assert.match(getFailureObjectives(weekEnding)[2], new RegExp(`${Math.round(WEEK * 100)}%`));
+  // The standing line reads the same door, so it says "over" exactly when the ruling collapses.
+  const standing = getSeasonStanding({ caseResults });
+  assert.equal(standing.reckless.gate, WEEK);
+  assert.equal(standing.cause, null);
+  assert.equal(getSeasonStanding({ caseResults: { prologue01: row(between, 400 - between) } }).cause, "reckless");
 });

@@ -10,6 +10,7 @@ import { nearestEnding } from "../../src/nearestEnding.js";
 import { drawResultCard } from "../../src/resultCard.js";
 import { RESULT_CARD_LABELS } from "../../src/resultCardModel.js";
 import actTallyCopy from "../../src/copy/actTally.js";
+import { fill } from "../../src/locale.js";
 import seasonEndCopy from "../../src/copy/seasonEnd.js";
 import enScreens from "../../src/locales/en/screens/index.js";
 import jaScreens from "../../src/locales/ja/screens/index.js";
@@ -251,7 +252,7 @@ test("9-d: under the line, the nearest ending's gaps read as a pace over the mai
 
 test("9-c·9-d words are there in every language", () => {
   for (const words of [actTallyCopy, enScreens.actTally, jaScreens.actTally]) {
-    assert.deepEqual(Object.keys(words.collapse), ["title", "short", "under", "over", "shut", "covers", "nextPay", "bust", "bustSpoken", "bustOpen", "bustShut"]);
+    assert.deepEqual(Object.keys(words.collapse), ["title", "short", "under", "over", "shut", "covers", "nextPay", "bust", "bustSpoken", "bustOpen", "bustShut", "recklessOpen", "recklessShut", "recklessAlso"]);
     assert.deepEqual(Object.keys(words.pace.items), Object.keys(actTallyCopy.pace.items));
   }
 });
@@ -307,5 +308,33 @@ test("사건 18 회복 1안: the BUST door reads the ruling's own gate, and is n
     for (const key of ["nextPay", "bust", "bustOpen", "bustShut"]) {
       assert.deepEqual(words.collapse[key].match(/\{\w+\}/g).sort(), actTallyCopy.collapse[key].match(/\{\w+\}/g).sort(), key);
     }
+  }
+});
+
+// 16-c (12-03, the user's (1)): the third door on the act card from 0.8 of it -- 「피해 10 이상 또는 BUST >= 0.8×R」.
+test("16-c: the act card reads the third door from 0.8 of it, on a season with little harm too", async () => {
+  const { buildStandingLine, readRecklessDoor } = await import("../../src/actTally.js");
+  const { getSeasonStanding } = await import("../../src/seasonStanding.js");
+  const { ENDING_GATES } = await import("../../src/gameConstants.js");
+  const gate = Math.round(ENDING_GATES.collapseRecklessRate * 100);
+  const seasonAt = (harm, busts, cashes) => season(upTo("case19"), () => summary({ harm, busts, cashes }));
+  const at = (harm, busts, cashes) => getSeasonStanding({ caseResults: seasonAt(harm, busts, cashes).caseResults });
+  assert.equal(readRecklessDoor(at(2, 1, 4)), null, "20% is under 0.8 of the door");
+  assert.equal(readRecklessDoor(null), null);
+  assert.deepEqual(readRecklessDoor(at(2, 7, 13)), { rate: 35, gate, reached: false });
+  assert.equal(readRecklessDoor(at(2, 1, 1)).reached, true);
+  // Little harm: no collapse line, the pace line carries the door.
+  const near = seasonAt(2, 7, 13);
+  const line = buildStandingLine("case19", near, nearestEnding({ ...getSeasonStrain(near.caseResults), endingId: "open-question" }), getSeasonStrain(near.caseResults));
+  assert.equal(line.bust, fill(actTallyCopy.collapse.bust, { rate: 35, bustGate: gate }) + fill(actTallyCopy.collapse.recklessOpen, { bustGate: gate }));
+  assert.ok(line.bustSpoken.startsWith(fill(actTallyCopy.collapse.bustSpoken, { rate: 35, bustGate: gate })));
+  const over = seasonAt(2, 1, 1);
+  const overLine = buildStandingLine("case19", over, nearestEnding({ ...getSeasonStrain(over.caseResults), endingId: "open-question" }), getSeasonStrain(over.caseResults));
+  assert.ok(overLine.bust.endsWith(fill(actTallyCopy.collapse.recklessShut, { bustGate: gate })), overLine.bust);
+  // Harm past 10 and a near collapse line: the 10-a-case door's line, the third door as its tail.
+  const both = seasonAt(12, 1, 1);
+  assert.ok(buildStandingLine("case19", both, null, {}).bust.endsWith(fill(actTallyCopy.collapse.recklessAlso, { bustGate: gate })));
+  for (const words of [actTallyCopy, enScreens.actTally, jaScreens.actTally]) {
+    for (const key of ["recklessOpen", "recklessShut", "recklessAlso"]) assert.deepEqual(words.collapse[key].match(/\{\w+\}/g), ["{bustGate}"], key);
   }
 });

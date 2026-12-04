@@ -188,10 +188,10 @@ export function ResultScreen({ view, renderers, sceneTitleRef: titleRef, shortcu
               <span lang="en">YOUR CONSEQUENCE</span>
               <strong>{caseOutcome.tag}</strong>
             </div>
-            <div><h2 ref={titleRef} tabIndex={-1}>{caseOutcome.title}</h2><p>{caseOutcome.text}</p>
-              {caseOutcome.past && <p data-testid="case-past">{caseOutcome.past}</p>}{caseOutcome.shock && <p data-testid="case-shock">{caseOutcome.shock}</p>}
+            <div><h2 ref={titleRef} tabIndex={-1}>{caseOutcome.title}</h2><p>{caseOutcome.text}</p>{caseOutcome.past && <p data-testid="case-past">{caseOutcome.past}</p>}{caseOutcome.shock && <p data-testid="case-shock">{caseOutcome.shock}</p>}
               {seasonStanding.titleRise && <p data-testid="title-rise">{fill(resultCopy.titleRise, { title: seasonStanding.titleRise })}</p>}
               <p className={`season-standing ${seasonStanding.level}`} data-testid="season-standing"><b>{seasonStanding.mark} {seasonStanding.label}</b> {seasonStanding.text}{seasonStanding.held && <> <span data-testid="standing-held">{seasonStanding.held}</span></>}</p>
+              {seasonStanding.mirror && <p className="first-hour-mirror" data-testid="first-hour-mirror"><b>{seasonStanding.mirror.title}</b> {seasonStanding.mirror.text}</p>}
             <CaseStamps caseId={currentCase} result={view.score.caseResults[currentCase]} />{renderers.renderCaseCover?.(currentCase)}{renderers.renderActProgress?.(currentCase)}{renderers.renderSeasonHonour?.(currentCase)}</div>
           </section>
           {/* The pause. No bet, no clock, no choice -- six cases of crisis in one
@@ -234,7 +234,7 @@ export function ResultScreen({ view, renderers, sceneTitleRef: titleRef, shortcu
               <p>{endingVariant.text}{seasonStanding.endingHeld && <> <span data-testid="ending-held">{seasonStanding.endingHeld}</span></>}</p>
               {seasonStanding.endingWitness && <p data-testid="ending-witness">{seasonStanding.endingWitness}</p>}
               <small>{endingVariant.failure ? view.endingCause.toll : resultCopy.endingVariantNote}</small>{view.seasonCard.comparison && <small data-testid="season-comparison">{view.seasonCard.comparison}</small>}
-              {seasonStanding.endingNearest && <small data-testid="ending-nearest">{seasonStanding.endingNearest}</small>}
+              {seasonStanding.endingNearest && <small data-testid="ending-nearest">{seasonStanding.endingNearest}</small>}{seasonStanding.endingSigned && <small data-testid="ending-signed">{seasonStanding.endingSigned}</small>}
             </section>
           )}
           {currentCase === "final" && (

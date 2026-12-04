@@ -3,11 +3,11 @@
  * storage banner. All of it is a pure read of a finished run.
  */
 import { easyResourceLabels, subjectParticle, topicParticle } from "../playerLanguage.js";
-import { cutPerCase, getSeasonStanding, readHeldLine } from "../seasonStanding.js";
+import { cutPerCase, getSeasonStanding, readHeldLine, readSignLean } from "../seasonStanding.js";
 import { fill } from "../locale.js";
 import reportLinesCopy from "../copy/reportLines.js";
 
-const { standing: STANDING, heldEndings: HELD_ENDINGS, witnessHeld: WITNESS_HELD, nearest: NEAREST, score: SCORE, badges: BADGE, pace: PACE } = reportLinesCopy;
+const { standing: STANDING, heldEndings: HELD_ENDINGS, witnessHeld: WITNESS_HELD, signLean: SIGN_LEAN, nearest: NEAREST, score: SCORE, badges: BADGE, pace: PACE } = reportLinesCopy;
 
 // A shape and a word for each level, so the level is read without its colour
 // (the word is STANDING's, by the level).
@@ -44,6 +44,8 @@ export { HELD_LINE_CAPITAL_SHARE, readHeldLine } from "../seasonStanding.js";
  * @param {string} [input.endingId] The ending the season reached, for `endingHeld` (the finale only).
  * @param {string | null} [input.finale] The finale's last answer (`getFinaleOutcome`), for `endingWitness`.
  * @param {NearestEnding} [input.nearest] What `nearestEnding` (src/nearestEnding.js) returned, for `endingNearest`.
+ * @param {boolean} [input.mirror] Whether this report is the first hour's last (16-c, `FIRST_HOUR_MIRROR_CASE`), for `mirror`.
+ * @param {{ seasonSignedByName?: number, seasonSignedTerms?: number } | null} [input.signs] The season's signatures (`readSignTally`), for `endingSigned`.
  *
  * `held` (C3) is the sentence after the line when the season lost money and
  * kept people (`readHeldLine`), else null; `endingHeld` is that season's
@@ -54,8 +56,9 @@ export { HELD_LINE_CAPITAL_SHARE, readHeldLine } from "../seasonStanding.js";
  * finale's line on the ending it came closest to (`describeNearestEnding`).
  * Both are words only: the ending is the one the season reached.
  */
-export function createSeasonStandingReadout({ caseResults, resources, cases = [], closing = null, endingId = "", finale = null, nearest = null } = {}) {
-  const { level, harm, overreach, reckless, casesCounted, harmCases } = getSeasonStanding({ caseResults, resources });
+export function createSeasonStandingReadout({ caseResults, resources, cases = [], closing = null, endingId = "", finale = null, nearest = null, mirror = false, signs = null } = {}) {
+  const standing = getSeasonStanding({ caseResults, resources });
+  const { level, harm, overreach, reckless, casesCounted, harmCases } = standing;
   // 15-a (RULES_MARK 30): the BUST rate alone, when it is what brought the season near and not the 10-a-case door.
   const route = level === harm.level ? "harm" : level === overreach.level ? "overreach" : "reckless";
   const perCase = cutPerCase(harm.total, casesCounted);
@@ -80,9 +83,41 @@ export function createSeasonStandingReadout({ caseResults, resources, cases = []
     endingHeld: heldLine && Object.hasOwn(HELD_ENDINGS, endingId) ? HELD_ENDINGS[endingId] : null,
     endingWitness: heldLine && finale === "witness" && endingId && endingId !== "collapse" ? WITNESS_HELD : null,
     endingNearest: describeNearestEnding(nearest),
+    mirror: mirror ? describeFirstHourMirror(standing) : null,
+    endingSigned: endingId && endingId !== "collapse" ? describeSignLean(readSignLean(finale, signs ?? {})) : null,
     harmCases: harmCases
       .filter((entry) => labels.has(entry.caseId))
       .map((entry) => ({ ...entry, text: fill(STANDING.harmCase, { caseLabel: labels.get(entry.caseId), harmLabel, harm: entry.harm }) })),
+  };
+}
+
+/**
+ * 16-c 첫 시간 거울 (12-03, the user's (1)): the case that closes the first
+ * hour (사건 05, the last of the table's unlocks) is where a season first
+ * reads its own BUST rate against the collapse's third door -- the rate that
+ * door reads (BUSTs over cashes and BUSTs, `getSeasonStanding().reckless`),
+ * beside the door itself and what a hand that listens to the heartbeat
+ * busts. Words only: the door is `reckless.gate` (ENDING_GATES
+ * `collapseRecklessRate`), never a number written here, so a season whose
+ * rules move it reads its own.
+ */
+export const FIRST_HOUR_MIRROR_CASE = "case05";
+/** About what a hand that listens busts over a season (게임성 16차 16-c: tables 4.6%, a season about 5%). */
+export const LISTENING_BUST_SHARE = 0.05;
+
+/** The mirror's sentence, or null with no table played or no third door (before RULES_MARK 30). */
+export function describeFirstHourMirror(standing) {
+  const { overreach, reckless } = standing ?? {};
+  if (!overreach?.windows || !reckless?.gate) return null;
+  return {
+    title: STANDING.mirrorTitle,
+    text: fill(STANDING.mirror, {
+      tables: overreach.windows,
+      busts: overreach.busts,
+      rate: Math.floor((overreach.busts * 100) / overreach.windows),
+      gate: Math.round(reckless.gate * 100),
+      heard: Math.round(LISTENING_BUST_SHARE * 100),
+    }),
   };
 }
 
@@ -97,16 +132,27 @@ export function createSeasonStandingReadout({ caseResults, resources, cases = []
 export function describeNearestEnding(nearest) {
   if (!nearest) return null;
   if (nearest.burn) return NEAREST.burn;
+  const line = fill(NEAREST.line, { ending: nearest.label, gaps: describeNearestGaps(nearest) });
+  return nearest.door ? `${line} ${NEAREST.door}` : line;
+}
+
+/** What the nearest ending lacked, each gap in the report's words, set apart by a middle dot (the finale's line, and 16-d's seat on a return). */
+export function describeNearestGaps(nearest) {
   const { trust, legitimacy } = easyResourceLabels;
-  const gaps = nearest.gaps.map(({ key, value }) => fill(NEAREST.gaps[key], {
+  return (nearest?.gaps ?? []).map(({ key, value }) => fill(NEAREST.gaps[key], {
     value,
     label: easyResourceLabels[key === "trustOver" ? "trust" : key] ?? "",
     trust,
     legitimacy,
     particle: subjectParticle(key === "pactGap" ? trust : legitimacy),
-  }));
-  const line = fill(NEAREST.line, { ending: nearest.label, gaps: gaps.join(" · ") });
-  return nearest.door ? `${line} ${NEAREST.door}` : line;
+  })).join(" · ");
+}
+
+/** 15-b (RULES_MARK 33): the finale's line on what the season's signatures laid on the last answer (`readSignLean`), or null. */
+export function describeSignLean(lean) {
+  if (!lean) return null;
+  const label = easyResourceLabels[lean.key];
+  return fill(SIGN_LEAN[lean.way], { count: lean.count, label, particle: subjectParticle(label), k: Math.abs(lean.delta) });
 }
 
 export function createEndingProfile({ finalEndingEntry }) {

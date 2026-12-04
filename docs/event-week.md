@@ -58,6 +58,10 @@ event week deadline」으로 실패해 예산 80% 알람과 같은 실패 메일
   묻지 않음), 크게 열면 칩 ×1.2가 주간 규칙의 칩 배수와 함께 섭니다. 11의 유지비(G38)와 ×32에서 열리는 기록(G39)도
   주간 규칙 시즌에 그대로 섭니다. 판 규칙 16(2026-11-30)의 자세 숫자(STEADY LINE 벽 2·식힘 12, STRIKE 뜨거운 상한 ×1.6,
   EXPOSED HAND ×1.35)와 ENCORE ×1.12도 판의 규칙이라 주간 규칙 시즌에 그대로 서고, 카탈로그 숫자는 바뀌지 않았습니다.
+- 결말의 붕괴 셋째 문(판 규칙 30, 시즌 BUST 비율만으로 SYSTEM COLLAPSE)은 주간 규칙이 도장 찍힌 시즌에서 더
+  높습니다(`RECKLESS_BUST_RATE_WEEK`, 평소 주는 `RECKLESS_BUST_RATE_THIRTY` 0.40; 12-03 결정 Q16-2c (1)). 주간
+  규칙이 사건 규칙을 대신하고 벽을 당겨, 평소 문으로는 결말 최저가 5%를 밑돌았기 때문입니다. 시즌의 사건 행
+  (`gauntlet.weekRule`)으로 읽으므로 규칙 id가 무엇이든 같은 값이고, 보고서의 붕괴 줄은 그 시즌이 읽은 문을 찍습니다.
 - 규칙의 말(제목·본문·이야기 속 한 줄 `world`)은 `src/copy/weekRules.js`, 시작 화면·순위 화면의 줄과 상자 문구는
   `src/copy/weekRule.js`이고, 영어·일본어는 `src/locales/<lang>/screens/weekRules.js`·`weekRule.js`에 같은
   키로 있습니다. 숫자는 `{shift}` 같은 빈칸으로 들어가 상수 하나를 고치면 세 언어가 따라옵니다.

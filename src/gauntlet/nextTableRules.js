@@ -1681,6 +1681,20 @@ export function runPlaysTwentyNine(run) {
  */
 export const RULES_THIRTY_MARK = 30;
 export const RECKLESS_BUST_RATE_THIRTY = 0.4;
+/**
+ * Q16-2c (the user's (1) of 2026-12-03): the reckless door of a season begun
+ * under a rule of the week (its case rows carry `weekRule`). A week's rule
+ * stands in for the case rules (gauntletEngine.js `run.weekRule || caseRuleFor`)
+ * and NEAR WALL / CRISIS WEEK pull the wall in, so on 0.40 the least ending
+ * fell to 2.3% (CRISIS WEEK) and 1.8% (NEAR WALL) against 5.3% on an ordinary
+ * week; see 메모-20261203 16b. An ordinary week keeps 0.40. Measured on
+ * check:endings 600 paired seasons (16b/weekly-r): 0.50 takes CRISIS WEEK's
+ * collapse 26.8% -> 21.5% and NEAR WALL's 30.8% -> 25.8%, a listening hand
+ * never collapses, and the least ending stays PROFITABLE SILENCE (2.3~2.5% at
+ * every value 0.45~0.60), so the door was not what held it down. No new mark:
+ * the door, like 30's, is the page's ruling, read as the season closes.
+ */
+export const RECKLESS_BUST_RATE_WEEK = 0.5;
 
 /** Whether this page (or this script) plays RULES_MARK 30: `RULES_MARK30=0` turns it off in a script. */
 export function wantsMarkThirty(scope = globalThis) {
@@ -1699,4 +1713,125 @@ export function runPlaysThirty(run) {
   const mark = run?.rulesMark;
   if (mark !== undefined && mark !== null && !(Number(mark) >= RULES_THIRTY_MARK)) return false;
   return thirtyByDefault();
+}
+
+/* ------------------------------------------ RULES_MARK 32 (게임성 15차 15-c) */
+
+/**
+ * 15-c (게임성 15차, the user's 「전부 1」 of 2026-12-03, Q15c-1 (1)): RULES_MARK
+ * 32: every 8막 board (사건 43 to the finale) deals its chips
+ * `FINAL_ACT_CHIPS` (x1.2) times, over whatever the case's twist does. The
+ * near-miss case lines (15차-측정 15-c, 600 seasons) put 8막 at 76.7% of 3막
+ * a case, and found the cause on the boards, not the cards: 3막 is the
+ * merger's x1.35 (93.0% without it) and 8막's board is a plain one (a signed
+ * case's terms x0.9 times 13-e's x1.1 is x0.99; 43, 45, 47 and the finale
+ * have no twist), so 8막 sat at 78.5% of 7막 and 13-e's climb stopped short
+ * of the season's last act. The walls and the clock stay. The chips ride on
+ * the board (`chipsScale`), so a row is rechecked on the board it was dealt;
+ * a season begun before 32 keeps 8막 as it was (`runPlaysThirtyTwo`).
+ * `RULES_MARK32=0` turns it off in a script. 31 is left unused (the week's
+ * collapse-door fix took no season stamp); 33 is 15-b's.
+ */
+export const RULES_THIRTY_TWO_MARK = 32;
+
+/** Whether this page (or this script) plays RULES_MARK 32: `RULES_MARK32=0` turns it off in a script. */
+export function wantsMarkThirtyTwo(scope = globalThis) {
+  return scope.process?.env?.RULES_MARK32 !== "0";
+}
+
+/** This page's (or script's) choice, read once. It rides on 30. */
+let thirtyTwoChoice;
+export const thirtyTwoByDefault = () => (thirtyTwoChoice ??= wantsMarkThirtyTwo() && thirtyByDefault());
+
+/**
+ * Whether a run plays RULES_MARK 32's 8막 chips: a season stamped with
+ * `rulesMark` 32 or later, or a run that says nothing of it, as this page plays.
+ */
+export function runPlaysThirtyTwo(run) {
+  const mark = run?.rulesMark;
+  if (mark !== undefined && mark !== null && !(Number(mark) >= RULES_THIRTY_TWO_MARK)) return false;
+  return thirtyTwoByDefault();
+}
+
+/* ---------------------------------------- RULES_MARK 33 (게임성 15차 15-b) */
+
+/**
+ * 15-b (the user's Q15b-3 (1) of 2026-12-03, after the probe of the last
+ * answer's weight, 메모-20261203 15b): RULES_MARK 33. The season's 8막
+ * signatures (actTwists.js `signedByName`, the way each case was signed,
+ * `readSignWay`; not choosing is conditions) reach the ending through the last
+ * answer, counted rather than averaged (13-a: weighing the late cases' means
+ * moved nothing; 15-b's first cut, the 믿음 gates moved k, moved 0~3.5%):
+ * SIGN_NAME_ENDING (4) cases or more signed by name lay SIGN_ENDING_WEIGHT (6)
+ * more on the key the finale's answer raises (증언 믿음, 개혁 공정함; 봉인
+ * raises none), and SIGN_TERMS_ENDING (4) or more with conditions take
+ * SIGN_ENDING_WEIGHT off 믿음, PROFITABLE SILENCE's side (seasonStanding.js
+ * `leanBySigns`). Paired probe (600 seasons, hands that listen sign by name):
+ * the ending moved in 8.3% of seasons, the rarest ending 5.8%, Q7 41.3p, G40
+ * 80.6%. A case closed in a season of 33 writes the way it was signed on its
+ * summary (gauntletEngine.js `createRunSummary`, `signed`); a season begun
+ * before 33 writes none, so its ending stays as it was. No table rule moves,
+ * so a row is rechecked with the table rules before it. `RULES_MARK33=0`
+ * turns it off in a script.
+ */
+export const RULES_THIRTY_THREE_MARK = 33;
+export const SIGN_NAME_ENDING = 4;
+export const SIGN_TERMS_ENDING = 4;
+export const SIGN_ENDING_WEIGHT = 6;
+
+/** Whether this page (or this script) plays RULES_MARK 33: `RULES_MARK33=0` turns it off in a script. */
+export function wantsMarkThirtyThree(scope = globalThis) {
+  return scope.process?.env?.RULES_MARK33 !== "0";
+}
+
+/** This page's (or script's) choice, read once. It rides on 32, 15-c's (31 is left unused: the weekly collapse-door fix took no season stamp). */
+let thirtyThreeChoice;
+export const thirtyThreeByDefault = () => (thirtyThreeChoice ??= wantsMarkThirtyThree() && thirtyTwoByDefault());
+
+/**
+ * Whether a run plays RULES_MARK 33: a season stamped with `rulesMark` 33 or
+ * later, or a run that says nothing of it, as this page plays.
+ */
+export function runPlaysThirtyThree(run) {
+  const mark = run?.rulesMark;
+  if (mark !== undefined && mark !== null && !(Number(mark) >= RULES_THIRTY_THREE_MARK)) return false;
+  return thirtyThreeByDefault();
+}
+
+/* ------------------------------------------ RULES_MARK 34 (게임성 15차 15-d) */
+
+/**
+ * 15-d (게임성 15차, the user's 「전부 1」 of 2026-12-03, Q15-4 (1)): RULES_MARK
+ * 34: the ending a NEW GAME+ season follows picks one or two groups of its act
+ * twists' places (actTwists.js `ENDING_TWIST_ORDERS`), the other groups drawn
+ * from the season's seed as G36 has them. The last ending rides on the run
+ * (`lastEnding`, stamped at the start with `twistSeed`), so the next season's
+ * table is a consequence of the last one's ending, not of its seed alone. A
+ * first season is as it was, byte for byte. A season begun before 34 keeps
+ * G36's seed-only places to its end (`runPlaysThirtyFour`). The twists ride on
+ * the boards (`chipsScale` and the rest) and the recheck reads the boards
+ * (rankingRecheck.js moves nothing, as for G36). `RULES_MARK34=0` turns it off
+ * in a script. 28 to 33 are before it (14-b, the silence gate, 15-a, 31 left
+ * unused by the week's collapse door, 15-c, 15-b).
+ */
+export const RULES_THIRTY_FOUR_MARK = 34;
+
+/** Whether this page (or this script) plays RULES_MARK 34: `RULES_MARK34=0` turns it off in a script. */
+export function wantsMarkThirtyFour(scope = globalThis) {
+  return scope.process?.env?.RULES_MARK34 !== "0";
+}
+
+/** This page's (or script's) choice, read once. It rides on 33, 15-b's. */
+let thirtyFourChoice;
+export const thirtyFourByDefault = () => (thirtyFourChoice ??= wantsMarkThirtyFour() && thirtyThreeByDefault());
+
+/**
+ * Whether a run plays RULES_MARK 34's ending-placed twists: a season stamped
+ * with `rulesMark` 34 or later (gauntletEngine.js `RUN_INITIAL_STATE`), or a
+ * run that says nothing of it, as this page plays.
+ */
+export function runPlaysThirtyFour(run) {
+  const mark = run?.rulesMark;
+  if (mark !== undefined && mark !== null && !(Number(mark) >= RULES_THIRTY_FOUR_MARK)) return false;
+  return thirtyFourByDefault();
 }

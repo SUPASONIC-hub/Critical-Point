@@ -20,7 +20,7 @@ import { createCaseSummary, getCaseOutcome, getEndingVariant, getFinaleOutcome, 
 import { nearestEnding } from "../nearestEnding.js";
 import { createLogicReport, getRankedLogicHold, hasBeatTableCase } from "../logicReport.js";
 import { easyResourceLabels } from "../playerLanguage.js";
-import { createAchievementBadges, createEndingProfile, createScoreBreakdown, createSeasonStandingReadout, describeDecisionPace, getDecisionPace } from "../viewModels/reportViewModels.js";
+import { createAchievementBadges, createEndingProfile, createScoreBreakdown, createSeasonStandingReadout, describeDecisionPace, FIRST_HOUR_MIRROR_CASE, getDecisionPace } from "../viewModels/reportViewModels.js";
 import { createCompletedCaseResultList } from "../viewModels/introViewModel.js";
 import { describeCaseChange, describeCaseShock } from "../gauntlet/tableReadout.js";
 import { getRouteMarker } from "./savedState.js";
@@ -159,7 +159,7 @@ export function useResultReport({
   const seasonStanding = useMemo(() => {
     const finale = currentCase === "final" ? getFinaleOutcome(log) : null;
     const nearest = currentCase === "final" ? nearestEnding({ resources, discoveredClues, log, ...seasonStrain, endingId: endingVariant.id }) : null;
-    return createSeasonStandingReadout({ caseResults, resources, cases: seasonCasesBase, closing: seasonStrain.seasonResources, endingId: endingVariant.id, finale, nearest });
+    return createSeasonStandingReadout({ caseResults, resources, cases: seasonCasesBase, closing: seasonStrain.seasonResources, endingId: endingVariant.id, finale, nearest, mirror: currentCase === FIRST_HOUR_MIRROR_CASE, signs: seasonStrain });
   }, [caseResults, currentCase, discoveredClues, log, resources, seasonStrain, endingVariant.id]);
   const rankingComparison = useMemo(() => getRankingComparison(result), [result]);
   // The season's logic panel, from the stored summaries: `result` above is made

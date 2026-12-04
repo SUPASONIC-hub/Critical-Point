@@ -84,7 +84,8 @@ export function getFailureRecovery(ending = {}, resources = {}) {
   const { collapseHarmPerCase, collapseBustRate, collapseOverreachHarm, collapseRecklessRate } = ENDING_GATES;
   const key = ending.cause?.id ?? (Number(resources.humanCost) > 0 ? "harm" : "overreach");
   // 15-a (RULES_MARK 30): the BUST rate alone closed it.
-  if (key === "reckless") return { key, title: "RECOVERY ROUTE", text: fill(W.recovery.reckless, { bust: Math.round((collapseRecklessRate ?? 0) * 100) }) };
+  // Q16-2c: the door the season read (`cause.recklessGate`, higher on a week's rule), the ordinary one for an older ending.
+  if (key === "reckless") return { key, title: "RECOVERY ROUTE", text: fill(W.recovery.reckless, { bust: Math.round((ending.cause?.recklessGate ?? collapseRecklessRate ?? 0) * 100) }) };
   const text = key === "overreach"
     ? fill(W.recovery.overreach, { bust: Math.round(collapseBustRate * 100), harm, particle: objectParticle(harm), gate: collapseOverreachHarm })
     : fill(W.recovery.harm, { harm, particle: objectParticle(harm), gate: collapseHarmPerCase });

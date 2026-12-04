@@ -27,6 +27,8 @@ export default {
     overreach: "Season average {harmLabel} {perCase} / {gate} · busted hands {bustPercent}% / {bustGate}%",
     reckless: "busted hands {bustPercent}% / {bustGate}% · Season average {harmLabel} {perCase}",
     harmCase: "Retry {caseLabel} · {harmLabel} {harm}",
+    mirrorTitle: "First-hour mirror",
+    mirror: "Your tables: {busts} BUST of {tables} · your BUST rate {rate}% / BUST door {gate}%. A hand that listens to the heartbeat busts about {heard}%. At {gate}% the season collapses, whatever the harm.",
     held: "{capitalLabel} fell to an average of {capital}, but {harmLabel} stayed below the collapse line.",
   },
   heldEndings: {
@@ -39,6 +41,10 @@ export default {
     "open-question": "Cash fell, but the season was not lost: it kept human cost below the line and passed the question on.",
   },
   witnessHeld: "At the end you chose to blow the whistle. Cash fell and the score will not show it, but you brought the hidden record out while keeping human cost below the line. What this season won lies outside the numbers.",
+  signLean: {
+    name: "You signed Name only {count} times this season, so the ending was read with the {label} your last answer raises {k} higher.",
+    terms: "You signed with conditions {count} times this season, so the ending was read with {label} {k} lower.",
+  },
   nearest: {
     line: "Closest other ending: {ending}. Short of it: {gaps}",
     door: "The door you opened at the table: strong play lowered the bar for the record endings.",

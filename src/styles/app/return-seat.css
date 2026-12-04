@@ -1,0 +1,61 @@
+/* 16-d 돌아온 사람 (12-03, 2안): where the season stands, three rows inside the
+   이어하기 card (ReturnSeat.jsx), set off by a rule; upright, no card of its own,
+   and nothing here hides a portrait on a short screen. */
+.resume-panel .return-seat {
+  display: grid;
+  gap: 6px;
+  margin: 4px 0 0;
+  padding: 8px 0 0;
+  border-top: 1px solid var(--ui-line-strong);
+}
+.resume-panel .return-seat-title {
+  margin: 0;
+  font-weight: 700;
+  color: var(--ui-text-2);
+  font-size: 0.8125rem;
+}
+.return-seat dl {
+  display: grid;
+  gap: 6px;
+  margin: 0;
+}
+.resume-panel .return-seat dl > div {
+  display: grid;
+  grid-template-columns: minmax(5.5em, auto) 1fr;
+  gap: 10px;
+  align-items: baseline;
+}
+.return-seat dt {
+  color: var(--ui-text-3);
+  font-size: 0.75rem;
+}
+.return-seat dd {
+  display: grid;
+  gap: 4px;
+  min-width: 0;
+  margin: 0;
+  overflow-wrap: anywhere;
+}
+.return-seat dd > b {
+  color: var(--ui-text);
+  font-size: 0.9375rem;
+}
+.resume-panel .return-seat-bar {
+  position: relative;
+  display: block;
+  height: 8px;
+  overflow: hidden;
+  background: linear-gradient(to right, var(--ui-surface-3) 80%, var(--ui-heat-soft) 80%);
+  border-radius: 4px;
+}
+.resume-panel .return-seat-bar > span {
+  position: absolute;
+  inset: 0 auto 0 0;
+  display: block;
+  background: var(--ui-text-2);
+  border-radius: 4px;
+}
+.return-seat.level-near .return-seat-bar > span,
+.return-seat.level-over .return-seat-bar > span {
+  background: var(--ui-heat);
+}

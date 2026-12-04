@@ -1,6 +1,6 @@
 import { CASE_SEQUENCE } from "./gameCases.js";
 import { ENDING_GATES, initialResources } from "./gameConstants.js";
-import { cashOpensClue, CLUE_CASH_MULTIPLIER, FINALE_WEIGHT_FOURTEEN, getUpkeep, isMarkEightOn, isMarkElevenOn, isMarkFourteenOn, isMarkTenOn, isMarkThirteenOn, readSoft, SOFT_KEYS, BURN_COVER_QUIET, REFORM_LEGITIMACY_TWENTY_FIVE, twentyFiveByDefault, SILENCE_TRUST_TWENTY_NINE, twentyNineByDefault } from "./gauntlet/nextTableRules.js";
+import { cashOpensClue, CLUE_CASH_MULTIPLIER, FINALE_WEIGHT_FOURTEEN, getUpkeep, isMarkEightOn, isMarkElevenOn, isMarkFourteenOn, isMarkTenOn, isMarkThirteenOn, readSoft, SOFT_KEYS, BURN_COVER_QUIET, REFORM_LEGITIMACY_TWENTY_FIVE, twentyFiveByDefault, SILENCE_TRUST_TWENTY_NINE, twentyNineByDefault, SIGN_ENDING_WEIGHT, SIGN_NAME_ENDING, SIGN_TERMS_ENDING } from "./gauntlet/nextTableRules.js";
 
 /**
  * Where a season stands against SYSTEM COLLAPSE, read the one way the ending
@@ -11,7 +11,17 @@ import { cashOpensClue, CLUE_CASH_MULTIPLIER, FINALE_WEIGHT_FOURTEEN, getUpkeep,
  * the scene graph: it reads case summaries and two constants.
  */
 
-const { collapseHarmPerCase: HARM_PER_CASE, collapseBustRate: BUST_RATE, collapseOverreachHarm: OVERREACH_HARM, collapseRecklessRate: RECKLESS_RATE } = ENDING_GATES;
+const { collapseHarmPerCase: HARM_PER_CASE, collapseBustRate: BUST_RATE, collapseOverreachHarm: OVERREACH_HARM, collapseRecklessRate: RECKLESS_RATE, collapseRecklessWeekRate: RECKLESS_WEEK_RATE } = ENDING_GATES;
+
+/**
+ * The reckless door a season reads (15-a, RULES_MARK 30): RECKLESS_RATE, or
+ * for a season stamped with a rule of the week (`weekRule` on its case rows)
+ * the higher RECKLESS_WEEK_RATE -- the user's Q16-2c (1) of 2026-12-03, since a
+ * week's rule stands in for the case rules and pulls the wall in, and a hand
+ * that does not listen busts over 0.40 more often than on an ordinary week.
+ * Null before 30.
+ */
+export const recklessGateFor = (weekRule = false) => (weekRule && RECKLESS_WEEK_RATE !== null ? RECKLESS_WEEK_RATE : RECKLESS_RATE);
 
 // G26 (RULES_MARK 8): the slack door opens further: the record bar 0.5, and OPEN OVERSIGHT's legitimacy and trust this much lower (6.1% of open doors change the ending).
 const CLUE_RATE_SLACK_EIGHT = 0.5;
@@ -70,12 +80,45 @@ export const FINALE_WEIGHT = 5;
 /** What the answer weighs under `rules`: FINALE_WEIGHT_FOURTEEN (6) from RULES_MARK 14 (G50), FINALE_WEIGHT before. */
 export const getFinaleWeight = (rules) => (isMarkFourteenOn(rules) ? FINALE_WEIGHT_FOURTEEN : FINALE_WEIGHT);
 const FINALE_KEYS = Object.freeze({ witness: "trust", control: "legitimacy" });
-/** The season's mean standing with the finale's answer on it, as the ruling (gameLogic.js) and the finale's line (nearestEnding.js) read it. */
-export function weighFinale(seasonResources, finale) {
+/**
+ * The season's mean standing with the finale's answer on it, as the ruling (gameLogic.js) and the finale's line
+ * (nearestEnding.js) read it; `signs` (`readSignTally`, RULES_MARK 33) lean on it after (`leanBySigns`).
+ */
+export function weighFinale(seasonResources, finale, signs) {
   const standing = weighUpkeep(seasonResources);
   const key = FINALE_KEYS[finale];
-  if (!standing || !key || !isMarkTenOn()) return standing;
-  return { ...standing, [key]: Math.min(100, (Number(standing[key]) || 0) + getFinaleWeight()) };
+  if (!standing || !key || !isMarkTenOn()) return leanBySigns(standing, finale, signs);
+  return leanBySigns({ ...standing, [key]: Math.min(100, (Number(standing[key]) || 0) + getFinaleWeight()) }, finale, signs);
+}
+
+/**
+ * 15-b (RULES_MARK 33): the season's 8막 signatures, counted off the case
+ * summaries (`gauntlet.signed`, written only in a season of 33): how many cases
+ * were signed by name, and how many with conditions (not choosing is
+ * conditions). A season before 33 has none, and its ending stays as it was.
+ */
+export function readSignTally(summaries = []) {
+  const ways = summaries.map((summary) => summary?.gauntlet?.signed);
+  return { seasonSignedByName: ways.filter((way) => way === "name").length, seasonSignedTerms: ways.filter((way) => way === "terms").length };
+}
+/**
+ * 15-b (RULES_MARK 33, the user's Q15b-3 (1) of 2026-12-03): what the counted
+ * signatures lay on the last answer, or null. SIGN_NAME_ENDING cases or more
+ * by name: SIGN_ENDING_WEIGHT more on the key the answer raises (증언 믿음,
+ * 개혁 공정함; 봉인 raises none, so nothing); else SIGN_TERMS_ENDING or more
+ * with conditions: SIGN_ENDING_WEIGHT off 믿음 on any answer (PROFITABLE
+ * SILENCE's side: its bar is 믿음 under the gate). No answer, no lean.
+ */
+export function readSignLean(finale, { seasonSignedByName = 0, seasonSignedTerms = 0 } = {}) {
+  if (!finale) return null;
+  if (seasonSignedByName >= SIGN_NAME_ENDING) return FINALE_KEYS[finale] ? { way: "name", count: seasonSignedByName, key: FINALE_KEYS[finale], delta: SIGN_ENDING_WEIGHT } : null;
+  if (seasonSignedTerms >= SIGN_TERMS_ENDING) return { way: "terms", count: seasonSignedTerms, key: "trust", delta: -SIGN_ENDING_WEIGHT };
+  return null;
+}
+/** The standing with `readSignLean` on it, held to 0~100; as it was without a lean. */
+export function leanBySigns(standing, finale, signs) {
+  const lean = standing ? readSignLean(finale, signs) : null;
+  return lean ? { ...standing, [lean.key]: Math.max(0, Math.min(100, (Number(standing[lean.key]) || 0) + lean.delta)) } : standing;
 }
 /**
  * G38 (RULES_MARK 11): the ending gates the means' 유지비 moved, as the ruling
@@ -168,6 +211,8 @@ export function readCollapseTally(summaries = []) {
     seasonHumanCost: summaries.reduce((sum, summary) => sum + caseHarm(summary), 0),
     seasonCovers: summaries.filter((summary) => summary?.covered).length,
     seasonBusts: summaries.reduce((sum, summary) => sum + (Number(summary.pushRecord?.busts) || 0), 0),
+    // Q16-2c: a season begun under a rule of the week stamps it on every case row (createRunSummary).
+    seasonWeekRule: summaries.some((summary) => typeof summary?.gauntlet?.weekRule === "string" && summary.gauntlet.weekRule !== ""),
   };
 }
 
@@ -184,16 +229,18 @@ export function readCollapseTally(summaries = []) {
  * @param {number} [input.casesPlayed]
  * @param {number} [input.seasonBusts]
  * @param {number} [input.seasonWindows]
+ * @param {boolean} [input.seasonWeekRule] A season under a rule of the week: the reckless door is `recklessGateFor(true)`.
  */
-export function readCollapseGate({ seasonHumanCost = 0, resources = {}, casesPlayed = 0, seasonBusts = 0, seasonWindows = 0 } = {}) {
+export function readCollapseGate({ seasonHumanCost = 0, resources = {}, casesPlayed = 0, seasonBusts = 0, seasonWindows = 0, seasonWeekRule = false } = {}) {
   const cases = Math.max(1, Number(casesPlayed) || CASE_SEQUENCE.length);
   const harmTotal = Math.max(Number(seasonHumanCost) || 0, Number(resources.humanCost) || 0);
   const harm = harmTotal / cases;
   const bustRate = seasonWindows > 0 ? seasonBusts / seasonWindows : 0;
-  // 15-a (RULES_MARK 30): the third door, the BUST rate alone (`RECKLESS_RATE`, null before 30).
-  const over = { harm: harm >= HARM_PER_CASE, overreachHarm: harm >= OVERREACH_HARM, bustRate: bustRate >= BUST_RATE, reckless: RECKLESS_RATE !== null && seasonWindows > 0 && bustRate >= RECKLESS_RATE };
+  // 15-a (RULES_MARK 30): the third door, the BUST rate alone (null before 30); higher on a week's rule (Q16-2c).
+  const recklessGate = recklessGateFor(seasonWeekRule);
+  const over = { harm: harm >= HARM_PER_CASE, overreachHarm: harm >= OVERREACH_HARM, bustRate: bustRate >= BUST_RATE, reckless: recklessGate !== null && seasonWindows > 0 && bustRate >= recklessGate };
   const cause = over.harm ? "harm" : over.overreachHarm && over.bustRate ? "overreach" : over.reckless ? "reckless" : null;
-  return { cases, harmTotal, harm, bustRate, over, cause };
+  return { cases, harmTotal, harm, bustRate, recklessGate, over, cause };
 }
 
 /**
@@ -239,12 +286,12 @@ const seasonOrder = (caseId) => {
 export function getSeasonStanding({ caseResults = {}, pending = null, resources = {} } = {}) {
   const closed = readClosedCases(caseResults, pending);
   const tally = readCollapseTally(closed.map(([, summary]) => summary));
-  const { cases, harmTotal, harm, bustRate, over, cause } = readCollapseGate({ ...tally, resources });
+  const { cases, harmTotal, harm, bustRate, recklessGate, over, cause } = readCollapseGate({ ...tally, resources });
   const harmLevel = levelOf(over.harm, harm, HARM_PER_CASE);
   const overreachHarmLevel = levelOf(over.overreachHarm, harm, OVERREACH_HARM);
   const bustLevel = levelOf(over.bustRate, bustRate, BUST_RATE);
   const overreachLevel = LEVELS[Math.min(LEVELS.indexOf(overreachHarmLevel), LEVELS.indexOf(bustLevel))];
-  const recklessLevel = RECKLESS_RATE === null ? "clear" : levelOf(over.reckless, bustRate, RECKLESS_RATE);
+  const recklessLevel = recklessGate === null ? "clear" : levelOf(over.reckless, bustRate, recklessGate);
   return {
     casesClosed: tally.casesPlayed,
     casesCounted: cases,
@@ -262,8 +309,8 @@ export function getSeasonStanding({ caseResults = {}, pending = null, resources 
       harmLevel: overreachHarmLevel,
       level: overreachLevel,
     },
-    // 15-a (RULES_MARK 30): the BUST rate alone; `gate` null (and `level` "clear") before 30.
-    reckless: { bustRate, gate: RECKLESS_RATE, level: recklessLevel },
+    // 15-a (RULES_MARK 30): the BUST rate alone; `gate` null (and `level` "clear") before 30, the week's higher gate on a week's rule (Q16-2c).
+    reckless: { bustRate, gate: recklessGate, level: recklessLevel },
     harmCases: closed
       .map(([caseId, summary]) => ({ caseId: caseId ?? null, harm: caseHarm(summary) }))
       .filter((entry) => entry.harm > 0)

@@ -25,6 +25,7 @@ export default {
     name: "名前だけ書く",
     terms: "条件をつける",
     nameWall: "今回の署名欄は、名前だけ書けば壁の帯が{wall}手前に立つ。",
+    ending: "結末：今シーズン名前だけで{name}回以上署名すると、最後の答えが上げる値（外に渡せば信頼、ルールを付ければ公正さ）がさらに{k}上がり、条件を{terms}回以上つけると信頼が{k}下がる。",
   },
   // G23 여는 판돈 (WeekRulePanel.jsx OpeningAsk).
   opening: { kicker: "開く賭け金", question: "この事件をどう開く?選ばなければ普通に開く。", normal: "普通に開く", big: "大きく開く", bigNote: "大きく開くと、この事件のすべてのカードのチップが{chips}倍。ただし壁が熱{wall}から立つことがある。" },

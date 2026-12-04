@@ -10,4 +10,11 @@ export default {
   noUnread: "No new messages",
   openMessages: "Open messages",
   messagesLabel: "Messages, {count} unread",
+  seat: {
+    title: "Where the season stands",
+    now: "Now",
+    collapse: "Collapse line",
+    nearest: "Nearest ending",
+    bar: "{share}% of the way to the collapse line",
+  },
 };
