@@ -1,9 +1,14 @@
+import AxeBuilder from "@axe-core/playwright";
 import { expect, test } from "./helpers/network.js";
 import { clickElement, completeCurrentCase, dismissProtocolBreach, openIntroDrawer, startDebugNode, TRANSITION_TIMEOUT_MS } from "./helpers/gameFlow.js";
 import { acceptConfirms } from "./helpers/dialogs.js";
 import { savedRunAt, seedSave } from "./helpers/seededSave.js";
 import { readJsonStorage, TEST_STORAGE_KEYS } from "./helpers/storage.js";
-import { LAST_PLAY_KEY } from "../src/appConfig.js";
+import { LAST_PLAY_KEY, LAST_VISIT_KEY } from "../src/appConfig.js";
+import { CASE_RESULT_NODES, CASE_SEQUENCE, CASE_START_NODES } from "../src/gameData.js";
+import { ENDING_GATES } from "../src/gameConstants.js";
+import reportLinesCopy from "../src/copy/reportLines.js";
+import returnHomeCopy from "../src/copy/returnHome.js";
 
 /**
  * 재방문 동선 Q1 (2026-11-30 「전부 1」, src/returnVisit.js): a run left 30
@@ -236,4 +241,80 @@ test("a consent tick on a return's start screen keeps the return through a reloa
   await expect(page.getByTestId("resume-save")).toBeVisible();
   // Still the one return this tab counted.
   expect((await readJsonStorage(page, "critical-point-return-tally-v1"))?.home).toBe(1);
+});
+
+/**
+ * 16-c 첫 시간 거울 and 16-d 돌아온 사람 (12-03, the user's (1)s): 사건 05's
+ * report says the season's own BUST rate against the third door in one line,
+ * and a return after four days says where the season stands in three rows
+ * of the 이어하기 card. Both on a phone held upright and on its side: no
+ * spill, and axe finds nothing in them.
+ */
+const DAY = 24 * HOUR;
+const closedCase = (harm, busts, cashes) => ({
+  burstScore: 40,
+  rank: "B",
+  finalHumanCost: harm,
+  finalResources: { time: 0, capital: 80, trust: 58, legitimacy: 61, humanCost: 0, fatigue: 0 },
+  pushRecord: { busts, cashes, bestMultiplier: 2.4, potBanked: 600, potLost: 200, pushes: 8, bestLogic: 0, grooveBanked: 0 },
+});
+const closedThrough = (caseId, make, through = false) =>
+  Object.fromEntries(CASE_SEQUENCE.slice(0, CASE_SEQUENCE.indexOf(caseId) + (through ? 1 : 0)).map((id, index) => [id, make(index)]));
+
+async function expectNoSpill(page, selector) {
+  const spill = await page.evaluate((target) => {
+    const box = document.querySelector(target).getBoundingClientRect();
+    return { page: document.documentElement.scrollWidth - document.documentElement.clientWidth, right: box.right - document.documentElement.clientWidth, left: box.left };
+  }, selector);
+  expect(spill.page, "the page is no wider than the screen").toBeLessThanOrEqual(1);
+  expect(spill.right, "the block ends inside the screen").toBeLessThanOrEqual(1);
+  expect(spill.left).toBeGreaterThanOrEqual(0);
+}
+
+for (const viewport of [{ width: 360, height: 740 }, { width: 740, height: 360 }]) {
+  test(`16-c: 사건 05's report reads the season's own BUST rate against the third door (${viewport.width}x${viewport.height})`, async ({ page }) => {
+    await page.setViewportSize(viewport);
+    // Ten closed cases, 67 tables, 22 BUSTs.
+    const caseResults = closedThrough("case05", (index) => closedCase(2, index % 5 < 4 ? 2 : 3, index % 2 ? 5 : 4), true);
+    await seedSave(page, savedRunAt("case05", CASE_RESULT_NODES.case05, { completedCases: Object.keys(caseResults), caseResults }));
+    await page.goto("/");
+    await clickElement(page.getByTestId("resume-save"), "resume onto 사건 05's report");
+    const mirror = page.getByTestId("first-hour-mirror");
+    await expect(mirror).toBeVisible({ timeout: TRANSITION_TIMEOUT_MS });
+    const gate = String(Math.round(ENDING_GATES.collapseRecklessRate * 100));
+    await expect(mirror).toHaveText(`${reportLinesCopy.standing.mirrorTitle} ${reportLinesCopy.standing.mirror.replaceAll("{tables}", "67").replaceAll("{busts}", "22").replaceAll("{rate}", "32").replaceAll("{gate}", gate).replaceAll("{heard}", "5")}`);
+    await mirror.scrollIntoViewIfNeeded();
+    await expectNoSpill(page, "[data-testid='first-hour-mirror']");
+    const audit = await new AxeBuilder({ page }).include(".outcome-panel").analyze();
+    expect(audit.violations).toEqual([]);
+  });
+
+  test(`16-d: a return after four days says where the season stands inside the 이어하기 card (${viewport.width}x${viewport.height})`, async ({ page }) => {
+    await page.setViewportSize(viewport);
+    const caseResults = closedThrough("case27", (index) => closedCase(index % 5 === 0 ? 12 : 9, 2, 6));
+    await seedSave(page, savedRunAt("case27", CASE_START_NODES.case27, { caseResults, started: true, paused: false, savedAt: new Date(Date.now() - 4 * DAY).toISOString() }));
+    await page.addInitScript(({ key, at }) => {
+      if (sessionStorage.getItem("e2e-visit-seeded")) return;
+      sessionStorage.setItem("e2e-visit-seeded", "1");
+      localStorage.setItem(key, JSON.stringify({ at, sides: [] }));
+    }, { key: LAST_VISIT_KEY, at: Date.now() - 4 * DAY });
+    await page.goto("/");
+    const seat = page.locator(".resume-panel").getByTestId("return-seat");
+    await expect(seat).toBeVisible({ timeout: TRANSITION_TIMEOUT_MS });
+    await expect(page.locator(".resume-panel").getByRole("region", { name: returnHomeCopy.seat.title })).toBeVisible();
+    await expect(seat.getByTestId("return-seat-case")).toHaveText("사건 27");
+    await expect(seat.getByTestId("return-seat-collapse")).toContainText("%");
+    await expect(seat.getByRole("img", { name: /%/ })).toHaveCount(1);
+    await expect(seat.getByTestId("return-seat-nearest")).toBeVisible();
+    await expectNoSpill(page, ".resume-panel");
+    const audit = await new AxeBuilder({ page }).include(".resume-panel").analyze();
+    expect(audit.violations).toEqual([]);
+  });
+}
+
+test("16-d: a return after a day has no seat; the 이어하기 card is as it was", { tag: "@once" }, async ({ page }) => {
+  await seedSave(page, savedRunAt("case27", CASE_START_NODES.case27, { caseResults: closedThrough("case27", () => closedCase(9, 2, 6)), started: true, paused: false, savedAt: new Date(Date.now() - 26 * HOUR).toISOString() }));
+  await page.goto("/");
+  await expect(page.getByTestId("resume-save")).toBeVisible({ timeout: TRANSITION_TIMEOUT_MS });
+  await expect(page.getByTestId("return-seat")).toHaveCount(0);
 });

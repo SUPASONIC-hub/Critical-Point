@@ -271,7 +271,7 @@ const budgets = [
   // F3 X4 2026-12-02: gzip 64,980 -> 64,024, re-measured with the chunk names' hashes fixed (scripts/bundle-gzip.mjs): CI verify-quick run 46846552308 measured 64,020, the plus 4.
   // 174,010 / 64,024 -> 174,318 / 64,775 on 2026-12-03, F3 X4 over bundle-1203b (#788, hash-fixed gzip), CI verify-quick run 47019189315 measured 174,314 / 64,771 (over budget only), the plus 4.
   // F3 X4 over main beca1557 (#788): main's 65,153 gzip was measured the old way (chunk hashes not fixed); X4's hash-fixed CI measure 64,771 +4 stays. Raw 174,318 is the same on both sides.
-  { pattern: /^GameRuntime-.*\.js$/, maxBytes: 174_987, maxGzip: 64_958 }, // g14a 14-a (RULES_MARK 27, scoutPaid): CI verify-quick 174,358 / 64,801 +4; 14-b (RULES_MARK 28) over d8fb4191: main + 14-b +138 / +51 (CI 174,452 / 64,822 over 174,314 / 64,771) // 묶음 12-03h CI verify-quick 실측 +4
+  { pattern: /^GameRuntime-.*\.js$/, maxBytes: 175_010, maxGzip: 64_966 }, // g14a 14-a (RULES_MARK 27, scoutPaid): CI verify-quick 174,358 / 64,801 +4; 14-b (RULES_MARK 28) over d8fb4191: main + 14-b +138 / +51 (CI 174,452 / 64,822 over 174,314 / 64,771) // 묶음 12-03h CI verify-quick 실측 +4 // #824 CI verify-quick 실측 +4
   // src/gameLogic.js and the code it brings, shared by the runtime's chunk and
   // the table's settlement (settleChoice.js, #233), split out by Rolldown on
   // 2026-10-24 (see GameRuntime above). It loads with whichever of the two
@@ -339,7 +339,7 @@ const budgets = [
   // 40,205 / 15,647 -> 40,205 / 15,654 on 2026-12-03, F3 X4 over bundle-1203b (#788, hash-fixed gzip), CI verify-quick run 47019189315 measured - / 15,650 (over budget only), the plus 4.
   // -> 40,281 / 15,717 g13d (13-d RULES_MARK 25, withEndingGates) over main db515828: local build (Windows) 40,277 / 15,713 plus 4; CI verify-quick re-measures.
   // -> 40,317 g15s Q-S1 (RULES_MARK 29, PROFITABLE SILENCE 믿음 49, withSilenceTrustGate): CI verify-quick 40,313 +4.
-  { pattern: /^gameLogic-.*\.js$/, maxBytes: 40_481, maxGzip: 15_792 }, // 묶음 12-03h CI verify-quick 실측 +4
+  { pattern: /^gameLogic-.*\.js$/, maxBytes: 40_811, maxGzip: 15_922 }, // 묶음 12-03h CI verify-quick 실측 +4 // #824 CI verify-quick 실측 +4
   // Rolldown names this shared file after src/gauntlet/RelicDraft.jsx: the
   // modules the table and the runtime both import since #233, split out on
   // 2026-10-24 like gameLogic above.
@@ -937,7 +937,7 @@ const budgets = [
   // -> 236,458 / 86,524 merging main 2eb5a572 (#738) into g10ce (10-c 지난 회차 손, 10-e 사건 도장): g10ce's CI measure 236,279 / 86,427 plus main's delta (+175 / +93), the plus 4; CI re-measures.
   // -> 236,486 / 86,541 bundle-1202 (+ #737 g10ce): this bundle's budget plus g10ce's delta over 42b38010 (+2,144 / +763); CI re-measures (+4).
   // F3 X4 2026-12-02: gzip 86,541 -> 84,779, re-measured with the chunk names' hashes fixed (scripts/bundle-gzip.mjs): CI verify-quick run 46846552308 measured 84,775, the plus 4.
-  { pattern: /^index-.*\.js$/, maxBytes: 236_486, maxGzip: 84_779 },
+  { pattern: /^index-.*\.js$/, maxBytes: 236_486, maxGzip: 85_015 }, // #824 CI verify-quick 실측 +4
   // 첫 30분 자동 기록 (first-hour-1127, 2026-11-27): the record itself, fetched after the first paint only on a first-visit device (or one holding its record). Measured 4,001 / 1,917 in the e2e build, the plus 4.
   // F3 X4 2026-12-02: gzip 1,921 -> 1,908, re-measured with the chunk names' hashes fixed (scripts/bundle-gzip.mjs): CI verify-quick run 46846552308 measured 1,904, the plus 4.
   { pattern: /^firstHourLog-.*\.js$/, maxBytes: 4_005, maxGzip: 1_908 },
@@ -1148,7 +1148,7 @@ const budgets = [
   // 104,743 / 35,481 -> 104,751 / 35,481 on 2026-11-03, E-11 번외 사건 틀 (draft) over main 465ccb93. Measured 104,747 / 35,326 in the e2e build, the plus 4.
   // F3 X4 2026-12-02: gzip 35,481 -> 29,942, re-measured with the chunk names' hashes fixed (scripts/bundle-gzip.mjs): CI verify-quick run 46846552308 measured 29,938, the plus 4.
   // 105,110 / 29,942 -> 105,110 / 30,442 on 2026-12-03, F3 X4 over bundle-1203b (#788, hash-fixed gzip), CI verify-quick run 47019189315 measured - / 30,438 (over budget only), the plus 4.
-  { pattern: /^PlayScreen-.*\.js$/, maxBytes: 105_110, maxGzip: 30_635 }, // F3 X4 over db515828: CI verify-quick 30,453 +4; g14a 14-a (scoutPaid, ScoutBand n/6): CI gzip 30,597 +4; 14-b (RULES_MARK 28) over d8fb4191: main + 14-b gzip +34
+  { pattern: /^PlayScreen-.*\.js$/, maxBytes: 105_110, maxGzip: 30_663 }, // scout-ticks (14-a 눈금): CI verify-quick 30,659 +4; F3 X4 over db515828: CI verify-quick 30,453 +4; g14a 14-a (scoutPaid, ScoutBand n/6): CI gzip 30,597 +4; 14-b (RULES_MARK 28) over d8fb4191: main + 14-b gzip +34
   // 44,024 / 13,638 on 2026-09-27.
   // 45,610 / 14,397 on 2026-10-09 with the result card's import and the
   // interlude's paragraphs, 3 gzip bytes under the ceiling; 44,365 / 13,981
@@ -1246,7 +1246,7 @@ const budgets = [
   // bundle-1203 (from #783 CI run 46997853064): CI verify-quick measured 53221 bytes / 17465 gzip (over budget only), the plus 4.
   // bundle-1203 (#786 CI run 47003702324): CI verify-quick measured 53263 bytes (over budget only), the plus 4.
   // F3 X4 merge with bundle-1203b (2026-12-03): gzip 17,498 -> 17,397, bundle-1203b's budget plus X4's hash-fixed re-measure delta over 71c239fc (17,442 -> 17,341, -101); CI verify-quick re-measures (+4).
-  { pattern: /^ResultScreen-.*\.js$/, maxBytes: 53_267, maxGzip: 17_397 },
+  { pattern: /^ResultScreen-.*\.js$/, maxBytes: 53_384, maxGzip: 17_421 },
   // ScenePlate (src/components/ScenePlate.jsx) became its own chunk on 2026-11-02, plate-story over main 9be94346 (#392): scene plates place the sound beside its source (src/plateStory.js), mark the player figure, and draw the case ending on the result screen. The briefing and ResultScreen both import it. Measured 47,057 / 14,458 in the e2e build, the plus 4.
   // 47,061 / 14,462 -> 47,091 / 14,478 on 2026-11-03, plate-room-locale over main 16b6d349: a translated scene keeps its Korean place and clock for the plate (src/locales/overlay.js, src/scenePlate.js), and the sound tries 17 and 14 before it gives up (src/plateStory.js). Measured 47,087 / 14,474 in the e2e build, the plus 4.
   // 50,356 / 16,517 -> 50,367 / 16,517 on 2026-11-03, #224 merged with main cb904fb6 (#392 #398): #224's personal bests beside main's plate story. Measured 50,367 raw (gzip under 16,517) in the e2e build.
@@ -1286,7 +1286,7 @@ const budgets = [
   // bundle-1203 (from #783 CI run 46997853064): CI verify-quick measured 53221 bytes / 17465 gzip (over budget only), the plus 4.
   // bundle-1203 (#786 CI run 47003702324): CI verify-quick measured 53263 bytes (over budget only), the plus 4.
   // F3 X4 merge with bundle-1203b (2026-12-03): gzip 17,498 -> 17,397, bundle-1203b's budget plus X4's hash-fixed re-measure delta over 71c239fc (17,442 -> 17,341, -101); CI verify-quick re-measures (+4).
-  { pattern: /^ResultScreen-.*\.js$/, maxBytes: 53_267, maxGzip: 17_397 },
+  { pattern: /^ResultScreen-.*\.js$/, maxBytes: 53_384, maxGzip: 17_421 },
   // 47,091 / 14,478 -> 47,091 / 14,480 on 2026-11-23: this chunk's size moves with the day's notes (hashed imports). Largest of 26 note days, plus Linux's 4 and the plus 4.
   // F3 X4 2026-12-02: gzip 14,481 -> 12,066, re-measured with the chunk names' hashes fixed (scripts/bundle-gzip.mjs): CI verify-quick run 46846552308 measured 12,062, the plus 4.
   { pattern: /^ScenePlate-.*\.js$/, maxBytes: 47_091, maxGzip: 12_066 },
@@ -1564,7 +1564,7 @@ const budgets = [
   // bundle-1203 (from #783 CI run 46997853064): CI verify-quick measured 238377 bytes / 45987 gzip (over budget only), the plus 4.
   // F3 X4 merge with bundle-1203b (2026-12-03): gzip 46,061 -> 45,983, bundle-1203b's budget plus X4's hash-fixed re-measure delta over 71c239fc (45,812 -> 45,734, -78); CI verify-quick re-measures (+4).
   // 238,541 / 45,983 -> 238,541 / 46,021 on 2026-12-03, F3 X4 over bundle-1203b (#788, hash-fixed gzip), CI verify-quick run 47019189315 measured - / 46,017 (over budget only), the plus 4.
-  { pattern: /^index-.*\.css$/, maxBytes: 241_984, maxGzip: 46_604 }, // 묶음 12-03h: main(#810) 238,958 / 46,099 + 14-b 차이(+2,238 / +355); CI verify-quick re-measures (+4) ; #818 oc-line 3안 + main 1a02eb22: main 값 + oc-line 차이, CI re-measures (+4)
+  { pattern: /^index-.*\.css$/, maxBytes: 243_874, maxGzip: 46_977 }, // 묶음 12-03h: main(#810) 238,958 / 46,099 + 14-b 차이(+2,238 / +355); CI verify-quick re-measures (+4) ; #818 oc-line 3안 + main 1a02eb22: main 값 + oc-line 차이, CI re-measures ; scout-ticks (14-a 눈금): main 값 + 눈금 차이(+861 / +197), CI re-measures // 묶음 12-04a CI verify-quick 실측 +4
   // The one font file (scripts/build-fonts.mjs), already compressed, so the raw
   // size is the transfer size. 270,000 bytes on 2026-09-27; it replaced 92
   // dynamic subsets, of which the intro alone pulled ~537KB.
@@ -1745,7 +1745,7 @@ const budgets = [
   // 12,001 / 4,875 -> 12,025 / 4,881 2026-12-01 g10ce (10-c 지난 회차 손, 10-e 사건 도장): CI verify-quick 실측 +4. Measured 12021 / 4877 (over budget only) in the e2e build, the plus 4.
   // gzip -> 4,888: bundle-1202 (#748) CI verify-quick measured 4,884, the plus 4.
   // F3 X4 2026-12-02: gzip 4,888 -> 4,775, re-measured with the chunk names' hashes fixed (scripts/bundle-gzip.mjs): CI verify-quick run 46846552308 measured 4,771, the plus 4.
-  { pattern: /^cloudSave-.*\.js$/, maxBytes: 12_025, maxGzip: 4_775 },
+  { pattern: /^cloudSave-.*\.js$/, maxBytes: 12_037, maxGzip: 4_787 }, // 묶음 12-04a CI verify-quick 실측 +4
   // E-12's merge of those three device keys on a restore, loaded only when a
   // copy is restored (cloudSave.applyCloudSave). Measured 1,934 / 938 in the
   // e2e build, the gzip plus 4.
@@ -1910,7 +1910,7 @@ const budgets = [
   // F3 X4 merge with bundle-1203b (2026-12-03): gzip 28,840 -> 28,809, bundle-1203b's budget plus X4's hash-fixed re-measure delta over 71c239fc (28,055 -> 28,024, -31); CI verify-quick re-measures (+4).
   // F3 X4 over main db515828 (#791): main's gzip 29,447 plus X4's hash-fixed delta (-31) = 29,416; CI verify-quick re-measures (+4).
   // -> 81,565 / 29,447 g13d (13-d RULES_MARK 25) over main db515828: local build (Windows) 81,561 plus 4, gzip under; CI verify-quick re-measures.
-  { pattern: /^gauntletEngine-.*\.js$/, maxBytes: 84_572, maxGzip: 30_337 }, // 묶음 12-03h: 14-b 84,472 / 30,323 + g15s 차이(+94 / +14); CI verify-quick re-measures (+4) // 묶음 12-03h CI verify-quick 실측 +4
+  { pattern: /^gauntletEngine-.*\.js$/, maxBytes: 84_581, maxGzip: 30_337 }, // scout-ticks over main 1a02eb22: CI verify-quick 84,577 +4; 묶음 12-03h: 14-b 84,472 / 30,323 + g15s 차이(+94 / +14); CI verify-quick re-measures (+4) // 묶음 12-03h CI verify-quick 실측 +4
   // The season's result card: the two buttons at the ending, the card's
   // model and the canvas code that draws it, in one chunk the ending asks for
   // when it opens. 8,271 / 3,996 on 2026-10-09, plus 5%. The buttons are in
@@ -1981,7 +1981,7 @@ const budgets = [
   // 3,989 -> 3,998 gzip on 2026-11-05, tab-title-situation over main 24af89d7: the raw bytes are the same (8,487); the chunk names it imports. Measured 3,994 gzip in the e2e build, the gzip plus 4.
   // 8,487 / 4,002 -> 8,498 / 4,002 n1-act-card over main 53845978. Measured 8494 / - (over budget only) in the e2e build, the plus 4.
   // F3 X4 2026-12-02: gzip 4,002 -> 3,987, re-measured with the chunk names' hashes fixed (scripts/bundle-gzip.mjs): CI verify-quick run 46846552308 measured 3,983, the plus 4.
-  { pattern: /^runtimeSystems-.*\.js$/, maxBytes: 8_874, maxGzip: 4_088 }, // 묶음 12-03h CI verify-quick 실측 +4
+  { pattern: /^runtimeSystems-.*\.js$/, maxBytes: 8_897, maxGzip: 4_097 }, // 묶음 12-03h CI verify-quick 실측 +4 // #824 CI verify-quick 실측 +4
   // The season's copy between and around cases (src/caseCopy.js): the
   // next-case teasers and interludes, chapter rules, rank legacy lines and
   // 에코's opening lines. It was in the runtime's chunk, which had 255 gzip
@@ -2720,7 +2720,7 @@ const budgets = [
   // -> 232,685 / 77,955 bundle-1203c (+ #790 case-text-1203b over bundle-1203b #788): bundle-1203b's 231,811 / 77,855 plus g12-24's delta (+874 / +100); CI verify-quick re-measures (+4).
   // F3 X4 merge with bundle-1203b (2026-12-03): gzip 77,855 -> 77,887, bundle-1203b's budget plus X4's hash-fixed re-measure delta over 71c239fc (77,652 -> 77,684, 32); CI verify-quick re-measures (+4).
   // F3 X4 over main db515828 (#791): main's gzip 77,961 plus X4's hash-fixed delta (+32) = 77,993; CI verify-quick re-measures (+4).
-  { pattern: /^locale-ja-index-.*\.js$/, maxBytes: 234_599, maxGzip: 78_456 }, // bundle-1203c: CI verify-quick 232,805 / 77,957 +4; g13e 13-e (ja climbLine): CI 232,998 / 78,002 +4 (+32 X4 해시 고정 gzip 차이, bundle-1203g); g14a 14-a (ja scoutLeftLabel·scoutSpent): CI 233,100 / 78,039 +4; 14-b (RULES_MARK 28) over d8fb4191: main + 14-b +590 / +215 // 묶음 12-03h CI verify-quick 실측 +4 ; #818 oc-line 3안 + main 1a02eb22: main 값 + oc-line 차이, CI re-measures (+4)
+  { pattern: /^locale-ja-index-.*\.js$/, maxBytes: 235_189, maxGzip: 78_664 }, // bundle-1203c: CI verify-quick 232,805 / 77,957 +4; g13e 13-e (ja climbLine): CI 232,998 / 78,002 +4 (+32 X4 해시 고정 gzip 차이, bundle-1203g); g14a 14-a (ja scoutLeftLabel·scoutSpent): CI 233,100 / 78,039 +4; 14-b (RULES_MARK 28) over d8fb4191: main + 14-b +590 / +215 // 묶음 12-03h CI verify-quick 실측 +4 ; #818 oc-line 3안 + main 1a02eb22: main 값 + oc-line 차이, CI re-measures (+4) // 묶음 12-04a CI verify-quick 실측 +4
   // index 91,605 / 33,973 -> 93,179 / 34,900 and overlay 2,894 / 1,183 -> 6,589 / 2,026 on 2026-10-26, en-speakers
   // (사건 11~최종 화자 63명의 영어 이름과 시범 범위 previewThrough: 범위 밖 사건은 영어 파일이 있어도 한국어로).
   // Both load on the English page only. Measured in the e2e build, the gzip plus 4.
@@ -2912,7 +2912,7 @@ const budgets = [
   // -> 195,216 / 69,659 bundle-1203c (+ #790 case-text-1203b over bundle-1203b #788): bundle-1203b's 194,445 / 69,548 plus g12-24's delta (+771 / +111); CI verify-quick re-measures (+4).
   // F3 X4 merge with bundle-1203b (2026-12-03): gzip 69,548 -> 69,557, bundle-1203b's budget plus X4's hash-fixed re-measure delta over 71c239fc (69,394 -> 69,403, 9); CI verify-quick re-measures (+4).
   // F3 X4 over main db515828 (#791): main's gzip 69,691 plus X4's hash-fixed delta (+9) = 69,700; CI verify-quick re-measures (+4).
-  { pattern: /^locale-en-index-.*\.js$/, maxBytes: 196_816, maxGzip: 70_112 }, // bundle-1203c: CI verify-quick 195,294 / 69,687 +4; g13e 13-e (en climbLine): CI 195,434 / 69,728 +4 (+9 X4 해시 고정 gzip 차이, bundle-1203g); g14a 14-a (en scoutLeftLabel·scoutSpent): CI 195,518 / 69,752 +4; 14-b (RULES_MARK 28) over d8fb4191: main + 14-b +550 / +193 // 묶음 12-03h CI verify-quick 실측 +4 ; #818 oc-line 3안 + main 1a02eb22: main 값 + oc-line 차이, CI re-measures (+4)
+  { pattern: /^locale-en-index-.*\.js$/, maxBytes: 197_384, maxGzip: 70_274 }, // bundle-1203c: CI verify-quick 195,294 / 69,687 +4; g13e 13-e (en climbLine): CI 195,434 / 69,728 +4 (+9 X4 해시 고정 gzip 차이, bundle-1203g); g14a 14-a (en scoutLeftLabel·scoutSpent): CI 195,518 / 69,752 +4; 14-b (RULES_MARK 28) over d8fb4191: main + 14-b +550 / +193 // 묶음 12-03h CI verify-quick 실측 +4 ; #818 oc-line 3안 + main 1a02eb22: main 값 + oc-line 차이, CI re-measures (+4) // 묶음 12-04a CI verify-quick 실측 +4
   // The board's blocked words and how far each is matched (src/boardBlockedTerms.js, 2026-11-03; the scopes and guards
   // 2026-11-04, board-auto-hide over main 2bd9a8ba; 시발점 passed 11-04): fetched only when 글 남기기 is pressed, so nothing at first paint carries them. Measured 3,093 / 1,717, the plus 4.
   // 128,593 / 46,483 -> 128,682 / 46,495 on 2026-10-30, E-11 번외 사건 틀 (draft) over main 430dda1e (#373 #374 #375 #376 #378): the side slot's, the finale line's and the side screen's words in English. Measured 128,678 / 46,491, the plus 4.
@@ -3514,7 +3514,7 @@ const FIRST_PAINT_IMAGE = "triggerlab-key-visual-960.webp";
 // -> 394,095 / 463,368 / 472,192 merging main 42b38010 (#731 g9cd) into g10ce (10-c 지난 회차 손, 10-e 사건 도장): main's budget plus g10ce's CI-measured delta (+954 / +1,185 / +1,208); CI re-measures (+4).
 // -> 394,128 / 463,391 / 472,217 2026-12-01 g10ce over main 42b38010 (#731): CI verify-quick 실측 +4. Measured first paint, the plus 4.
 // -> 394,845 / 467,569 / 476,904 bundle-1202 (+ #737 g10ce): this bundle's budget plus g10ce's delta over 42b38010 (+987 / +1,208 / +1,233); CI re-measures (+4).
-const FIRST_PAINT_BUDGETS = { ko: 394_845, en: 467_864, ja: 477_310 }; // 14-b (RULES_MARK 28): the slip words in the ja dictionary, CI 476,915 +4
+const FIRST_PAINT_BUDGETS = { ko: 394_989, en: 468_709, ja: 478_184 }; // scout-ticks (14-a 눈금 CSS): main 값 + 눈금 차이(+173 / +150), CI re-measures; 14-b (RULES_MARK 28): the slip words in the ja dictionary, CI 476,915 +4
 const LOCALE_FIRST_PAINT = {
   en: [/^locale-overlay-.*\.js$/, /^locale-en-index-.*\.js$/],
   ja: [/^locale-overlay-.*\.js$/, /^locale-ja-index-.*\.js$/],
@@ -3753,7 +3753,7 @@ function checkBudget(file, budget) {
 // -> 13,184 / 4,720 merging main 4fabe310 (#747) into bundle-1202: both sides' deltas over 4,704 (this bundle +11, #747 +5); CI re-measures (+4).
 // raw -> 13,213: note-1202 (노트 「규칙 표시 17~19」, one more note page in the warm list: +29 bytes `,"/notes/rules-17-to-19.html"`) over main de177267, whose CI verify-quick measured 13,180 / 4,694; the plus 4. Gzip keeps 4,720 (26 bytes of room); CI re-measures.
 // -> 13,252 / 4,720 d2d3-1202 over main 71c239fc (#766): both sides' deltas over 13,184 (note-1202 +29, d2d3 +39 for hallOfFameBadges in the precache list); CI re-measures (+4).
-const WORKER_BUDGET = { maxBytes: 13_271, maxGzip: 4_742 }; // 묶음 12-03f: CI verify-quick 4,722 +4; 14-b: one more chunk in the precache list, local 13,255 raw, gzip +16
+const WORKER_BUDGET = { maxBytes: 13_395, maxGzip: 4_794 }; // 묶음 12-03f: CI verify-quick 4,722 +4; 14-b: one more chunk in the precache list, local 13,255 raw, gzip +16
 try {
   const worker = readFileSync(path.join(distDir, "sw.js"));
   const gzipBytes = gzipSync(worker).length;

@@ -71,7 +71,8 @@ export function getFailureObjectives(variant = {}) {
     fill(W.failureObjectives.harm, { harm: HARM, particle: objectParticle(HARM), gate: collapseHarmPerCase }),
     fill(W.failureObjectives.overreach, { bust: percent(collapseBustRate), harm: HARM, particle: objectParticle(HARM), gate: collapseOverreachHarm }),
     // 15-a (RULES_MARK 30): the BUST rate alone.
-    collapseRecklessRate !== null && fill(W.failureObjectives.reckless, { bust: percent(collapseRecklessRate) }),
+    // Q16-2c: a reckless collapse quotes the door it read (higher on a week's rule).
+    collapseRecklessRate !== null && fill(W.failureObjectives.reckless, { bust: percent(variant.cause?.recklessGate ?? collapseRecklessRate) }),
   ].filter(Boolean);
 }
 

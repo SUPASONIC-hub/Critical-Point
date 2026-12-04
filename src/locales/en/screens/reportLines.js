@@ -27,6 +27,8 @@ export default {
     overreach: "Season average {harmLabel} {perCase} / {gate} · busted hands {bustPercent}% / {bustGate}%",
     reckless: "busted hands {bustPercent}% / {bustGate}% · Season average {harmLabel} {perCase}",
     harmCase: "Retry {caseLabel} · {harmLabel} {harm}",
+    mirrorTitle: "First-hour mirror",
+    mirror: "Your tables: {busts} BUST of {tables} · your BUST rate {rate}% / BUST door {gate}%. A hand that listens to the heartbeat busts about {heard}%. At {gate}% the season collapses, whatever the harm.",
     held: "{capitalLabel} fell to an average of {capital}, but {harmLabel} stayed below the collapse line.",
   },
   heldEndings: {

@@ -30,6 +30,9 @@ export default {
     bustSpoken: "BUST door: this season's BUSTs at {rate}%, limit {bustGate}%",
     bustOpen: " · at {harmGate}+ a case, BUST {bustGate}% collapses",
     bustShut: " · reached: get under {harmGate} a case or BUST {bustGate}%",
+    recklessOpen: " · at {bustGate}% the season collapses, whatever the harm",
+    recklessShut: " · reached: get BUST under {bustGate}%",
+    recklessAlso: " · BUST {bustGate}% alone collapses too",
   },
   pace: {
     title: "Next act's aim",

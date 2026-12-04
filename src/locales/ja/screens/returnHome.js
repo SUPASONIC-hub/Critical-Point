@@ -10,4 +10,11 @@ export default {
   noUnread: "新しいトークはありません",
   openMessages: "トーク一覧を開く",
   messagesLabel: "届いたトーク、未読 {count}件",
+  seat: {
+    title: "シーズンの位置",
+    now: "いま",
+    collapse: "崩壊線",
+    nearest: "いちばん近い結末",
+    bar: "崩壊線まで {share}%",
+  },
 };

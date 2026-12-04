@@ -18,6 +18,15 @@ const returnHomeCopy = {
   openMessages: "톡 목록 열기",
   // The summary button's name for a screen reader: short, the bubbles are read inside the list.
   messagesLabel: "받은 톡, 안 읽은 {count}개",
+  // 16-d 돌아온 사람 (12-03): where the season stands, inside the 이어하기 card after three days or more (ReturnSeat.jsx).
+  seat: {
+    title: "시즌 자리",
+    now: "지금",
+    collapse: "붕괴선",
+    nearest: "가장 가까운 결말",
+    bust: " · BUST {rate}% / {gate}%",
+    bar: "붕괴선까지 {share}%",
+  },
 };
 export default returnHomeCopy;
 

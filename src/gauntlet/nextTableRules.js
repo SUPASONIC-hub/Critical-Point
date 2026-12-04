@@ -1681,6 +1681,20 @@ export function runPlaysTwentyNine(run) {
  */
 export const RULES_THIRTY_MARK = 30;
 export const RECKLESS_BUST_RATE_THIRTY = 0.4;
+/**
+ * Q16-2c (the user's (1) of 2026-12-03): the reckless door of a season begun
+ * under a rule of the week (its case rows carry `weekRule`). A week's rule
+ * stands in for the case rules (gauntletEngine.js `run.weekRule || caseRuleFor`)
+ * and NEAR WALL / CRISIS WEEK pull the wall in, so on 0.40 the least ending
+ * fell to 2.3% (CRISIS WEEK) and 1.8% (NEAR WALL) against 5.3% on an ordinary
+ * week; see 메모-20261203 16b. An ordinary week keeps 0.40. Measured on
+ * check:endings 600 paired seasons (16b/weekly-r): 0.50 takes CRISIS WEEK's
+ * collapse 26.8% -> 21.5% and NEAR WALL's 30.8% -> 25.8%, a listening hand
+ * never collapses, and the least ending stays PROFITABLE SILENCE (2.3~2.5% at
+ * every value 0.45~0.60), so the door was not what held it down. No new mark:
+ * the door, like 30's, is the page's ruling, read as the season closes.
+ */
+export const RECKLESS_BUST_RATE_WEEK = 0.5;
 
 /** Whether this page (or this script) plays RULES_MARK 30: `RULES_MARK30=0` turns it off in a script. */
 export function wantsMarkThirty(scope = globalThis) {
