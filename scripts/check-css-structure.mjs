@@ -638,6 +638,9 @@ const fileBudgets = {
   // in a file of its own so messages.css's budget is not touched. Measured 59 / 1232 +4.
   // 63 / 1236 -> 69 / 1475 on 2026-12-04 (#828 단추 첫 화면): the seat as a row of its own after the button, and its three rows on one pair of columns. Measured.
   "return-seat.css": { lines: 69, bytes: 1475 },
+  // New on 2026-12-04 (g17-shows, 17-e): a plain act card on a phone on its side (height 400 or less) is tighter, so the card with the
+  // moved-act line ends inside 740x360 (Linux CI probe: 378 > 360 in en and ja). In a file of its own so briefing.css's budget is not touched. Measured 10 / 391 +4.
+  "act-short.css": { lines: 14, bytes: 395 },
 };
 
 /** Every rule, in cascade order, tagged with the at-rules it sits inside. */

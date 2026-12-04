@@ -142,8 +142,6 @@ export function SignAsk({ run, onSign, season = null }) {
           「이름만」 are described by it, so a player who only tabs to the buttons hears it too. */}
       <p id="gx-sign-name-wall" data-testid="sign-name-wall">{fill(edgeCopy.sign.nameWall, { wall: getNameWall(run) })}</p>
       {/* 15-b (RULES_MARK 33): what the season's signatures, counted, lay on the last answer. */}
-      {/* 17-b (12-04): a season of 33 reads its count so far, this case as it is signed now included; said again (aria-live) when the choice moves it. */}
-      {runPlaysThirtyThree(run) && <p data-testid="sign-tally" aria-live="polite">{fill(edgeCopy.sign.tally, signCountBlanks(readSignCount(season?.caseResults, run)))}</p>}
       {runPlaysThirtyThree(run) && <p data-testid="sign-ending">{fill(edgeCopy.sign.ending, { name: SIGN_NAME_ENDING, terms: SIGN_TERMS_ENDING, k: SIGN_ENDING_WEIGHT })}</p>}
       <div className="gx-comic-cards">
         {["name", "terms"].map((way) => (
@@ -154,6 +152,9 @@ export function SignAsk({ run, onSign, season = null }) {
           </button>
         ))}
       </div>
+      {/* 17-b (12-04): a season of 33 reads its count so far, this case as it is signed now included, under the buttons it reflects
+          (above them it pushed them off a phone on its side: 740x360 ja, 362 > 360); said again (aria-live) when the choice moves it. */}
+      {runPlaysThirtyThree(run) && <p data-testid="sign-tally" aria-live="polite">{fill(edgeCopy.sign.tally, signCountBlanks(readSignCount(season?.caseResults, run)))}</p>}
     </div>
   );
 }

@@ -614,6 +614,24 @@ for (const { lang, viewport } of [
   });
 }
 
+// Linux CI probe (12-04): a plain card (no 중간 결산, so it does not scroll) with the line ended at 378 on a 740x360
+// phone in en and ja. 3막 after 절차와 책임 deals 7막's twist under the longest ending name; the card is whole on the screen.
+for (const lang of ["ko", "en", "ja"]) {
+  test(`17-e: a plain act card with the moved line is whole on a phone on its side (${lang}, 740x360)`, { tag: "@once" }, async ({ page }) => {
+    await page.setViewportSize({ width: 740, height: 360 });
+    await page.emulateMedia({ reducedMotion: "reduce" });
+    await resumeAtActIn(page, "case13", lang, veteranSeason("cold-justice"));
+    const card = page.getByTestId("act-card");
+    await expect(card).toBeVisible({ timeout: TRANSITION_TIMEOUT_MS });
+    const words = MOVED_WORDS[lang];
+    await expect(page.getByTestId("act-card-moved")).toHaveText(words.actCard.moved.replace("{ending}", words.seasonEnd.names["cold-justice"]).replace("{from}", "7"));
+    const box = await card.locator(".gx-act-page").boundingBox();
+    expect(box.y, "the card starts on the screen").toBeGreaterThanOrEqual(0);
+    expect(box.y + box.height, "the card ends on the screen").toBeLessThanOrEqual(360);
+    await expect(page.getByTestId("act-card-continue")).toBeInViewport({ ratio: 1 });
+  });
+}
+
 for (const [name, dynamics] of [
   ["a first season", { rulesMark: RULES_MARK }],
   ["a season begun before 34", { ...veteranSeason("open-oversight"), rulesMark: 33 }],

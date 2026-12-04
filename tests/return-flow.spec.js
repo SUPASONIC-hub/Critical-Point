@@ -460,9 +460,14 @@ for (const { lang, viewport } of [
     await expect(page.getByTestId("sign-terms")).toHaveAttribute("aria-pressed", "true");
     await expect(tally).toHaveText(fillBlanks(line, { name: 1, terms: 2, ...SIGN_NUMBERS }));
     await expect(tally).toHaveAttribute("aria-live", "polite");
-    await ask.scrollIntoViewIfNeeded();
+    // The count is under the buttons it reflects: above them it pushed them off a phone on its side (Linux CI probe, 740x360 ja: 362 > 360).
+    // With the panel's top at the top of the screen, both buttons are whole on it.
+    await ask.evaluate((element) => element.scrollIntoView({ block: "start" }));
     await expectNoSpill(page, "[data-testid='sign-ask']");
     await expect.poll(async () => (await page.getByTestId("sign-name").boundingBox()).height).toBeGreaterThanOrEqual(44);
+    await expect(page.getByTestId("sign-name")).toBeInViewport({ ratio: 1 });
+    await expect(page.getByTestId("sign-terms")).toBeInViewport({ ratio: 1 });
+    expect((await tally.boundingBox()).y, "the count sits under the buttons").toBeGreaterThanOrEqual((await page.getByTestId("sign-terms").boundingBox()).y);
     const audit = await new AxeBuilder({ page }).include("[data-testid='sign-ask']").analyze();
     expect(audit.violations).toEqual([]);
     await page.getByTestId("sign-name").click();
