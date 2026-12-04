@@ -142,6 +142,15 @@ export const SIGN_WAYS = Object.freeze({
  */
 export const CLIMB_CHIPS = Object.freeze({ onRecord: 1.05, hearing: 1.3, signedByName: 1.1 });
 
+/**
+ * 15-c (RULES_MARK 32, the user's Q15c-1 (1) of 2026-12-03): every 8막 board's
+ * chips this many times more, over the case's twist (nextTableRules.js
+ * `RULES_THIRTY_TWO_MARK`; gauntletEngine.js `getTableSchema`).
+ */
+export const FINAL_ACT_CHIPS = 1.2;
+/** 8막's cases, 사건 43 to the finale (actCardGate.js `ACT_START_CASES` opens it at 43). */
+export const FINAL_ACT_CASES = Object.freeze(["case43", "case44", "case45", "case46", "case47", "case48", "case49", "final"]);
+
 /** The numbers twist `id` lays over a board under 13-e's climb: `moves` (a way of signing) or the twist's own, with the climb's chips. */
 export function getClimbMoves(id, moves = null) {
   if (!Object.hasOwn(CLIMB_CHIPS, id)) return moves;
