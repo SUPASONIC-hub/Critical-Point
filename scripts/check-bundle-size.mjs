@@ -1745,7 +1745,7 @@ const budgets = [
   // 12,001 / 4,875 -> 12,025 / 4,881 2026-12-01 g10ce (10-c 지난 회차 손, 10-e 사건 도장): CI verify-quick 실측 +4. Measured 12021 / 4877 (over budget only) in the e2e build, the plus 4.
   // gzip -> 4,888: bundle-1202 (#748) CI verify-quick measured 4,884, the plus 4.
   // F3 X4 2026-12-02: gzip 4,888 -> 4,775, re-measured with the chunk names' hashes fixed (scripts/bundle-gzip.mjs): CI verify-quick run 46846552308 measured 4,771, the plus 4.
-  { pattern: /^cloudSave-.*\.js$/, maxBytes: 12_037, maxGzip: 4_787 }, // 묶음 12-04a CI verify-quick 실측 +4
+  { pattern: /^cloudSave-.*\.js$/, maxBytes: 12_062, maxGzip: 4_805 }, // 묶음 12-04a CI verify-quick 실측 +4 // review-low: applyCloudSave clears the last-play stamp, CI measured +4
   // E-12's merge of those three device keys on a restore, loaded only when a
   // copy is restored (cloudSave.applyCloudSave). Measured 1,934 / 938 in the
   // e2e build, the gzip plus 4.
