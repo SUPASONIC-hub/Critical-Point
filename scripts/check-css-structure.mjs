@@ -632,10 +632,12 @@ const fileBudgets = {
   "record-slip.css": { lines: 170, bytes: 2798 },
   // New on 2026-12-04 (pc-home-2, PC 테스트 12-03, 3안 중 2안): a return's start screen as a board of three at 1240px and wider
   // (card | paper | messages), in a file of its own so no intro file's budget is touched. Measured.
-  "pc-home.css": { lines: 91, bytes: 2533 },
+  // 91 / 2533 -> 98 / 2733 on 2026-12-04 (#828 단추 위로): under 1600px the stacked card's button is its first row. Measured.
+  "pc-home.css": { lines: 98, bytes: 2733 },
   // New on 2026-12-03 (g16cd, 16-d 2안): the season's seat inside the 이어하기 card of a return after three days (ReturnSeat.jsx),
   // in a file of its own so messages.css's budget is not touched. Measured 59 / 1232 +4.
-  "return-seat.css": { lines: 63, bytes: 1236 },
+  // 63 / 1236 -> 69 / 1475 on 2026-12-04 (#828 단추 첫 화면): the seat as a row of its own after the button, and its three rows on one pair of columns. Measured.
+  "return-seat.css": { lines: 69, bytes: 1475 },
 };
 
 /** Every rule, in cascade order, tagged with the at-rules it sits inside. */

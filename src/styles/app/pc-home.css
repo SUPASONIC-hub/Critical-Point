@@ -88,12 +88,21 @@
     transform: none;
   }
 }
-/* Under 1600px the columns are about 375px each: the card reads as it does
-   on a phone, its button under its lines. */
+/* Under 1600px the columns are about 375px each: the card is stacked as it
+   is on a phone, but with its button first -- under the lines, 16-d's season
+   seat pushed 이어하기 off the first screen of a 1280x720 and a 1366x768 laptop
+   (752 and 775). The page's own order, and Tab's, are unchanged. */
 @media (min-width: 1240px) and (max-width: 1599px) {
   .intro-hero-copy:has(> .today-front) > .resume-panel {
     flex-direction: column;
+    flex-wrap: nowrap;
     align-items: stretch;
+  }
+  .intro-hero-copy:has(> .today-front) > .resume-panel > button {
+    order: -1;
+  }
+  .intro-hero-copy:has(> .today-front) > .resume-panel > .return-seat {
+    flex: none;
   }
 }
 /* On a short screen the photo band is lower and its caption rode up under the
