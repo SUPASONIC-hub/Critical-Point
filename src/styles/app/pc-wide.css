@@ -39,7 +39,7 @@
     margin: 8px 0 12px;
     font-size: 2.5rem;
   }
-  /* 「いちば/ん」: a Japanese title breaks between phrases, not inside one. */
+  /* A Japanese title breaks between phrases, not inside a word (ichiba/n). */
   .ranking-hero h1:lang(ja),
   .board-hero h1:lang(ja) {
     word-break: auto-phrase;
