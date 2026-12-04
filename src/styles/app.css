@@ -25,7 +25,7 @@
      unlock-cards        9-e: the stances and the relics as a card with a practice hand (UnlockCards.jsx)
      case-steps          「결재까지 N판」 and the 결재 판 (11-e)
      pc-home             a return's start screen as a board of three at 1240px and wider
-     pc-wide             시안: the 게시판 and the 랭킹 at 1240px and wider, three proposals behind ?pc-wide= */
+     pc-wide             the 게시판 and the 랭킹 as two panes at 1240px and wider */
 @import "./app/base-intro-ranking.css";
 @import "./app/play.css";
 @import "./app/plate.css";

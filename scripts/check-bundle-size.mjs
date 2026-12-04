@@ -1564,7 +1564,7 @@ const budgets = [
   // bundle-1203 (from #783 CI run 46997853064): CI verify-quick measured 238377 bytes / 45987 gzip (over budget only), the plus 4.
   // F3 X4 merge with bundle-1203b (2026-12-03): gzip 46,061 -> 45,983, bundle-1203b's budget plus X4's hash-fixed re-measure delta over 71c239fc (45,812 -> 45,734, -78); CI verify-quick re-measures (+4).
   // 238,541 / 45,983 -> 238,541 / 46,021 on 2026-12-03, F3 X4 over bundle-1203b (#788, hash-fixed gzip), CI verify-quick run 47019189315 measured - / 46,017 (over budget only), the plus 4.
-  { pattern: /^index-.*\.css$/, maxBytes: 246_187, maxGzip: 47_427 }, // #828 단추 위로(PC 쌓인 카드·폰 시즌 자리): 로컬 차이 +328 / +64 (245,855 / 47,359 위에, +4), CI re-measures; 묶음 12-03h: main(#810) 238,958 / 46,099 + 14-b 차이(+2,238 / +355); CI verify-quick re-measures (+4) ; #818 oc-line 3안 + main 1a02eb22: main 값 + oc-line 차이, CI re-measures ; scout-ticks (14-a 눈금): main 값 + 눈금 차이(+861 / +197), CI re-measures // 묶음 12-04a CI verify-quick 실측 +4 // #828 PC 배치 CI verify-quick 실측 +4
+  { pattern: /^index-.*\.css$/, maxBytes: 247_899, maxGzip: 47_836 }, // pc-wide (PC 게시판·랭킹 두 칸): 로컬 차이 +1,708 / +405 (246,187 / 47,427 위에, +4), CI re-measures; #828 단추 위로(PC 쌓인 카드·폰 시즌 자리): 로컬 차이 +328 / +64 (245,855 / 47,359 위에, +4), CI re-measures; 묶음 12-03h: main(#810) 238,958 / 46,099 + 14-b 차이(+2,238 / +355); CI verify-quick re-measures (+4) ; #818 oc-line 3안 + main 1a02eb22: main 값 + oc-line 차이, CI re-measures ; scout-ticks (14-a 눈금): main 값 + 눈금 차이(+861 / +197), CI re-measures // 묶음 12-04a CI verify-quick 실측 +4 // #828 PC 배치 CI verify-quick 실측 +4
   // The one font file (scripts/build-fonts.mjs), already compressed, so the raw
   // size is the transfer size. 270,000 bytes on 2026-09-27; it replaced 92
   // dynamic subsets, of which the intro alone pulled ~537KB.
@@ -3520,7 +3520,7 @@ const FIRST_PAINT_IMAGE = "triggerlab-key-visual-960.webp";
 // -> 394,095 / 463,368 / 472,192 merging main 42b38010 (#731 g9cd) into g10ce (10-c 지난 회차 손, 10-e 사건 도장): main's budget plus g10ce's CI-measured delta (+954 / +1,185 / +1,208); CI re-measures (+4).
 // -> 394,128 / 463,391 / 472,217 2026-12-01 g10ce over main 42b38010 (#731): CI verify-quick 실측 +4. Measured first paint, the plus 4.
 // -> 394,845 / 467,569 / 476,904 bundle-1202 (+ #737 g10ce): this bundle's budget plus g10ce's delta over 42b38010 (+987 / +1,208 / +1,233); CI re-measures (+4).
-const FIRST_PAINT_BUDGETS = { ko: 395_437, en: 469_359, ja: 478_938 }; // #828 단추 위로: 로컬 차이 +95 (index.css gzip +64, critical CSS gzip +31; 395,338 / 469,260 / 478,839 위에, +4), CI re-measures; scout-ticks (14-a 눈금 CSS): main 값 + 눈금 차이(+173 / +150), CI re-measures; 14-b (RULES_MARK 28): the slip words in the ja dictionary, CI 476,915 +4; g15cv 15-c (RULES_MARK 32): CI en 467,689 / ja 477,136 +4 (해시 이름 gzip 차이); g15d 15-d: CI en 467,959 / ja 477,419 +4
+const FIRST_PAINT_BUDGETS = { ko: 395_846, en: 469_770, ja: 479_348 }; // pc-wide (PC 게시판·랭킹 두 칸): 로컬 차이 +405 / +407 / +406 (index.css gzip; 395,437 / 469,359 / 478,938 위에, +4), CI re-measures; #828 단추 위로: 로컬 차이 +95 (index.css gzip +64, critical CSS gzip +31; 395,338 / 469,260 / 478,839 위에, +4), CI re-measures; scout-ticks (14-a 눈금 CSS): main 값 + 눈금 차이(+173 / +150), CI re-measures; 14-b (RULES_MARK 28): the slip words in the ja dictionary, CI 476,915 +4; g15cv 15-c (RULES_MARK 32): CI en 467,689 / ja 477,136 +4 (해시 이름 gzip 차이); g15d 15-d: CI en 467,959 / ja 477,419 +4
 const LOCALE_FIRST_PAINT = {
   en: [/^locale-overlay-.*\.js$/, /^locale-en-index-.*\.js$/],
   ja: [/^locale-overlay-.*\.js$/, /^locale-ja-index-.*\.js$/],
