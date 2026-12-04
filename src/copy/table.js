@@ -182,8 +182,8 @@ const tableCopy = {
     more: "외 {count}",
     // G47 (RULES_MARK 13): on a staked card that brings 사람 피해 (nextTableRules.js SKILL_HARM_MULTIPLIER).
     halfHarm: "×{at} 이상 확정하면 사람 피해 절반",
-    // G48 (RULES_MARK 15): the same, with the quarter at ×{quarter} (nextTableRules.js SKILL_HARM_QUARTER); story mode keeps halfHarm.
-    quarterHarm: "×{at} 이상 확정하면 사람 피해 절반, ×{quarter} 이상이면 1/4",
+    // G48 (RULES_MARK 15): the same, with the share at ×{quarter} (nextTableRules.js SKILL_HARM_QUARTER); story mode keeps halfHarm. {share} is the season's (17-d: 4 before RULES_MARK 35, 8 from it).
+    quarterHarm: "×{at} 이상 확정하면 사람 피해 절반, ×{quarter} 이상이면 1/{share}",
     seal: "최고 칩 봉인",
     locked: "잠김 · {reason}",
   },
@@ -346,8 +346,8 @@ const tableCopy = {
   },
   // 9-f 「다음 문턱」 (nextThreshold.js, NextThreshold.jsx): the flag under the heat bar's tick, and the pulse's line.
   threshold: {
-    short: { chain: "연쇄", record: "기록", harmHalf: "피해 1/2", harmQuarter: "피해 1/4", audit: "감사" },
-    long: { chain: "OVERCLOCK 연쇄", record: "기록 열림", harmHalf: "사람 피해 1/2", harmQuarter: "사람 피해 1/4", audit: "감사 1건", strike: "STRIKE 상한 올라감" },
+    short: { chain: "연쇄", record: "기록", harmHalf: "피해 1/2", harmQuarter: "피해 1/{share}", audit: "감사" },
+    long: { chain: "OVERCLOCK 연쇄", record: "기록 열림", harmHalf: "사람 피해 1/2", harmQuarter: "사람 피해 1/{share}", audit: "감사 1건", strike: "STRIKE 상한 올라감" },
     gap: "{gap} 남음",
     reach: "밀면 넘음",
     reachMaybe: "밀면 넘을 수 있음",
