@@ -630,9 +630,9 @@ const fileBudgets = {
   // beside the card's words on a desk and under them on a phone, in a file of its own so briefing.css's budget is not touched.
   // Measured 166 / 2794 +4.
   "record-slip.css": { lines: 170, bytes: 2798 },
-  // New on 2026-12-04 (pc-home-1204, PC 테스트 12-03): the three proposals for a return's start screen at 1240px and wider
-  // (debug `?pc-home=1|2|3`), in a file of its own so no intro file's budget is touched. The two not picked go, and this comes down. Measured.
-  "pc-home.css": { lines: 144, bytes: 4110 },
+  // New on 2026-12-04 (pc-home-2, PC 테스트 12-03, 3안 중 2안): a return's start screen as a board of three at 1240px and wider
+  // (card | paper | messages), in a file of its own so no intro file's budget is touched. Measured.
+  "pc-home.css": { lines: 91, bytes: 2533 },
   // New on 2026-12-03 (g16cd, 16-d 2안): the season's seat inside the 이어하기 card of a return after three days (ReturnSeat.jsx),
   // in a file of its own so messages.css's budget is not touched. Measured 59 / 1232 +4.
   "return-seat.css": { lines: 63, bytes: 1236 },

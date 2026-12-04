@@ -60,10 +60,20 @@ test("a return puts the case's person in the message list unread once, and the f
   await expect(page.getByTestId("return-home-bubble")).toHaveCount(2);
   await expect(page.getByTestId("return-home-unread")).toHaveText("안 읽은 톡 2개");
   await expect(page.getByTestId("today-front-story")).toHaveAttribute("data-case", "case05");
-  // The order of Q4: the card, then the paper, then the messages.
-  const top = async (testId) => (await page.getByTestId(testId).boundingBox()).y;
+  // From 1240px (pc-home.css, 12-04) the three stand side by side under the title: the card | the paper | the messages, top to top.
+  const box = async (target) => (typeof target === "string" ? page.getByTestId(target) : target).boundingBox();
+  const wide = { card: await box(page.locator(".resume-panel").first()), paper: await box("today-front"), messages: await box("return-home-messages") };
+  expect(Math.abs(wide.card.y - wide.paper.y), "the card and the paper share a top").toBeLessThanOrEqual(1);
+  expect(Math.abs(wide.paper.y - wide.messages.y), "the paper and the messages share a top").toBeLessThanOrEqual(1);
+  expect(wide.card.x + wide.card.width).toBeLessThanOrEqual(wide.paper.x);
+  expect(wide.paper.x + wide.paper.width).toBeLessThanOrEqual(wide.messages.x);
+  expect(await page.evaluate(() => document.documentElement.scrollWidth - innerWidth), "the board stays inside the screen").toBeLessThanOrEqual(0);
+  // The order of Q4 on a tablet or a phone: the card, then the paper, then the messages.
+  await page.setViewportSize({ width: 1024, height: 768 });
+  const top = async (testId) => (await box(testId)).y;
   expect(await top("resume-save")).toBeLessThan(await top("today-front"));
   expect(await top("today-front")).toBeLessThan(await top("return-home-messages"));
+  await page.setViewportSize({ width: 1280, height: 720 });
   // A reload adds nothing: the lines are in the list already.
   await page.reload();
   await expect(page.getByTestId("return-home-bubble")).toHaveCount(2);
