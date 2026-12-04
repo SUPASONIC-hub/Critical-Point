@@ -8,7 +8,7 @@ import {
   BEFORE_SEVENTEEN_RULE, isMarkSeventeenOn, RULES_SEVENTEEN_MARK, runPlaysSeventeen, SEVENTEEN_RULE, START_HEAT_DRAW, wantsMarkSeventeen,
   withMarkSeventeen, withMarkSixteen,
 } from "../../src/gauntlet/nextTableRules.js";
-import { getRowRules, recheckCaseWindows, WINDOW_RECORD_KEY } from "../../src/rankingRecheck.js";
+import { getRowRules, isStoryRow, recheckCaseWindows, rowRules, WINDOW_RECORD_KEY } from "../../src/rankingRecheck.js";
 import { openTraced, recordClosedWindow, reduceTraced } from "../../src/gauntlet/windowTrail.js";
 import { ALL_RULES, getTableRules, getUnlockCards, getUnlockIntro, getUnlockPanelLines, UNLOCK_LADDER, UNLOCK_LADDER_SEVENTEEN, UNLOCK_LADDER_SIXTEEN, VETERAN_TABLE_CASES } from "../../src/gauntlet/tableUnlocks.js";
 import { CASES_BEFORE_AUDIT, CASES_BEFORE_AUDIT_MARK4, describeAuditLedger } from "../../src/gauntlet/auditRisk.js";
@@ -157,6 +157,20 @@ test("9-a: the recheck replays a window from its start heat and holds the board'
   assert.deepEqual(recheckCaseWindows(row(16, BASE_SCHEMA)).counts.match, 1, "a row of 16 without it replays");
   assert.deepEqual(recheckCaseWindows(row(17, BASE_SCHEMA)).findings[0]?.differs, ["startHeat"], "a row of 17 that left the draw out does not pass");
   assert.deepEqual(recheckCaseWindows(row(16, drawn)).findings[0]?.differs, ["startHeat"], "nor a row of 16 that drew one");
+  // 12-02 리뷰 낮음 3: a finale played at the table carries the season's story mark on its summary (one story case
+  // earlier in the season); its windows are the table's, drawn and replayed as such. A story case's own are not.
+  const finale = (summary, entry, schema) => {
+    const made = row(RULES_MARK, schema);
+    return { ...made, case_id: "final", summary, decision_log: made.decision_log.map((item) => ({ ...item, ...entry })) };
+  };
+  assert.equal(isStoryRow(finale({ assistStory: true }, {}, drawn)), false);
+  assert.equal(isStoryRow(finale({ assistStory: true }, { assistStory: true }, BASE_SCHEMA)), true);
+  assert.equal(isStoryRow({ summary: { assistStory: true }, decision_log: [] }), true, "a row with no decisions is read by its summary");
+  assert.deepEqual(recheckCaseWindows(finale({ assistStory: true }, {}, drawn)).counts.match, 1, "the season's mark does not make the finale a story table");
+  assert.deepEqual(recheckCaseWindows(finale({ assistStory: true }, { assistStory: true }, BASE_SCHEMA)).counts.match, 1, "a story finale replays without the draw");
+  assert.deepEqual(recheckCaseWindows(finale({ assistStory: true }, { assistStory: true }, drawn)).findings[0]?.differs, ["startHeat"], "and one that drew does not pass");
+  assert.equal(rowRules(finale({ assistStory: true }, {}, drawn)).has("fracture"), true, "its rules are the table's");
+  assert.equal(rowRules(finale({ assistStory: true }, { assistStory: true }, BASE_SCHEMA)).has("fracture"), false);
   // The table record's audit sentence reads each ladder: a 사건 02 of 17 has no audit yet, one of 16 has.
   const log = [{ threshold: { busted: false, gauge: 30, pushes: 1 } }];
   assert.equal(describeAuditLedger(log, { tableRules: 19 }, "case02"), null);
