@@ -234,7 +234,7 @@ export function ResultScreen({ view, renderers, sceneTitleRef: titleRef, shortcu
               <p>{endingVariant.text}{seasonStanding.endingHeld && <> <span data-testid="ending-held">{seasonStanding.endingHeld}</span></>}</p>
               {seasonStanding.endingWitness && <p data-testid="ending-witness">{seasonStanding.endingWitness}</p>}
               <small>{endingVariant.failure ? view.endingCause.toll : resultCopy.endingVariantNote}</small>{view.seasonCard.comparison && <small data-testid="season-comparison">{view.seasonCard.comparison}</small>}
-              {seasonStanding.endingNearest && <small data-testid="ending-nearest">{seasonStanding.endingNearest}</small>}
+              {seasonStanding.endingNearest && <small data-testid="ending-nearest">{seasonStanding.endingNearest}</small>}{seasonStanding.endingSigned && <small data-testid="ending-signed">{seasonStanding.endingSigned}</small>}
             </section>
           )}
           {currentCase === "final" && (
