@@ -638,6 +638,9 @@ const fileBudgets = {
   // in a file of its own so messages.css's budget is not touched. Measured 59 / 1232 +4.
   // 63 / 1236 -> 69 / 1475 on 2026-12-04 (#828 단추 첫 화면): the seat as a row of its own after the button, and its three rows on one pair of columns. Measured.
   "return-seat.css": { lines: 69, bytes: 1475 },
+  // New on 2026-12-04 (pc-home-start, 3안 중 2안): the first visit's and a same-day save's start screen as a board of three at
+  // 1240px and wider (시작 or the card | the paper | the premise, numbers, credit), in a file of its own. Measured.
+  "pc-home-first.css": { lines: 93, bytes: 2673 },
 };
 
 /** Every rule, in cascade order, tagged with the at-rules it sits inside. */
