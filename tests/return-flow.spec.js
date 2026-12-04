@@ -60,10 +60,20 @@ test("a return puts the case's person in the message list unread once, and the f
   await expect(page.getByTestId("return-home-bubble")).toHaveCount(2);
   await expect(page.getByTestId("return-home-unread")).toHaveText("안 읽은 톡 2개");
   await expect(page.getByTestId("today-front-story")).toHaveAttribute("data-case", "case05");
-  // The order of Q4: the card, then the paper, then the messages.
-  const top = async (testId) => (await page.getByTestId(testId).boundingBox()).y;
+  // From 1240px (pc-home.css, 12-04) the three stand side by side under the title: the card | the paper | the messages, top to top.
+  const box = async (target) => (typeof target === "string" ? page.getByTestId(target) : target).boundingBox();
+  const wide = { card: await box(page.locator(".resume-panel").first()), paper: await box("today-front"), messages: await box("return-home-messages") };
+  expect(Math.abs(wide.card.y - wide.paper.y), "the card and the paper share a top").toBeLessThanOrEqual(1);
+  expect(Math.abs(wide.paper.y - wide.messages.y), "the paper and the messages share a top").toBeLessThanOrEqual(1);
+  expect(wide.card.x + wide.card.width).toBeLessThanOrEqual(wide.paper.x);
+  expect(wide.paper.x + wide.paper.width).toBeLessThanOrEqual(wide.messages.x);
+  expect(await page.evaluate(() => document.documentElement.scrollWidth - innerWidth), "the board stays inside the screen").toBeLessThanOrEqual(0);
+  // The order of Q4 on a tablet or a phone: the card, then the paper, then the messages.
+  await page.setViewportSize({ width: 1024, height: 768 });
+  const top = async (testId) => (await box(testId)).y;
   expect(await top("resume-save")).toBeLessThan(await top("today-front"));
   expect(await top("today-front")).toBeLessThan(await top("return-home-messages"));
+  await page.setViewportSize({ width: 1280, height: 720 });
   // A reload adds nothing: the lines are in the list already.
   await page.reload();
   await expect(page.getByTestId("return-home-bubble")).toHaveCount(2);
@@ -310,6 +320,42 @@ for (const viewport of [{ width: 360, height: 740 }, { width: 740, height: 360 }
     const audit = await new AxeBuilder({ page }).include(".resume-panel").analyze();
     expect(audit.violations).toEqual([]);
   });
+}
+
+// #828 (12-04): 이어하기 stays on the first screen with the season seat in the card. The seat stood inside
+// the card's lines, above the button: on a 360x740 phone the button ended at 806 (ko), 873 (en), 869 (ja),
+// and on a 390x844 one 4 and 10px under the fold in en and ja. It is a row of its own after the button now.
+// From 1240px a return's start screen is a board of three whose card is stacked under 1600px: there the
+// button is the card's first row (under the lines it ended at 752 on 1280x720 and 775 on 1366x768).
+for (const viewport of [{ width: 360, height: 740 }, { width: 390, height: 844 }, { width: 412, height: 839 }, { width: 740, height: 360 }, { width: 1280, height: 720 }, { width: 1366, height: 768 }]) {
+  for (const lang of ["ko", "en", "ja"]) {
+    test(`16-d: with the season seat in the card, 이어하기 is on the first screen (${lang}, ${viewport.width}x${viewport.height})`, async ({ page }) => {
+      await page.setViewportSize(viewport);
+      const caseResults = closedThrough("case27", (index) => closedCase(index % 5 === 0 ? 12 : 9, 2, 6));
+      await seedSave(page, savedRunAt("case27", CASE_START_NODES.case27, { caseResults, started: true, paused: false, savedAt: new Date(Date.now() - 4 * DAY).toISOString() }));
+      await page.addInitScript(({ key, at }) => {
+        if (sessionStorage.getItem("e2e-visit-seeded")) return;
+        sessionStorage.setItem("e2e-visit-seeded", "1");
+        localStorage.setItem(key, JSON.stringify({ at, sides: [] }));
+      }, { key: LAST_VISIT_KEY, at: Date.now() - 4 * DAY });
+      await page.goto(lang === "ko" ? "/" : `/?lang=${lang}`);
+      const seat = page.locator(".resume-panel").getByTestId("return-seat");
+      await expect(seat).toBeVisible({ timeout: TRANSITION_TIMEOUT_MS });
+      await expect(seat.locator("dl > div")).toHaveCount(3);
+      await expect(page.getByTestId("return-home-messages")).toBeVisible();
+      const resume = page.getByTestId("resume-save");
+      await expect(resume).toHaveAttribute("aria-describedby", "resume-away");
+      await expect(page.locator("#resume-away")).toBeVisible();
+      const box = await resume.boundingBox();
+      // A phone on its side (740x360) never had the card on its first screen: there the button stays beside the lines, above the seat.
+      if (viewport.height > 400) {
+        await expect(resume).toBeInViewport({ ratio: 1 });
+        expect(box.y + box.height, "the button ends above the fold").toBeLessThanOrEqual(viewport.height);
+      }
+      expect((await seat.boundingBox()).y, "the seat's rows come under the button").toBeGreaterThanOrEqual(viewport.width > 480 && viewport.width < 1240 ? box.y : box.y + box.height);
+      expect(await page.evaluate(() => document.documentElement.scrollWidth - innerWidth), "no sideways scroll").toBeLessThanOrEqual(0);
+    });
+  }
 }
 
 test("16-d: a return after a day has no seat; the 이어하기 card is as it was", { tag: "@once" }, async ({ page }) => {
