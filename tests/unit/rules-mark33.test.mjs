@@ -77,6 +77,25 @@ test("15-b: by name 4 times the last answer's key reaches a gate it missed; with
   assert.equal(season(rich, "burn", { seasonSignedTerms: 3 }).id, season(rich, "burn").id, "3 with conditions moves nothing");
 });
 
+// 12-04: a week's rule deals no act twist (caseRules.js `caseRuleFor`), so the signature and its lean rest in that season.
+test("15-b: a season with a week's rule asks for no signature, writes no `signed` and takes no lean", () => {
+  const open = (run) => engine.openCaseRun(run, { caseId: "case44" });
+  const plain = open({});
+  const weekly = open({ weekRule: "crisis-week" });
+  assert.equal(engine.asksToSign(plain), true);
+  assert.equal(engine.createRunSummary(plain).signed, "terms", "a plain season: not choosing is conditions");
+  assert.equal(engine.asksToSign(weekly), false);
+  assert.equal(engine.signCase(weekly, "name"), weekly, "nothing to sign");
+  const summary = engine.createRunSummary(weekly);
+  assert.equal(summary.weekRule, "crisis-week");
+  assert.equal(Object.hasOwn(summary, "signed"), false);
+  const tally = readSignTally(["case44", "case46", "case48", "case49"].map((caseId) => ({ gauntlet: engine.createRunSummary(engine.openCaseRun({ weekRule: "crisis-week" }, { caseId })) })));
+  assert.deepEqual(tally, { seasonSignedByName: 0, seasonSignedTerms: 0 });
+  for (const way of ["witness", "control", "burn"]) assert.equal(readSignLean(way, tally), null);
+  const mean = { trust: 70, legitimacy: 60, capital: 50 };
+  assert.deepEqual(weighFinale(mean, "witness", tally), weighFinale(mean, "witness"));
+});
+
 test("15-b: the act card's nearest ending reads the standing the signatures leaned", () => {
   const mean = { trust: ENDING_THRESHOLDS.oversightTrust - 8, legitimacy: 95, capital: 40, humanCost: 0, time: 50, fatigue: 0 };
   const input = { resources: mean, seasonResources: mean, discoveredClues: clues, log: after("witness"), casesPlayed: 10, seasonWindows: 100, sustainedPressure: 20, seasonReframeRoutes: 0 };
