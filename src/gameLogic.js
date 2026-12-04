@@ -610,8 +610,7 @@ export function getSeasonStrain(caseResults = {}, pending = null) {
     seasonResources,
     seasonHumanCost: collapse.seasonHumanCost, seasonCovers: collapse.seasonCovers,
     peakRiskPressure: summaries.reduce((peak, summary) => Math.max(peak, Number(summary.peakRiskPressure) || 0), 0),
-    seasonBusts: collapse.seasonBusts,
-    seasonWeekRule: collapse.seasonWeekRule, // Q16-2c: the reckless door a week's rule reads
+    seasonBusts: collapse.seasonBusts, seasonWeekRule: collapse.seasonWeekRule, // Q16-2c: the reckless door a week's rule reads
     seasonBestMultiplier: summaries.reduce((best, summary) => Math.max(best, Number(summary.pushRecord?.bestMultiplier) || 1), 1),
     // The vault is cumulative across the season, so the largest summary holds it,
     // and it is read per case: a season total rises with every case played. The
@@ -686,9 +685,8 @@ export function getEndingVariant({
   const clueRate = discoveredClues.length / cases;
 
   // The collapse says which door it came through, so the report's advice can
-  // quote the gate that closed rather than a number of its own.
-  // `recklessGate` is the door this season read (Q16-2c: higher on a week's rule), for the report's way back.
-  if (cause) return { ...ENDINGS.collapse, cause: { id: cause, harmPerCase: Math.round(harm), bustRate: Math.round(bustRate * 100) / 100, ...(cause === "reckless" ? { recklessGate } : {}) } };
+  // quote the gate that closed; `recklessGate` is the door this season read (Q16-2c: higher on a week's rule).
+  if (cause) return { ...ENDINGS.collapse, cause: { id: cause, harmPerCase: Math.round(harm), bustRate: Math.round(bustRate * 100) / 100, ...(cause === "reckless" && { recklessGate }) } };
 
   const cold = legitimacy >= COLD_LEGITIMACY && legitimacy - trust >= (storySeason ? STORY_COLD_GAP : COLD_GAP);
   const silent = capital >= SILENCE_CAPITAL && trust < SILENCE_TRUST + seasonCovers * seasonStanding.COVER_SILENCE_TRUST;
