@@ -112,10 +112,14 @@ test("a live table left for two hours comes back as it stood, through the start 
     localStorage.setItem(key, JSON.stringify(save));
     if (localStorage.getItem(playKey) !== null) localStorage.setItem(playKey, save.savedAt);
   }, { key: TEST_STORAGE_KEYS.save, playKey: LAST_PLAY_KEY });
+  // runBeforeUnload does not wait for the page to go: its pagehide writes the save and the last play as of now, and
+  // under load that write landed after the new tab had aged them, so the load was no return (12-04). Wait until it is gone.
+  const gone = page.waitForEvent("close");
   await page.close({ runBeforeUnload: true });
+  await gone;
   await later.goto("/");
   const resume = later.getByTestId("resume-save");
-  await expect(resume).toBeVisible();
+  await expect(resume).toBeVisible({ timeout: TRANSITION_TIMEOUT_MS });
   const paused = await readJsonStorage(later, TEST_STORAGE_KEYS.save);
   expect(paused.started).toBe(false);
   expect(paused.dynamics.suspended?.window?.pushes, "the live window is kept in the run").toBe(1);

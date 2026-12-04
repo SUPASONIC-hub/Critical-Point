@@ -66,6 +66,9 @@ test("15-d: a NEW GAME+ run reads its last ending under 34 only; a first season 
   assert.equal(caseRuleFor("case10", veteran), "passedDown");
   assert.equal(isTwistMoved("case05", veteran), true);
   assert.equal(caseRuleFor("case05", { twistSeed: "run-1", lastEnding: "collapse" }), "passedDown", "a first season keeps the places");
+  // 12-04: a season with a week's rule deals no act twist, so the last ending has none to place (34 rests there).
+  for (const caseId of ["case05", "case10", "case13", "case44"]) assert.equal(caseRuleFor(caseId, { ...veteran, weekRule: "crisis-week" }), null, caseId);
+  assert.equal(isTwistMoved("case05", { ...veteran, weekRule: "crisis-week" }), false);
   // The run keeps the ending only when it is NEW GAME+'s, and only an id.
   assert.equal(engine.normalizeRunState({ veteran: true, twistSeed: "s", lastEnding: "open-question" }).lastEnding, "open-question");
   assert.equal(engine.normalizeRunState({ twistSeed: "s", lastEnding: "open-question" }).lastEnding, undefined);

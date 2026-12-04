@@ -1772,7 +1772,10 @@ export function runPlaysThirtyTwo(run) {
  * summary (gauntletEngine.js `createRunSummary`, `signed`); a season begun
  * before 33 writes none, so its ending stays as it was. No table rule moves,
  * so a row is rechecked with the table rules before it. `RULES_MARK33=0`
- * turns it off in a script.
+ * turns it off in a script. In a season with a week's rule (and in story
+ * mode) 33 and 34 rest: no act twist is dealt there (caseRules.js
+ * `caseRuleFor`), so no case asks for a signature, no summary carries
+ * `signed`, nothing leans, and the last ending has no twist to place.
  */
 export const RULES_THIRTY_THREE_MARK = 33;
 export const SIGN_NAME_ENDING = 4;
