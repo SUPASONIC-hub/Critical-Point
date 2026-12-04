@@ -9,6 +9,13 @@
  * marks it would add to each ranking row (`score-off-log`, `window-off-replay`,
  * `window-no-replay`, `chain-off-log`) and why. It writes nothing itself.
  *
+ * Step B0 (2026-12-04, src/multiplierRecheck.js) adds lines after the report,
+ * REPORT ONLY: each window's logged pot multiplier beside the one its replay
+ * comes to -- compared, agree, differ, not comparable, and at most five runs
+ * by their public tag. It is a tally of its own (`verifyMultipliers`): it adds
+ * no mark, and is in no result the marks, the hide switch or the hall of fame
+ * read.
+ *
  *   node scripts/verify-ranking-rows.mjs rows.json [more.json ...] [--json]
  *       each file is an array of playtest_sessions rows (or `{ "rows": [...] }`),
  *       as the Supabase table editor or SQL editor exports them: `run_id`,
@@ -99,6 +106,7 @@ import {
   readHallOfFame,
   readHallOfFameCounts,
 } from "../src/hallOfFame.js";
+import { formatMultiplierReport, recheckRunMultipliers } from "../src/multiplierRecheck.js";
 import { RECHECK_MARKS, recheckRun, RELIC_DRAFT_MARK } from "../src/rankingRecheck.js";
 import { recheckCaseSettlement, recheckOpeningRoute } from "../src/settlementRecheck.js";
 
@@ -283,6 +291,22 @@ export function verifyRows(rows) {
     results.push({ runId, runTag: ranking.run_tag ?? null, score: ranking.summary?.burstScore ?? null, caseRows: runRows.length - 1, ...recheck, marks, triggerMarks, chain });
   }
   return results;
+}
+
+/**
+ * B0, report only: every ranked run among `rows` (the runs verifyRows reads),
+ * its windows' logged pot multipliers beside their replays'
+ * (src/multiplierRecheck.js). A list of its own, each run by its public tag
+ * alone: verifyRows' results, which the marks are written from, are not read
+ * and not changed.
+ */
+export function verifyMultipliers(rows) {
+  const runs = [];
+  for (const runRows of groupByRun(rows).values()) {
+    const ranking = runRows.find((row) => row.case_id === "season-final");
+    if (ranking) runs.push({ runTag: ranking.run_tag ?? null, ...recheckRunMultipliers(runRows) });
+  }
+  return runs;
 }
 
 /** The rows of a JSON export: an array, or an object holding one under `rows`. */
@@ -515,7 +539,8 @@ async function main(argv) {
     console.log(argv.includes("--hall-of-fame-sql") ? hallOfFameSql(picked.boards) : [...formatHallOfFamePick(picked), formatHallOfFameThreshold(counts)].join("\n"));
     return 0;
   }
-  console.log(json ? JSON.stringify(results, null, 2) : formatReport(results, { redact: argv.includes("--redact") }).join("\n"));
+  // B0's lines come after the report and are not in --json: the hide switch's count reads the report's own last line by its words.
+  console.log(json ? JSON.stringify(results, null, 2) : [...formatReport(results, { redact: argv.includes("--redact") }), ...(results.length ? formatMultiplierReport(verifyMultipliers(rows)) : [])].join("\n"));
   return 0;
 }
 
