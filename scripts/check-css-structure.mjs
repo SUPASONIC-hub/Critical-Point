@@ -638,6 +638,9 @@ const fileBudgets = {
   // in a file of its own so messages.css's budget is not touched. Measured 59 / 1232 +4.
   // 63 / 1236 -> 69 / 1475 on 2026-12-04 (#828 단추 첫 화면): the seat as a row of its own after the button, and its three rows on one pair of columns. Measured.
   "return-seat.css": { lines: 69, bytes: 1475 },
+  // New on 2026-12-04 (pc-wide-2, 시안): three proposals for the 게시판 and the 랭킹 at 1240px and wider, behind `?pc-wide=1|2|3`
+  // in a debug build, in a file of its own so base-intro-ranking.css's budget is not touched. Measured. The chosen one stays, the other two go.
+  "pc-wide.css": { lines: 242, bytes: 7030 },
 };
 
 /** Every rule, in cascade order, tagged with the at-rules it sits inside. */

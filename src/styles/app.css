@@ -24,7 +24,8 @@
      messages            the table's messenger bubble and the header's 받은 메시지 list
      unlock-cards        9-e: the stances and the relics as a card with a practice hand (UnlockCards.jsx)
      case-steps          「결재까지 N판」 and the 결재 판 (11-e)
-     pc-home             a return's start screen as a board of three at 1240px and wider */
+     pc-home             a return's start screen as a board of three at 1240px and wider
+     pc-wide             시안: the 게시판 and the 랭킹 at 1240px and wider, three proposals behind ?pc-wide= */
 @import "./app/base-intro-ranking.css";
 @import "./app/play.css";
 @import "./app/plate.css";
@@ -46,3 +47,4 @@
 @import "./app/record-slip.css";
 @import "./app/pc-home.css";
 @import "./app/return-seat.css";
+@import "./app/pc-wide.css";
