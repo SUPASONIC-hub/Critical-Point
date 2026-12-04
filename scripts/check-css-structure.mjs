@@ -641,6 +641,9 @@ const fileBudgets = {
   // New on 2026-12-04 (g17-shows, 17-e): a plain act card on a phone on its side (height 400 or less) is tighter, so the card with the
   // moved-act line ends inside 740x360 (Linux CI probe: 378 > 360 in en and ja). In a file of its own so briefing.css's budget is not touched. Measured 10 / 391 +4.
   "act-short.css": { lines: 14, bytes: 395 },
+  // New on 2026-12-04 (pc-home-start, 3안 중 2안): the first visit's and a same-day save's start screen as a board of three at
+  // 1240px and wider (시작 or the card | the paper | the premise, numbers, credit), in a file of its own. Measured.
+  "pc-home-first.css": { lines: 93, bytes: 2673 },
 };
 
 /** Every rule, in cascade order, tagged with the at-rules it sits inside. */

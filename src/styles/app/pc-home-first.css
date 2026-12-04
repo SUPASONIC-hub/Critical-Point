@@ -1,0 +1,107 @@
+/* PC 시작 화면, 첫 방문과 저장 있음 (2026-12-04, 3안 중 2안; a return's board is
+   pc-home.css): both kept everything in a 580px column at the left with the
+   paper at the top right, and the centre of a desktop empty. From 1240px they
+   are a board of three under the title, as a return's. The condition is the
+   paper standing beside the copy column, not inside it (IntroScreen.jsx: on a
+   return it is inside, and none of this applies); under 1240px nothing here
+   applies. The copy column draws no box there (`display: contents`): its
+   children and the paper share one grid as wide as the stage. The `fill` row
+   takes what the paper is taller by, so no row beside it is stretched. */
+@media (min-width: 1240px) {
+  .intro-hero:has(> .today-front) {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    grid-template-rows: repeat(10, auto) 1fr;
+    /* 시작 (or the card) and its small print | the paper | the premise, the
+       numbers and the credit. The premise shares the door's row: the cloud
+       save starts under whichever of the two is the taller. */
+    grid-template-areas:
+      "brand brand brand"
+      "mark mark mark"
+      "sub sub sub"
+      "kicker kicker kicker"
+      "action paper premise"
+      "cloud paper stats"
+      "consent paper credit"
+      "friend paper credit"
+      "friend2 paper credit"
+      "since paper credit"
+      "fill paper credit";
+    align-items: start;
+    justify-items: start;
+    column-gap: clamp(24px, 2.4vw, 40px);
+    padding: clamp(18px, 3vw, 32px) var(--ui-gutter) clamp(36px, 5vw, 60px);
+  }
+  .intro-hero:has(> .today-front) > .intro-hero-copy {
+    display: contents;
+  }
+  .intro-hero:has(> .today-front) .brand-row {
+    grid-area: brand;
+  }
+  .intro-hero:has(> .today-front) .game-wordmark {
+    grid-area: mark;
+    justify-self: stretch;
+    max-width: calc(840px - 2 * var(--ui-gutter));
+  }
+  .intro-hero:has(> .today-front) .wordmark-sub {
+    grid-area: sub;
+  }
+  .intro-hero:has(> .today-front) .intro-kicker {
+    grid-area: kicker;
+  }
+  .intro-hero:has(> .today-front) .intro-hero-copy > p:not([class]) {
+    grid-area: premise;
+    max-width: none;
+    margin-top: clamp(24px, 4vh, 40px);
+  }
+  .intro-hero:has(> .today-front) :is(.intro-launch, .intro-hero-copy > .resume-panel:not([data-testid])) {
+    grid-area: action;
+    width: 100%;
+  }
+  .intro-hero > .today-front {
+    position: static;
+    grid-area: paper;
+    justify-self: stretch;
+    width: auto;
+    /* The start row's (and the card's) top margin: the columns start on one line. */
+    margin: clamp(24px, 4vh, 40px) 0 0;
+  }
+  .intro-hero:has(> .today-front) .intro-friend-line {
+    grid-area: friend;
+  }
+  .intro-hero:has(> .today-front) .intro-friend-line ~ .intro-friend-line {
+    grid-area: friend2;
+  }
+  .intro-hero:has(> .today-front) .cloud-save-panel {
+    grid-area: cloud;
+    width: 100%;
+  }
+  .intro-hero:has(> .today-front) .intro-hero-copy > [data-testid="since-last-card"] {
+    grid-area: since;
+    width: 100%;
+  }
+  .intro-hero:has(> .today-front) .intro-hero-copy > .consent-note {
+    grid-area: consent;
+  }
+  .intro-hero:has(> .today-front) .intro-stats {
+    grid-area: stats;
+    margin-top: 28px;
+  }
+  .intro-hero:has(> .today-front) .studio-credit {
+    grid-area: credit;
+    width: 100%;
+    margin-top: 28px;
+    transform: none;
+  }
+}
+/* Under 1600px the columns are about 375px: the card is stacked with its
+   button first, as a return's (pc-home.css). */
+@media (min-width: 1240px) and (max-width: 1599px) {
+  .intro-hero:has(> .today-front) .intro-hero-copy > .resume-panel:not([data-testid]) {
+    flex-direction: column;
+    align-items: stretch;
+  }
+  .intro-hero:has(> .today-front) .intro-hero-copy > .resume-panel:not([data-testid]) > button {
+    order: -1;
+  }
+}

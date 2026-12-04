@@ -58,7 +58,9 @@ test("the shell lays out the intro's words in the page's language and shows none
     const markup = staticShellMarkup({ language });
     const hidden = [...markup.matchAll(HIDDEN_ELEMENT)].map((match) => match[0]);
     // The header pills, the tagline, the kicker and the premise, in the order IntroScreen.jsx renders them.
-    assert.equal(hidden.length, 4, language);
+    // ... and after the column, the empty place of 오늘의 1면 (12-04): what makes the shell the board of three from 1240px.
+    assert.equal(hidden.length, 5, language);
+    assert.equal(hidden[4], '<div class="today-front" style="visibility:hidden"></div>', `${language}: the paper's place`);
     assert.ok(hidden[0].includes(`>${copy.ranking}</button>`) && hidden[0].includes(`>${copy.board}</button>`), `${language}: the pills`);
     assert.ok(hidden[1].startsWith('<p class="wordmark-sub" lang="en"'), `${language}: the tagline`);
     // The title is the drawn logo GameWordmark.jsx draws, its words in the heading as text.
@@ -66,7 +68,7 @@ test("the shell lays out the intro's words in the page's language and shows none
     assert.ok(hidden[2].includes(copy.subtitle.replace(/&/g, "&amp;")), `${language}: the kicker`);
     assert.ok(hidden[3].includes(copy.premise.replace(/&/g, "&amp;")), `${language}: the premise`);
     // The floor that keeps the column longer than the stage, as the intro's is.
-    assert.match(markup, /<div style="height:100svh"><\/div><\/div><\/div><\/section><\/main>$/, language);
+    assert.match(markup, /<div style="height:100svh"><\/div><\/div><div class="today-front" style="visibility:hidden"><\/div><\/div><\/section><\/main>$/, language);
     // No link hides in it any more: the site's pages are in 읽을거리, shown, under it.
     assert.doesNotMatch(markup, /<a\b|<nav\b/, language);
   }
