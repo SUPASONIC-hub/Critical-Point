@@ -650,12 +650,15 @@ export function writeSoft(value) {
  */
 export const SKILL_HARM_MULTIPLIER = 32;
 export const COLLAPSE_HARM_THIRTEEN = 13;
-/** `effect` with G47's half harm when its table cashed at `multiplier` (null: no table, as before); a quarter at ×64 or more with G48's `quarter`. */
-export function halveSkilledHarm(effect, multiplier, quarter = false) {
+/**
+ * `effect` with G47's half harm when its table cashed at `multiplier` (null: no table, as before); with G48's `quarter`
+ * one in `share` at ×64 or more (SKILL_HARM_SHARE, a quarter; 17-d, RULES_MARK 35: an eighth, `skillHarmShareFor`).
+ */
+export function halveSkilledHarm(effect, multiplier, quarter = false, share = SKILL_HARM_SHARE) {
   const harm = Number(effect?.humanCost) || 0;
   const at = Number(multiplier) || 0;
   if (harm <= 0 || !(at >= SKILL_HARM_MULTIPLIER)) return effect;
-  return { ...effect, humanCost: Math.floor(harm / (quarter && at >= SKILL_HARM_QUARTER ? 4 : 2)) };
+  return { ...effect, humanCost: Math.floor(harm / (quarter && at >= SKILL_HARM_QUARTER ? share : 2)) };
 }
 
 /** G45 (RULES_MARK 13): a burned season that paid this many covers (the whole ladder, settlementPay.js PAY_MOST) closes on QUIET COVER, not PROFITABLE SILENCE. */
@@ -787,6 +790,8 @@ export function withMarkFifteen(rules, on = fifteenByDefault()) {
  * time, so a story season spending people never collapsed): the caller says.
  */
 export const SKILL_HARM_QUARTER = 64;
+/** G48: the share of its 사람 피해 a table cashed at SKILL_HARM_QUARTER or more takes, one in this many, before RULES_MARK 35. */
+export const SKILL_HARM_SHARE = 4;
 /** Whether a scene of a season (`story`) under `rules` takes G48's quarter. */
 export const quartersSkilledHarm = (rules, story = false) => !story && isMarkFifteenOn(rules);
 
@@ -1838,3 +1843,53 @@ export function runPlaysThirtyFour(run) {
   if (mark !== undefined && mark !== null && !(Number(mark) >= RULES_THIRTY_FOUR_MARK)) return false;
   return thirtyFourByDefault();
 }
+
+/* ------------------------------------------ RULES_MARK 35 (게임성 17차 17-d) */
+
+/**
+ * 17-d (게임성 17차, Q17-4b (1), 2026-12-04): RULES_MARK 35: a scene whose
+ * table cashed at SKILL_HARM_QUARTER (×64) or more takes one in
+ * SKILL_HARM_SHARE_THIRTY_FIVE (8) of its 사람 피해, not G48's one in
+ * SKILL_HARM_SHARE (4); ×32 to ×63 still half, a story season half only. A
+ * cash at ×64 or more is the hand that listens' (17차-측정 3절: every one of
+ * the 80 paired money seasons played on the heartbeat cashed 13.6% of its
+ * boards or more there, half of the blind ones 1% or less), and the harm such
+ * a scene brings is small (3 to 5 in 85% of them), so an eighth leaves 1 only
+ * from 8 up. Paired, check:endings 600 (PAIR_SEED 20261203 / the default
+ * 20260927): Q7 money 40.0 -> 43.75p / 41.3 -> 48.8p, collapse 21.2 -> 20.5% /
+ * 20.8 -> 20.3%, the least ending 5.8 -> 6.7% / 5.8 -> 6.2%, G40 79.5 -> 79.0 /
+ * 79.2 -> 78.5, a hand that listens never collapses. A season stamped 34 or
+ * before keeps the quarter to its end (`runPlaysThirtyFive`), on the page
+ * (sceneEffect.js, the card's line and the next threshold) and in the recheck,
+ * which reads each row's own mark (settlementRecheck.js, `skillHarmShareAt`).
+ * No rule set moves (rankingRecheck.js `getRowRules` is as for 27).
+ * `RULES_MARK35=0` turns it off in a script.
+ */
+export const RULES_THIRTY_FIVE_MARK = 35;
+export const SKILL_HARM_SHARE_THIRTY_FIVE = 8;
+
+/** Whether this page (or this script) plays RULES_MARK 35: `RULES_MARK35=0` turns it off in a script. */
+export function wantsMarkThirtyFive(scope = globalThis) {
+  return scope.process?.env?.RULES_MARK35 !== "0";
+}
+
+/** This page's (or script's) choice, read once. It rides on 34, 15-d's. */
+let thirtyFiveChoice;
+export const thirtyFiveByDefault = () => (thirtyFiveChoice ??= wantsMarkThirtyFive() && thirtyFourByDefault());
+
+/**
+ * Whether a run plays RULES_MARK 35's share: a season stamped with
+ * `rulesMark` 35 or later (gauntletEngine.js `RUN_INITIAL_STATE`), or a run
+ * that says nothing of it, as this page plays.
+ */
+export function runPlaysThirtyFive(run) {
+  const mark = run?.rulesMark;
+  if (mark !== undefined && mark !== null && !(Number(mark) >= RULES_THIRTY_FIVE_MARK)) return false;
+  return thirtyFiveByDefault();
+}
+
+/** 17-d: the share (one in this many) a table cashed at ×64 or more leaves of its 사람 피해 in `run`'s season. */
+export const skillHarmShareFor = (run) => (runPlaysThirtyFive(run) ? SKILL_HARM_SHARE_THIRTY_FIVE : SKILL_HARM_SHARE);
+
+/** 17-d: the same for a stored case row's RULES_MARK (`mark`; none: as this page plays). */
+export const skillHarmShareAt = (mark) => skillHarmShareFor(mark === undefined || mark === null ? undefined : { rulesMark: mark });

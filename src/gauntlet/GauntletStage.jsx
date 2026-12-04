@@ -778,7 +778,7 @@ export function GauntletStage({
           hiddenEffectCount={hiddenEffectCount}
           fractureAxis={fractureAxis}
           linkBurn={schema.mutations.includes("blackout") ? null : links?.burn}
-          moveOf={logic?.moveOf} past={scene.echo?.picked} story={run?.story === true}
+          moveOf={logic?.moveOf} past={scene.echo?.picked} story={run?.story === true} rulesMark={run?.rulesMark}
           finalePreview={scene.finalePreview ?? null}
           onSelect={select}
         />

@@ -12,6 +12,7 @@ import {
   readCashBpm,
   SKILL_HARM_MULTIPLIER,
   SKILL_HARM_QUARTER,
+  skillHarmShareFor,
   getStrikeHotGauge,
 } from "./nextTableRules.js";
 import tableCopy from "../copy/table.js";
@@ -82,6 +83,8 @@ export function listHeatThresholds({ rules, run = null, win, audit = null, card 
  * is ahead.
  */
 export function readNextHeatThreshold({ gauge, nextLow = gauge, nextHigh = nextLow, ...table }) {
+  // 17-d (RULES_MARK 35): the ×64 line names the share the season reads (1/4 before 35, 1/8 from it).
+  const share = { share: skillHarmShareFor(table.run ?? undefined) };
   const now = Number(gauge) || 0;
   const ahead = listHeatThresholds(table).filter((item) => !item.reached(now));
   if (!ahead.length) return null;
@@ -98,8 +101,8 @@ export function readNextHeatThreshold({ gauge, nextLow = gauge, nextHigh = nextL
     inReach: at.some((item) => item.reached(Number(nextHigh) || 0)),
     sure: at.some((item) => item.reached(Number(nextLow) || 0)),
     // STRIKE is the stance's name in every language.
-    short: ids.map((id) => (id === "strike" ? "STRIKE" : words.short[id])).join("·"),
-    long: ids.map((id) => words.long[id]).join(" · "),
+    short: ids.map((id) => (id === "strike" ? "STRIKE" : fill(words.short[id], share))).join("·"),
+    long: ids.map((id) => fill(words.long[id], share)).join(" · "),
   };
 }
 
