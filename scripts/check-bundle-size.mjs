@@ -271,7 +271,7 @@ const budgets = [
   // F3 X4 2026-12-02: gzip 64,980 -> 64,024, re-measured with the chunk names' hashes fixed (scripts/bundle-gzip.mjs): CI verify-quick run 46846552308 measured 64,020, the plus 4.
   // 174,010 / 64,024 -> 174,318 / 64,775 on 2026-12-03, F3 X4 over bundle-1203b (#788, hash-fixed gzip), CI verify-quick run 47019189315 measured 174,314 / 64,771 (over budget only), the plus 4.
   // F3 X4 over main beca1557 (#788): main's 65,153 gzip was measured the old way (chunk hashes not fixed); X4's hash-fixed CI measure 64,771 +4 stays. Raw 174,318 is the same on both sides.
-  { pattern: /^GameRuntime-.*\.js$/, maxBytes: 175_010, maxGzip: 64_966 }, // g14a 14-a (RULES_MARK 27, scoutPaid): CI verify-quick 174,358 / 64,801 +4; 14-b (RULES_MARK 28) over d8fb4191: main + 14-b +138 / +51 (CI 174,452 / 64,822 over 174,314 / 64,771) // 묶음 12-03h CI verify-quick 실측 +4 // #824 CI verify-quick 실측 +4
+  { pattern: /^GameRuntime-.*\.js$/, maxBytes: 175_426, maxGzip: 65_150 }, // g14a 14-a (RULES_MARK 27, scoutPaid): CI verify-quick 174,358 / 64,801 +4; 14-b (RULES_MARK 28) over d8fb4191: main + 14-b +138 / +51 (CI 174,452 / 64,822 over 174,314 / 64,771) // 묶음 12-03h CI verify-quick 실측 +4 // #824 CI verify-quick 실측 +4; g15d 15-d (RULES_MARK 34) over 1a02eb22: CI 175,422 / 65,146 +4
   // src/gameLogic.js and the code it brings, shared by the runtime's chunk and
   // the table's settlement (settleChoice.js, #233), split out by Rolldown on
   // 2026-10-24 (see GameRuntime above). It loads with whichever of the two
@@ -1910,7 +1910,7 @@ const budgets = [
   // F3 X4 merge with bundle-1203b (2026-12-03): gzip 28,840 -> 28,809, bundle-1203b's budget plus X4's hash-fixed re-measure delta over 71c239fc (28,055 -> 28,024, -31); CI verify-quick re-measures (+4).
   // F3 X4 over main db515828 (#791): main's gzip 29,447 plus X4's hash-fixed delta (-31) = 29,416; CI verify-quick re-measures (+4).
   // -> 81,565 / 29,447 g13d (13-d RULES_MARK 25) over main db515828: local build (Windows) 81,561 plus 4, gzip under; CI verify-quick re-measures.
-  { pattern: /^gauntletEngine-.*\.js$/, maxBytes: 85_080, maxGzip: 30_475 }, // scout-ticks over main 1a02eb22: CI verify-quick 84,577 +4; 묶음 12-03h: 14-b 84,472 / 30,323 + g15s 차이(+94 / +14); CI verify-quick re-measures (+4) // 묶음 12-03h CI verify-quick 실측 +4; g15cv 15-c (RULES_MARK 32, liftFinalAct): CI 85,076 / 30,471 +4
+  { pattern: /^gauntletEngine-.*\.js$/, maxBytes: 85_121, maxGzip: 30_476 }, // scout-ticks over main 1a02eb22: CI verify-quick 84,577 +4; 묶음 12-03h: 14-b 84,472 / 30,323 + g15s 차이(+94 / +14); CI verify-quick re-measures (+4) // 묶음 12-03h CI verify-quick 실측 +4; g15cv 15-c (RULES_MARK 32, liftFinalAct): CI 85,076 / 30,471 +4; g15d 15-d (mark34, twistSeed carry): CI 85,117 / 30,472 +4
   // The season's result card: the two buttons at the ending, the card's
   // model and the canvas code that draws it, in one chunk the ending asks for
   // when it opens. 8,271 / 3,996 on 2026-10-09, plus 5%. The buttons are in
@@ -2127,7 +2127,7 @@ const budgets = [
   // 12,086 / 4,986 -> 12,104 / 4,997 g12-24 (RULES_MARK 24, 8막 조건부 서명 벽 줄): the band read from actTwists.js and rulesSwitch.js, not nextTableRules.js (which made this chunk 22,758); local e2e build (Windows) after the merge with main and SIGN_TERMS_WALL_TWENTY_FOUR moved to actTwists.js, measured plus 4; CI verify-quick re-measures.
   // F3 X4 2026-12-02: gzip 4,986 -> 4,981, re-measured with the chunk names' hashes fixed (scripts/bundle-gzip.mjs): CI verify-quick run 46846552308 measured 4,977, the plus 4.
   // F3 X4 over main db515828 (#791): main's gzip 5,060 plus X4's hash-fixed delta (-5) = 5,055; CI verify-quick re-measures (+4).
-  { pattern: /^weeklyRules-.*\.js$/, maxBytes: 12_949, maxGzip: 5_288 }, // bundle-1203c(#775 #776 #790): CI verify-quick 12,267 / 5,056 +4; g13e 13-e (climbLine, CLIMB_CHIPS): CI 12,831 / 5,244 +4; g15cv 15-c (FINAL_ACT_CHIPS·FINAL_ACT_CASES in actTwists): CI 12,945 / 5,284 +4
+  { pattern: /^weeklyRules-.*\.js$/, maxBytes: 13_947, maxGzip: 5_533 }, // bundle-1203c(#775 #776 #790): CI verify-quick 12,267 / 5,056 +4; g13e 13-e (climbLine, CLIMB_CHIPS): CI 12,831 / 5,244 +4; g15cv 15-c (FINAL_ACT_CHIPS·FINAL_ACT_CASES in actTwists): CI 12,945 / 5,284 +4; g15d 15-d (ENDING_TWIST_ORDERS in actTwists): CI 13,943 / 5,529 +4
   // WeeklyRuleViews 1,662 / 913 -> 1,796 / 966 on 2026-10-22, the test week
   // moved to W47 right after W46's NEAR WALL: this week's line says the next
   // week's rule after it (gauntlet/weeklyRuleLine.js, in this chunk so the
@@ -2720,7 +2720,7 @@ const budgets = [
   // -> 232,685 / 77,955 bundle-1203c (+ #790 case-text-1203b over bundle-1203b #788): bundle-1203b's 231,811 / 77,855 plus g12-24's delta (+874 / +100); CI verify-quick re-measures (+4).
   // F3 X4 merge with bundle-1203b (2026-12-03): gzip 77,855 -> 77,887, bundle-1203b's budget plus X4's hash-fixed re-measure delta over 71c239fc (77,652 -> 77,684, 32); CI verify-quick re-measures (+4).
   // F3 X4 over main db515828 (#791): main's gzip 77,961 plus X4's hash-fixed delta (+32) = 77,993; CI verify-quick re-measures (+4).
-  { pattern: /^locale-ja-index-.*\.js$/, maxBytes: 235_189, maxGzip: 78_664 }, // bundle-1203c: CI verify-quick 232,805 / 77,957 +4; g13e 13-e (ja climbLine): CI 232,998 / 78,002 +4 (+32 X4 해시 고정 gzip 차이, bundle-1203g); g14a 14-a (ja scoutLeftLabel·scoutSpent): CI 233,100 / 78,039 +4; 14-b (RULES_MARK 28) over d8fb4191: main + 14-b +590 / +215 // 묶음 12-03h CI verify-quick 실측 +4 ; #818 oc-line 3안 + main 1a02eb22: main 값 + oc-line 차이, CI re-measures (+4) // 묶음 12-04a CI verify-quick 실측 +4
+  { pattern: /^locale-ja-index-.*\.js$/, maxBytes: 235_189, maxGzip: 78_664 }, // bundle-1203c: CI verify-quick 232,805 / 77,957 +4; g13e 13-e (ja climbLine): CI 232,998 / 78,002 +4 (+32 X4 해시 고정 gzip 차이, bundle-1203g); g14a 14-a (ja scoutLeftLabel·scoutSpent): CI 233,100 / 78,039 +4; 14-b (RULES_MARK 28) over d8fb4191: main + 14-b +590 / +215 // 묶음 12-03h CI verify-quick 실측 +4 ; #818 oc-line 3안 + main 1a02eb22: main 값 + oc-line 차이, CI re-measures (+4) // 묶음 12-04a CI verify-quick 실측 +4; g15d 15-d (ja twistEcho): CI 235,139 / 78,551 +4
   // index 91,605 / 33,973 -> 93,179 / 34,900 and overlay 2,894 / 1,183 -> 6,589 / 2,026 on 2026-10-26, en-speakers
   // (사건 11~최종 화자 63명의 영어 이름과 시범 범위 previewThrough: 범위 밖 사건은 영어 파일이 있어도 한국어로).
   // Both load on the English page only. Measured in the e2e build, the gzip plus 4.
@@ -2912,7 +2912,7 @@ const budgets = [
   // -> 195,216 / 69,659 bundle-1203c (+ #790 case-text-1203b over bundle-1203b #788): bundle-1203b's 194,445 / 69,548 plus g12-24's delta (+771 / +111); CI verify-quick re-measures (+4).
   // F3 X4 merge with bundle-1203b (2026-12-03): gzip 69,548 -> 69,557, bundle-1203b's budget plus X4's hash-fixed re-measure delta over 71c239fc (69,394 -> 69,403, 9); CI verify-quick re-measures (+4).
   // F3 X4 over main db515828 (#791): main's gzip 69,691 plus X4's hash-fixed delta (+9) = 69,700; CI verify-quick re-measures (+4).
-  { pattern: /^locale-en-index-.*\.js$/, maxBytes: 197_384, maxGzip: 70_274 }, // bundle-1203c: CI verify-quick 195,294 / 69,687 +4; g13e 13-e (en climbLine): CI 195,434 / 69,728 +4 (+9 X4 해시 고정 gzip 차이, bundle-1203g); g14a 14-a (en scoutLeftLabel·scoutSpent): CI 195,518 / 69,752 +4; 14-b (RULES_MARK 28) over d8fb4191: main + 14-b +550 / +193 // 묶음 12-03h CI verify-quick 실측 +4 ; #818 oc-line 3안 + main 1a02eb22: main 값 + oc-line 차이, CI re-measures (+4) // 묶음 12-04a CI verify-quick 실측 +4
+  { pattern: /^locale-en-index-.*\.js$/, maxBytes: 197_384, maxGzip: 70_274 }, // bundle-1203c: CI verify-quick 195,294 / 69,687 +4; g13e 13-e (en climbLine): CI 195,434 / 69,728 +4 (+9 X4 해시 고정 gzip 차이, bundle-1203g); g14a 14-a (en scoutLeftLabel·scoutSpent): CI 195,518 / 69,752 +4; 14-b (RULES_MARK 28) over d8fb4191: main + 14-b +550 / +193 // 묶음 12-03h CI verify-quick 실측 +4 ; #818 oc-line 3안 + main 1a02eb22: main 값 + oc-line 차이, CI re-measures (+4) // 묶음 12-04a CI verify-quick 실측 +4; g15d 15-d (en twistEcho): CI 197,290 / 70,192 +4
   // The board's blocked words and how far each is matched (src/boardBlockedTerms.js, 2026-11-03; the scopes and guards
   // 2026-11-04, board-auto-hide over main 2bd9a8ba; 시발점 passed 11-04): fetched only when 글 남기기 is pressed, so nothing at first paint carries them. Measured 3,093 / 1,717, the plus 4.
   // 128,593 / 46,483 -> 128,682 / 46,495 on 2026-10-30, E-11 번외 사건 틀 (draft) over main 430dda1e (#373 #374 #375 #376 #378): the side slot's, the finale line's and the side screen's words in English. Measured 128,678 / 46,491, the plus 4.
@@ -3514,7 +3514,7 @@ const FIRST_PAINT_IMAGE = "triggerlab-key-visual-960.webp";
 // -> 394,095 / 463,368 / 472,192 merging main 42b38010 (#731 g9cd) into g10ce (10-c 지난 회차 손, 10-e 사건 도장): main's budget plus g10ce's CI-measured delta (+954 / +1,185 / +1,208); CI re-measures (+4).
 // -> 394,128 / 463,391 / 472,217 2026-12-01 g10ce over main 42b38010 (#731): CI verify-quick 실측 +4. Measured first paint, the plus 4.
 // -> 394,845 / 467,569 / 476,904 bundle-1202 (+ #737 g10ce): this bundle's budget plus g10ce's delta over 42b38010 (+987 / +1,208 / +1,233); CI re-measures (+4).
-const FIRST_PAINT_BUDGETS = { ko: 394_989, en: 468_709, ja: 478_184 }; // scout-ticks (14-a 눈금 CSS): main 값 + 눈금 차이(+173 / +150), CI re-measures; 14-b (RULES_MARK 28): the slip words in the ja dictionary, CI 476,915 +4; g15cv 15-c (RULES_MARK 32): CI en 467,689 / ja 477,136 +4 (해시 이름 gzip 차이)
+const FIRST_PAINT_BUDGETS = { ko: 394_989, en: 468_709, ja: 478_184 }; // scout-ticks (14-a 눈금 CSS): main 값 + 눈금 차이(+173 / +150), CI re-measures; 14-b (RULES_MARK 28): the slip words in the ja dictionary, CI 476,915 +4; g15cv 15-c (RULES_MARK 32): CI en 467,689 / ja 477,136 +4 (해시 이름 gzip 차이); g15d 15-d: CI en 467,959 / ja 477,419 +4
 const LOCALE_FIRST_PAINT = {
   en: [/^locale-overlay-.*\.js$/, /^locale-en-index-.*\.js$/],
   ja: [/^locale-overlay-.*\.js$/, /^locale-ja-index-.*\.js$/],

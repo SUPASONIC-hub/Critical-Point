@@ -1797,3 +1797,41 @@ export function runPlaysThirtyThree(run) {
   if (mark !== undefined && mark !== null && !(Number(mark) >= RULES_THIRTY_THREE_MARK)) return false;
   return thirtyThreeByDefault();
 }
+
+/* ------------------------------------------ RULES_MARK 34 (게임성 15차 15-d) */
+
+/**
+ * 15-d (게임성 15차, the user's 「전부 1」 of 2026-12-03, Q15-4 (1)): RULES_MARK
+ * 34: the ending a NEW GAME+ season follows picks one or two groups of its act
+ * twists' places (actTwists.js `ENDING_TWIST_ORDERS`), the other groups drawn
+ * from the season's seed as G36 has them. The last ending rides on the run
+ * (`lastEnding`, stamped at the start with `twistSeed`), so the next season's
+ * table is a consequence of the last one's ending, not of its seed alone. A
+ * first season is as it was, byte for byte. A season begun before 34 keeps
+ * G36's seed-only places to its end (`runPlaysThirtyFour`). The twists ride on
+ * the boards (`chipsScale` and the rest) and the recheck reads the boards
+ * (rankingRecheck.js moves nothing, as for G36). `RULES_MARK34=0` turns it off
+ * in a script. 28 to 33 are before it (14-b, the silence gate, 15-a, 31 left
+ * unused by the week's collapse door, 15-c, 15-b).
+ */
+export const RULES_THIRTY_FOUR_MARK = 34;
+
+/** Whether this page (or this script) plays RULES_MARK 34: `RULES_MARK34=0` turns it off in a script. */
+export function wantsMarkThirtyFour(scope = globalThis) {
+  return scope.process?.env?.RULES_MARK34 !== "0";
+}
+
+/** This page's (or script's) choice, read once. It rides on 33, 15-b's. */
+let thirtyFourChoice;
+export const thirtyFourByDefault = () => (thirtyFourChoice ??= wantsMarkThirtyFour() && thirtyThreeByDefault());
+
+/**
+ * Whether a run plays RULES_MARK 34's ending-placed twists: a season stamped
+ * with `rulesMark` 34 or later (gauntletEngine.js `RUN_INITIAL_STATE`), or a
+ * run that says nothing of it, as this page plays.
+ */
+export function runPlaysThirtyFour(run) {
+  const mark = run?.rulesMark;
+  if (mark !== undefined && mark !== null && !(Number(mark) >= RULES_THIRTY_FOUR_MARK)) return false;
+  return thirtyFourByDefault();
+}
