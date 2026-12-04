@@ -38,6 +38,8 @@ export const recklessGateFor = (weekRule = false) => (weekRule && RECKLESS_WEEK_
  * the season's own stamp says it.
  */
 export const WALL_WEEK_EDITION = 2; // weeklyRules.js WALL_WEEK_EDITION (a unit test holds the two together; this module stays without the catalogue)
+// 18-a: every rule of the week carries the stamp from the second edition on, so the door asks which rule too (weeklyRules.js WALL_WEEK_FIRST's ids; the same test).
+export const WALL_WEEK_RULES = Object.freeze(["near-wall", "crisis-week"]);
 export const harmGateFor = (wallWeek = false) => (wallWeek ? HARM_WALL_WEEK : HARM_PER_CASE);
 
 // G26 (RULES_MARK 8): the slack door opens further: the record bar 0.5, and OPEN OVERSIGHT's legitimacy and trust this much lower (6.1% of open doors change the ending).
@@ -231,7 +233,7 @@ export function readCollapseTally(summaries = []) {
     // Q16-2c: a season begun under a rule of the week stamps it on every case row (createRunSummary).
     // 17-a: the rule's id (false without one), and whether the season took a wall rule's second edition (`weekEdition`, only ever written for one).
     seasonWeekRule: summaries.map((summary) => summary?.gauntlet?.weekRule).find((id) => typeof id === "string" && id !== "") ?? false,
-    seasonWallWeek: summaries.some((summary) => Number(summary?.gauntlet?.weekEdition) >= WALL_WEEK_EDITION),
+    seasonWallWeek: summaries.some((summary) => WALL_WEEK_RULES.includes(summary?.gauntlet?.weekRule) && Number(summary?.gauntlet?.weekEdition) >= WALL_WEEK_EDITION),
   };
 }
 

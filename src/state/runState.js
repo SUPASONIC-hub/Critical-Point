@@ -61,7 +61,8 @@ const openingTable = (veteran, story, weekRule = null, runId = null, lastEnding 
   // 15-d (RULES_MARK 34): and one group of them by the ending the season before reached.
   const ending = typeof lastEnding === "string" && lastEnding && thirtyFourByDefault() ? { lastEnding } : null;
   const seed = veteran && typeof runId === "string" && runId ? { twistSeed: runId, ...ending } : null;
-  // 17-a: a season that takes NEAR WALL or CRISIS WEEK from 2026-W50 on is stamped with the second edition of its numbers (weeklyRules.js).
+  // 17-a, 18-a: a season that takes a week's rule from 2026-W50 on is stamped with the week's second edition (weeklyRules.js):
+  // NEAR WALL and CRISIS WEEK's second numbers, and for every rule 8막's signature asked and counted (caseRules.js).
   const edition = weekEditionAt(weeklyRuleNow(), week);
   return veteran || story || week ? { ...RUN_INITIAL_STATE, veteran, story, weekRule: week, ...(edition ? { weekEdition: edition } : {}), ...seed } : RUN_INITIAL_STATE;
 };

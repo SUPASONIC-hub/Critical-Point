@@ -1410,8 +1410,8 @@ export function normalizeRunState(value) {
   if (run.veteran && typeof source.lastEnding === "string" && /^[a-z-]{1,40}$/.test(source.lastEnding)) run.lastEnding = source.lastEnding;
   run.story = source.story === true;
   run.weekRule = normalizeWeekRuleId(source.weekRule);
-  // 17-a: the edition of a wall rule's numbers the season took at its start (weeklyRules.js `weekEditionAt`); only ever written when set.
-  if (isWallWeekRule(run.weekRule) && source.weekEdition === WALL_WEEK_EDITION) run.weekEdition = WALL_WEEK_EDITION;
+  // 17-a, 18-a: the edition of the week's rules the season took at its start (weeklyRules.js `weekEditionAt`); only ever written when set.
+  if (run.weekRule && source.weekEdition === WALL_WEEK_EDITION) run.weekEdition = WALL_WEEK_EDITION;
   // A run that says no mark is this page's; a save from before RULES_MARK 17 is marked 16 as it is read (`withSeasonMark`).
   run.rulesMark = Number.isInteger(source.rulesMark) && source.rulesMark > 0 ? source.rulesMark : RUN_INITIAL_STATE.rulesMark;
   run.linksIn = normalizeLinks(source.linksIn);

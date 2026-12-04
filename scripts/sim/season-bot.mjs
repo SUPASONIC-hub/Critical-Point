@@ -446,8 +446,10 @@ export const WEEK_VALUES = (() => {
 /**
  * 17-a: a season the bot starts under NEAR WALL or CRISIS WEEK takes the rule's second edition (the wall 2 closer, the harm
  * door at 14), as a season started from 2026-W50 on does; WEEK_EDITION=1 plays the first (the wall 4 and 3, the door at 13).
+ * 18-a: and a season under any rule of the week takes the stamp, so 8막's signature is asked and counted in it (the bot signs
+ * as `sign` says; left alone, conditions); WEEK_EDITION=1 is a season begun before 2026-W50, with no signature.
  */
-const weekStamp = (id) => ({ weekRule: id, ...(weeklyRules.isWallWeekRule(id) && process.env.WEEK_EDITION !== "1" ? { weekEdition: weeklyRules.WALL_WEEK_EDITION } : {}) });
+const weekStamp = (id) => ({ weekRule: id, ...(process.env.WEEK_EDITION !== "1" ? { weekEdition: weeklyRules.WALL_WEEK_EDITION } : {}) });
 
 export function createSeasonBot({ seed: start, staged, archetypes = { ...ARCHETYPES }, reduce = reduceWindow, windowSeed = ({ seasonIndex, windowIndex }) => `season:${seasonIndex}:${windowIndex}`, weekRule = WEEK_RULE, snap = false, reads = false, spend = "never", veteran = false, storyPlayAll = process.env.STORY_PLAY_ALL === "1", drop = null, sign = SIGN_POLICY, side = SIDE_KIT, buyRecords = process.env.RECORD_BUY === "act", lastEndingFor = null }) {
   const stamped = weekRule === undefined ? null : weeklyRules.normalizeWeekRuleId(weekRule);

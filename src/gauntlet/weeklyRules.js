@@ -105,6 +105,17 @@ export const CRISIS_CHIPS = 1.2;
  * `WALL_WEEK_FIRST`. No new RULES_MARK: an ordinary season's table does not
  * move (사건 11 and 16 play the first numbers as before), and no migration:
  * the server's `weekly_rules` holds the week and the id.
+ *
+ * 18-a (the user's Q18-a (1) of 2026-12-04): the same stamp, from the same
+ * Monday, on a season of ANY rule of the week -- the week's second edition is
+ * also the one whose season is asked 8막's signature (caseRules.js
+ * `caseRuleFor`: its weight on the ending only, the board the week's own). One
+ * stamp for both, since both start with 2026-W50 and neither was in a season
+ * before it: a wall rule's stamped season has the wall at 2, the door at 14
+ * and the signature; another rule's has the signature alone (`playsWallWeek`
+ * and seasonStanding.js `readCollapseTally` ask the rule's id as well). Should
+ * one of the two ever have to start in a later week than the other, it needs
+ * an edition number of its own.
  */
 export const WALL_WEEK_EDITION = 2;
 export const WALL_WEEK_FROM = "2026-W50";
@@ -114,8 +125,8 @@ export const WALL_WEEK_FIRST = Object.freeze({
 });
 /** Whether `id` is one of the two rules that pull the wall in. */
 export const isWallWeekRule = (id) => typeof id === "string" && Object.hasOwn(WALL_WEEK_FIRST, id);
-/** The edition a season starting at `ms` under `id` is stamped with, or null (another rule, or a week before `WALL_WEEK_FROM`). */
-export const weekEditionAt = (ms, id) => (isWallWeekRule(id) && Number(ms) >= weekStartMs(WALL_WEEK_FROM) ? WALL_WEEK_EDITION : null);
+/** The edition a season starting at `ms` under the week's rule `id` is stamped with, or null (no rule of the week, or a week before `WALL_WEEK_FROM`). */
+export const weekEditionAt = (ms, id) => (normalizeWeekRuleId(id) && Number(ms) >= weekStartMs(WALL_WEEK_FROM) ? WALL_WEEK_EDITION : null);
 /** Whether a run (or a case summary's `gauntlet`) plays a wall rule's second edition: the wall 2 closer, the harm door at 14. */
 export const playsWallWeek = (run) => isWallWeekRule(run?.weekRule) && Number(run?.weekEdition) >= WALL_WEEK_EDITION;
 
