@@ -1564,7 +1564,7 @@ const budgets = [
   // bundle-1203 (from #783 CI run 46997853064): CI verify-quick measured 238377 bytes / 45987 gzip (over budget only), the plus 4.
   // F3 X4 merge with bundle-1203b (2026-12-03): gzip 46,061 -> 45,983, bundle-1203b's budget plus X4's hash-fixed re-measure delta over 71c239fc (45,812 -> 45,734, -78); CI verify-quick re-measures (+4).
   // 238,541 / 45,983 -> 238,541 / 46,021 on 2026-12-03, F3 X4 over bundle-1203b (#788, hash-fixed gzip), CI verify-quick run 47019189315 measured - / 46,017 (over budget only), the plus 4.
-  { pattern: /^index-.*\.css$/, maxBytes: 246_187, maxGzip: 47_427 }, // #828 단추 위로(PC 쌓인 카드·폰 시즌 자리): 로컬 차이 +328 / +64 (245,855 / 47,359 위에, +4), CI re-measures; 묶음 12-03h: main(#810) 238,958 / 46,099 + 14-b 차이(+2,238 / +355); CI verify-quick re-measures (+4) ; #818 oc-line 3안 + main 1a02eb22: main 값 + oc-line 차이, CI re-measures ; scout-ticks (14-a 눈금): main 값 + 눈금 차이(+861 / +197), CI re-measures // 묶음 12-04a CI verify-quick 실측 +4 // #828 PC 배치 CI verify-quick 실측 +4
+  { pattern: /^index-.*\.css$/, maxBytes: 246_280, maxGzip: 47_448 }, // #828 단추 위로(PC 쌓인 카드·폰 시즌 자리): 로컬 차이 +328 / +64 (245,855 / 47,359 위에, +4), CI re-measures; 묶음 12-03h: main(#810) 238,958 / 46,099 + 14-b 차이(+2,238 / +355); CI verify-quick re-measures (+4) ; #818 oc-line 3안 + main 1a02eb22: main 값 + oc-line 차이, CI re-measures ; scout-ticks (14-a 눈금): main 값 + 눈금 차이(+861 / +197), CI re-measures // 묶음 12-04a CI verify-quick 실측 +4 // #828 PC 배치 CI verify-quick 실측 +4 // 묶음 12-04f CI verify-quick 실측 +4
   // The one font file (scripts/build-fonts.mjs), already compressed, so the raw
   // size is the transfer size. 270,000 bytes on 2026-09-27; it replaced 92
   // dynamic subsets, of which the intro alone pulled ~537KB.
