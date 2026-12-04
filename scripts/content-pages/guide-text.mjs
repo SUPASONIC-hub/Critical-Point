@@ -73,10 +73,10 @@ export const GUIDE_BODY = {
 <h2>이번 주의 규칙</h2>
 <p>대체로 두 주에 한 번, 그 주에만 서는 규칙이 있습니다. 주는 한국 시간 월요일 0시에 바뀌고, 시즌을 시작할 때 이번 주의 규칙으로 할지(이번 주 순위), 하지 않을지(평소 순위) 고릅니다.</p>
 <ul>
-<li><strong>NEAR WALL (벽이 가깝다)</strong>: 벽 구간이 열기 4만큼 앞당겨집니다.</li>
+<li><strong>NEAR WALL (벽이 가깝다)</strong>: 벽 구간이 열기 2만큼 앞당겨집니다(2026년 12월 6일까지 시작한 시즌과 사건 11은 4).</li>
 <li><strong>HEAVY FRACTURE (균열이 깊다)</strong>: FRACTURE가 1.75배로 청구합니다.</li>
 <li><strong>SHORT CLOCK (시간이 짧다)</strong>: 판마다 8초 짧고, 모든 카드의 칩이 1.25배입니다.</li>
-<li><strong>CRISIS WEEK (위기 주간)</strong>: 벽 구간이 열기 3만큼 앞당겨지고, 모든 카드의 칩이 1.2배입니다.</li>
+<li><strong>CRISIS WEEK (위기 주간)</strong>: 벽 구간이 열기 2만큼 앞당겨지고(2026년 12월 6일까지 시작한 시즌과 사건 16은 3), 모든 카드의 칩이 1.2배입니다.</li>
 <li><strong>IDLE MONEY (묵힌 돈은 준다)</strong>: 사건이 닫힐 때마다 금고에 남아 있던 돈의 2%가 사라집니다. 도구를 고를 때 쓴 돈은 줄지 않습니다.</li>
 <li><strong>MARKET SHOCK (시장 충격)</strong>: 사건마다 한 번, 4번째 판에 벽 구간이 열기 4만큼 앞당겨지고, 그때까지 쌓은 판돈이 최대 20% 오르거나 내립니다.</li>
 </ul>
@@ -206,10 +206,10 @@ export const GUIDE_BODY = {
 <h2>Rule of the Week</h2>
 <p>About one week in two brings an extra rule. Weeks turn at midnight on Monday, Korea time, and when you start a season you choose to play with the Rule of the Week (this week’s ranking) or without it (usual ranking).</p>
 <ul>
-<li><strong>NEAR WALL (The Wall is closer)</strong>: the Wall band stands 4 Heat earlier.</li>
+<li><strong>NEAR WALL (The Wall is closer)</strong>: the Wall band stands 2 Heat earlier (4 in a season started by December 6, 2026, and in Case 11).</li>
 <li><strong>HEAVY FRACTURE (The cracks run deep)</strong>: FRACTURE charges ×1.75.</li>
 <li><strong>SHORT CLOCK (Time is short)</strong>: every hand has 8 seconds less, and every card’s chips are ×1.25.</li>
-<li><strong>CRISIS WEEK (Crisis week)</strong>: the Wall band stands 3 Heat earlier, and every card’s chips are ×1.2.</li>
+<li><strong>CRISIS WEEK (Crisis week)</strong>: the Wall band stands 2 Heat earlier (3 in a season started by December 6, 2026, and in Case 16), and every card’s chips are ×1.2.</li>
 <li><strong>IDLE MONEY (Idle money shrinks)</strong>: each time a case closes, 2% of what sat in the Vault through it is gone. Money spent at the tool draft doesn’t shrink.</li>
 <li><strong>MARKET SHOCK (Market shock)</strong>: once in every case, on hand 4, the Wall band stands 4 Heat earlier and the stake stacked so far moves up or down by as much as 20%.</li>
 </ul>
@@ -339,10 +339,10 @@ export const GUIDE_BODY = {
 <h2>今週のルール</h2>
 <p>おおむね二週に一回、その週だけ立つルールがあります。週は韓国時間の月曜0時に切り替わり、シーズンを始めるときに、今週のルールで遊ぶか（今週のランキング）、遊ばないか（通常のランキング）を選びます。</p>
 <ul>
-<li><strong>NEAR WALL（壁が近い）</strong>: 壁の区間が熱4だけ手前に立ちます。</li>
+<li><strong>NEAR WALL（壁が近い）</strong>: 壁の区間が熱2だけ手前に立ちます（2026年12月6日までに始めたシーズンと事件11では4）。</li>
 <li><strong>HEAVY FRACTURE（ひびが深い）</strong>: FRACTUREが1.75倍で請求します。</li>
 <li><strong>SHORT CLOCK（時間が短い）</strong>: 勝負ごとに8秒短く、すべてのカードのチップが1.25倍です。</li>
-<li><strong>CRISIS WEEK（危機の週）</strong>: 壁の区間が熱3だけ手前に立ち、すべてのカードのチップが1.2倍です。</li>
+<li><strong>CRISIS WEEK（危機の週）</strong>: 壁の区間が熱2だけ手前に立ち（2026年12月6日までに始めたシーズンと事件16では3）、すべてのカードのチップが1.2倍です。</li>
 <li><strong>IDLE MONEY（寝かせた金は目減りする）</strong>: 事件が閉じるたびに、金庫に残っていた額の2%が消えます。道具選びで使った分は減りません。</li>
 <li><strong>MARKET SHOCK（市場ショック）</strong>: 事件ごとに一度、4回目の勝負で壁の区間が熱4だけ手前に立ち、それまで積んだ賭け金が最大20%上下します。</li>
 </ul>

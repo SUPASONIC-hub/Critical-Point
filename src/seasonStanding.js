@@ -11,7 +11,7 @@ import { cashOpensClue, CLUE_CASH_MULTIPLIER, FINALE_WEIGHT_FOURTEEN, getUpkeep,
  * the scene graph: it reads case summaries and two constants.
  */
 
-const { collapseHarmPerCase: HARM_PER_CASE, collapseBustRate: BUST_RATE, collapseOverreachHarm: OVERREACH_HARM, collapseRecklessRate: RECKLESS_RATE, collapseRecklessWeekRate: RECKLESS_WEEK_RATE } = ENDING_GATES;
+const { collapseHarmPerCase: HARM_PER_CASE, collapseBustRate: BUST_RATE, collapseOverreachHarm: OVERREACH_HARM, collapseRecklessRate: RECKLESS_RATE, collapseRecklessWeekRate: RECKLESS_WEEK_RATE, collapseHarmWallWeek: HARM_WALL_WEEK } = ENDING_GATES;
 
 /**
  * The reckless door a season reads (15-a, RULES_MARK 30): RECKLESS_RATE, or
@@ -22,6 +22,23 @@ const { collapseHarmPerCase: HARM_PER_CASE, collapseBustRate: BUST_RATE, collaps
  * Null before 30.
  */
 export const recklessGateFor = (weekRule = false) => (weekRule && RECKLESS_WEEK_RATE !== null ? RECKLESS_WEEK_RATE : RECKLESS_RATE);
+
+/**
+ * 17-a (the user's Q17-1b (1) of 2026-12-04): the harm door a season reads.
+ * HARM_WALL_WEEK (14) for a season under the second edition of a rule of the
+ * week that pulls the wall in (NEAR WALL, CRISIS WEEK: its case rows carry
+ * `weekEdition`, gauntletEngine.js `createRunSummary`), HARM_PER_CASE (13) for
+ * every other season: an ordinary week, the other rules of the week, and a
+ * wall week's season begun before the edition (2026-W46, W49), which keeps its
+ * wall and its door. Those weeks' collapses come through this door (CRISIS
+ * WEEK: money 50 of 57, spend-people 46 of 58 seasons), and on 13 the least
+ * ending stood at 2.3~2.5%; with the wall 2 closer and the door at 14 it is
+ * 5.2~5.7% on both seeds (메모-20261204 17차-측정.md 2절). The door alone, or the
+ * wall alone, did not reach 5%. No season stamp of the table's (RULES_MARK):
+ * the season's own stamp says it.
+ */
+export const WALL_WEEK_EDITION = 2; // weeklyRules.js WALL_WEEK_EDITION (a unit test holds the two together; this module stays without the catalogue)
+export const harmGateFor = (wallWeek = false) => (wallWeek ? HARM_WALL_WEEK : HARM_PER_CASE);
 
 // G26 (RULES_MARK 8): the slack door opens further: the record bar 0.5, and OPEN OVERSIGHT's legitimacy and trust this much lower (6.1% of open doors change the ending).
 const CLUE_RATE_SLACK_EIGHT = 0.5;
@@ -212,7 +229,9 @@ export function readCollapseTally(summaries = []) {
     seasonCovers: summaries.filter((summary) => summary?.covered).length,
     seasonBusts: summaries.reduce((sum, summary) => sum + (Number(summary.pushRecord?.busts) || 0), 0),
     // Q16-2c: a season begun under a rule of the week stamps it on every case row (createRunSummary).
-    seasonWeekRule: summaries.some((summary) => typeof summary?.gauntlet?.weekRule === "string" && summary.gauntlet.weekRule !== ""),
+    // 17-a: the rule's id (false without one), and whether the season took a wall rule's second edition (`weekEdition`, only ever written for one).
+    seasonWeekRule: summaries.map((summary) => summary?.gauntlet?.weekRule).find((id) => typeof id === "string" && id !== "") ?? false,
+    seasonWallWeek: summaries.some((summary) => Number(summary?.gauntlet?.weekEdition) >= WALL_WEEK_EDITION),
   };
 }
 
@@ -229,18 +248,22 @@ export function readCollapseTally(summaries = []) {
  * @param {number} [input.casesPlayed]
  * @param {number} [input.seasonBusts]
  * @param {number} [input.seasonWindows]
- * @param {boolean} [input.seasonWeekRule] A season under a rule of the week: the reckless door is `recklessGateFor(true)`.
+ * @param {string | boolean} [input.seasonWeekRule] A season under a rule of the week (its id): the reckless door is `recklessGateFor(true)`.
+ * @param {boolean} [input.seasonWallWeek] 17-a: one under the second edition of a rule that pulls the wall in: the harm door is `harmGateFor(true)`.
  */
-export function readCollapseGate({ seasonHumanCost = 0, resources = {}, casesPlayed = 0, seasonBusts = 0, seasonWindows = 0, seasonWeekRule = false } = {}) {
+export function readCollapseGate({ seasonHumanCost = 0, resources = {}, casesPlayed = 0, seasonBusts = 0, seasonWindows = 0, seasonWeekRule = false, seasonWallWeek = false } = {}) {
   const cases = Math.max(1, Number(casesPlayed) || CASE_SEQUENCE.length);
   const harmTotal = Math.max(Number(seasonHumanCost) || 0, Number(resources.humanCost) || 0);
   const harm = harmTotal / cases;
   const bustRate = seasonWindows > 0 ? seasonBusts / seasonWindows : 0;
   // 15-a (RULES_MARK 30): the third door, the BUST rate alone (null before 30); higher on a week's rule (Q16-2c).
-  const recklessGate = recklessGateFor(seasonWeekRule);
-  const over = { harm: harm >= HARM_PER_CASE, overreachHarm: harm >= OVERREACH_HARM, bustRate: bustRate >= BUST_RATE, reckless: recklessGate !== null && seasonWindows > 0 && bustRate >= recklessGate };
+  const recklessGate = recklessGateFor(Boolean(seasonWeekRule));
+  const harmGate = harmGateFor(seasonWallWeek);
+  const over = { harm: harm >= harmGate, overreachHarm: harm >= OVERREACH_HARM, bustRate: bustRate >= BUST_RATE, reckless: recklessGate !== null && seasonWindows > 0 && bustRate >= recklessGate };
   const cause = over.harm ? "harm" : over.overreachHarm && over.bustRate ? "overreach" : over.reckless ? "reckless" : null;
-  return { cases, harmTotal, harm, bustRate, recklessGate, over, cause };
+  // The door the collapse came through, for the ending's `cause` (gameLogic.js): the report quotes the door this season read.
+  const door = cause === "reckless" ? { recklessGate } : cause === "harm" && harmGate !== HARM_PER_CASE ? { harmGate } : null;
+  return { cases, harmTotal, harm, bustRate, recklessGate, harmGate, over, cause, door };
 }
 
 /**
@@ -286,8 +309,8 @@ const seasonOrder = (caseId) => {
 export function getSeasonStanding({ caseResults = {}, pending = null, resources = {} } = {}) {
   const closed = readClosedCases(caseResults, pending);
   const tally = readCollapseTally(closed.map(([, summary]) => summary));
-  const { cases, harmTotal, harm, bustRate, recklessGate, over, cause } = readCollapseGate({ ...tally, resources });
-  const harmLevel = levelOf(over.harm, harm, HARM_PER_CASE);
+  const { cases, harmTotal, harm, bustRate, recklessGate, harmGate, over, cause } = readCollapseGate({ ...tally, resources });
+  const harmLevel = levelOf(over.harm, harm, harmGate);
   const overreachHarmLevel = levelOf(over.overreachHarm, harm, OVERREACH_HARM);
   const bustLevel = levelOf(over.bustRate, bustRate, BUST_RATE);
   const overreachLevel = LEVELS[Math.min(LEVELS.indexOf(overreachHarmLevel), LEVELS.indexOf(bustLevel))];
@@ -298,7 +321,7 @@ export function getSeasonStanding({ caseResults = {}, pending = null, resources 
     nearShare: SEASON_STANDING_NEAR,
     level: LEVELS[Math.max(LEVELS.indexOf(harmLevel), LEVELS.indexOf(overreachLevel), LEVELS.indexOf(recklessLevel))],
     cause,
-    harm: { total: harmTotal, closed: tally.seasonHumanCost, source: harmTotal > tally.seasonHumanCost ? "table" : "closed", perCase: harm, gate: HARM_PER_CASE, level: harmLevel },
+    harm: { total: harmTotal, closed: tally.seasonHumanCost, source: harmTotal > tally.seasonHumanCost ? "table" : "closed", perCase: harm, gate: harmGate, level: harmLevel },
     overreach: {
       busts: tally.seasonBusts,
       windows: tally.seasonWindows,

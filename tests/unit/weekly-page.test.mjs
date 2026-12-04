@@ -38,7 +38,10 @@ test("the page's words say the catalogue's numbers", () => {
     assert.equal(ruleIn(id, "ko").text, WEEK_RULE_CATALOGUE[id].text, `${id}: the Korean is the catalogue's own sentence`);
   }
   assert.match(ruleIn("short-clock", "en").text, /8 seconds less.*1\.25 times/);
-  assert.match(ruleIn("crisis-week", "ja").text, /熱3.*1\.2倍/);
+  assert.match(ruleIn("crisis-week", "ja").text, /熱2.*1\.2倍/);
+  // 17-a: a week before the wall rules' second edition (2026-W49, CRISIS WEEK) is listed with the 3 its seasons played.
+  assert.match(ruleIn("crisis-week", "ja", Date.parse("2026-11-30T00:00:00+09:00")).text, /熱3.*1\.2倍/);
+  assert.match(ruleIn("near-wall", "ko", Date.parse("2026-12-21T00:00:00+09:00")).text, /열기 2만큼/);
   assert.equal(ruleIn("no-such-rule", "ko"), null);
   assert.equal(ruleIn("near-wall", "fr"), null);
 });

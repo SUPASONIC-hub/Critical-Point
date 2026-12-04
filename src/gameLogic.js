@@ -610,7 +610,7 @@ export function getSeasonStrain(caseResults = {}, pending = null) {
     seasonResources,
     seasonHumanCost: collapse.seasonHumanCost, seasonCovers: collapse.seasonCovers, ...seasonStanding.readSignTally(summaries), // 15-b: the 8막 signatures, counted
     peakRiskPressure: summaries.reduce((peak, summary) => Math.max(peak, Number(summary.peakRiskPressure) || 0), 0),
-    seasonBusts: collapse.seasonBusts, seasonWeekRule: collapse.seasonWeekRule, // Q16-2c: the reckless door a week's rule reads
+    seasonBusts: collapse.seasonBusts, seasonWeekRule: collapse.seasonWeekRule, seasonWallWeek: collapse.seasonWallWeek, // Q16-2c, 17-a: the doors a week's rule reads
     seasonBestMultiplier: summaries.reduce((best, summary) => Math.max(best, Number(summary.pushRecord?.bestMultiplier) || 1), 1),
     // The vault is cumulative across the season, so the largest summary holds it,
     // and it is read per case: a season total rises with every case played. The
@@ -666,12 +666,12 @@ export function getEndingVariant({
   sustainedPressure,
   seasonReframeRoutes,
   seasonResources = null,
-  seasonCovers = 0, storySeason = false, seasonWeekRule = false, seasonSignedByName = 0, seasonSignedTerms = 0,
+  seasonCovers = 0, storySeason = false, seasonWeekRule = false, seasonWallWeek = false, seasonSignedByName = 0, seasonSignedTerms = 0,
 } = {}) {
   // A caller that still passes only the old six fields (a report built before
   // `getSeasonStrain` moved here) reads as a whole season with the last case
   // standing in for its closing values. The collapse gate is `readCollapseGate`'s.
-  const { cases, harm, bustRate, recklessGate, cause } = seasonStanding.readCollapseGate({ seasonHumanCost, resources, casesPlayed, seasonBusts, seasonWindows, seasonWeekRule });
+  const { cases, harm, bustRate, cause, door } = seasonStanding.readCollapseGate({ seasonHumanCost, resources, casesPlayed, seasonBusts, seasonWindows, seasonWeekRule, seasonWallWeek });
   const finale = getFinaleOutcome(log);
   const standing = seasonResources ? seasonStanding.weighFinale(seasonResources, finale, { seasonSignedByName, seasonSignedTerms }) : resources; // G40 + 15-b's signatures on the mean
   const trust = Number(standing.trust) || 0;
@@ -685,8 +685,8 @@ export function getEndingVariant({
   const clueRate = discoveredClues.length / cases;
 
   // The collapse says which door it came through, so the report's advice can
-  // quote the gate that closed; `recklessGate` is the door this season read (Q16-2c: higher on a week's rule).
-  if (cause) return { ...ENDINGS.collapse, cause: { id: cause, harmPerCase: Math.round(harm), bustRate: Math.round(bustRate * 100) / 100, ...(cause === "reckless" && { recklessGate }) } };
+  // quote the gate that closed; `door` is the one this season read (Q16-2c `recklessGate`; 17-a `harmGate` on a wall week's second edition).
+  if (cause) return { ...ENDINGS.collapse, cause: { id: cause, harmPerCase: Math.round(harm), bustRate: Math.round(bustRate * 100) / 100, ...door } };
 
   const cold = legitimacy >= COLD_LEGITIMACY && legitimacy - trust >= (storySeason ? STORY_COLD_GAP : COLD_GAP);
   const silent = capital >= SILENCE_CAPITAL && trust < SILENCE_TRUST + seasonCovers * seasonStanding.COVER_SILENCE_TRUST;

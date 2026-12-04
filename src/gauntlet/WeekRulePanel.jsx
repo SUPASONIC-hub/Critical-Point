@@ -1,5 +1,5 @@
 import { useMemo, useState } from "react";
-import { getCaseRule, getWeekRule } from "./weeklyRules.js";
+import { getCaseRule, getWeekRule, playsWallWeek } from "./weeklyRules.js";
 import { caseRuleFor, isTwistMoved } from "./caseRules.js";
 import { readSignWay } from "./actTwists.js";
 import { asksOpening, asksToSign, getNameWall } from "./gauntletEngine.js";
@@ -45,7 +45,8 @@ export function useWeekRulePanel(id, page = null, caseId = null, run = null) {
   const echo = page?.echo ?? null;
   const recall = page?.recall ?? null;
   return useMemo(() => {
-    const week = getWeekRule(id);
+    // 17-a: a season without the second edition's stamp reads NEAR WALL and CRISIS WEEK with the numbers it plays.
+    const week = getWeekRule(id, { first: !playsWallWeek(run) });
     // G36: a NEW GAME+ season's twist may stand in another act (`run`'s twistSeed), and the kicker says so.
     // 11-f (RULES_MARK 21): a season begun at 21 or later reads the hearing's stake clock in its line; 13-e (28) the climbing chips.
     const rule = week ?? (caseId ? getCaseRule(caseId, caseRuleFor(caseId, run), { hearingCut: runPlaysTwentyOne(run), climb: runPlaysTwentySix(run) }) : null);
