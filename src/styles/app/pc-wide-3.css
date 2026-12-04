@@ -1,0 +1,92 @@
+/* 시안 (pc-wide-3, 2026-12-04, PC 테스트 12-03 1873x1066): the table and the
+   result page on a wide, tall monitor. The table is 1240px in the middle with
+   about 170px free over it and 190px under its cards; the result page is
+   1240px with a sixth of the screen free on each side. Three proposals each,
+   drawn only when the address says `?pc-wide=1|2|3` in a debug build
+   (main.jsx sets data-pc-wide). The table's are for 1600px by 900px and up --
+   under that the table already fills its screen and nothing here applies; the
+   result page's are from 1240px (2안's three columns and 3안's pin from
+   1600px). The page's own order, and Tab's, are unchanged in all of them.
+     판   1안 the same width, taller cards and a larger read pane
+          2안 the side bands: the table 1640px wide
+          3안 between the two: 1440px, taller cards, the larger read pane
+     결과 1안 the two columns at 1480px
+          2안 the lead row as three columns at 1640px
+          3안 two columns as they are, 「이어서 보기」 kept in view */
+@media (min-width: 1600px) and (min-height: 900px) {
+  :root[data-pc-wide="2"] .game-shell {
+    --gx-maxw: 1640px;
+  }
+  :root[data-pc-wide="3"] .game-shell {
+    --gx-maxw: 1440px;
+  }
+  :root[data-pc-wide="2"] .gx-table {
+    grid-template-columns: minmax(0, 0.86fr) minmax(0, 1.14fr);
+    column-gap: 36px;
+  }
+  /* Four cards or fewer: the two rows take more of the free height. Five and
+     six keep their own rows, which are fitted to the dock. */
+  :root[data-pc-wide="1"] .gx-hand:not(.hand-5, .hand-6) {
+    gap: 14px;
+    grid-auto-rows: clamp(118px, calc((100dvh - 330px) / 2), 300px);
+  }
+  :root[data-pc-wide="2"] .gx-hand:not(.hand-5, .hand-6) {
+    gap: 14px;
+    grid-auto-rows: clamp(118px, calc((100dvh - 330px) / 2), 280px);
+  }
+  :root[data-pc-wide="3"] .gx-hand:not(.hand-5, .hand-6) {
+    gap: 14px;
+    grid-auto-rows: clamp(118px, calc((100dvh - 330px) / 2), 290px);
+  }
+  :root[data-pc-wide] .gx-card-label {
+    font-size: 1.125rem;
+  }
+  :root[data-pc-wide] .gx-table > .gx-read {
+    gap: 16px;
+  }
+  :root[data-pc-wide] .gx-scene {
+    grid-template-columns: 104px 1fr;
+    gap: 18px;
+    padding: 16px 18px;
+  }
+  :root[data-pc-wide] .gx-portrait {
+    width: 104px;
+    height: 104px;
+  }
+  :root[data-pc-wide] .gx-question {
+    font-size: 1.25rem;
+  }
+  :root[data-pc-wide] .gx-gauge-track {
+    height: 36px;
+  }
+  :root[data-pc-wide] .gx-situation-card {
+    padding: 14px;
+  }
+  /* 결과 2안: the consequence, the interlude and the next case side by side. */
+  :root[data-pc-wide="2"] .result-page {
+    width: min(1640px, 100%);
+  }
+  :root[data-pc-wide="2"] .result-page:has(> .next-case-panel):has(> .interlude-panel) > .outcome-panel:not(.judgment-profile-panel) {
+    grid-column: 1 / span 4;
+    grid-row: auto;
+  }
+  :root[data-pc-wide="2"] .result-page:has(> .next-case-panel) > .interlude-panel {
+    grid-column: 5 / span 4;
+    align-content: start;
+  }
+  :root[data-pc-wide="2"] .result-page:has(> .interlude-panel) > .next-case-panel {
+    grid-column: 9 / -1;
+  }
+  /* 결과 3안: the way on stays on the screen, in the free band at the right. */
+  :root[data-pc-wide="3"] .next-case-panel > button {
+    position: fixed;
+    right: max(24px, calc((100vw - 1240px) / 2 - 236px));
+    bottom: 28px;
+    z-index: 6;
+  }
+}
+@media (min-width: 1240px) {
+  :root[data-pc-wide="1"] .result-page {
+    width: min(1480px, 100%);
+  }
+}
