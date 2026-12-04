@@ -112,6 +112,9 @@ export const ENDING_GATES = Object.freeze({
   // spending people for position closes near 25, putting them first at 0) --
   // G47 (RULES_MARK 13): 13 a case, with a table cashed at ×32 or more taking half its scene's harm.
   collapseHarmPerCase: marksOnByDefault(13) ? 13 : 20, // 13: nextTableRules.js COLLAPSE_HARM_THIRTEEN
+  // 17-a (the user's Q17-1b (1) of 2026-12-04): 14 for a season under the second edition of a rule of the week that pulls
+  // the wall in (NEAR WALL, CRISIS WEEK; weeklyRules.js `playsWallWeek`): with the wall 2 closer every ending stands at 5% or more.
+  collapseHarmWallWeek: marksOnByDefault(13) ? 14 : 20,
   // -- or overreach people paid for: a fifth of the windows busted (about the
   // season's p85) while cases still closed on half that harm.
   collapseBustRate: 0.2,

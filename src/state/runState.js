@@ -8,7 +8,7 @@ import seasonLines from "../copy/seasonLines.js";
 import { getEndingTwistActs } from "../gauntlet/actTwists.js";
 import { thirtyFourByDefault } from "../gauntlet/nextTableRules.js";
 import { ENDING_NAMES } from "../runtimeSystems.js";
-import { normalizeWeekRuleId, pickSeasonWeekRule } from "../gauntlet/weeklyRules.js";
+import { normalizeWeekRuleId, pickSeasonWeekRule, weekEditionAt } from "../gauntlet/weeklyRules.js";
 import { getAccessibility } from "./accessibilitySettings.js";
 import { createOpeningResources, OPENING_ECHO, openingEcho } from "./openingState.js";
 import { weeklyRuleNow } from "./weeklyClock.js";
@@ -61,7 +61,9 @@ const openingTable = (veteran, story, weekRule = null, runId = null, lastEnding 
   // 15-d (RULES_MARK 34): and one group of them by the ending the season before reached.
   const ending = typeof lastEnding === "string" && lastEnding && thirtyFourByDefault() ? { lastEnding } : null;
   const seed = veteran && typeof runId === "string" && runId ? { twistSeed: runId, ...ending } : null;
-  return veteran || story || week ? { ...RUN_INITIAL_STATE, veteran, story, weekRule: week, ...seed } : RUN_INITIAL_STATE;
+  // 17-a: a season that takes NEAR WALL or CRISIS WEEK from 2026-W50 on is stamped with the second edition of its numbers (weeklyRules.js).
+  const edition = weekEditionAt(weeklyRuleNow(), week);
+  return veteran || story || week ? { ...RUN_INITIAL_STATE, veteran, story, weekRule: week, ...(edition ? { weekEdition: edition } : {}), ...seed } : RUN_INITIAL_STATE;
 };
 /**
  * 15-d (RULES_MARK 34): the line after a NEW GAME+ season's opening echo that

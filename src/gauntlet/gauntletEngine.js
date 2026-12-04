@@ -45,7 +45,7 @@ import {
   WINDOW_SECONDS,
 } from "./tableRules.js";
 import { decisionWindowSeconds } from "./stakeClock.js";
-import { IDLE_EROSION_PERCENT, MARKET_SHOCK_BOARD, MARKET_SHOCK_WALL, MARKET_SHOCK_WOBBLE, normalizeWeekRuleId, weekRuleHasDevice, weekRuleOverlay } from "./weeklyRules.js";
+import { IDLE_EROSION_PERCENT, isWallWeekRule, MARKET_SHOCK_BOARD, MARKET_SHOCK_WALL, MARKET_SHOCK_WOBBLE, normalizeWeekRuleId, playsWallWeek, WALL_WEEK_EDITION, WALL_WEEK_FIRST, weekRuleHasDevice, weekRuleOverlay } from "./weeklyRules.js";
 import { settleAudit } from "./auditRisk.js";
 import { addRelicWork } from "./relicWork.js";
 import { getStoryTilt } from "./storyTilt.js";
@@ -817,7 +817,8 @@ function readTableBoard(run) {
     // 11-f (RULES_MARK 21): a season begun at 21 or later deals the hearing's board with its own stake cut.
     // 13-e (RULES_MARK 26): one begun at 26 or later deals 6막·7막·8막's twists with their climbing chips.
     const climb = runPlaysTwentySix(run);
-    if (!twistHasDevice(rule, "signedByName")) return getWeekBoard(schema, rule, null, null, rule === "hearing" && runPlaysTwentyOne(run), false, climb);
+    // 17-a: NEAR WALL and CRISIS WEEK deal their first numbers to 사건 11 and 16 and to a season without the second edition's stamp (`weekEdition`).
+    if (!twistHasDevice(rule, "signedByName")) return getWeekBoard(schema, rule, null, null, rule === "hearing" && runPlaysTwentyOne(run), false, climb, isWallWeekRule(rule) && !playsWallWeek(run));
     const way = readSignWay(run?.open?.signed);
     // 12-b (RULES_MARK 24): 「조건을 단다」 stands the band SIGN_TERMS_WALL_TWENTY_FOUR further in a season begun at 24.
     return getWeekBoard(schema, rule, way, way === "name" ? getNameWall(run) : null, false, way === "terms" && runPlaysTwentyFour(run), climb);
@@ -913,17 +914,17 @@ export function signCase(run, way) {
  * so the rule cannot push a board past its ends.
  */
 const weekBoards = new Map();
-function getWeekBoard(schema, weekRule, way = null, nameWall = null, hearingCut = false, termsNear = false, climb = false) {
+function getWeekBoard(schema, weekRule, way = null, nameWall = null, hearingCut = false, termsNear = false, climb = false, first = false) {
   // G20 (RULES_MARK 8): 합병 moves only the top of the band.
   const eightMerger = weekRule === "merger" && isMarkEightOn();
   // G16: 「이름만」 with the wall its case drew, when that is not the fixed one.
   const drawn = way === "name" && nameWall !== null && nameWall !== SIGN_NAME_WALL;
   const signWay = termsNear ? { ...SIGN_WAYS.terms, wallShift: SIGN_TERMS_WALL_TWENTY_FOUR } : SIGN_WAYS[way];
-  const moves = way ? (drawn ? { wallShift: -nameWall, chipsFactor: SIGN_NAME_CHIPS } : signWay) : eightMerger ? MERGER_EIGHT : null;
+  const moves = way ? (drawn ? { wallShift: -nameWall, chipsFactor: SIGN_NAME_CHIPS } : signWay) : eightMerger ? MERGER_EIGHT : first ? WALL_WEEK_FIRST[weekRule] : null;
   // 13-e (RULES_MARK 26): 6막·7막·8막's twists climb (actTwists.js `CLIMB_CHIPS`).
   const overlay = weekRuleOverlay(weekRule, schema, climb ? getClimbMoves(weekRule, moves) : moves);
   if (!overlay) return schema;
-  const key = `${way ? `${weekRule}:${way}${drawn ? nameWall : ""}` : eightMerger ? `${weekRule}:eight` : weekRule}${hearingCut ? ":cut" : ""}${termsNear ? ":near" : ""}${climb ? ":climb" : ""}`;
+  const key = `${way ? `${weekRule}:${way}${drawn ? nameWall : ""}` : eightMerger ? `${weekRule}:eight` : weekRule}${hearingCut ? ":cut" : ""}${termsNear ? ":near" : ""}${climb ? ":climb" : ""}${first ? ":first" : ""}`;
   if (!weekBoards.has(key)) weekBoards.set(key, new WeakMap());
   const boards = weekBoards.get(key);
   if (!boards.has(schema)) {
@@ -1409,6 +1410,8 @@ export function normalizeRunState(value) {
   if (run.veteran && typeof source.lastEnding === "string" && /^[a-z-]{1,40}$/.test(source.lastEnding)) run.lastEnding = source.lastEnding;
   run.story = source.story === true;
   run.weekRule = normalizeWeekRuleId(source.weekRule);
+  // 17-a: the edition of a wall rule's numbers the season took at its start (weeklyRules.js `weekEditionAt`); only ever written when set.
+  if (isWallWeekRule(run.weekRule) && source.weekEdition === WALL_WEEK_EDITION) run.weekEdition = WALL_WEEK_EDITION;
   // A run that says no mark is this page's; a save from before RULES_MARK 17 is marked 16 as it is read (`withSeasonMark`).
   run.rulesMark = Number.isInteger(source.rulesMark) && source.rulesMark > 0 ? source.rulesMark : RUN_INITIAL_STATE.rulesMark;
   run.linksIn = normalizeLinks(source.linksIn);
@@ -2628,6 +2631,7 @@ export function resolveWindow({ run, window: closedWindow, card, forced, offered
     ...(current.veteran && current.twistSeed && runPlaysThirtyFour(current) ? { twistSeed: current.twistSeed, ...(current.lastEnding ? { lastEnding: current.lastEnding } : {}) } : {}),
     story: current.story,
     weekRule: current.weekRule,
+    ...(current.weekEdition ? { weekEdition: current.weekEdition } : {}),
     rulesMark: current.rulesMark,
     // The closing commit writes what the case hands on (cascadeRisk.js `carryLinksOut`).
     linksIn: current.linksIn,
@@ -2991,6 +2995,8 @@ export function createRunSummary(run) {
     [RULES_MARK_KEY]: Math.min(RULES_MARK, state.rulesMark),
     // The server checks that every case row of a run says the same (D1).
     weekRule: state.weekRule,
+    // 17-a: a wall rule's second edition, for the ending's harm door (seasonStanding.js `harmGateFor`); only ever written when set.
+    ...(state.weekEdition ? { weekEdition: state.weekEdition } : {}),
     // 15-b (RULES_MARK 33): how an 8막 case was signed (not choosing is conditions), for the ending's count (seasonStanding.js `readSignTally`).
     ...(state.open && runPlaysThirtyThree(state) && tableDeviceOn(state, "signedByName") ? { signed: readSignWay(state.open.signed) } : {}),
   };

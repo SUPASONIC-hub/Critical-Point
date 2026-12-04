@@ -101,7 +101,7 @@ test("Q16-2c: a season under a rule of the week reads the higher reckless door; 
   assert.equal(recklessGateFor(true), WEEK);
   // The stamp rides on the case rows (createRunSummary's `weekRule`); one stamped row marks the season.
   const row = (busts, cashes, weekRule = null) => ({ pushRecord: { busts, cashes }, humanCostDelta: 0, gauntlet: { weekRule } });
-  assert.equal(readCollapseTally([row(1, 1), row(1, 1, "crisis-week")]).seasonWeekRule, true);
+  assert.equal(readCollapseTally([row(1, 1), row(1, 1, "crisis-week")]).seasonWeekRule, "crisis-week", "17-a: the rule's id");
   assert.equal(readCollapseTally([row(1, 1), row(1, 1)]).seasonWeekRule, false);
   assert.equal(readCollapseTally([{ pushRecord: { busts: 1, cashes: 1 } }]).seasonWeekRule, false, "an older row without the summary");
   // Between the two doors: collapse on an ordinary week, standing under a week's rule.
@@ -114,7 +114,7 @@ test("Q16-2c: a season under a rule of the week reads the higher reckless door; 
   // The strain carries it from the case rows to the ruling, and the ruling names the door it read.
   const caseResults = { prologue01: row(between, 400 - between, "near-wall") };
   const strain = getSeasonStrain(caseResults);
-  assert.equal(strain.seasonWeekRule, true);
+  assert.equal(strain.seasonWeekRule, "near-wall");
   const base = { resources: { trust: 60, legitimacy: 60, capital: 60, humanCost: 0 }, discoveredClues: [], log: [] };
   assert.notEqual(getEndingVariant({ ...base, ...strain }).id, "collapse", "the same busts stand on a week's rule");
   assert.equal(getEndingVariant({ ...base, ...getSeasonStrain({ prologue01: row(between, 400 - between) }) }).id, "collapse", "and collapse on an ordinary week");

@@ -68,7 +68,7 @@ export function getFailureObjectives(variant = {}) {
   if (!variant.failure) return [];
   const { collapseHarmPerCase, collapseBustRate, collapseOverreachHarm, collapseRecklessRate } = ENDING_GATES;
   return [
-    fill(W.failureObjectives.harm, { harm: HARM, particle: objectParticle(HARM), gate: collapseHarmPerCase }),
+    fill(W.failureObjectives.harm, { harm: HARM, particle: objectParticle(HARM), gate: variant.cause?.harmGate ?? collapseHarmPerCase }), // 17-a: the door the season read
     fill(W.failureObjectives.overreach, { bust: percent(collapseBustRate), harm: HARM, particle: objectParticle(HARM), gate: collapseOverreachHarm }),
     // 15-a (RULES_MARK 30): the BUST rate alone.
     // Q16-2c: a reckless collapse quotes the door it read (higher on a week's rule).

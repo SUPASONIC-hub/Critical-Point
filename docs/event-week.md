@@ -37,10 +37,10 @@ event week deadline」으로 실패해 예산 80% 알람과 같은 실패 메일
 
 | 규칙 id | 라벨 | 무엇을 움직이나 |
 | --- | --- | --- |
-| `near-wall` | NEAR WALL | 벽 띠를 열기 4만큼 앞당김(`wallShift`) |
+| `near-wall` | NEAR WALL | 벽 띠를 열기 2만큼 앞당김(`wallShift`; 2026-W50 전에 시작한 시즌과 사건 11은 4, 아래 「벽 당기는 두 규칙의 둘째 판」) |
 | `heavy-fracture` | HEAVY FRACTURE | FRACTURE 청구 1.75배(`fractureRate`) |
 | `short-clock` | SHORT CLOCK | 판마다 8초 짧고 칩 1.25배(`secondsShift`, `chipsFactor`). 판 규칙 7부터 LOCK 한 번이 시계 1.15배(`LOCK_DRAG`, 판의 `lockDrag`) |
-| `crisis-week` | CRISIS WEEK | 벽 띠 열기 3 앞당김 + 칩 1.2배(`wallShift`, `chipsFactor`). B10 위기 주간, 첫 주 2026-W49(마이그레이션 20261116000000, 11-13 사용자 「전부 1」) |
+| `crisis-week` | CRISIS WEEK | 벽 띠 열기 2 앞당김(2026-W49 시즌과 사건 16은 3) + 칩 1.2배(`wallShift`, `chipsFactor`). B10 위기 주간, 첫 주 2026-W49(마이그레이션 20261116000000, 11-13 사용자 「전부 1」) |
 | `audit-cascade` | AUDIT & CASCADE | W47 시험 주의 줄. 감사·연쇄는 RULES_MARK 3부터 판의 규칙(`tableUnlocks.js`)이라 이 규칙이 켜는 장치는 이제 없습니다. 달력과 서버 `weekly_rules`가 이 id를 들고 있고 그 주에 시작한 시즌이 도장을 지니므로 카탈로그에 남깁니다 |
 | `idle-erosion` | IDLE MONEY | 장치 `erosion`: 사건이 닫힐 때마다 그 사건 내내 금고에 있던 돈의 2%가 사라짐(`IDLE_EROSION_PERCENT`, 판의 숫자는 그대로). B4 「가만히 있으면 돈의 가치가 줄어듦」. 2027-W19 한 주(마이그레이션 20261121000000, 11-16 병합) |
 | `market-shock` | MARKET SHOCK | 장치 `shock`: 사건마다 한 번, 4번째 판(`MARKET_SHOCK_BOARD` 3, 0부터)에 벽 띠 열기 4 앞당김(`MARKET_SHOCK_WALL`) + 그때까지 쌓은 판돈이 판의 시드로 최대 ±20%(`MARKET_SHOCK_WOBBLE`) 흔들림. 판 규칙 SHOCK으로 미리 알림. 금융 소재 기획 c2. 2027-W25 한 주(마이그레이션 20261121000000, 11-16 병합) |
@@ -62,6 +62,15 @@ event week deadline」으로 실패해 예산 80% 알람과 같은 실패 메일
   높습니다(`RECKLESS_BUST_RATE_WEEK`, 평소 주는 `RECKLESS_BUST_RATE_THIRTY` 0.40; 12-03 결정 Q16-2c (1)). 주간
   규칙이 사건 규칙을 대신하고 벽을 당겨, 평소 문으로는 결말 최저가 5%를 밑돌았기 때문입니다. 시즌의 사건 행
   (`gauntlet.weekRule`)으로 읽으므로 규칙 id가 무엇이든 같은 값이고, 보고서의 붕괴 줄은 그 시즌이 읽은 문을 찍습니다.
+- **벽 당기는 두 규칙의 둘째 판** (17-a, 2026-12-04 결정 Q17-1b (1)): NEAR WALL 4 → **2**, CRISIS WEEK 3 → **2**, 그리고 그
+  시즌의 붕괴 피해 문 13 → **14**(`ENDING_GATES.collapseHarmWallWeek`, `seasonStanding.harmGateFor`). 시즌은 규칙 id만
+  들고 숫자는 배포된 클라이언트가 읽으므로(4장), 숫자를 그 자리에서 바꾸면 이미 도장 찍힌 시즌과 진행 중인 주의 판이
+  섞입니다. 그래서 **시즌이 어느 판의 숫자를 받았는지 도장으로 듭니다**: 2026-W50 월요일 0시(KST, `WALL_WEEK_FROM`)
+  뒤에 이 두 규칙으로 시작한 시즌만 `weekEdition: 2`를 받고(`weekEditionAt`, `runState.js`), 사건 행마다 실립니다
+  (`createRunSummary`). 도장이 없는 시즌(W46·W49에 시작한 시즌)은 끝까지 4·3과 문 13이고, 평소 시즌의 사건 11·16도
+  4·3 그대로입니다(`WALL_WEEK_FIRST`). 시작 화면의 주 줄은 그 주의 날짜로, 브리핑 패널은 시즌의 도장으로 숫자를
+  고릅니다. 서버 `weekly_rules`는 주와 id만 들어 마이그레이션이 없고, 판 규칙 표시(RULES_MARK)도 그대로입니다.
+  다음에 주간 규칙의 숫자를 바꿀 때도 같은 방법(새 판 번호 + 시작 주)을 씁니다.
 - 규칙의 말(제목·본문·이야기 속 한 줄 `world`)은 `src/copy/weekRules.js`, 시작 화면·순위 화면의 줄과 상자 문구는
   `src/copy/weekRule.js`이고, 영어·일본어는 `src/locales/<lang>/screens/weekRules.js`·`weekRule.js`에 같은
   키로 있습니다. 숫자는 `{shift}` 같은 빈칸으로 들어가 상수 하나를 고치면 세 언어가 따라옵니다.
@@ -215,7 +224,7 @@ W48~W50이 세 주 이어집니다. W17~W25는 세 규칙의 차례를 이어 �
 | 바꾸지 않는 것 | 왜 |
 | --- | --- |
 | 진행 중인 주의 달력 줄(`MERGED_WEEKS`, `weekly_rules`) | 서버가 첫 사건 행의 주와 도장을 이 표로 대조합니다. 줄을 지우거나 id를 바꾸면 이미 도장 찍힌 시즌의 순위 행이 400으로 거절됩니다 |
-| 그 규칙의 숫자(`NEAR_WALL_SHIFT` 등)와 장치 목록 | 시즌은 규칙 **id**만 들고 숫자는 배포된 클라이언트가 읽으므로, 주중에 바꾸면 같은 판에 다른 규칙으로 친 시즌이 섞입니다. `verify:ranking`이 점수를 다시 계산해 `score mismatch`로 잡습니다 |
+| 그 규칙의 숫자(`NEAR_WALL_SHIFT` 등)와 장치 목록 | 시즌은 규칙 **id**만 들고 숫자는 배포된 클라이언트가 읽으므로, 주중에 바꾸면 같은 판에 다른 규칙으로 친 시즌이 섞입니다. `verify:ranking`이 점수를 다시 계산해 `score mismatch`로 잡습니다. 숫자를 바꿔야 하면 그 자리에서 고치지 않고 **다음 주부터 서는 새 판**으로 넣습니다(1장 「벽 당기는 두 규칙의 둘째 판」: 시즌 도장 `weekEdition`, 시작 주 `WALL_WEEK_FROM`) |
 | 판의 점수에 닿는 규칙(`tableRules.js`, 장치 `auditRisk.js`·`cascadeRisk.js`, 결말 판정) | 위와 같은 이유. 다음 주 월요일 0시 뒤, 지난주 판 탭이 닫힌 뒤에 넣습니다 |
 | 랭킹 비우기 마이그레이션, `ranking_run_week`·`public_rankings`를 고치는 마이그레이션 | 병합 1분 안에 적용되고 진행 중인 판을 건드립니다. 원래 병합 직전에 묻는 것들입니다 |
 | 테스트 시계 고정값(`E2E_WEEKLY_RULE_CLOCK`, `.env.e2e`) | 바꾸면 main의 기준 화면과 e2e가 그 주에 깨집니다. 고정값은 규칙 없는 주여야 하고 유닛 테스트가 봅니다 |
