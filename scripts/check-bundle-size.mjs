@@ -2252,6 +2252,12 @@ const budgets = [
   // bundle-1203 (from #783 CI run 46997853064): CI verify-quick measured 9703 bytes / 4254 gzip (over budget only), the plus 4.
   // F3 X4 merge with bundle-1203b (2026-12-03): gzip 4,258 -> 4,194, bundle-1203b's budget plus X4's hash-fixed re-measure delta over 71c239fc (4,181 -> 4,117, -64); CI verify-quick re-measures (+4).
   { pattern: /^ActTally-.*\.js$/, maxBytes: 9_707, maxGzip: 4_194 },
+  // 묶음 12-04a (#825 16-c·16-d): the return seat (ReturnSeat.jsx) is its own chunk, and its shared readings moved the act tally's
+  // model and copy and the result card's model into chunks of their own. From CI verify-quick's build listing (kB, rounded up), not the +4 measure yet.
+  { pattern: /^ReturnSeat-.*\.js$/, maxBytes: 1_930, maxGzip: 910 },
+  { pattern: /^actTally-.*\.js$/, maxBytes: 8_670, maxGzip: 3_910 },
+  { pattern: /^actCardCopy-.*\.js$/, maxBytes: 17_900, maxGzip: 7_810 },
+  { pattern: /^resultCardModel-.*\.js$/, maxBytes: 2_600, maxGzip: 1_550 },
   // The reading clock's one question (src/gauntlet/ReadingClockAsk.jsx,
   // READING_CLOCK_ASK in vite.config.js), 2026-10-22: 프롤로그 01-02 start held
   // and the first page the clock would open asks instead (A-11 = D-4).
