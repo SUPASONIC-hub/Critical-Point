@@ -937,7 +937,7 @@ const budgets = [
   // -> 236,458 / 86,524 merging main 2eb5a572 (#738) into g10ce (10-c 지난 회차 손, 10-e 사건 도장): g10ce's CI measure 236,279 / 86,427 plus main's delta (+175 / +93), the plus 4; CI re-measures.
   // -> 236,486 / 86,541 bundle-1202 (+ #737 g10ce): this bundle's budget plus g10ce's delta over 42b38010 (+2,144 / +763); CI re-measures (+4).
   // F3 X4 2026-12-02: gzip 86,541 -> 84,779, re-measured with the chunk names' hashes fixed (scripts/bundle-gzip.mjs): CI verify-quick run 46846552308 measured 84,775, the plus 4.
-  { pattern: /^index-.*\.js$/, maxBytes: 236_486, maxGzip: 85_056 }, // #824 CI verify-quick 실측 +4 // g17a 17-a (벽 주 둘째 판): CI verify-quick 실측 +4
+  { pattern: /^index-.*\.js$/, maxBytes: 236_486, maxGzip: 85_068 }, // #824 CI verify-quick 실측 +4 // g17a 17-a (벽 주 둘째 판): CI verify-quick 실측 +4 // 묶음 12-04f CI verify-quick 실측 +4
   // 첫 30분 자동 기록 (first-hour-1127, 2026-11-27): the record itself, fetched after the first paint only on a first-visit device (or one holding its record). Measured 4,001 / 1,917 in the e2e build, the plus 4.
   // F3 X4 2026-12-02: gzip 1,921 -> 1,908, re-measured with the chunk names' hashes fixed (scripts/bundle-gzip.mjs): CI verify-quick run 46846552308 measured 1,904, the plus 4.
   { pattern: /^firstHourLog-.*\.js$/, maxBytes: 4_005, maxGzip: 1_908 },
@@ -1148,7 +1148,7 @@ const budgets = [
   // 104,743 / 35,481 -> 104,751 / 35,481 on 2026-11-03, E-11 번외 사건 틀 (draft) over main 465ccb93. Measured 104,747 / 35,326 in the e2e build, the plus 4.
   // F3 X4 2026-12-02: gzip 35,481 -> 29,942, re-measured with the chunk names' hashes fixed (scripts/bundle-gzip.mjs): CI verify-quick run 46846552308 measured 29,938, the plus 4.
   // 105,110 / 29,942 -> 105,110 / 30,442 on 2026-12-03, F3 X4 over bundle-1203b (#788, hash-fixed gzip), CI verify-quick run 47019189315 measured - / 30,438 (over budget only), the plus 4.
-  { pattern: /^PlayScreen-.*\.js$/, maxBytes: 105_110, maxGzip: 30_714 }, // scout-ticks (14-a 눈금): CI verify-quick 30,659 +4; F3 X4 over db515828: CI verify-quick 30,453 +4; g14a 14-a (scoutPaid, ScoutBand n/6): CI gzip 30,597 +4; 14-b (RULES_MARK 28) over d8fb4191: main + 14-b gzip +34
+  { pattern: /^PlayScreen-.*\.js$/, maxBytes: 105_110, maxGzip: 30_728 }, // scout-ticks (14-a 눈금): CI verify-quick 30,659 +4; F3 X4 over db515828: CI verify-quick 30,453 +4; g14a 14-a (scoutPaid, ScoutBand n/6): CI gzip 30,597 +4; 14-b (RULES_MARK 28) over d8fb4191: main + 14-b gzip +34 // 묶음 12-04f CI verify-quick 실측 +4
   // 44,024 / 13,638 on 2026-09-27.
   // 45,610 / 14,397 on 2026-10-09 with the result card's import and the
   // interlude's paragraphs, 3 gzip bytes under the ceiling; 44,365 / 13,981
@@ -3520,7 +3520,7 @@ const FIRST_PAINT_IMAGE = "triggerlab-key-visual-960.webp";
 // -> 394,095 / 463,368 / 472,192 merging main 42b38010 (#731 g9cd) into g10ce (10-c 지난 회차 손, 10-e 사건 도장): main's budget plus g10ce's CI-measured delta (+954 / +1,185 / +1,208); CI re-measures (+4).
 // -> 394,128 / 463,391 / 472,217 2026-12-01 g10ce over main 42b38010 (#731): CI verify-quick 실측 +4. Measured first paint, the plus 4.
 // -> 394,845 / 467,569 / 476,904 bundle-1202 (+ #737 g10ce): this bundle's budget plus g10ce's delta over 42b38010 (+987 / +1,208 / +1,233); CI re-measures (+4).
-const FIRST_PAINT_BUDGETS = { ko: 395_437, en: 469_457, ja: 479_124 }; // #828 단추 위로: 로컬 차이 +95 (index.css gzip +64, critical CSS gzip +31; 395,338 / 469,260 / 478,839 위에, +4), CI re-measures; scout-ticks (14-a 눈금 CSS): main 값 + 눈금 차이(+173 / +150), CI re-measures; 14-b (RULES_MARK 28): the slip words in the ja dictionary, CI 476,915 +4; g15cv 15-c (RULES_MARK 32): CI en 467,689 / ja 477,136 +4 (해시 이름 gzip 차이); g15d 15-d: CI en 467,959 / ja 477,419 +4
+const FIRST_PAINT_BUDGETS = { ko: 395_458, en: 469_538, ja: 479_209 }; // #828 단추 위로: 로컬 차이 +95 (index.css gzip +64, critical CSS gzip +31; 395,338 / 469,260 / 478,839 위에, +4), CI re-measures; scout-ticks (14-a 눈금 CSS): main 값 + 눈금 차이(+173 / +150), CI re-measures; 14-b (RULES_MARK 28): the slip words in the ja dictionary, CI 476,915 +4; g15cv 15-c (RULES_MARK 32): CI en 467,689 / ja 477,136 +4 (해시 이름 gzip 차이); g15d 15-d: CI en 467,959 / ja 477,419 +4
 const LOCALE_FIRST_PAINT = {
   en: [/^locale-overlay-.*\.js$/, /^locale-en-index-.*\.js$/],
   ja: [/^locale-overlay-.*\.js$/, /^locale-ja-index-.*\.js$/],
