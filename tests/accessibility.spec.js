@@ -657,6 +657,43 @@ test("ranking screen, with rows on it, has no structural accessibility violation
   await expectNoA11yViolations(page);
 });
 
+// The two panes of a desk's width (styles/app/pc-wide.css, 1240px and wider).
+test("the board and the ranking as two panes at 1440x900 have no structural accessibility violations", async ({ page }) => {
+  test.setTimeout(90_000);
+  await page.setViewportSize({ width: 1440, height: 900 });
+  const row = (tag, score) => ({
+    run_tag: tag,
+    player_name: "익명 분석관",
+    case_id: "season-final",
+    case_title: "SEASON 01 COMPLETE",
+    completed_at: "2026-09-27T09:00:00Z",
+    score,
+    summary: { burstScore: score, rank: "B", primary: ["curiosity", 90], seasonComplete: true, averageResponseTime: 14, reframeCount: 2 },
+  });
+  await page.route(`${BACKEND_ORIGIN}/**`, stubRows([]));
+  await page.route(`${BACKEND_ORIGIN}/rest/v1/public_rankings**`, stubRows([row("AXEWIDE1", 82), row("AXEWIDE2", 71)]));
+  await page.route(
+    `${BACKEND_ORIGIN}/rest/v1/board_posts**`,
+    stubRows([
+      { id: 2, nickname: "나중에 온 사람", body: "두 번째 글입니다.", created_at: "2026-09-28T09:00:00Z" },
+      { id: 1, nickname: "먼저 온 사람", body: "끝까지 가 보세요.", created_at: "2026-09-27T09:00:00Z" },
+    ]),
+  );
+  await page.route(`${BACKEND_ORIGIN}/rest/v1/board_notice**`, stubRows([{ body_ko: "우리가 알립니다.", body_en: null, body_ja: null, posted_at: "2026-11-26T01:00:00Z", expires_at: null }]));
+  await useStubBackend(page);
+  await page.goto("/");
+  await page.getByRole("button", { name: "게시판" }).first().click();
+  await expect(page.locator(".board-post")).toHaveCount(2);
+  await expect(page.getByTestId("board-makers-notice")).toBeVisible();
+  expect(await page.locator(".board-composer").evaluate((node) => getComputedStyle(node).position), "the two panes are drawn").toBe("sticky");
+  await expectNoA11yViolations(page);
+  await page.getByRole("button", { name: "첫 화면으로 돌아가기" }).click();
+  await page.getByRole("button", { name: "랭킹" }).first().click();
+  await expect(page.locator(".ranking-row")).toHaveCount(2);
+  expect(await page.locator(".ranking-status-bar").evaluate((node) => getComputedStyle(node).position), "the two panes are drawn").toBe("sticky");
+  await expectNoA11yViolations(page);
+});
+
 test("ranking screen has no structural accessibility violations", async ({ page }) => {
   await page.goto("/?debug=1");
   await page.getByRole("button", { name: "랭킹" }).first().click();
