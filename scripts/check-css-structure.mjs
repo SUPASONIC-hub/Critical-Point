@@ -378,7 +378,8 @@ const fileBudgets = {
   // -> 3291 / 63067 on 2026-11-30 (pc-ux-1130 over #719): the laptop height rule's second query (861px with a mouse). Measured 3287 / 63063 +4.
   // -> 3318 / 63637 on 2026-12-01 (g9b-final, 9-b 3안): the line on each last answer's card. Measured 3314 / 63633 +4.
   // -> 3352 / 64302 on 2026-12-03 (oc-line, 3안): a phone held upright gives the overclock chain a line of its own under LOCK and the streak. Measured 3348 / 64298 +4.
-  "play.css": { lines: 3352, bytes: 64302 },
+  // -> scout-ticks over oc-line: main + SCOUT's six ticks (14-a Q14a-3 (1)), thicker on a phone, outlined for more contrast and forced colours. Measured 3422 / 65457 +4.
+  "play.css": { lines: 3426, bytes: 65461 },
   // plate.css arrived on 2026-09-22: the drawn room's palette, its two layers
   // of effects (flash, rays, steam, lightning; snow, stage light, LEDs, bokeh,
   // the price board, the near-plane sway, the mood grade, the light leak).
