@@ -1,4 +1,4 @@
-import { createTableRecord } from "./gauntlet/gauntletEngine.js";
+import { createTableKeys } from "./gauntlet/gauntletEngine.js";
 import { byEffectWeight, CASE_PACKS, CASE_SEQUENCE, characterProfiles, choiceVoiceLines, echoReplies, isResourceGain } from "./gameData.js";
 // Read through a namespace: the import-name budget (check-runtime-budget.mjs) is full at 20.
 import * as gameConstants from "./gameConstants.js";
@@ -1072,7 +1072,7 @@ export function createCaseSummary(
     // case's log only, which the next case clears.
     reframeRouteCount: entries.filter((entry) => entry?.reframeOpenedRoute).length,
     peopleFirstCount: entries.filter((entry) => !entry?.isSystemEvent && isPeopleFirstEffect(entry?.effect)).length,
-    pushRecord: createTableRecord(entries),
+    ...createTableKeys(entries, replayOf), // pushRecord, and 18-c's skilledCashes
     // The logic streak's record of the case, when it has one (`createLogicRecord`);
     // a replayed case keeps its first, as the table record above does.
     ...(logicRecord ? { logicRecord } : {}),
