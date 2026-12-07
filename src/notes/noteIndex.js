@@ -243,6 +243,12 @@ export const NOTES = [
     title: "돌아온 사람의 첫 화면: 밀려난 단추 하나",
     summary: "이어하기, 1면, 받은 톡을 PC에서 3단으로 다시 놓았습니다. 그날 첫 화면 밖으로 밀린 단추와 남긴 규칙을 적었습니다.",
   },
+  {
+    slug: "wide-screen-empty-space",
+    published: "2026-12-07",
+    title: "넓은 화면의 빈자리: 세 단과 두 칸",
+    summary: "PC에서 시작 화면은 세 단, 게시판과 순위는 두 칸으로 다시 놓았습니다. 세 안을 찍어 고른 일과 잰 값을 적었습니다.",
+  },
 ];
 
 /** The notes' byline, the makers' names as every plain page's foot prints them (src/credits.js). */

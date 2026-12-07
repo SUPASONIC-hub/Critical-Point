@@ -70,6 +70,10 @@ export const clueCashed = (multiplier) => multiplier === null || multiplier === 
  * warning state hangs on; where it sits is the owner's call.
  */
 export const SEASON_STANDING_NEAR = 0.8;
+/** 16-c: the case that closes the first hour, where a season first reads its own BUST rate (reportViewModels.js `describeFirstHourMirror`). */
+export const FIRST_HOUR_MIRROR_CASE = "case05";
+/** About what a hand that listens busts over a season (게임성 16차 16-c: tables 4.6%, a season about 5%). */
+export const LISTENING_BUST_SHARE = 0.05;
 // 0.8 of 0.2 is 0.16000000000000003 in floating point: a season at 16 busts
 // in 100 windows is at the line, not under it.
 const NEAR_TOLERANCE = 1e-9;

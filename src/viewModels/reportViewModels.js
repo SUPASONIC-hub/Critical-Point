@@ -3,7 +3,7 @@
  * storage banner. All of it is a pure read of a finished run.
  */
 import { easyResourceLabels, subjectParticle, topicParticle } from "../playerLanguage.js";
-import { cutPerCase, getSeasonStanding, readHeldLine, readSignLean } from "../seasonStanding.js";
+import { cutPerCase, FIRST_HOUR_MIRROR_CASE, getSeasonStanding, LISTENING_BUST_SHARE, readHeldLine, readSignLean } from "../seasonStanding.js";
 import { fill } from "../locale.js";
 import reportLinesCopy from "../copy/reportLines.js";
 import { describeMirrorAfter, describeSignCount } from "../seasonNotes.js";
@@ -108,9 +108,8 @@ export function createSeasonStandingReadout({ caseResults, resources, cases = []
  * `collapseRecklessRate`), never a number written here, so a season whose
  * rules move it reads its own.
  */
-export const FIRST_HOUR_MIRROR_CASE = "case05";
-/** About what a hand that listens busts over a season (게임성 16차 16-c: tables 4.6%, a season about 5%). */
-export const LISTENING_BUST_SHARE = 0.05;
+// Both live in seasonStanding.js, so the table's line (gauntlet/listenLine.js) reads them without this module.
+export { FIRST_HOUR_MIRROR_CASE, LISTENING_BUST_SHARE };
 
 /** The mirror's sentence, or null with no table played or no third door (before RULES_MARK 30). */
 export function describeFirstHourMirror(standing) {
