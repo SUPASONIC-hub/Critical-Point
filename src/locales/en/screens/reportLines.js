@@ -30,6 +30,8 @@ export default {
     mirrorTitle: "First-hour mirror",
     mirror: "Your tables: {busts} BUST of {tables} · your BUST rate {rate}% / BUST door {gate}%. A hand that listens to the heartbeat busts about {heard}%. At {gate}% the season collapses, whatever the harm.",
     mirrorAfter: "At Case {code} your BUST rate was {then}% → now {rate}% · BUST door {gate}%",
+    listen: "Your BUST rate {rate}% / BUST door {gate}% · commit when the heartbeat quickens — a listening hand busts about {heard}%",
+    listenSpoken: "Through Case {code} your BUST rate is {rate}% and the BUST door is {gate}%. A hand that listens to the heartbeat commits when it quickens, and busts about {heard}% of its tables.",
     held: "{capitalLabel} fell to an average of {capital}, but {harmLabel} stayed below the collapse line.",
   },
   heldEndings: {

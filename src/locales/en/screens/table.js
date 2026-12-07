@@ -297,8 +297,6 @@ export default {
     reach: "A push crosses it",
     reachMaybe: "A push may cross it",
     spoken: "Next line at Heat {heat}: {what}, {tail}",
-    listen: "Your BUST rate {rate}% / BUST door {gate}% · commit when the heartbeat quickens — a listening hand busts about {heard}%",
-    listenSpoken: "Through Case {code} your BUST rate is {rate}% and the BUST door is {gate}%. A hand that listens to the heartbeat commits when it quickens, and busts about {heard}% of its tables.",
     past: { last: "Last run {what}", before: "run before {what}", cash: "committed {heat}", bust: "BUST {heat}", spoken: "Your hand in past runs: {list}. The Wall is dealt again every run." },
   },
 };

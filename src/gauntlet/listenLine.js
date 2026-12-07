@@ -1,7 +1,7 @@
 import { caseDisplayCode } from "../gameCases.js";
 import { getSeasonStanding } from "../seasonStanding.js";
 import { FIRST_HOUR_MIRROR_CASE, LISTENING_BUST_SHARE } from "../viewModels/reportViewModels.js";
-import tableCopy from "../copy/table.js";
+import reportLinesCopy from "../copy/reportLines.js";
 import { fill } from "../locale.js";
 
 /**
@@ -41,5 +41,5 @@ export function describeListenLine({ caseId, run, caseResults } = {}) {
     gate: Math.round(reckless.gate * 100),
     heard: Math.round(LISTENING_BUST_SHARE * 100),
   };
-  return { text: fill(tableCopy.threshold.listen, blanks), spoken: fill(tableCopy.threshold.listenSpoken, blanks) };
+  return { text: fill(reportLinesCopy.standing.listen, blanks), spoken: fill(reportLinesCopy.standing.listenSpoken, blanks) };
 }

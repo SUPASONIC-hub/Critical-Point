@@ -335,8 +335,6 @@ export default {
     reach: "押せば越える",
     reachMaybe: "押せば越えうる",
     spoken: "次の境目は熱 {heat}: {what}、{tail}",
-    listen: "あなたのBUST率 {rate}% / BUSTの門 {gate}% · 心拍が速くなったら確定 — 聞く手は約{heard}%",
-    listenSpoken: "事件{code}までのあなたのBUST率は{rate}%、BUSTの門は{gate}%です。心拍を聞く手は心拍が速くなったら確定し、その手のBUST率は約{heard}%です。",
     past: { last: "前回 {what}", before: "前々回 {what}", cash: "{heat}で確定", bust: "{heat}でBUST", spoken: "前の周回のあなたの手: {list}。壁は周回ごとに配り直されます。" },
   },
 };

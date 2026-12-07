@@ -3,7 +3,7 @@ import { test } from "node:test";
 
 import { CASE_SEQUENCE } from "../../src/gameCases.js";
 import { ENDING_GATES } from "../../src/gameConstants.js";
-import tableCopy from "../../src/copy/table.js";
+import reportLinesCopy from "../../src/copy/reportLines.js";
 import enScreens from "../../src/locales/en/screens/index.js";
 import jaScreens from "../../src/locales/ja/screens/index.js";
 import { getSeasonStanding, SEASON_STANDING_NEAR } from "../../src/seasonStanding.js";
@@ -29,8 +29,8 @@ test("Q-나: a season near the third door at 사건 05 reads its rate, the door 
   const caseResults = seasonThrough("case05", 35, 65);
   assert.equal(getSeasonStanding({ caseResults }).reckless.level, "near");
   assert.deepEqual(line(caseResults), {
-    text: filled(tableCopy.threshold.listen, { rate: 35, gate, heard }),
-    spoken: filled(tableCopy.threshold.listenSpoken, { code: "05", rate: 35, gate, heard }),
+    text: filled(reportLinesCopy.standing.listen, { rate: 35, gate, heard }),
+    spoken: filled(reportLinesCopy.standing.listenSpoken, { code: "05", rate: 35, gate, heard }),
   });
   // Over the door reads it too; the rate is floored as the mirror's is.
   assert.match(line(seasonThrough("case05", 2, 1)).text, /66%/);
@@ -71,13 +71,13 @@ test("Q-나: a season under a week's rule reads its own, higher door", () => {
 
 test("Q-나: the words carry no number of their own, and three languages fill the same blanks", () => {
   for (const key of ["listen", "listenSpoken"]) {
-    const ko = tableCopy.threshold[key];
-    for (const [language, text] of [["ko", ko], ["en", enScreens.table.threshold[key]], ["ja", jaScreens.table.threshold[key]]]) {
+    const ko = reportLinesCopy.standing[key];
+    for (const [language, text] of [["ko", ko], ["en", enScreens.reportLines.standing[key]], ["ja", jaScreens.reportLines.standing[key]]]) {
       assert.equal(typeof text, "string", `${language} ${key}`);
       assert.doesNotMatch(text, /\d/, `${language} ${key}: every number is a blank`);
       assert.deepEqual(blanks(text), blanks(ko), `${language} ${key}`);
     }
   }
-  assert.deepEqual(blanks(tableCopy.threshold.listen), ["{gate}", "{heard}", "{rate}"]);
-  assert.deepEqual(blanks(tableCopy.threshold.listenSpoken), ["{code}", "{gate}", "{heard}", "{rate}"]);
+  assert.deepEqual(blanks(reportLinesCopy.standing.listen), ["{gate}", "{heard}", "{rate}"]);
+  assert.deepEqual(blanks(reportLinesCopy.standing.listenSpoken), ["{code}", "{gate}", "{heard}", "{rate}"]);
 });

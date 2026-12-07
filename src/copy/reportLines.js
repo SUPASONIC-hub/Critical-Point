@@ -44,6 +44,9 @@ const reportLinesCopy = {
     mirror: "내 판 {tables}개 중 BUST {busts}개 · 내 BUST 비율 {rate}% / BUST 문 {gate}%. 심박을 듣고 친 손은 약 {heard}%입니다. {gate}%에 닿으면 피해와 상관없이 시즌이 무너집니다.",
     // 17-c (12-04): the mirror's second line on 사건 07·12·18's reports (seasonNotes.js `describeMirrorAfter`).
     mirrorAfter: "사건 {code} 때 내 BUST 비율 {then}% → 지금 {rate}% · BUST 문 {gate}%",
+    // Q-나 (12-04, gauntlet/listenLine.js): the mirror's follow-up on 사건 06's first board, once, for a season whose BUST rate stood near the third door. Here and not in the table's copy: a season's rate, never a push's odds. No digit: every number is a blank.
+    listen: "내 BUST 비율 {rate}% / BUST 문 {gate}% · 심박이 빨라지면 확정 — 듣는 손은 약 {heard}%",
+    listenSpoken: "사건 {code}까지 내 BUST 비율은 {rate}%, BUST 문은 {gate}%입니다. 심박을 듣는 손은 심박이 빨라지면 확정하고, 그 손의 BUST 비율은 약 {heard}%입니다.",
     // 개선 포인트 C3 (2026-11-05 초안): the sentence after the line when the
     // season's cases closed on a mean cash under the start and harm under the
     // line (createSeasonStandingReadout `held`). A season that lost money but

@@ -10,7 +10,6 @@ import { ENDING_GATES } from "../src/gameConstants.js";
 import reportLinesCopy from "../src/copy/reportLines.js";
 import returnHomeCopy from "../src/copy/returnHome.js";
 import edgeCopy from "../src/copy/edge.js";
-import tableCopy from "../src/copy/table.js";
 import { LISTENING_BUST_SHARE } from "../src/viewModels/reportViewModels.js";
 import enScreens from "../src/locales/en/screens/index.js";
 import jaScreens from "../src/locales/ja/screens/index.js";
@@ -385,7 +384,7 @@ test("16-d: a return after a day has no seat; the 이어하기 card is as it was
  * phone upright and on its side: no spill, and axe finds nothing in them.
  */
 const withLang = (path, lang) => (lang === "ko" ? path : `${path}?lang=${lang}`);
-const WORDS = { ko: { reportLines: reportLinesCopy, edge: edgeCopy, table: tableCopy }, en: enScreens, ja: jaScreens };
+const WORDS = { ko: { reportLines: reportLinesCopy, edge: edgeCopy }, en: enScreens, ja: jaScreens };
 const fillBlanks = (line, values) => Object.entries(values).reduce((text, [key, value]) => text.replaceAll(`{${key}}`, String(value)), line);
 const SIGN_NUMBERS = { nameNeed: SIGN_NAME_ENDING, termsNeed: SIGN_TERMS_ENDING, k: SIGN_ENDING_WEIGHT };
 
@@ -462,13 +461,15 @@ for (const { lang, viewport } of [
     await expect(page.locator("html")).toHaveAttribute("lang", lang);
     const line = page.locator(".gx-gauge-read").getByTestId("listen-line");
     await expect(line).toHaveCount(1);
-    const words = WORDS[lang].table.threshold;
+    const words = WORDS[lang].reportLines.standing;
     const blanks = { code: "05", rate: 35, gate: Math.round(ENDING_GATES.collapseRecklessRate * 100), heard: Math.round(LISTENING_BUST_SHARE * 100) };
     await expect(line.locator("[aria-hidden='true']")).toHaveText(fillBlanks(words.listen, blanks));
     await expect(line.locator(".sr-only")).toHaveText(fillBlanks(words.listenSpoken, blanks));
     const upright = viewport.height > 500;
     if (upright) {
       await expect(line).toBeInViewport({ ratio: 1 });
+      // The sentence wraps inside the row and none of it is cut off (it was, at 360 and 390 wide, while it was kept on one line).
+      expect(await line.evaluate((item) => { const row = item.parentElement.getBoundingClientRect(); const box = item.firstElementChild.getBoundingClientRect(); return item.scrollWidth - item.clientWidth <= 1 && box.left >= row.left - 1 && box.right <= row.right + 1; }), "the whole line inside the reading row").toBe(true);
       // A line of its own, inside the bar's ends.
       expect(await line.evaluate((item) => [...item.parentElement.children].filter((other) => other !== item && other.getClientRects().length && Math.abs(other.getBoundingClientRect().top - item.getBoundingClientRect().top) < 4).length)).toBe(0);
     } else {
