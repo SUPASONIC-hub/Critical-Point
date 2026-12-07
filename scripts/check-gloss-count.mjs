@@ -31,6 +31,9 @@
  *   ja  the same, with either width of bracket.
  *   en  after the word or one space, since English writes "term (gloss)"; an
  *       aside written the same way, "(about US$22 million)", counts too.
+ *
+ * KEPT names the sentences the owner chose to leave (2026-12-07): they are
+ * listed on their own line every run and stay out of the table and the warning.
  */
 import { existsSync } from "node:fs";
 import path from "node:path";
@@ -42,6 +45,16 @@ import { sentenceTexts } from "../src/components/proseSentences.js";
 const FIRST_HOUR = CASE_SEQUENCE.slice(0, CASE_SEQUENCE.indexOf("case05") + 1);
 const LANGS = ["ko", "en", "ja"];
 const FIELDS = ["lead", "text"];
+
+/**
+ * Sentences left as they are, by `<lang> <scene id>.<field>`. 사건 35's line is
+ * the screening system's reason quoted as the screen prints it, so cutting it
+ * in two would change the quotation.
+ */
+const KEPT = new Map([
+  ["ko c35_route_system.text", "the screening system's reason, quoted verbatim"],
+  ["en c35_route_system.text", "the screening system's reason, quoted verbatim"],
+]);
 
 const GLOSS = {
   ko: /[가-힣A-Za-z0-9·]\([^()\n]*[가-힣][^()\n]*\)/g,
@@ -79,6 +92,7 @@ async function main() {
   const cases = firstHourOnly ? FIRST_HOUR : CASE_SEQUENCE;
   const rows = [];
   const found = [];
+  const kept = [];
   for (const caseId of cases) {
     const row = { caseId };
     for (const lang of LANGS) {
@@ -91,6 +105,11 @@ async function main() {
       for (const [id, scene] of scenes) {
         for (const field of FIELDS) {
           for (const { sentence, glosses } of crowdedSentences(scene?.[field], lang)) {
+            const why = KEPT.get(`${lang} ${id}.${field}`);
+            if (why) {
+              kept.push({ caseId, lang, id, field, glosses, sentence, why });
+              continue;
+            }
             row[lang] += 1;
             found.push({ caseId, lang, id, field, glosses, sentence });
           }
@@ -112,6 +131,11 @@ async function main() {
   if (list) {
     console.log("");
     for (const { caseId, lang, id, field, glosses, sentence } of found) console.log(`${caseId} ${lang} ${id}.${field} (${glosses}): ${sentence}`);
+  }
+  if (kept.length) {
+    console.log("");
+    console.log(`Listed exceptions, left as they are and not counted above (${kept.length}):`);
+    for (const { caseId, lang, id, field, glosses, sentence, why } of kept) console.log(`  ${caseId} ${lang} ${id}.${field} (${glosses}; ${why}): ${sentence}`);
   }
   const total = LANGS.reduce((all, lang) => all + sum(rows, lang), 0);
   if (total > 0) {
