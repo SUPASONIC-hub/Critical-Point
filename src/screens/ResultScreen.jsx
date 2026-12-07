@@ -122,7 +122,7 @@ export function ResultScreen({ view, renderers, sceneTitleRef: titleRef, shortcu
             card={{ fingerprint, endingVariant: view.endingCause?.cardEnding ?? endingVariant, endingName: view.endingPreview?.label, caseResults: view.score.caseResults, vaultLine: view.score.vaultLine, season: view.seasonCard.season, share: view.seasonCard.share, held }}
           />
         )}
-        <section className={`result-page ${currentCase === "final" && endingStep < 3 ? "final-report-locked" : ""}`} data-pc-result={__CP_DEBUG_BUILD__ ? (/[?&]pc-result=([123])(&|$)/.exec(globalThis.location?.search ?? "") ?? [])[1] : undefined}>{/* 시안 12-07: pc-result.css */}
+        <section className={`result-page ${currentCase === "final" && endingStep < 3 ? "final-report-locked" : ""}`}>
           <div className="topbar">
             <span className="brand-mark">{GAME_TITLE}</span>
             <div className="top-actions">
