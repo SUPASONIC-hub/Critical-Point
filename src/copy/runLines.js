@@ -24,41 +24,18 @@ const runLines = {
   bridge: {
     scene: "지난 장면에서 — {echo}",
     case: "지난 사건에서 — {title}",
-    // 19-b 시안 (2026-12-07, viewModels/sceneBridge.js): the scene after one a bust skipped, three proposals
-    // behind the debug address `?skip-bridge=1|2|3`. The pools not picked go once the owner has chosen.
-    away: {
-      // 1안 기존 개선: the line's shape, naming the lost scene.
-      titled: "자리를 비운 사이 — 「{title}」. {line}",
-      tails: [
-        "당신 없이 끝났습니다.",
-        "아무도 기다리지 않았습니다.",
-        "답은 다른 사람이 냈습니다.",
-        "당신 몫의 말은 없었습니다.",
-        "결정은 이미 났습니다.",
-        "이야기는 그대로 넘어갔습니다.",
-      ],
-      // 2안 새로: one sentence about the people, no label and no title.
-      people: [
-        "돌아와 보니 이야기는 이미 한 장면을 건너가 있습니다.",
-        "당신이 없는 동안 누군가 당신 대신 답했습니다.",
-        "사람들은 당신을 기다리지 않고 다음으로 넘어갔습니다.",
-        "당신이 놓친 답을 두고, 아무도 다시 설명해 주지 않습니다.",
-        "빈자리는 금방 메워졌고, 일은 그대로 굴러갔습니다.",
-        "그사이 무슨 말이 오갔는지, 당신만 모릅니다.",
-        "당신이 없던 장면에서 정해진 일을, 이제 따라가야 합니다.",
-        "한 장면이 당신 없이 지나갔습니다. 물어볼 틈은 없습니다.",
-      ],
-      // 3안 결합: 1's label with the place, 2's people in a shorter sentence.
-      placed: "자리를 비운 사이 · {room} — {line}",
-      short: [
-        "누군가 당신 대신 답했습니다.",
-        "사람들은 기다리지 않고 다음으로 넘어갔습니다.",
-        "그사이 오간 말을 당신만 모릅니다.",
-        "빈자리는 금방 메워졌습니다.",
-        "정해진 일을 이제 따라가야 합니다.",
-        "다시 설명해 주는 사람은 없습니다.",
-      ],
-    },
+    // 19-b (2026-12-07): the scene after one a bust skipped reads one of these in place of the echo
+    // (viewModels/sceneBridge.js). True after any skipped scene: no place, no name, nothing of what comes later.
+    away: [
+      "돌아와 보니 이야기는 이미 한 장면을 건너가 있습니다.",
+      "당신이 없는 동안 누군가 당신 대신 답했습니다.",
+      "사람들은 당신을 기다리지 않고 다음으로 넘어갔습니다.",
+      "당신이 놓친 답을 두고, 아무도 다시 설명해 주지 않습니다.",
+      "빈자리는 금방 메워졌고, 일은 그대로 굴러갔습니다.",
+      "그사이 무슨 말이 오갔는지, 당신만 모릅니다.",
+      "당신이 없던 장면에서 정해진 일을, 이제 따라가야 합니다.",
+      "한 장면이 당신 없이 지나갔습니다. 물어볼 틈은 없습니다.",
+    ],
   },
   caseEcho: "{echo} 지난 사건: '{title}'",
   minutes: {

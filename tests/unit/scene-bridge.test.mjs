@@ -2,10 +2,12 @@ import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
 import { test } from "node:test";
 
-import { getSceneBridge } from "../../src/viewModels/sceneBridge.js";
+import { getAwayBridge, getSceneBridge } from "../../src/viewModels/sceneBridge.js";
 import { getCaseOutcome } from "../../src/gameLogic.js";
 import { nodes } from "../../src/gameData.js";
 import runLines from "../../src/copy/runLines.js";
+import enLines from "../../src/locales/en/screens/runLines.js";
+import jaLines from "../../src/locales/ja/screens/runLines.js";
 import { getReadingSeconds } from "../../src/gauntlet/gauntletEngine.js";
 
 // The line over the briefing's first box (improvement notes D-7, 2026-10-22).
@@ -22,25 +24,38 @@ test("the bridge is the last decision's echo, or the ending of the case before o
   assert.equal(getSceneBridge({ log: [], caseResults: {}, currentCase: "prologue01" }), null, "the season's first scene");
 });
 
-// 19-b 시안 (2026-12-07): behind the debug switch only, the scene after a skipped one reads one of three proposals.
-test("after a skipped scene the bridge is unchanged without the switch, and one pooled line per proposal with it", () => {
-  const skippedNodeId = Object.keys(nodes).find((id) => nodes[id]?.title && nodes[id]?.place);
-  const skipped = nodes[skippedNodeId];
+// 19-b (결정 Q19-2b (1), 2026-12-07): the scene after one a bust skipped reads what went on without the analyst.
+test("after a skipped scene the bridge is one sentence of the shared pool, fixed by the skipped scene", () => {
+  const pool = runLines.bridge.away;
+  assert.equal(pool.length, 8);
+  assert.equal(new Set(pool).size, 8, "eight different sentences");
+  assert.equal(enLines.bridge.away.length, 8);
+  assert.equal(jaLines.bridge.away.length, 8);
+  for (const line of pool) assert.doesNotMatch(line, /\{|—|「/, "no blank, label or title in the sentence");
+
+  const skippedNodeId = "c1_witness";
   const log = [{ echo: "밀어붙이자 벽이 먼저 닿았습니다.", skippedNodeId }];
-  assert.equal(getSceneBridge({ log, currentCase: "case01" }), "지난 장면에서 — 밀어붙이자 벽이 먼저 닿았습니다.");
-  assert.equal(getSceneBridge({ log, currentCase: "case01", skipVariant: "9" }), "지난 장면에서 — 밀어붙이자 벽이 먼저 닿았습니다.");
-  const away = runLines.bridge.away;
-  for (const pool of [away.tails, away.people, away.short]) assert.ok(pool.length >= 6 && pool.length <= 8);
-  const one = getSceneBridge({ log, currentCase: "case01", skipVariant: "1" });
-  assert.ok(one.startsWith(`자리를 비운 사이 — 「${skipped.title}」. `) && away.tails.some((line) => one.endsWith(line)));
-  assert.ok(away.people.includes(getSceneBridge({ log, currentCase: "case01", skipVariant: "2" })));
-  const three = getSceneBridge({ log, currentCase: "case01", skipVariant: "3" });
-  assert.ok(three.startsWith(`자리를 비운 사이 · ${skipped.place.split(" · ")[0]} — `) && away.short.some((line) => three.endsWith(line)));
-  // The same scene reads the same line again, and a scene the graph does not have keeps the echo.
-  assert.equal(getSceneBridge({ log, currentCase: "case01", skipVariant: "2" }), getSceneBridge({ log: [...log], currentCase: "case01", skipVariant: "2" }));
-  assert.equal(getSceneBridge({ log: [{ echo: "가.", skippedNodeId: "gone" }], skipVariant: "1" }), "지난 장면에서 — 가.");
-  // A scene that was not skipped is not touched by the switch.
-  assert.equal(getSceneBridge({ log: [{ echo: "가." }], skipVariant: "1" }), "지난 장면에서 — 가.");
+  const line = getSceneBridge({ log, currentCase: "case01" });
+  assert.ok(pool.includes(line), "the echo of the card that bust is replaced");
+  assert.equal(line, getAwayBridge(skippedNodeId));
+  // The same scene reads the same sentence again, whatever the echo, the case's results or the rest of the log say.
+  assert.equal(getSceneBridge({ log: [{ echo: "가." }, { echo: null, skippedNodeId }], caseResults: { prologue05: { outcomeChoiceId: "x" } }, currentCase: "case01" }), line);
+  // The pick is the id's alone: the sum of its code points, so a reload or another language lands on the same row.
+  const sum = [...skippedNodeId].reduce((total, char) => total + char.codePointAt(0), 0);
+  assert.equal(line, pool[sum % pool.length]);
+
+  // Every scene of the graph gets a sentence, and the season uses all eight.
+  const used = new Set(Object.keys(nodes).map((id) => getAwayBridge(id)));
+  assert.equal(used.size, 8);
+  for (const sentence of used) assert.ok(pool.includes(sentence));
+
+  // A scene the graph no longer has (an older save) keeps the echo, and a scene that was not skipped is as before.
+  assert.equal(getAwayBridge("gone"), null);
+  assert.equal(getAwayBridge(undefined), null);
+  assert.equal(getSceneBridge({ log: [{ echo: "가.", skippedNodeId: "gone" }] }), "지난 장면에서 — 가.");
+  assert.equal(getSceneBridge({ log: [{ echo: "가." }] }), "지난 장면에서 — 가.");
+  // The skip is the last decision's only: one scene later the line is that scene's echo again.
+  assert.equal(getSceneBridge({ log: [{ echo: "가.", skippedNodeId }, { echo: "나." }] }), "지난 장면에서 — 나.");
 });
 
 test("the bridge is printed over the first box and counted on the reading clock", () => {

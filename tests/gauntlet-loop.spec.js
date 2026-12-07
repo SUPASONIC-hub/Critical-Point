@@ -9,6 +9,10 @@ import { getLogicDirection, LOGIC_DIRECTIONS } from "../src/gauntlet/logicStreak
 import { getDirectionName } from "../src/gauntlet/tableReadout.js";
 import { isSignNode, STORY_AUTO_HEAT } from "../src/gauntlet/storyAutoCash.js";
 import { isClosingScene } from "../src/gauntlet/holdConfirm.js";
+import { getAwayBridge } from "../src/viewModels/sceneBridge.js";
+import koRunLines from "../src/copy/runLines.js";
+import enRunLines from "../src/locales/en/screens/runLines.js";
+import jaRunLines from "../src/locales/ja/screens/runLines.js";
 import { bustStakedCard, cashStakedCard, clickElement, dismissProtocolBreach, expectSceneMinutes, findSkippedSceneWalk, openRevealDetails, startDebugNode, TRANSITION_TIMEOUT_MS, waitForEntrance } from "./helpers/gameFlow.js";
 import { readJsonStorage, TEST_STORAGE_KEYS } from "./helpers/storage.js";
 import { FIVE_RELICS, LAYOUT_VIEWPORTS, measureTable, OVERCLOCKED_BOARD, openBrokenBoard, SEALED_BOARD } from "./helpers/layout.js";
@@ -1315,6 +1319,107 @@ for (const size of [LAYOUT_VIEWPORTS.phone, LAYOUT_VIEWPORTS["small phone"]]) {
     await expect(page.locator(".decision-reveal-backdrop")).toHaveCount(0, { timeout: TRANSITION_TIMEOUT_MS });
     expect((await readJsonStorage(page, TEST_STORAGE_KEYS.save)).nodeId).toBe(walk.onwardId);
   });
+}
+
+/**
+ * 19-b (결정 Q19-2b (1), 2026-12-07): the briefing after a scene a bust skipped
+ * opens on what went on without the analyst -- one sentence of a shared pool
+ * (viewModels/sceneBridge.js), the same row in every language -- in place of
+ * the echo of the card that bust. 사건 01's 「179.6%」: every card there leads
+ * to the same scene, so whichever card is dealt first busts onto the same skip.
+ * The line stays inside its panel on both phones, the portrait stays drawn,
+ * and 판 열기 sits where it sat on the briefing before.
+ */
+const AWAY_FROM = "accounting";
+const AWAY_SKIPPED = "c1_witness";
+const AWAY_POOLS = { ko: koRunLines.bridge.away, en: enRunLines.bridge.away, ja: jaRunLines.bridge.away };
+for (const size of [LAYOUT_VIEWPORTS.phone, LAYOUT_VIEWPORTS["small phone"]]) {
+  for (const lang of ["ko", "en", "ja"]) {
+    test(`the briefing after a skipped scene says what went on without the analyst at ${size.width}x${size.height} in ${lang} @once`, async ({ page }) => {
+      test.setTimeout(120_000);
+      expect(nodes[AWAY_FROM].choices.filter((choice) => choice.type !== "reframe").every((choice) => choice.next === AWAY_SKIPPED), "every card of the scene leads to the skipped one").toBe(true);
+      // The static shell carries none of the pool: the line is the runtime's.
+      const shell = await (await page.request.get("/")).text();
+      for (const line of AWAY_POOLS[lang]) expect(shell).not.toContain(line);
+
+      await page.addInitScript(([key, code]) => localStorage.setItem(key, code), [LOCALE_KEY, lang]);
+      await page.setViewportSize(size);
+      await startDebugNode(page, "case01", AWAY_FROM, { openTable: false });
+      await page.addStyleTag({ content: ".debug-overlay { display: none !important; }" });
+      const open = page.getByTestId("open-table");
+      await expect(open).toBeVisible({ timeout: TRANSITION_TIMEOUT_MS });
+      await expect(page.locator("html")).toHaveAttribute("lang", lang);
+      await expect(page.getByTestId("scene-bridge"), "a scene opened by a jump has no line").toHaveCount(0);
+      await waitForEntrance(page.locator(".gx-comic-grid"));
+      const boxOf = (locator) => locator.evaluate((element) => {
+        const box = element.getBoundingClientRect();
+        return [box.left, box.top, box.width, box.height].map(Math.round);
+      });
+      const openBefore = await boxOf(open);
+
+      await dismissProtocolBreach(page);
+      await page.locator(".choices .choice:not([aria-disabled='true'])").first().click();
+      await expect(page.locator(".gx-card.selected")).toHaveCount(1);
+      await bustStakedCard(page);
+      await expect.poll(async () => (await readJsonStorage(page, TEST_STORAGE_KEYS.save)).log.at(-1).skippedNodeId, { timeout: TRANSITION_TIMEOUT_MS }).toBe(AWAY_SKIPPED);
+      await clickElement(page.getByTestId("decision-next"), "next after the bust");
+      await expect(page.locator(".decision-reveal-backdrop")).toHaveCount(0, { timeout: TRANSITION_TIMEOUT_MS });
+
+      // The same row of the pool in every language, fixed by the skipped scene.
+      const bridge = page.getByTestId("scene-bridge");
+      // A draft or an act card may stand before the briefing; the briefing itself is left up.
+      const gate = page.locator("[data-testid='act-card-continue'], [data-testid='relic-skip']").first();
+      await expect(bridge.or(gate).first()).toBeVisible({ timeout: TRANSITION_TIMEOUT_MS });
+      for (let pass = 0; pass < 4 && !(await bridge.isVisible()) && (await gate.isVisible()); pass += 1) {
+        await gate.click({ force: true });
+        await expect(bridge.or(gate).first()).toBeVisible({ timeout: TRANSITION_TIMEOUT_MS });
+      }
+      await expect(bridge).toBeVisible({ timeout: TRANSITION_TIMEOUT_MS });
+      const row = koRunLines.bridge.away.indexOf(getAwayBridge(AWAY_SKIPPED));
+      expect(row).toBeGreaterThanOrEqual(0);
+      await expect(bridge).toHaveText(AWAY_POOLS[lang][row]);
+      await page.evaluate(() => document.fonts.ready);
+      await waitForEntrance(page.locator(".gx-comic-grid"));
+
+      const measure = () =>
+        page.evaluate(() => {
+          const line = document.querySelector("[data-testid='scene-bridge']");
+          const panel = line.closest(".gx-panel").getBoundingClientRect();
+          const box = line.getBoundingClientRect();
+          const range = document.createRange();
+          range.selectNodeContents(line);
+          const frame = document.querySelector(".gx-speaker-frame");
+          const face = frame.querySelector("img") ?? frame;
+          const faceBox = face.getBoundingClientRect();
+          return {
+            rows: new Set([...range.getClientRects()].map((rect) => Math.round(rect.top))).size,
+            clipped: line.scrollWidth > line.clientWidth + 1 || line.scrollHeight > line.clientHeight + 1,
+            outside: box.left < panel.left - 1 || box.right > panel.right + 1,
+            sideways: document.documentElement.scrollWidth > innerWidth + 1,
+            face: getComputedStyle(frame).display !== "none" && getComputedStyle(frame).visibility !== "hidden" && faceBox.width >= 64 && faceBox.height >= 64 && faceBox.left >= 0 && faceBox.right <= innerWidth,
+          };
+        });
+      // As drawn, and with each of the pool's eight sentences in the line's place: two rows at most, whole.
+      const drawn = await measure();
+      expect(drawn, JSON.stringify(drawn)).toMatchObject({ clipped: false, outside: false, sideways: false, face: true });
+      for (const sentence of AWAY_POOLS[lang]) {
+        await bridge.evaluate((element, text) => { element.textContent = text; }, sentence);
+        const at = await measure();
+        expect(at, `${sentence}: ${JSON.stringify(at)}`).toMatchObject({ clipped: false, outside: false, sideways: false, face: true });
+        expect(at.rows, `${sentence}: rows`).toBeLessThanOrEqual(2);
+      }
+      await bridge.evaluate((element, text) => { element.textContent = text; }, AWAY_POOLS[lang][row]);
+
+      // 판 열기 is where the briefing before had it.
+      await page.evaluate(() => window.scrollTo(0, 0));
+      const openAfter = await boxOf(open);
+      for (const [index, value] of openBefore.entries()) expect(Math.abs(openAfter[index] - value), `판 열기 ${openBefore} -> ${openAfter}`).toBeLessThanOrEqual(1);
+
+      // And the table still opens from it.
+      await dismissProtocolBreach(page);
+      await expect(page.getByTestId("gauntlet-stage")).toHaveAttribute("data-status", "live");
+    });
+  }
 }
 
 test("cashing without a single push seals the best card on the next board", async ({ page }) => {
