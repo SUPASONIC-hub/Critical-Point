@@ -8,6 +8,36 @@ export default {
   bridge: {
     scene: "From the last scene — {echo}",
     case: "From the last case — {title}",
+    away: {
+      titled: "While you were out — “{title}”. {line}",
+      tails: [
+        "It ended without you.",
+        "Nobody waited.",
+        "Someone else gave the answer.",
+        "You had no say in it.",
+        "The decision is already made.",
+        "The story moved on as it was.",
+      ],
+      people: [
+        "You come back to find the story already one scene ahead.",
+        "While you were gone, someone answered in your place.",
+        "They did not wait for you. They moved on.",
+        "Nobody explains the answer you missed.",
+        "The gap you left closed fast, and the work rolled on.",
+        "Only you don't know what was said in the meantime.",
+        "Now you have to follow what was settled in a scene you weren't in.",
+        "One scene went by without you. There is no time to ask.",
+      ],
+      placed: "While you were out · {room} — {line}",
+      short: [
+        "Someone answered in your place.",
+        "They moved on without waiting.",
+        "Only you don't know what was said.",
+        "The gap you left closed fast.",
+        "Now you follow what was settled.",
+        "Nobody explains it again.",
+      ],
+    },
   },
   caseEcho: "{echo} Last case: '{title}'",
   minutes: {

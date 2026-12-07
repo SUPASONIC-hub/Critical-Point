@@ -26,7 +26,7 @@ import { readLinks } from "../gauntlet/cascadeRisk.js";
 import { getTableReaction } from "../gauntlet/tableAfterword.js";
 import { getTableRules } from "../gauntlet/tableUnlocks.js";
 import { getTraceEvents } from "./trace.js";
-import { getSceneBridge } from "../viewModels/sceneBridge.js";
+import { getSceneBridge, SKIP_BRIDGE_VARIANTS } from "../viewModels/sceneBridge.js";
 import { caseCastFor } from "../gauntlet/CaseCastFold.jsx";
 import { warmCasePortraits } from "../speakerPortraits.js";
 import { getSeasonOpening } from "./newGamePlusCarry.js";
@@ -42,6 +42,17 @@ function dealGauntletSeed(baseSeed, settledSeeds = readSettledWindowSeeds()) {
   let seed = baseSeed;
   for (let redeal = 1; settled.has(seed) && redeal < 50; redeal += 1) seed = `${baseSeed}~${redeal}`;
   return seed;
+}
+
+/**
+ * 19-b 시안 (2026-12-07, viewModels/sceneBridge.js): a debug build reads which of the three
+ * proposals the bridge shows after a skipped scene from the address, `?skip-bridge=1|2|3`.
+ * A release folds `__CP_DEBUG_BUILD__` to false and carries no switch; node (the unit tests) has no such constant.
+ */
+function debugSkipBridgeFromAddress() {
+  if (typeof __CP_DEBUG_BUILD__ === "undefined" || !__CP_DEBUG_BUILD__) return undefined;
+  const variant = new URLSearchParams(globalThis.location?.search ?? "").get("skip-bridge");
+  return SKIP_BRIDGE_VARIANTS.includes(variant) ? variant : undefined;
 }
 
 /**
@@ -106,7 +117,7 @@ export function useRunReadout({ log, resources, triggers, cognition, caseResults
         riskTier,
         suspenseState,
       }),
-      bridge: getSceneBridge({ log, caseResults, currentCase }),
+      bridge: getSceneBridge({ log, caseResults, currentCase, skipVariant: debugSkipBridgeFromAddress() }),
       caseCast: caseCastFor(log),
       // The speaker's line about the last table at the head of the scene (C-13, tableAfterword.js).
       reaction: getTableReaction(log, node?.title),
