@@ -1,0 +1,10 @@
+/* 17-e (12-04, Linux CI probe): with the line on an act the last ending moved,
+   a plain act card (no 중간 결산: it does not scroll) ended 18px under a phone
+   on its side (740x360, en and ja). There the card is tighter. Height only:
+   nothing here hides. */
+@media (max-height: 400px) {
+  .gx-act:not(.gx-act-tallied) .gx-act-page {
+    gap: 8px;
+    padding: 16px 22px 14px;
+  }
+}

@@ -57,8 +57,17 @@ export const WEEK_RULE_ID_MAX = 32;
  */
 export const WEEK_RULE_DEVICES = Object.freeze(["erosion", "shock"]);
 
-/** NEAR WALL: how much closer the wall's band stands. */
-export const NEAR_WALL_SHIFT = 4;
+/**
+ * NEAR WALL: how much closer the wall's band stands. 17-a (게임성 17차, the
+ * user's Q17-1b (1) of 2026-12-04): 2, for a season that took the week's rule
+ * from `WALL_WEEK_FROM` on (its stamp, `weekEdition`). On 4 (and CRISIS WEEK's
+ * 3) the week's least ending stood at 2.3~2.5% and no door moved it; on 2 with
+ * the harm door at 14 (seasonStanding.js `harmGateFor`) every ending stands at
+ * 5.2% or more on both seeds (메모-20261204 17차-측정.md 2절).
+ */
+export const NEAR_WALL_SHIFT = 2;
+/** What NEAR WALL moved until then: a season stamped before the second edition keeps it to its end, and 사건 11 (caseRules.js) keeps it. */
+export const NEAR_WALL_SHIFT_FIRST = 4;
 /** HEAVY FRACTURE: what FRACTURE bills the cracked axis that week. */
 const HEAVY_FRACTURE_RATE = 1.75;
 /**
@@ -77,8 +86,60 @@ export const SHORT_CLOCK_CHIPS = 1.25;
  * code: a market that shakes asks for the numbers sooner and pays more for
  * them. Draft numbers until 결정 T's results are read.
  */
-export const CRISIS_WALL_SHIFT = 3;
+export const CRISIS_WALL_SHIFT = 2;
+/** CRISIS WEEK's wall until 17-a: 2026-W49's seasons keep it to their end, and 사건 16 (caseRules.js) keeps it. */
+export const CRISIS_WALL_SHIFT_FIRST = 3;
 export const CRISIS_CHIPS = 1.2;
+
+/**
+ * 17-a: the two rules that pull the wall in have a second edition of their
+ * numbers. A week's rule is not a number of the table's mark: the season
+ * carries the rule's id alone and the page reads the numbers, so a number
+ * changed in place would move every season already stamped with the id (and
+ * 2026-W49's board, in progress, would hold seasons of two walls: 이벤트 주
+ * 운영 4장). So the season says which numbers it took: one that starts under
+ * the rule from `WALL_WEEK_FROM`'s Monday 00:00 KST on is stamped
+ * `weekEdition` `WALL_WEEK_EDITION` (state/runState.js, as `weekRule` is; it
+ * rides on every case row, gauntletEngine.js `createRunSummary`); one without
+ * the stamp -- every season before it, 2026-W46's and W49's -- is dealt
+ * `WALL_WEEK_FIRST`. No new RULES_MARK: an ordinary season's table does not
+ * move (사건 11 and 16 play the first numbers as before), and no migration:
+ * the server's `weekly_rules` holds the week and the id.
+ *
+ * 18-a (the user's Q18-a (1) of 2026-12-04): a third edition, on a season of
+ * ANY rule of the week that starts from `WEEK_SIGN_FROM`'s Monday 00:00 KST
+ * on -- the one whose season is asked 8막's signature (caseRules.js
+ * `caseRuleFor`: its weight on the ending only, the board the week's own). It
+ * was to share the second edition's number and Monday, but did not reach the
+ * page before 2026-W50 began, so it has a number of its own and the week
+ * after: a season begun in 2026-W50 (SHORT CLOCK, no stamp; a wall rule's
+ * would be stamped 2) is asked no signature to its end. The editions stack: a
+ * wall rule's season stamped 3 has the wall at 2, the door at 14 and the
+ * signature (`playsWallWeek` reads 2 or more); another rule's has the
+ * signature alone (`playsWallWeek` and seasonStanding.js `readCollapseTally`
+ * ask the rule's id as well).
+ */
+export const WALL_WEEK_EDITION = 2;
+export const WALL_WEEK_FROM = "2026-W50";
+/** 18-a: the edition from which a season of any rule of the week is asked 8막's signature, and the week it starts with (caseRules.js WEEK_SIGN_EDITION; a unit test holds the two together). */
+export const WEEK_SIGN_EDITION = 3;
+export const WEEK_SIGN_FROM = "2026-W51";
+export const WALL_WEEK_FIRST = Object.freeze({
+  "near-wall": Object.freeze({ wallShift: -NEAR_WALL_SHIFT_FIRST }),
+  "crisis-week": Object.freeze({ wallShift: -CRISIS_WALL_SHIFT_FIRST, chipsFactor: CRISIS_CHIPS }),
+});
+/** Whether `id` is one of the two rules that pull the wall in. */
+export const isWallWeekRule = (id) => typeof id === "string" && Object.hasOwn(WALL_WEEK_FIRST, id);
+/** The edition a season starting at `ms` under the week's rule `id` is stamped with: 3 for any rule from `WEEK_SIGN_FROM` on, 2 for a wall rule from `WALL_WEEK_FROM` on, or null (no rule of the week, or a week before). */
+export function weekEditionAt(ms, id) {
+  if (!normalizeWeekRuleId(id)) return null;
+  if (Number(ms) >= weekStartMs(WEEK_SIGN_FROM)) return WEEK_SIGN_EDITION;
+  return isWallWeekRule(id) && Number(ms) >= weekStartMs(WALL_WEEK_FROM) ? WALL_WEEK_EDITION : null;
+}
+/** What a saved stamp is under the rule `id`: an edition that rule can have been stamped with, or null. */
+export const normalizeWeekEdition = (value, id) => (id && value === WEEK_SIGN_EDITION ? WEEK_SIGN_EDITION : isWallWeekRule(id) && value === WALL_WEEK_EDITION ? WALL_WEEK_EDITION : null);
+/** Whether a run (or a case summary's `gauntlet`) plays a wall rule's second edition: the wall 2 closer, the harm door at 14. */
+export const playsWallWeek = (run) => isWallWeekRule(run?.weekRule) && Number(run?.weekEdition) >= WALL_WEEK_EDITION;
 
 /**
  * IDLE MONEY (B4, 「가만히 있으면 돈의 가치가 줄어듦」, 개선 포인트 2026-11-13): each
@@ -126,20 +187,20 @@ const W47_AUDIT = Object.freeze({ heat: 40, limit: 4, share: 4 });
  * 2026-W47's line has. Read when asked, so a rule read after the page's
  * language arrived is in it.
  */
-function ruleValues() {
+function ruleValues(first = false) {
   const { auditLine, cascadeLine, termsLines } = weekRulesCopy;
   const audit = fill(auditLine, W47_AUDIT);
   // 8막's 「조건을 단다」: from 24 the band stays (SIGN_TERMS_WALL_TWENTY_FOUR 0), so its line says only the chips.
   const termsWall = marksOnByDefault(24) ? SIGN_TERMS_WALL_TWENTY_FOUR : SIGN_TERMS_WALL;
   const termsLine = fill(termsWall ? termsLines.wall : termsLines.keep, { termsWall, termsChips: SIGN_TERMS_CHIPS });
-  return { shift: NEAR_WALL_SHIFT, rate: HEAVY_FRACTURE_RATE, seconds: SHORT_CLOCK_SECONDS, chips: SHORT_CLOCK_CHIPS, crisisShift: CRISIS_WALL_SHIFT, crisisChips: CRISIS_CHIPS, erosion: IDLE_EROSION_PERCENT, shockBoard: MARKET_SHOCK_BOARD + 1, shockWall: MARKET_SHOCK_WALL, shockSwing: MARKET_SHOCK_WOBBLE, audit, cascade: cascadeLine, mergerChips: MERGER_CHIPS, mergerShift: MERGER_SHIFT, spread: SCATTER_SPREAD, scatterChips: SCATTER_CHIPS, hearingCut: Math.round((1 - HEARING_CLOCK) * 100), hearingChips: HEARING_CHIPS,
+  return { shift: first ? NEAR_WALL_SHIFT_FIRST : NEAR_WALL_SHIFT, rate: HEAVY_FRACTURE_RATE, seconds: SHORT_CLOCK_SECONDS, chips: SHORT_CLOCK_CHIPS, crisisShift: first ? CRISIS_WALL_SHIFT_FIRST : CRISIS_WALL_SHIFT, crisisChips: CRISIS_CHIPS, erosion: IDLE_EROSION_PERCENT, shockBoard: MARKET_SHOCK_BOARD + 1, shockWall: MARKET_SHOCK_WALL, shockSwing: MARKET_SHOCK_WOBBLE, audit, cascade: cascadeLine, mergerChips: MERGER_CHIPS, mergerShift: MERGER_SHIFT, spread: SCATTER_SPREAD, scatterChips: SCATTER_CHIPS, hearingCut: Math.round((1 - HEARING_CLOCK) * 100), hearingChips: HEARING_CHIPS,
     // G5's acts 1, 2, 4, 6 and 8 (actTwists.js).
     downShare: INSURANCE_SHARE, downHarm: PASSED_DOWN_HARM, billHeat: HEAT_DEBT_GAUGE, billChips: LATE_BILL_CHIPS, mergerTop: MERGER_TOP_SHIFT,
     trainedBelow: TRAINED_BELOW, trainedAbove: TRAINED_ABOVE, nameChips: SIGN_NAME_CHIPS, nameWall: SIGN_NAME_WALL, nameWallLow: SIGN_NAME_WALL_LOW, nameWallHigh: SIGN_NAME_WALL_HIGH, lockDrag: LOCK_DRAG, termsLine };
 }
-function ruleWords(id) {
+function ruleWords(id, first = false) {
   const { title, text, world } = weekRulesCopy.rules[id];
-  const values = ruleValues();
+  const values = ruleValues(first);
   return world ? { title, text: fill(text, values), world } : { title, text: fill(text, values) };
 }
 
@@ -207,9 +268,11 @@ export const WEEK_RULE_CATALOGUE = Object.freeze({
   }),
 });
 
-/** The catalogue entry for an id, or null. */
-export function getWeekRule(id) {
-  return typeof id === "string" && Object.hasOwn(WEEK_RULE_CATALOGUE, id) ? { id, ...WEEK_RULE_CATALOGUE[id], ...ruleWords(id) } : null;
+/** The catalogue entry for an id, or null. `first` (17-a): a wall rule with the numbers of its first edition, as a season without the stamp plays it. */
+export function getWeekRule(id, { first = false } = {}) {
+  if (typeof id !== "string" || !Object.hasOwn(WEEK_RULE_CATALOGUE, id)) return null;
+  const old = first && isWallWeekRule(id);
+  return { id, ...WEEK_RULE_CATALOGUE[id], ...(old ? { schema: WALL_WEEK_FIRST[id] } : null), ...ruleWords(id, old) };
 }
 
 /**
@@ -229,13 +292,14 @@ export function getWeekRule(id) {
  */
 export function getCaseRule(caseId, id, { hearingCut = false, climb = false } = {}) {
   const twist = getActTwist(id);
-  const rule = getWeekRule(id) ?? twist;
+  // 17-a: a case's own NEAR WALL or CRISIS WEEK (사건 11, 16) keeps the first edition's numbers.
+  const rule = getWeekRule(id, { first: true }) ?? twist;
   // An act's twist (G5) says its own line in every case of the act.
   const words = typeof caseId === "string" && Object.hasOwn(weekRulesCopy.caseRules ?? {}, caseId) ? weekRulesCopy.caseRules[caseId] : twist && typeof caseId === "string" ? weekRulesCopy.actTwists[id] : null;
   if (!rule || !words) return null;
   const stake = hearingCut && id === "hearing" && words.stakeLine ? ` ${fill(words.stakeLine, { cut: HEARING_STAKE_CUT })}` : "";
   const climbs = climb && Object.hasOwn(CLIMB_CHIPS, id);
-  const values = climbs && id === "hearing" ? { ...ruleValues(), hearingChips: CLIMB_CHIPS.hearing } : ruleValues();
+  const values = climbs && id === "hearing" ? { ...ruleValues(), hearingChips: CLIMB_CHIPS.hearing } : ruleValues(isWallWeekRule(id));
   const rise = climbs && words.climbLine ? ` ${fill(words.climbLine, { climb: CLIMB_CHIPS[id] })}` : "";
   return { ...rule, title: words.title ?? rule.title, text: `${fill(words.text, values)}${stake}${rise}`, world: words.world };
 }
@@ -260,7 +324,8 @@ export function normalizeWeekRuleId(value) {
 export function weekRuleAt(ms, calendar = WEEKLY_RULES) {
   const week = isoWeekKey(ms);
   const entry = week ? calendar.find((item) => item.week === week) : null;
-  const rule = entry ? getWeekRule(entry.id) : null;
+  // 17-a: a week before `WALL_WEEK_FROM` (2026-W49's CRISIS WEEK) says the numbers its seasons play.
+  const rule = entry ? getWeekRule(entry.id, { first: !weekEditionAt(ms, entry.id) }) : null;
   return rule ? { ...rule, week } : null;
 }
 
@@ -306,6 +371,7 @@ export function pickSeasonWeekRule(ms, { declined = false, story = false, firstS
  * result to `normalizeSchema` (the engine; this module does not import it).
  */
 export function weekRuleOverlay(id, schema, moves = null) {
+  // 17-a: `moves` is also a wall rule's first edition (`WALL_WEEK_FIRST`), for 사건 11 and 16 and a season without the second edition's stamp.
   // `moves`: what the case chose under a twist that asks (G5 8막 실명 서명, actTwists.js `SIGN_WAYS`).
   // The numbers only: no words are filled on this path, which every board dealt walks.
   const own = (table) => (typeof id === "string" && Object.hasOwn(table, id) ? table[id].schema : undefined);

@@ -88,7 +88,7 @@ export function getFailureRecovery(ending = {}, resources = {}) {
   if (key === "reckless") return { key, title: "RECOVERY ROUTE", text: fill(W.recovery.reckless, { bust: Math.round((ending.cause?.recklessGate ?? collapseRecklessRate ?? 0) * 100) }) };
   const text = key === "overreach"
     ? fill(W.recovery.overreach, { bust: Math.round(collapseBustRate * 100), harm, particle: objectParticle(harm), gate: collapseOverreachHarm })
-    : fill(W.recovery.harm, { harm, particle: objectParticle(harm), gate: collapseHarmPerCase });
+    : fill(W.recovery.harm, { harm, particle: objectParticle(harm), gate: ending.cause?.harmGate ?? collapseHarmPerCase }); // 17-a: the door the season read
   return { key, title: "RECOVERY ROUTE", text };
 }
 

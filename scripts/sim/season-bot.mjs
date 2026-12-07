@@ -443,9 +443,21 @@ export const WEEK_VALUES = (() => {
  * vault holds its price (recordBuy.js). It draws nothing. Left false -- every
  * check -- the hand never buys, as before. RECORD_BUY=act sets it from outside.
  */
+/**
+ * 17-a: a season the bot starts under NEAR WALL or CRISIS WEEK takes the rule's second edition (the wall 2 closer, the harm
+ * door at 14), as a season started from 2026-W50 on does; WEEK_EDITION=1 plays the first (the wall 4 and 3, the door at 13).
+ * 18-a: and a season under any rule of the week takes the third edition's stamp, as one started from 2026-W51 on does, so 8막's
+ * signature is asked and counted in it (the bot signs as `sign` says; left alone, conditions). WEEK_EDITION=2 is a season begun
+ * in 2026-W50 (a wall rule's second numbers, no signature; another rule's has no stamp); WEEK_EDITION=1 one begun before it.
+ */
+const weekStamp = (id) => {
+  const edition = process.env.WEEK_EDITION === "1" ? null : weeklyRules.normalizeWeekEdition(process.env.WEEK_EDITION === "2" ? weeklyRules.WALL_WEEK_EDITION : weeklyRules.WEEK_SIGN_EDITION, id);
+  return { weekRule: id, ...(edition ? { weekEdition: edition } : {}) };
+};
+
 export function createSeasonBot({ seed: start, staged, archetypes = { ...ARCHETYPES }, reduce = reduceWindow, windowSeed = ({ seasonIndex, windowIndex }) => `season:${seasonIndex}:${windowIndex}`, weekRule = WEEK_RULE, snap = false, reads = false, spend = "never", veteran = false, storyPlayAll = process.env.STORY_PLAY_ALL === "1", drop = null, sign = SIGN_POLICY, side = SIDE_KIT, buyRecords = process.env.RECORD_BUY === "act", lastEndingFor = null }) {
   const stamped = weekRule === undefined ? null : weeklyRules.normalizeWeekRuleId(weekRule);
-  const seasonStamp = (story) => (!story && stamped ? { weekRule: stamped } : {});
+  const seasonStamp = (story) => (!story && stamped ? weekStamp(stamped) : {});
   let seed = start;
   function random() {
     seed = (Math.imul(seed, 1664525) + 1013904223) >>> 0;
@@ -1047,7 +1059,7 @@ export function createCaseBot({ windowsPerCase: WINDOWS_PER_CASE, card, sceneFor
     const linksOut = carry && carried.caseIndex === caseIndex - 1 && caseIndex % carry !== 0 ? carried.links : [];
     // G5's act twists (actTwists.js): caseId plays every board as that case's, sign signs it first (8막).
     // `openAt`: the season's window the case opens on (G16 draws 8막's name wall off it). `twistSeed`: a NEW GAME+ season's (G36).
-    let run = openCaseRun(story ? { relics, ...(story === true ? {} : story), story: true } : { relics, ...(logic ? { logic } : {}), linksOut, ...(WEEK_RULE ? { weekRule: WEEK_RULE } : {}), ...(openAt ? { windowIndex: openAt } : {}), ...(twistSeed ? { veteran: true, twistSeed } : {}) }, { rules, ...(caseId ? { caseId } : {}), ...(resources ? { resources } : {}) });
+    let run = openCaseRun(story ? { relics, ...(story === true ? {} : story), story: true } : { relics, ...(logic ? { logic } : {}), linksOut, ...(WEEK_RULE ? weekStamp(WEEK_RULE) : {}), ...(openAt ? { windowIndex: openAt } : {}), ...(twistSeed ? { veteran: true, twistSeed } : {}) }, { rules, ...(caseId ? { caseId } : {}), ...(resources ? { resources } : {}) });
     if (sign) run = signCase(run, sign);
     let audit = 0;
     // G2: the second looks this case has bought, and the 믿음 the hand may spend on looks in it (`decide.trustBudget`).

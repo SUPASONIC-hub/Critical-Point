@@ -188,7 +188,7 @@ test("the weekly clock: the device's in a deployed build, the pin in a test buil
 });
 
 test("the rule is laid over the board at the deal, clamped, and never written into it", () => {
-  const run = normalizeRunState({ weekRule: "near-wall" });
+  const run = normalizeRunState({ weekRule: "near-wall", weekEdition: 2 }); // 17-a: a season of the second edition (wall-week.test.mjs holds the first)
   const board = getTableSchema(run);
   assert.equal(board.wallMin, BASE_SCHEMA.wallMin - NEAR_WALL_SHIFT);
   assert.equal(board.wallMax, BASE_SCHEMA.wallMax - NEAR_WALL_SHIFT);
@@ -241,12 +241,12 @@ test("CRISIS WEEK moves the wall and the chips at once, on top of the board, cla
   const rule = WEEK_RULE_CATALOGUE["crisis-week"];
   assert.equal(rule.label, "CRISIS WEEK");
   assert.deepEqual(rule.schema, { wallShift: -CRISIS_WALL_SHIFT, chipsFactor: CRISIS_CHIPS });
-  assert.deepEqual([CRISIS_WALL_SHIFT, CRISIS_CHIPS], [3, 1.2]);
+  assert.deepEqual([CRISIS_WALL_SHIFT, CRISIS_CHIPS], [2, 1.2]);
   assert.equal(rule.title, "위기 주간");
-  assert.equal(rule.text, "이번 주는 벽 띠가 열기 3만큼 앞당겨 서고, 모든 카드의 칩이 1.2배다.");
+  assert.equal(rule.text, "이번 주는 벽 띠가 열기 2만큼 앞당겨 서고, 모든 카드의 칩이 1.2배다.");
   assert.ok(rule.world.length > 0 && rule.world.length <= 40, "one short line in the story");
   assert.ok(!rule.rules, "it moves numbers, it switches on no device");
-  const board = getTableSchema(normalizeRunState({ weekRule: "crisis-week" }));
+  const board = getTableSchema(normalizeRunState({ weekRule: "crisis-week", weekEdition: 2 }));
   assert.equal(board.wallMin, BASE_SCHEMA.wallMin - CRISIS_WALL_SHIFT);
   assert.equal(board.wallMax, BASE_SCHEMA.wallMax - CRISIS_WALL_SHIFT);
   assert.equal(board.chipsScale, BASE_SCHEMA.chipsScale * CRISIS_CHIPS);
@@ -264,9 +264,9 @@ test("CRISIS WEEK moves the wall and the chips at once, on top of the board, cla
   const en = (await import("../../src/locales/en/screens/weekRules.js")).default.rules["crisis-week"];
   const ja = (await import("../../src/locales/ja/screens/weekRules.js")).default.rules["crisis-week"];
   assert.equal(en.title, "Crisis week");
-  assert.equal(fill(en.text, values), "This week the Wall band stands 3 Heat earlier, and every card’s chips are worth 1.2 times as much.");
+  assert.equal(fill(en.text, values), "This week the Wall band stands 2 Heat earlier, and every card’s chips are worth 1.2 times as much.");
   assert.equal(ja.title, "危機の週");
-  assert.equal(fill(ja.text, values), "今週は壁の帯が熱3だけ手前に立ち、すべてのカードのチップが1.2倍だ。");
+  assert.equal(fill(ja.text, values), "今週は壁の帯が熱2だけ手前に立ち、すべてのカードのチップが1.2倍だ。");
   for (const words of [en, ja]) assert.ok(typeof words.world === "string" && words.world.length > 0, "a line in the story in each language");
   // On the calendar once, 2026-W49, as its migration books it (사용자 「전부 1」, 11-13).
   assert.deepEqual(WEEKLY_RULES.filter((entry) => entry.id === "crisis-week").map(({ week }) => week), ["2026-W49"]);
@@ -505,7 +505,7 @@ test("the briefing gives the rule a panel of its own on a case's opening page, n
   // The panel's chunk reads the rule; the PlayScreen chunk's staging file does not import the catalogue.
   assert.doesNotMatch(read("src/gauntlet/tableStaging.js"), /weeklyRules/);
   const panel = read("src/gauntlet/WeekRulePanel.jsx");
-  assert.match(panel, /getWeekRule\(id\)/);
+  assert.match(panel, /getWeekRule\(id, /);
   assert.match(read("vite.config.js"), /WEEK_RULE_PANEL = "src\/gauntlet\/WeekRulePanel\.jsx"/);
   assert.deepEqual(getBriefingIntro(node, nodeId, run, true), getBriefingIntro(node, nodeId, {}, true), "the unlock lines are the same with or without a rule");
 });

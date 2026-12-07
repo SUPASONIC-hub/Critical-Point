@@ -73,10 +73,10 @@ export const GUIDE_BODY = {
 <h2>이번 주의 규칙</h2>
 <p>대체로 두 주에 한 번, 그 주에만 서는 규칙이 있습니다. 주는 한국 시간 월요일 0시에 바뀌고, 시즌을 시작할 때 이번 주의 규칙으로 할지(이번 주 순위), 하지 않을지(평소 순위) 고릅니다.</p>
 <ul>
-<li><strong>NEAR WALL (벽이 가깝다)</strong>: 벽 구간이 열기 4만큼 앞당겨집니다.</li>
+<li><strong>NEAR WALL (벽이 가깝다)</strong>: 벽 구간이 열기 2만큼 앞당겨집니다(2026년 12월 6일까지 시작한 시즌과 사건 11은 4).</li>
 <li><strong>HEAVY FRACTURE (균열이 깊다)</strong>: FRACTURE가 1.75배로 청구합니다.</li>
 <li><strong>SHORT CLOCK (시간이 짧다)</strong>: 판마다 8초 짧고, 모든 카드의 칩이 1.25배입니다.</li>
-<li><strong>CRISIS WEEK (위기 주간)</strong>: 벽 구간이 열기 3만큼 앞당겨지고, 모든 카드의 칩이 1.2배입니다.</li>
+<li><strong>CRISIS WEEK (위기 주간)</strong>: 벽 구간이 열기 2만큼 앞당겨지고(2026년 12월 6일까지 시작한 시즌과 사건 16은 3), 모든 카드의 칩이 1.2배입니다.</li>
 <li><strong>IDLE MONEY (묵힌 돈은 준다)</strong>: 사건이 닫힐 때마다 금고에 남아 있던 돈의 2%가 사라집니다. 도구를 고를 때 쓴 돈은 줄지 않습니다.</li>
 <li><strong>MARKET SHOCK (시장 충격)</strong>: 사건마다 한 번, 4번째 판에 벽 구간이 열기 4만큼 앞당겨지고, 그때까지 쌓은 판돈이 최대 20% 오르거나 내립니다.</li>
 </ul>
@@ -90,7 +90,7 @@ export const GUIDE_BODY = {
 <dt>진술 고정 (6막, 사건 32~35)</dt><dd>사건에서 처음 확정한 자세가 사건 끝까지 남고 바꿀 수 없습니다. 대신 확정할 때마다 충전이 모자라도 그 자세가 다음 판으로 이어집니다. 판돈이 오르는 막이라 모든 카드의 칩이 1.05배입니다. 시즌 숙련은 평소처럼 충전 70 이상의 확정만 셉니다.</dd>
 <dt>실명 서명 (8막, 사건 44·46·48·49)</dt><dd>첫 판 전에 브리핑에서 서명 방식을 고릅니다. 「이름만 쓴다」는 모든 카드의 칩이 1.25배이고 벽 구간이 1~3 앞당겨지며, 「조건을 단다」는 벽 구간은 그대로이고 칩이 0.9배입니다. 어느 쪽이든 판돈이 오르는 막이라 칩이 한 번 더 1.1배입니다. 고르지 않으면 조건을 단 것으로 칩니다. 8막(사건 43~피날레)은 시즌의 마지막 막이라 서명이 없는 사건까지 모든 판의 칩이 다시 1.2배입니다. 시즌 동안 이름만 4번 이상 쓰면 마지막 사건의 답이 올리는 값(밖으로 넘기면 믿음, 규칙을 붙이면 공정함)이 6 더 오르고, 조건을 4번 이상 달면 결말을 읽을 때 믿음이 6 내려갑니다.</dd>
 </dl>
-<p>이 다섯 규칙도 이번 주의 규칙으로 시작한 시즌과 스토리 모드에는 없습니다.</p>
+<p>이 다섯 규칙도 이번 주의 규칙으로 시작한 시즌과 스토리 모드에는 없습니다. 하나만 남습니다. 2026년 12월 14일부터 이번 주의 규칙으로 시작한 시즌은 8막의 서명란을 그대로 묻습니다. 판은 그 주의 규칙 그대로라 어떻게 서명해도 칩과 벽 구간은 움직이지 않고, 서명은 결말을 읽을 때의 셈(이름만 4번, 조건 4번)에만 듭니다.</p>
 <p>어느 주에 어떤 규칙이 서는지는 <a href="/weekly.html">주간 규칙 달력</a>에 미리 적어 둡니다.</p>
 <p><strong>서명란의 값.</strong> 8막 「실명 서명」의 「이름만 쓴다」가 벽 구간을 앞당기는 폭은 사건마다 1~3으로 다릅니다. 서명란이 고르기 전에 이번 사건의 값을 먼저 보여 주고, 사건 49는 늘 3입니다. 우리는 같은 사람도 사건마다 서명을 다시 고민하게 하고 싶었습니다.</p>
 
@@ -206,10 +206,10 @@ export const GUIDE_BODY = {
 <h2>Rule of the Week</h2>
 <p>About one week in two brings an extra rule. Weeks turn at midnight on Monday, Korea time, and when you start a season you choose to play with the Rule of the Week (this week’s ranking) or without it (usual ranking).</p>
 <ul>
-<li><strong>NEAR WALL (The Wall is closer)</strong>: the Wall band stands 4 Heat earlier.</li>
+<li><strong>NEAR WALL (The Wall is closer)</strong>: the Wall band stands 2 Heat earlier (4 in a season started by December 6, 2026, and in Case 11).</li>
 <li><strong>HEAVY FRACTURE (The cracks run deep)</strong>: FRACTURE charges ×1.75.</li>
 <li><strong>SHORT CLOCK (Time is short)</strong>: every hand has 8 seconds less, and every card’s chips are ×1.25.</li>
-<li><strong>CRISIS WEEK (Crisis week)</strong>: the Wall band stands 3 Heat earlier, and every card’s chips are ×1.2.</li>
+<li><strong>CRISIS WEEK (Crisis week)</strong>: the Wall band stands 2 Heat earlier (3 in a season started by December 6, 2026, and in Case 16), and every card’s chips are ×1.2.</li>
 <li><strong>IDLE MONEY (Idle money shrinks)</strong>: each time a case closes, 2% of what sat in the Vault through it is gone. Money spent at the tool draft doesn’t shrink.</li>
 <li><strong>MARKET SHOCK (Market shock)</strong>: once in every case, on hand 4, the Wall band stands 4 Heat earlier and the stake stacked so far moves up or down by as much as 20%.</li>
 </ul>
@@ -223,7 +223,7 @@ export const GUIDE_BODY = {
 <dt>On the Record (Act 6, Cases 32 to 35)</dt><dd>The Stance of the case’s first commit stays until the case ends and can’t change. In return, every commit carries that Stance into the next hand, even without a full charge. It is a rising act, so every card’s chips are ×1.05. Season mastery still counts only commits with a charge of 70 or more.</dd>
 <dt>Signed by Name (Act 8, Cases 44, 46, 48 and 49)</dt><dd>Before the first hand, choose on the briefing how to sign. “Name only” makes every card’s chips ×1.25 and moves the Wall band 1 to 3 closer; “With conditions” leaves the Wall band where it is and makes chips ×0.9. Either way it is a rising act, so chips are ×1.1 on top. Choose nothing and you sign with conditions. Act 8 (Case 43 to the finale) is the season’s last act, so every hand in it, signed or not, pays chips ×1.2 again. Sign Name only 4 times or more in a season and what the last case’s answer raises (Trust if you hand it outside, Fairness if you put rules on it) rises 6 more; sign with conditions 4 times or more and the ending is read with Trust 6 lower.</dd>
 </dl>
-<p>A season started with the Rule of the Week, and Story Mode, get none of these five either.</p>
+<p>A season started with the Rule of the Week, and Story Mode, get none of these five either. One thing stays: a season started with the Rule of the Week from December 14, 2026 on is still asked how to sign in Act 8. Its table stays that week’s rule, so neither way of signing moves the chips or the Wall band; the signatures only count when the ending is read (Name only 4 times, with conditions 4 times).</p>
 <p>Which week brings which rule is written ahead on the <a href="/en/weekly.html">Rule of the Week calendar</a>.</p>
 <p><strong>The signature line’s number.</strong> In Act 8’s “Signed by Name”, how far “Name only” moves the Wall band closer changes from case to case, 1 to 3. The signature line shows this case’s number before you choose, and Case 49 is always 3. We wanted the same player to weigh the signature again in every case.</p>
 
@@ -339,10 +339,10 @@ export const GUIDE_BODY = {
 <h2>今週のルール</h2>
 <p>おおむね二週に一回、その週だけ立つルールがあります。週は韓国時間の月曜0時に切り替わり、シーズンを始めるときに、今週のルールで遊ぶか（今週のランキング）、遊ばないか（通常のランキング）を選びます。</p>
 <ul>
-<li><strong>NEAR WALL（壁が近い）</strong>: 壁の区間が熱4だけ手前に立ちます。</li>
+<li><strong>NEAR WALL（壁が近い）</strong>: 壁の区間が熱2だけ手前に立ちます（2026年12月6日までに始めたシーズンと事件11では4）。</li>
 <li><strong>HEAVY FRACTURE（ひびが深い）</strong>: FRACTUREが1.75倍で請求します。</li>
 <li><strong>SHORT CLOCK（時間が短い）</strong>: 勝負ごとに8秒短く、すべてのカードのチップが1.25倍です。</li>
-<li><strong>CRISIS WEEK（危機の週）</strong>: 壁の区間が熱3だけ手前に立ち、すべてのカードのチップが1.2倍です。</li>
+<li><strong>CRISIS WEEK（危機の週）</strong>: 壁の区間が熱2だけ手前に立ち（2026年12月6日までに始めたシーズンと事件16では3）、すべてのカードのチップが1.2倍です。</li>
 <li><strong>IDLE MONEY（寝かせた金は目減りする）</strong>: 事件が閉じるたびに、金庫に残っていた額の2%が消えます。道具選びで使った分は減りません。</li>
 <li><strong>MARKET SHOCK（市場ショック）</strong>: 事件ごとに一度、4回目の勝負で壁の区間が熱4だけ手前に立ち、それまで積んだ賭け金が最大20%上下します。</li>
 </ul>
@@ -356,7 +356,7 @@ export const GUIDE_BODY = {
 <dt>供述の固定（第6幕、事件32〜35）</dt><dd>事件で最初に確定した構えが事件の終わりまで残り、変えられません。そのかわり、確定するたびにチャージが足りなくても、その構えが次の勝負に続きます。賭け金が上がる幕なので、すべてのカードのチップが1.05倍です。シーズンの熟練は、いつもどおりチャージ70以上の確定だけを数えます。</dd>
 <dt>実名の署名（第8幕、事件44・46・48・49）</dt><dd>最初の勝負の前に、ブリーフィングで署名のしかたを選びます。「名前だけ書く」はすべてのカードのチップが1.25倍で壁の区間が1〜3手前に立ち、「条件をつける」は壁の区間はそのままでチップが0.9倍です。どちらでも賭け金が上がる幕なので、チップがさらに1.1倍です。選ばなければ、条件をつけたことになります。第8幕（事件43〜フィナーレ）はシーズン最後の幕なので、署名のない事件も含めてすべての勝負のチップがさらに1.2倍です。シーズン中に名前だけで4回以上署名すると、最後の事件の答えが上げる値（外に渡せば信頼、ルールを付ければ公正さ）がさらに6上がり、条件を4回以上つけると結末を読むときに信頼が6下がります。</dd>
 </dl>
-<p>この五つのルールも、今週のルールで始めたシーズンとストーリーモードにはありません。</p>
+<p>この五つのルールも、今週のルールで始めたシーズンとストーリーモードにはありません。一つだけ残ります。2026年12月14日以降に今週のルールで始めたシーズンでは、第8幕の署名欄はそのまま尋ねられます。卓はその週のルールのままなので、どちらで署名してもチップと壁の区間は動かず、署名は結末を読むときの数え（名前だけ4回、条件4回）にだけ入ります。</p>
 <p>どの週にどのルールが立つかは、<a href="/ja/weekly.html">今週のルール カレンダー</a>に前もって書いておきます。</p>
 <p><strong>署名欄の値。</strong>第8幕「実名の署名」で「名前だけ書く」が壁の区間を手前に寄せる幅は、事件ごとに1〜3で変わります。署名欄が選ぶ前に今回の事件の値を先に見せ、事件49はいつも3です。私たちは、同じ人でも事件ごとに署名をもう一度迷うようにしたいと考えました。</p>
 

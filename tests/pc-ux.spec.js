@@ -97,6 +97,67 @@ for (const [width, height] of [[1093, 614], [1229, 691], [1366, 768], [1280, 720
   });
 }
 
+// The 게시판 and the 랭킹 are two panes from 1240px (styles/app/pc-wide.css), drawn with CSS alone: Tab keeps
+// the page's own order -- the way back, the left pane from its top, then the right pane.
+test("Tab walks the two-pane board and ranking in the page's own order", async ({ page }) => {
+  test.setTimeout(90_000);
+  await page.setViewportSize({ width: 1440, height: 900 });
+  const backend = "https://e2e.supabase.co";
+  const answer = (rows) => (route) => route.fulfill({ status: 200, contentType: "application/json", body: JSON.stringify(rows) });
+  await page.route(`${backend}/**`, answer([]));
+  await page.route(`${backend}/rest/v1/board_posts**`, answer([
+    { id: 2, nickname: "나중에 온 사람", body: "두 번째 글입니다.", created_at: "2026-09-28T09:00:00Z" },
+    { id: 1, nickname: "먼저 온 사람", body: "끝까지 가 보세요.", created_at: "2026-09-27T09:00:00Z" },
+  ]));
+  await page.route(`${backend}/rest/v1/public_rankings**`, answer([{
+    run_tag: "TABRUN01", player_name: "익명 분석관", case_id: "season-final", case_title: "SEASON 01 COMPLETE", completed_at: "2026-11-20T09:00:00Z", score: 80,
+    summary: { burstScore: 80, rank: "A", primary: ["curiosity", 90], seasonComplete: true, averageResponseTime: 14, reframeCount: 2 },
+  }]));
+  await page.addInitScript((url) => {
+    localStorage.setItem("critical-point-telemetry-url", url);
+    localStorage.setItem("critical-point-telemetry-key", "anon");
+  }, backend);
+  /** The stops Tab makes inside `root`, from the heading the screen focuses, as short names. */
+  const tabStops = async (root, names) => {
+    const stops = [];
+    for (let press = 0; press < 14; press += 1) {
+      await page.keyboard.press("Tab");
+      const stop = await page.evaluate(({ root, names }) => {
+        const node = document.activeElement;
+        if (!node?.closest(root)) return null;
+        return names.find(([selector]) => node.matches(selector))?.[1] ?? null;
+      }, { root, names });
+      if (stop && !stops.includes(stop)) stops.push(stop);
+    }
+    return stops;
+  };
+
+  await page.goto("/");
+  await page.getByRole("button", { name: "게시판" }).first().click();
+  await expect(page.locator(".board-post")).toHaveCount(2);
+  await expect(page.getByRole("heading", { level: 1 })).toBeFocused();
+  expect(await page.locator(".board-composer").evaluate((node) => getComputedStyle(node).position), "the two panes are drawn").toBe("sticky");
+  // From the heading on: the back button is before it in the page, as it always was.
+  expect(await tabStops(".board-page", [
+    [".board-field input", "name"],
+    [".board-field textarea", "words"],
+    [".board-composer-actions button", "post"],
+    ["[data-testid=board-report-toggle]", "report"],
+  ])).toEqual(["name", "words", "post", "report"]);
+  await page.keyboard.press("Shift+Tab");
+  await page.getByRole("button", { name: "첫 화면으로 돌아가기" }).click();
+
+  await page.getByRole("button", { name: "랭킹" }).first().click();
+  await expect(page.locator(".ranking-row")).toHaveCount(1);
+  await expect(page.getByRole("heading", { level: 1 })).toBeFocused();
+  expect(await page.locator(".ranking-status-bar").evaluate((node) => getComputedStyle(node).position), "the two panes are drawn").toBe("sticky");
+  expect(await tabStops(".ranking-page", [[".ranking-status-bar button", "make a record"]])).toEqual(["make a record"]);
+  // Shift+Tab from the heading is the way back, over the left pane.
+  await page.getByRole("heading", { level: 1 }).focus();
+  await page.keyboard.press("Shift+Tab");
+  await expect(page.getByRole("button", { name: "첫 화면으로 돌아가기" })).toBeFocused();
+});
+
 // 1024x768 with a mouse (a small desk window): one column, narrower than the two panes. The room the bar takes
 // had been lost to the page's 16px padding, and the laptop's height rules alone left the column 608px tall in
 // 570px (styles/app/tablet-dock.css): case 01's first hand ended 18px under the bar, 41px with a card staked.

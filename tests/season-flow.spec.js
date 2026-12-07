@@ -13,6 +13,10 @@ import { SIDE_CASES } from "../src/nodes/sidePacks.js";
 import { encodePicks } from "../src/state/pastPicks.js";
 import { createCaseSummary, getDiscoveryClue } from "../src/gameLogic.js";
 import { RULES_MARK } from "../src/gauntlet/gauntletEngine.js";
+import actCardCopy from "../src/copy/actCard.js";
+import seasonEndCopy from "../src/copy/seasonEnd.js";
+import enScreens from "../src/locales/en/screens/index.js";
+import jaScreens from "../src/locales/ja/screens/index.js";
 import { getLogicDirection, getLogicType } from "../src/gauntlet/logicStreak.js";
 import { getDirectionName } from "../src/gauntlet/tableReadout.js";
 import { easyCognitionLabels, easyResourceLabels } from "../src/playerLanguage.js";
@@ -554,6 +558,91 @@ for (const size of [{ width: 390, height: 844 }, { width: 412, height: 839 }]) {
     // Two lines more than the longest collapse line can take, and 계속 is still on the screen.
     await page.getByTestId("act-tally").evaluate((tally) => tally.append(Object.assign(document.createElement("p"), { style: "height: 160px; margin: 0" })));
     await expect(go).toBeInViewport({ ratio: 1 });
+  });
+}
+
+/**
+ * 게임성 17차 17-e (12-04, the user's 「전부 1」), display only: in a NEW GAME+
+ * season of RULES_MARK 34 the card of an act whose twist the last ending moved
+ * says so, in the dialog's description. 4막 after 공개와 개입 deals 6막's
+ * twist (actTwists.js `ENDING_TWIST_ORDERS`); its card is held for 계속, so
+ * the line is read at rest. In ko, en and ja, a phone upright and on its side.
+ */
+const MOVED_WORDS = { ko: { actCard: actCardCopy, seasonEnd: seasonEndCopy }, en: enScreens, ja: jaScreens };
+const veteranSeason = (lastEnding) => ({ veteran: true, twistSeed: "e2e-seeded-run", lastEnding, rulesMark: RULES_MARK });
+async function resumeAtActIn(page, caseId, lang, dynamics) {
+  await seedSave(page, savedRunAt(caseId, CASE_START_NODES[caseId], { dynamics: { windowIndex: 40, ...dynamics } }));
+  await page.goto(lang === "ko" ? "/" : `/?lang=${lang}`);
+  await page.getByTestId("resume-save").click();
+  await expect(page.locator(".game-shell")).toBeVisible({ timeout: TRANSITION_TIMEOUT_MS });
+}
+
+for (const { lang, viewport } of [
+  { lang: "ko", viewport: { width: 360, height: 740 } },
+  { lang: "en", viewport: { width: 360, height: 740 } },
+  { lang: "ja", viewport: { width: 740, height: 360 } },
+  { lang: "en", viewport: { width: 390, height: 844 } },
+]) {
+  test(`17-e: the card of an act the last ending moved says which act its table came from (${lang}, ${viewport.width}x${viewport.height})`, { tag: "@once" }, async ({ page }) => {
+    test.setTimeout(90_000);
+    await page.setViewportSize(viewport);
+    await page.emulateMedia({ reducedMotion: "reduce" });
+    await resumeAtActIn(page, "case19", lang, veteranSeason("open-oversight"));
+    const card = page.getByTestId("act-card");
+    await expect(card).toBeVisible({ timeout: TRANSITION_TIMEOUT_MS });
+    const moved = page.getByTestId("act-card-moved");
+    const words = MOVED_WORDS[lang];
+    const line = words.actCard.moved.replace("{ending}", words.seasonEnd.names["open-oversight"]).replace("{from}", "6");
+    await expect(moved).toHaveText(line);
+    // The dialog's description ends on it: the act's sentence, the cases left, then this line.
+    await expect(page.getByRole("dialog")).toHaveAttribute("aria-describedby", "gx-act-text");
+    expect((await page.locator("#gx-act-text").textContent()).endsWith(` ${line}`)).toBe(true);
+    const spill = await moved.evaluate((element) => {
+      const box = element.getBoundingClientRect();
+      const page = element.closest(".gx-act-page").getBoundingClientRect();
+      return { page: document.documentElement.scrollWidth - document.documentElement.clientWidth, right: box.right - page.right, left: box.left - page.left };
+    });
+    expect(spill.page, "the page is no wider than the screen").toBeLessThanOrEqual(1);
+    expect(spill.right, "the line ends inside the card").toBeLessThanOrEqual(1);
+    expect(spill.left).toBeGreaterThanOrEqual(0);
+    await expect(page.getByTestId("act-card-continue")).toBeInViewport({ ratio: 1 });
+    await waitForEntrance(card);
+    const results = await new AxeBuilder({ page }).include("[data-testid='act-card']").analyze();
+    expect(results.violations).toEqual([]);
+    await page.getByTestId("act-card-continue").click();
+    await expect(card).toHaveCount(0);
+  });
+}
+
+// Linux CI probe (12-04): a plain card (no 중간 결산, so it does not scroll) with the line ended at 378 on a 740x360
+// phone in en and ja. 3막 after 절차와 책임 deals 7막's twist under the longest ending name; the card is whole on the screen.
+for (const lang of ["ko", "en", "ja"]) {
+  test(`17-e: a plain act card with the moved line is whole on a phone on its side (${lang}, 740x360)`, { tag: "@once" }, async ({ page }) => {
+    await page.setViewportSize({ width: 740, height: 360 });
+    await page.emulateMedia({ reducedMotion: "reduce" });
+    await resumeAtActIn(page, "case13", lang, veteranSeason("cold-justice"));
+    const card = page.getByTestId("act-card");
+    await expect(card).toBeVisible({ timeout: TRANSITION_TIMEOUT_MS });
+    const words = MOVED_WORDS[lang];
+    await expect(page.getByTestId("act-card-moved")).toHaveText(words.actCard.moved.replace("{ending}", words.seasonEnd.names["cold-justice"]).replace("{from}", "7"));
+    const box = await card.locator(".gx-act-page").boundingBox();
+    expect(box.y, "the card starts on the screen").toBeGreaterThanOrEqual(0);
+    expect(box.y + box.height, "the card ends on the screen").toBeLessThanOrEqual(360);
+    await expect(page.getByTestId("act-card-continue")).toBeInViewport({ ratio: 1 });
+  });
+}
+
+for (const [name, dynamics] of [
+  ["a first season", { rulesMark: RULES_MARK }],
+  ["a season begun before 34", { ...veteranSeason("open-oversight"), rulesMark: 33 }],
+  // 성과와 침묵 moves 5·7막 only.
+  ["an act the ending left in place", veteranSeason("profitable-silence")],
+]) {
+  test(`17-e: ${name} has no line on 4막's card`, { tag: "@once" }, async ({ page }) => {
+    await resumeAtActIn(page, "case19", "ko", dynamics);
+    await expect(page.getByTestId("act-card")).toBeVisible({ timeout: TRANSITION_TIMEOUT_MS });
+    await expect(page.getByTestId("act-card-continue")).toBeFocused();
+    await expect(page.getByTestId("act-card-moved")).toHaveCount(0);
   });
 }
 

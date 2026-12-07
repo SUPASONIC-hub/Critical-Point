@@ -12,6 +12,8 @@ const actCardCopy = {
   title: "「{name}」",
   left: " 이 사건부터 마지막 사건까지 {count}개.",
   go: "계속",
+  // 17-e (12-04): an act whose twist the last season's ending moved (RULES_MARK 34; gauntlet/movedAct.js), in the opening line's words (seasonLines.js `twistEcho`).
+  moved: "지난 시즌 결말 「{ending}」에 따라 이 막에는 {from}막의 판이 놓였습니다.",
   cards: {
     case01: { span: "사건 01~07", name: "사슬의 시작", line: "무너진 310억 대출의 손실이 다른 회사의 장부로, 돌봄 시간으로, 옆자리 동료로 옮겨 갑니다." },
     case08: { span: "사건 08~12", name: "집념의 값", line: "같은 집념이 서로 다른 감정에서 깨어나고, 그 값을 적은 청구서가 누군가의 앞으로 옵니다." },

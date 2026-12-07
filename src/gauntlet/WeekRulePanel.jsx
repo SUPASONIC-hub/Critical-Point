@@ -1,10 +1,11 @@
 import { useMemo, useState } from "react";
-import { getCaseRule, getWeekRule } from "./weeklyRules.js";
+import { getCaseRule, getWeekRule, playsWallWeek } from "./weeklyRules.js";
 import { caseRuleFor, isTwistMoved } from "./caseRules.js";
 import { readSignWay } from "./actTwists.js";
 import { asksOpening, asksToSign, getNameWall } from "./gauntletEngine.js";
 import { OPEN_BIG_CHIPS, OPEN_BIG_WALL, OPEN_WAYS, runPlaysThirtyThree, runPlaysTwentySix, runPlaysTwentyOne, SIGN_ENDING_WEIGHT, SIGN_NAME_ENDING, SIGN_TERMS_ENDING } from "./nextTableRules.js";
 import { fill } from "../locale.js";
+import { readSignCount, signCountBlanks } from "./signCount.js";
 import { getAccessibility } from "../state/accessibilitySettings.js";
 import edgeCopy from "../copy/edge.js";
 
@@ -44,7 +45,8 @@ export function useWeekRulePanel(id, page = null, caseId = null, run = null) {
   const echo = page?.echo ?? null;
   const recall = page?.recall ?? null;
   return useMemo(() => {
-    const week = getWeekRule(id);
+    // 17-a: a season without the second edition's stamp reads NEAR WALL and CRISIS WEEK with the numbers it plays.
+    const week = getWeekRule(id, { first: !playsWallWeek(run) });
     // G36: a NEW GAME+ season's twist may stand in another act (`run`'s twistSeed), and the kicker says so.
     // 11-f (RULES_MARK 21): a season begun at 21 or later reads the hearing's stake clock in its line; 13-e (28) the climbing chips.
     const rule = week ?? (caseId ? getCaseRule(caseId, caseRuleFor(caseId, run), { hearingCut: runPlaysTwentyOne(run), climb: runPlaysTwentySix(run) }) : null);
@@ -129,7 +131,7 @@ export function pastPick(picked, id, wild = 0) {
 // The touch target's floor (44px, WCAG 2.5.5), on every height: the comic card's own was 40 to 41px here (E1g).
 const SIGN_BUTTON = { minHeight: 44 };
 
-export function SignAsk({ run, onSign }) {
+export function SignAsk({ run, onSign, season = null }) {
   if (onSign && asksOpening(run)) return <OpeningAsk run={run} onSign={onSign} />;
   if (!onSign || !asksToSign(run)) return null;
   const signed = readSignWay(run.open.signed);
@@ -138,8 +140,11 @@ export function SignAsk({ run, onSign }) {
       <p className="gx-breach-kicker">{edgeCopy.sign.kicker}</p>
       <p id="gx-sign-ask">{edgeCopy.sign.question}</p>
       {/* G16 (RULES_MARK 7): the wall 「이름만」 moves in this case, drawn for it, before the choice; the group and
-          「이름만」 are described by it, so a player who only tabs to the buttons hears it too. */}
+          「이름만」 are described by it, so a player who only tabs to the buttons hears it too.
+          18-a: a week's season is asked for the signature's weight alone -- its board stays the week's, and the line says so. */}
+      {run.weekRule ? <p id="gx-sign-name-wall" data-testid="sign-week-board">{edgeCopy.signWeek}</p> : (
       <p id="gx-sign-name-wall" data-testid="sign-name-wall">{fill(edgeCopy.sign.nameWall, { wall: getNameWall(run) })}</p>
+      )}
       {/* 15-b (RULES_MARK 33): what the season's signatures, counted, lay on the last answer. */}
       {runPlaysThirtyThree(run) && <p data-testid="sign-ending">{fill(edgeCopy.sign.ending, { name: SIGN_NAME_ENDING, terms: SIGN_TERMS_ENDING, k: SIGN_ENDING_WEIGHT })}</p>}
       <div className="gx-comic-cards">
@@ -151,6 +156,9 @@ export function SignAsk({ run, onSign }) {
           </button>
         ))}
       </div>
+      {/* 17-b (12-04): a season of 33 reads its count so far, this case as it is signed now included, under the buttons it reflects
+          (above them it pushed them off a phone on its side: 740x360 ja, 362 > 360); said again (aria-live) when the choice moves it. */}
+      {runPlaysThirtyThree(run) && <p data-testid="sign-tally" aria-live="polite">{fill(edgeCopy.sign.tally, signCountBlanks(readSignCount(season?.caseResults, run)))}</p>}
     </div>
   );
 }

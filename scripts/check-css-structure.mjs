@@ -638,6 +638,15 @@ const fileBudgets = {
   // in a file of its own so messages.css's budget is not touched. Measured 59 / 1232 +4.
   // 63 / 1236 -> 69 / 1475 on 2026-12-04 (#828 단추 첫 화면): the seat as a row of its own after the button, and its three rows on one pair of columns. Measured.
   "return-seat.css": { lines: 69, bytes: 1475 },
+  // New on 2026-12-04 (g17-shows, 17-e): a plain act card on a phone on its side (height 400 or less) is tighter, so the card with the
+  // moved-act line ends inside 740x360 (Linux CI probe: 378 > 360 in en and ja). In a file of its own so briefing.css's budget is not touched. Measured 10 / 391 +4.
+  "act-short.css": { lines: 14, bytes: 395 },
+  // New on 2026-12-04 (pc-home-start, 3안 중 2안): the first visit's and a same-day save's start screen as a board of three at
+  // 1240px and wider (시작 or the card | the paper | the premise, numbers, credit), in a file of its own. Measured.
+  "pc-home-first.css": { lines: 93, bytes: 2673 },
+  // New on 2026-12-04 (pc-wide, PC 테스트 12-03, 3안 중 2안): the 게시판 and the 랭킹 as two panes at 1240px and wider,
+  // in a file of its own so base-intro-ranking.css's budget is not touched. Measured.
+  "pc-wide.css": { lines: 104, bytes: 2229 },
   // New on 2026-12-04 (pc-play): the game shell's bottom room over its action bar from 720px to 1024px, which responsive.css's .shell padding took
   // (a staked hand ended 11px under the bar at 1024x768), in a file of its own because play.css is at its structure cap. Measured.
   // 6 / 160 -> 35 / 822 on 2026-12-07 (pc-play): a block for the short desk window narrower than the two panes (1024-1079px wide, up to 820px tall, a mouse): the cards' floor, the read pane's paddings and gaps a step each and the bar's own room under the table (case 01's first hand 710 -> 661 at 1024x768, 733 -> 682 with a card staked, the bar from 692). Measured.

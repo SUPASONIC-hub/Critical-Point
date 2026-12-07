@@ -6,6 +6,7 @@ import actCardCopy from "../copy/actCard.js";
 import { fill } from "../locale.js";
 import { getDiscoveryClue } from "../gameLogic.js";
 import { readRecordOffer } from "./recordBuy.js";
+import { describeMovedAct } from "./movedAct.js";
 
 // Keys that are not a press: a modifier on its own, or Tab, which walks the card.
 const NOT_A_PRESS = new Set(["Shift", "Control", "Alt", "Meta", "CapsLock", "Tab"]);
@@ -27,6 +28,8 @@ export function ActCard({ caseId, onDone, slip = null }) {
   // the slip is a chunk of its own (ActRecordSlip.jsx). A card with an offer waits for 계속, as a tallied one does.
   const [offer] = useState(() => (card && slip ? readRecordOffer({ opener: caseId, caseResults: slip.caseResults, discoveredClues: slip.discoveredClues, run: slip.run, clueOf }) : null));
   const [Slip, setSlip] = useState(null);
+  // 17-e (12-04): a NEW GAME+ season of 34 says which acts the last ending moved, read once as the card opens.
+  const [moved] = useState(() => (card ? describeMovedAct(card.act, slip?.run) : null));
   const held = tallied || Boolean(offer);
   useEffect(() => {
     if (tallied) quietImport(() => import("./ActTally.jsx")).then((module) => setTally(() => module.default), () => {});
@@ -67,6 +70,8 @@ export function ActCard({ caseId, onDone, slip = null }) {
         <p id="gx-act-text" className="gx-act-line">
           {card.line}
           <span className="gx-act-left">{fill(actCardCopy.left, { count: casesLeft(caseId) })}</span>
+          {/* Inside the dialog's description, in the count's form (briefing.css .gx-act-left), so it needs no CSS of its own. */}
+          {moved && <span className="gx-act-left" data-testid="act-card-moved"> {moved}</span>}
         </p>
         {Tally && <Tally caseId={caseId} />}
         {Slip && <Slip offer={offer} act={card.act - 1} bought={bought} onBuy={slip.onBuy} />}

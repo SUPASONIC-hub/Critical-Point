@@ -79,6 +79,22 @@ const SCORE_FIELDS = Object.freeze([
   "reducedRiskCount",
 ]);
 
+/**
+ * Whether the case in this row was itself played in story mode: its decisions
+ * say so (useChoiceCommit marks each `assistStory`). The summary's mark is
+ * wider -- a finale carries the season's, a case played again its first
+ * close's -- so a finale played at the table after one story case was read as
+ * a story table and its windows failed the replay (12-02 리뷰 낮음 3). A row
+ * with no decisions is read by its summary, as before.
+ */
+export function isStoryRow(row) {
+  const log = Array.isArray(row?.decision_log) ? row.decision_log.filter((entry) => entry && typeof entry === "object") : [];
+  return log.length ? log.some((entry) => entry.assistStory === true) : row?.summary?.assistStory === true;
+}
+
+/** The summary as the rules read it: the story mark the row's own play had (`isStoryRow`). */
+const playSummary = (row) => (row?.summary && typeof row.summary === "object" ? { ...row.summary, assistStory: isStoryRow(row) } : row?.summary);
+
 /** The decision log entry's key for its window's replay record (the 10-21 answer 2). */
 export const WINDOW_RECORD_KEY = "replay";
 
@@ -92,7 +108,7 @@ export function recheckCaseScore(row) {
   const summary = row?.summary;
   if (!log || !summary || typeof summary !== "object") return { status: "unreadable", differs: [] };
   // G49 (RULES_MARK 15): the pressure weighs 사람 피해 as the row's rules did (a story case as before).
-  const weight = riskHarmWeightFor(isMarkFifteenOn(getRowRules(row?.case_id, summary, row?.dynamics?.[RULES_MARK_KEY])), summary.assistStory === true);
+  const weight = riskHarmWeightFor(isMarkFifteenOn(rowRules(row)), isStoryRow(row));
   const stats = withRiskHarmWeight(weight, () => getGameplayStats(log, getRiskPressure(row.resources ?? summary.finalResources ?? {})));
   const differs = SCORE_FIELDS.filter((field) => field in summary && summary[field] !== stats[field]);
   return { status: differs.length ? "mismatch" : "match", differs, expected: stats };
@@ -229,7 +245,7 @@ export function readSeed(seed, { runId, windowIndex, nodeId }) {
  */
 export function recheckCaseWindows(row, { recordKey = WINDOW_RECORD_KEY, rules = null } = {}) {
   const log = Array.isArray(row?.decision_log) ? row.decision_log : [];
-  const caseRules = rules ?? getRowRules(row?.case_id, row?.summary, row?.dynamics?.[RULES_MARK_KEY]);
+  const caseRules = rules ?? rowRules(row);
   const counts = { match: 0, mismatch: 0, unreplayable: 0, abandoned: 0, unrecorded: 0 };
   const findings = [];
   const windows = log.filter((entry) => entry?.threshold);
@@ -238,7 +254,7 @@ export function recheckCaseWindows(row, { recordKey = WINDOW_RECORD_KEY, rules =
   // 9-a (RULES_MARK 17): the start heat a board may draw is the row's rules', not the record's to choose
   // (a row with no mark is older than the marks, and is not held to it).
   const marked = row?.dynamics?.[RULES_MARK_KEY] !== undefined && row?.dynamics?.[RULES_MARK_KEY] !== null;
-  const startDraw = marked ? (isMarkSeventeenOn(caseRules) && row?.summary?.assistStory !== true ? START_HEAT_DRAW : 0) : null;
+  const startDraw = marked ? (isMarkSeventeenOn(caseRules) && !isStoryRow(row) ? START_HEAT_DRAW : 0) : null;
   let seedTails = 0;
   log.forEach((entry, index) => {
     const threshold = entry?.threshold;
@@ -337,8 +353,8 @@ export function recheckRelicDraft(row, before = null) {
   return { drafts, findings };
 }
 
-/** The rules a case row was played under (`getRowRules`, by its RULES_MARK): what prices its draft (G4). */
-export const rowRules = (row) => getRowRules(row?.case_id, row?.summary, row?.dynamics?.[RULES_MARK_KEY]);
+/** The rules a case row was played under (`getRowRules`, by its RULES_MARK and its own play's story mark): what prices its draft (G4). */
+export const rowRules = (row) => getRowRules(row?.case_id, playSummary(row), row?.dynamics?.[RULES_MARK_KEY]);
 
 /** What a case row's drafts cost in all: the vault may be down by this much from the close before (chainRecheck.js). */
 export function getRowDraftCost(row) {

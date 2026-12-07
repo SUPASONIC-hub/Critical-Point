@@ -6,6 +6,7 @@ import { easyResourceLabels, subjectParticle, topicParticle } from "../playerLan
 import { cutPerCase, getSeasonStanding, readHeldLine, readSignLean } from "../seasonStanding.js";
 import { fill } from "../locale.js";
 import reportLinesCopy from "../copy/reportLines.js";
+import { describeMirrorAfter, describeSignCount } from "../seasonNotes.js";
 
 const { standing: STANDING, heldEndings: HELD_ENDINGS, witnessHeld: WITNESS_HELD, signLean: SIGN_LEAN, nearest: NEAREST, score: SCORE, badges: BADGE, pace: PACE } = reportLinesCopy;
 
@@ -46,6 +47,7 @@ export { HELD_LINE_CAPITAL_SHARE, readHeldLine } from "../seasonStanding.js";
  * @param {NearestEnding} [input.nearest] What `nearestEnding` (src/nearestEnding.js) returned, for `endingNearest`.
  * @param {boolean} [input.mirror] Whether this report is the first hour's last (16-c, `FIRST_HOUR_MIRROR_CASE`), for `mirror`.
  * @param {{ seasonSignedByName?: number, seasonSignedTerms?: number } | null} [input.signs] The season's signatures (`readSignTally`), for `endingSigned`.
+ * @param {string} [input.caseId] The case this report closes, for `note`: 17-c's second mirror line (사건 07·12·18) and 17-b's signature count (seasonNotes.js).
  *
  * `held` (C3) is the sentence after the line when the season lost money and
  * kept people (`readHeldLine`), else null; `endingHeld` is that season's
@@ -54,9 +56,12 @@ export { HELD_LINE_CAPITAL_SHARE, readHeldLine } from "../seasonStanding.js";
  * did not hold. `endingWitness` (C3-4) is the paragraph after it when the
  * finale's answer was 폭로 on a held season, and `endingNearest` (C2-1) the
  * finale's line on the ending it came closest to (`describeNearestEnding`).
- * Both are words only: the ending is the one the season reached.
+ * Both are words only: the ending is the one the season reached. `note` is
+ * the one line under the standing's, `{ id, title, text }` or null: the
+ * mirror (`mirror`, 사건 05; 17-c's second line on 사건 07·12·18) or the
+ * signature count of a signed case (17-b) -- the cases never meet.
  */
-export function createSeasonStandingReadout({ caseResults, resources, cases = [], closing = null, endingId = "", finale = null, nearest = null, mirror = false, signs = null } = {}) {
+export function createSeasonStandingReadout({ caseResults, resources, cases = [], closing = null, endingId = "", finale = null, nearest = null, mirror = false, signs = null, caseId = "" } = {}) {
   const standing = getSeasonStanding({ caseResults, resources });
   const { level, harm, overreach, reckless, casesCounted, harmCases } = standing;
   // 15-a (RULES_MARK 30): the BUST rate alone, when it is what brought the season near and not the 10-a-case door.
@@ -67,6 +72,7 @@ export function createSeasonStandingReadout({ caseResults, resources, cases = []
   const capitalLabel = easyResourceLabels.capital;
   const labels = new Map(cases.map((caseItem) => [caseItem.id, caseItem.label]));
   const heldLine = readHeldLine({ level, closing });
+  const firstMirror = mirror ? describeFirstHourMirror(standing) : null;
   return {
     level,
     route,
@@ -83,7 +89,8 @@ export function createSeasonStandingReadout({ caseResults, resources, cases = []
     endingHeld: heldLine && Object.hasOwn(HELD_ENDINGS, endingId) ? HELD_ENDINGS[endingId] : null,
     endingWitness: heldLine && finale === "witness" && endingId && endingId !== "collapse" ? WITNESS_HELD : null,
     endingNearest: describeNearestEnding(nearest),
-    mirror: mirror ? describeFirstHourMirror(standing) : null,
+    mirror: firstMirror,
+    note: firstMirror ? { id: "first-hour-mirror", ...firstMirror } : describeMirrorAfter({ caseId, caseResults, standing, route }) ?? describeSignCount({ caseId, caseResults }),
     endingSigned: endingId && endingId !== "collapse" ? describeSignLean(readSignLean(finale, signs ?? {})) : null,
     harmCases: harmCases
       .filter((entry) => labels.has(entry.caseId))
