@@ -544,6 +544,22 @@ test("loading a copy keeps this device's name, consent and queue", async () => {
   assert.ok(config.readSettledWindowSeeds().includes("seed-remote"));
 });
 
+test("loading a copy drops this device's last-play stamp: the copy is come back to by its own time (12-02 리뷰 낮음 7)", async () => {
+  const visit = await import("../../src/returnVisit.js");
+  const now = Date.parse("2026-12-04T03:00:00.000Z");
+  const remote = makeSave({ runId: "run-remote", savedAt: "2026-12-01T03:00:00.000Z" });
+  resetDevice({ save: makeSave({ runId: "run-local", savedAt: "2026-12-04T02:00:00.000Z" }) });
+  // This device's own run was on the screen five minutes ago.
+  visit.noteLastPlay(now - 5 * 60 * 1000);
+  assert.equal(visit.isAwayReturn(remote.savedAt, now), false, "with the stamp, a copy three days old reads as just played");
+  const cloud = await loadCloudSave();
+  assert.equal(await cloud.applyCloudSave({ code: CODE, save: remote, settledWindows: [], revision: 1 }), true);
+  assert.equal(browser.storage.getItem(config.LAST_PLAY_KEY), null);
+  const local = JSON.parse(browser.storage.getItem(config.STORAGE_KEY));
+  assert.equal(visit.lastPlayedAt(local), Date.parse(remote.savedAt));
+  assert.equal(visit.isAwayReturn(local.savedAt, now), true, "the copy opens as a return");
+});
+
 test("a device without consent does not inherit a queue", async () => {
   const queued = { id: "case-1", type: "case", label: "사건 로그", payload: { event_id: "e1", session_id: "unit-session-1", case_id: "case01" } };
   resetDevice({ save: makeSave({ dataConsent: false, pendingTelemetry: [queued] }) });

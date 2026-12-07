@@ -30,6 +30,14 @@ name: Verify Ranking
 # nothing is refused or hidden for them (decision 2 (1)). A run played under
 # other table rules is not checked and not written.
 #
+# Step B0 (2026-12-04, src/multiplierRecheck.js), REPORT ONLY: the same
+# command ends the report with each window's logged pot multiplier beside its
+# replay's (compared, agree, differ, not comparable, at most five run tags).
+# From the rows already read: no query, no secret, no write of its own. It is
+# no mark: nothing is written or hidden for it, and the hide switch's count
+# below does not read it. Report-only until the owner says, 2026-12-18 at the
+# earliest (docs/work-status.md).
+#
 # The key is the test week's way (test-week.yml): no new secret, the query
 # goes through the Management API with the SUPABASE_ACCESS_TOKEN Migration
 # Drift uses (`supabase db query --linked`, each query one SELECT that the unit

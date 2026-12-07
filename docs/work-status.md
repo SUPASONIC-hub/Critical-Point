@@ -1282,6 +1282,35 @@ Still open, on purpose:
   「거짓 표시 0 연속 N일 / 14 (판정한 행 M)」 (`scripts/hide-switch-days.mjs`,
   re-read from the earlier runs' summary artifacts), and at 14 days with
   M above 0 it prints the SQL line in that place.
+- Server checks, phase 3, step B0 (2026-12-04, the owner's Q-F1: B0 only):
+  the nightly report ends with one more block, `Locked multiplier (B0, report
+  only ...)`. For each window of each ranked run it sets the pot multiplier
+  the row logged (`decision_log[n].threshold.potMultiplier`) beside the one
+  its replay comes to: the engine's own `getMultiplier` at the heat the
+  replayed window closed on (within the replay's tolerance of 0.05 heat), 0
+  for a bust or a walked-away window (`src/multiplierRecheck.js`; no second
+  formula, nothing in SQL). It prints compared / agree / differ / not
+  comparable, and at most five runs that differ, by public run tag only. It
+  matters since RULES_MARK 35: the settlement recheck cuts a cash's harm to an
+  eighth at ×64 by the multiplier the row wrote, so an overstated one passed.
+  - It is report-only. `multiplier-differs` is a name in the summary, not a
+    mark: it is not in `DB_MARKS` or `HIDE_MARKS`, is never written to
+    `suspicion`, changes no run's `marks` / `status` / window counts, and is
+    not read by the hide switch, its 14-day count or the hall of fame
+    (`tests/unit/multiplier-recheck.test.mjs` holds each of those).
+  - Not comparable, counted and never a difference: a run this engine cannot
+    replay (no ranked table mark, or rows of different marks), a window with
+    no replay record, a record that does not hold together, an entry that
+    logs no number.
+  - It stays report-only until the owner says otherwise, 2026-12-18 at the
+    earliest (14 nights of reports). To join it to `window-off-replay` (a
+    hide mark) these must hold: 14 nights in a row with `differ 0` on seasons
+    played honestly, with `compared` above 0; any difference seen in that
+    time explained as a forged row, not as the check's own error; the owner's
+    word; and the hide switch's value and the database size read first (the
+    two SELECTs of the pull request, by the owner in the Supabase SQL
+    editor). Connecting it is then a small change in `recheckCaseWindows`
+    (the difference pushed onto the window's `differs`), with no migration.
 - What the audits of 2026-10-06 and 2026-10-07 found and left is listed under
   "Looked at and left" at the end of this file.
 
