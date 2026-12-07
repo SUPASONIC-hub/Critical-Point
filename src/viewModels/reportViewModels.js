@@ -6,7 +6,7 @@ import { easyResourceLabels, subjectParticle, topicParticle } from "../playerLan
 import { cutPerCase, getSeasonStanding, readHeldLine, readSignLean } from "../seasonStanding.js";
 import { fill } from "../locale.js";
 import reportLinesCopy from "../copy/reportLines.js";
-import { describeMirrorAfter, describeSignCount } from "../seasonNotes.js";
+import { describeMirrorAfter, describeSignCount, describeSkilledCashes } from "../seasonNotes.js";
 
 const { standing: STANDING, heldEndings: HELD_ENDINGS, witnessHeld: WITNESS_HELD, signLean: SIGN_LEAN, nearest: NEAREST, score: SCORE, badges: BADGE, pace: PACE } = reportLinesCopy;
 
@@ -60,6 +60,8 @@ export { HELD_LINE_CAPITAL_SHARE, readHeldLine } from "../seasonStanding.js";
  * the one line under the standing's, `{ id, title, text }` or null: the
  * mirror (`mirror`, 사건 05; 17-c's second line on 사건 07·12·18) or the
  * signature count of a signed case (17-b) -- the cases never meet.
+ * `skilled` (18-c) is the line under it on 사건 07·12·18: the season's tables
+ * cashed at ×64 or more (seasonNotes.js `describeSkilledCashes`), or null.
  */
 export function createSeasonStandingReadout({ caseResults, resources, cases = [], closing = null, endingId = "", finale = null, nearest = null, mirror = false, signs = null, caseId = "" } = {}) {
   const standing = getSeasonStanding({ caseResults, resources });
@@ -91,6 +93,7 @@ export function createSeasonStandingReadout({ caseResults, resources, cases = []
     endingNearest: describeNearestEnding(nearest),
     mirror: firstMirror,
     note: firstMirror ? { id: "first-hour-mirror", ...firstMirror } : describeMirrorAfter({ caseId, caseResults, standing, route }) ?? describeSignCount({ caseId, caseResults }),
+    skilled: describeSkilledCashes({ caseId, caseResults }),
     endingSigned: endingId && endingId !== "collapse" ? describeSignLean(readSignLean(finale, signs ?? {})) : null,
     harmCases: harmCases
       .filter((entry) => labels.has(entry.caseId))

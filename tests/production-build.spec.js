@@ -2,7 +2,9 @@ import { BACKEND_ORIGIN, expect, guardNetwork, test } from "./helpers/network.js
 import { CHUNK_RELOAD_SESSION_KEY } from "../src/appConfig.js";
 import { cashStakedCard, collectRuntimeErrors, dismissProtocolBreach, resumeSavedRun } from "./helpers/gameFlow.js";
 import { readJsonStorage, TEST_STORAGE_KEYS } from "./helpers/storage.js";
-import { savedAtLastScene, seedSave } from "./helpers/seededSave.js";
+import { savedAtLastScene, savedRunAt, seedSave } from "./helpers/seededSave.js";
+import { CASE_RESULT_NODES, CASE_SEQUENCE } from "../src/gameData.js";
+import reportLinesCopy from "../src/copy/reportLines.js";
 
 /**
  * The build that ships, played past its first screen.
@@ -337,3 +339,59 @@ for (const path of SHELL_PAGES) for (const viewport of SHELL_VIEWPORTS) {
     expect(Math.abs(after.start.y - before.start.y), `the start row moved ${after.start.y - before.start.y}px`).toBeLessThanOrEqual(SHELL_DRIFT_PX * 4);
   });
 }
+
+/*
+ * 게임성 18차 18-c (12-07), in the build that ships, on a 360x740 phone: the
+ * shell still stands before the script with its start button on the first
+ * screen, a return's 이어하기 is on the first screen once the script has run,
+ * and the report of 사건 07 prints the season's ×64 line from the build's own
+ * chunks (the count is read off the saved summaries; nothing is sent for it).
+ */
+test("18-c: at 360x740 the shell and 이어하기 stand on the first screen, and 사건 07's report prints the ×64 line", { tag: "@prod" }, async ({ browser, page, baseURL, userAgent, deviceScaleFactor, isMobile, hasTouch, locale }) => {
+  const viewport = { width: 360, height: 740 };
+  const shellContext = await browser.newContext({ baseURL, userAgent, deviceScaleFactor, isMobile, hasTouch, locale, viewport, reducedMotion: "reduce" });
+  try {
+    await guardNetwork(shellContext);
+    const shellPage = await shellContext.newPage();
+    await blockScripts(shellPage);
+    await shellPage.goto("/");
+    const shell = shellPage.locator("[data-static-shell]");
+    await expect(shell).toHaveCount(1);
+    await expect(shell.locator("h1.game-wordmark")).toBeVisible();
+    const start = await shell.locator(".intro-launch button").boundingBox();
+    expect(start.y + start.height, "the shell's start button ends above the fold").toBeLessThanOrEqual(viewport.height);
+    expect(await shellPage.evaluate(() => document.documentElement.scrollWidth - innerWidth), "the shell is no wider than the phone").toBeLessThanOrEqual(0);
+  } finally {
+    await shellContext.close();
+  }
+
+  await page.emulateMedia({ reducedMotion: "reduce" });
+  await page.setViewportSize(viewport);
+  const caseResults = Object.fromEntries(CASE_SEQUENCE.slice(0, CASE_SEQUENCE.indexOf("case07") + 1).map((id, index) => [id, {
+    burstScore: 40,
+    rank: "B",
+    finalHumanCost: 2,
+    finalResources: { time: 0, capital: 80, trust: 58, legitimacy: 61, humanCost: 0, fatigue: 0 },
+    pushRecord: { busts: 20, cashes: 180, bestMultiplier: 90.5, potBanked: 600, potLost: 200, pushes: 8, bestLogic: 0, grooveBanked: 0 },
+    skilledCashes: 40 + index,
+  }]));
+  await seedSave(page, savedRunAt("case07", CASE_RESULT_NODES.case07, { completedCases: Object.keys(caseResults), caseResults, started: true, paused: false, savedAt: new Date(Date.now() - 2 * 60 * 60 * 1000).toISOString() }));
+  await page.goto("/");
+  const resume = page.getByTestId("resume-save");
+  await expect(resume).toBeVisible();
+  await expect(page.locator("[data-static-shell]"), "the first render replaced the shell").toHaveCount(0);
+  await expect(resume).toBeInViewport({ ratio: 1 });
+  const button = await resume.boundingBox();
+  expect(button.y + button.height, "이어하기 ends above the fold").toBeLessThanOrEqual(viewport.height);
+  await resume.click();
+  const line = page.getByTestId("skilled-cashes");
+  await expect(line).toBeVisible({ timeout: 30_000 });
+  const cases = Object.keys(caseResults).length;
+  const count = Object.values(caseResults).reduce((sum, summary) => sum + summary.skilledCashes, 0);
+  const fillIn = (text) => Object.entries({ at: 64, count, tables: cases * 200, rate: Math.floor((count * 100) / (cases * 200)), share: 8, harmLabel: "사람 피해" }).reduce((said, [key, value]) => said.replaceAll(`{${key}}`, String(value)), text);
+  await expect(line).toHaveText(`${fillIn(reportLinesCopy.skilledCashes.title)} ${fillIn(reportLinesCopy.skilledCashes.text)}`);
+  const spill = await line.evaluate((element) => ({ page: document.documentElement.scrollWidth - document.documentElement.clientWidth, right: element.getBoundingClientRect().right - document.documentElement.clientWidth }));
+  expect(spill.page, "the report is no wider than the phone").toBeLessThanOrEqual(1);
+  expect(spill.right, "the line ends inside the phone").toBeLessThanOrEqual(1);
+});
+
