@@ -437,7 +437,11 @@ test("18-c: at 360x740 the shell and 이어하기 stand on the first screen, and
 // card's own padding, and at 360 the card's margin over the start row's. A return after 30 minutes or more leaves the
 // premise out so that 이어하기 is on the first screen, which the shell cannot mirror: its button stands 81px over to
 // 7px under the shell's, and its order is as it was. Ratchets, measured on Windows; only ever brought down.
-const PHONE_SAVE_DRIFT_PX = { "a save from today": 32, "a return after four days": 84 };
+// Q-E1 (1), 12-07: 29px under a start button at y670 was 10px under a 360x740 screen in Korean on Linux CI (Noto CJK
+// sets the Korean premise in eight lines; Windows sets it shorter, so Linux CI is the judge of this one). The same-day
+// card now comes up by its own top edge (its margin is the start row's less the border and padding over the button),
+// so the button's top is the shell's, and it is asked to be whole on the first screen.
+const PHONE_SAVE_DRIFT_PX = { "a save from today": 2, "a return after four days": 84 };
 for (const path of SHELL_PAGES) for (const visit of ["a save from today", "a return after four days"]) for (const viewport of SHELL_VIEWPORTS.filter((size) => size.width <= 480)) {
   test(`${path} at ${viewport.width}x${viewport.height}: the 이어하기 button stands near the shell's start button (${visit})`, { tag: "@prod" }, async ({ browser, page, baseURL, userAgent, deviceScaleFactor, isMobile, hasTouch, locale }) => {
     const shellContext = await browser.newContext({ baseURL, userAgent, deviceScaleFactor, isMobile, hasTouch, locale, viewport, reducedMotion: "reduce" });
@@ -465,5 +469,7 @@ for (const path of SHELL_PAGES) for (const visit of ["a save from today", "a ret
     const button = await resume.boundingBox();
     expect(Math.abs(after.wordmark.y - before.wordmark.y), `the wordmark moved ${after.wordmark.y - before.wordmark.y}px`).toBeLessThanOrEqual(SHELL_DRIFT_PX);
     expect(Math.abs(button.y - before.start.y), `the button moved ${button.y - before.start.y}px`).toBeLessThanOrEqual(PHONE_SAVE_DRIFT_PX[visit]);
+    // A return's button on the first screen is tests/return-flow.spec.js's to ask.
+    if (!returning) expect(button.y + button.height, `the button's bottom edge, y${button.y} to ${button.y + button.height} on a screen ${viewport.height}px high (the shell's start button at y${before.start.y})`).toBeLessThanOrEqual(viewport.height);
   });
 }
