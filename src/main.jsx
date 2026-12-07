@@ -34,12 +34,6 @@ if (!hadSavedDataOnLoad || readStoredValue(FIRST_HOUR_KEY, "")) {
 }
 // Before the first paint: a still intro must not start moving and then stop.
 applyAccessibilityToDocument();
-// 시안 (pc-wide-3, 2026-12-04): `?pc-wide=1|2|3` draws one of three proposals for the table and the result page
-// on a wide monitor (styles/app/pc-wide-3.css). A debug build only; a release folds the line away.
-if (__CP_DEBUG_BUILD__) {
-  const proposal = new URLSearchParams(location.search).get("pc-wide");
-  if (["1", "2", "3"].includes(proposal)) document.documentElement.dataset.pcWide = proposal;
-}
 // Started here so the answer is usually in before the runtime chunk is.
 claimTabToken();
 // After `load`, and only in a release: what lets an installed copy open with
