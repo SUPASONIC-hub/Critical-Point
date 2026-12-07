@@ -649,8 +649,9 @@ const fileBudgets = {
   "pc-wide.css": { lines: 104, bytes: 2229 },
   // New on 2026-12-04 (pc-play): the game shell's bottom room over its action bar from 720px to 1024px, which responsive.css's .shell padding took
   // (a staked hand ended 11px under the bar at 1024x768), in a file of its own because play.css is at its structure cap. Measured.
-  // 6 / 160 -> 35 / 822 on 2026-12-07 (pc-play): a block for the short desk window narrower than the two panes (1024-1079px wide, up to 820px tall, a mouse): the cards' floor, the read pane's paddings and gaps a step each and the bar's own room under the table (case 01's first hand 710 -> 661 at 1024x768, 733 -> 682 with a card staked, the bar from 692). Measured.
-  "tablet-dock.css": { lines: 35, bytes: 822 },
+  // 6 / 160 -> 42 / 1059 on 2026-12-07 (pc-play): a block for the short desk window narrower than the two panes (1024-1079px wide, up to 820px tall, a mouse): the cards' floor, the read pane's paddings and gaps a step each, the clock, the header on one line and the bar's own room under the table
+  // (case 01's first hand 710 -> 648 at 1024x768 in Korean, 733 -> 669 with a card staked, the bar from 692). Measured.
+  "tablet-dock.css": { lines: 42, bytes: 1059 },
   // New on 2026-12-04 (pc-play): the table on a wide, tall monitor (from 1600px by 900px it is 1440px wide and its read pane a step larger), the third of three proposals; the other two and the `?pc-wide` switch are gone. Measured.
   "pc-wide-3.css": { lines: 37, bytes: 900 },
 };
