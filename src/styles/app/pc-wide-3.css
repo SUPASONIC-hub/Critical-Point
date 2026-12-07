@@ -1,0 +1,49 @@
+/* The table on a wide, tall monitor (pc-play, 2026-12-04; PC test 12-03 at
+   1873x1066, the third of three proposals): the table was 1240px in the middle of the screen
+   with about 170px free over it and 190px under its cards, the hand's heading
+   broke into two lines, and the cards' words were 18px on a monitor read from
+   an arm's length. From 1600px by 900px the table is 1440px wide, a hand of
+   four or fewer takes more of the free height, and the read pane is a step
+   larger: the card's words, the question, the speaker's portrait, the gauge.
+   HAND and the count of cards stay a line each (they broke as HAN/D beside a
+   long key line); the key line itself may still take a second line.
+   Under 1600px wide or 900px high the table already fills its screen and
+   nothing here applies. One decision on one screen still: the hand's rows are
+   cut from the screen's height, so every card ends above the action bar and
+   the page does not scroll; five and six cards keep the rows they had. */
+@media (min-width: 1600px) and (min-height: 900px) {
+  .game-shell.gauntlet-shell {
+    --gx-maxw: 1440px;
+  }
+  .gauntlet-stage .gx-table .gx-hand:not(.hand-5, .hand-6) {
+    gap: 14px;
+    grid-auto-rows: clamp(118px, calc((100dvh - 330px) / 2), 290px);
+  }
+  .gauntlet-stage .gx-table .gx-hand-head > :is(span, b) {
+    white-space: nowrap;
+  }
+  .gauntlet-stage .gx-table .gx-card-label {
+    font-size: 1.125rem;
+  }
+  .gauntlet-stage .gx-table > .gx-read {
+    gap: 16px;
+  }
+  .gauntlet-stage .gx-table .gx-scene {
+    grid-template-columns: 104px 1fr;
+    gap: 18px;
+    padding: 16px 18px;
+  }
+  .gauntlet-stage .gx-table .gx-portrait {
+    width: 104px;
+    height: 104px;
+  }
+  .gauntlet-stage .gx-table .gx-question {
+    font-size: 1.25rem;
+  }
+  .gauntlet-stage .gx-table .gx-gauge-track {
+    height: 36px;
+  }
+  .gauntlet-stage .gx-table .gx-situation-card {
+    padding: 14px;
+  }
+}
