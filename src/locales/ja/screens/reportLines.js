@@ -30,8 +30,6 @@ export default {
     mirrorTitle: "最初の1時間の鏡",
     mirror: "あなたの勝負 {tables}回中 BUST {busts}回 · あなたのBUST率 {rate}% / BUSTの門 {gate}%。心拍を聞いて打つ手は約{heard}%です。{gate}%に届くと被害に関係なくシーズンが崩れます。",
     mirrorAfter: "事件{code}のときのBUST率 {then}% → いま {rate}% · BUSTの門 {gate}%",
-    listen: "あなたのBUST率 {rate}% / BUSTの門 {gate}% · 心拍が速くなったら確定 — 聞く手は約{heard}%",
-    listenSpoken: "事件{code}までのあなたのBUST率は{rate}%、BUSTの門は{gate}%です。心拍を聞く手は心拍が速くなったら確定し、その手のBUST率は約{heard}%です。",
     held: "{capitalLabel}は平均{capital}まで下がりましたが、{harmLabel}は崩壊線の下にとどまっています。",
   },
   heldEndings: {

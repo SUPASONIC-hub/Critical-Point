@@ -10,6 +10,7 @@ import { ENDING_GATES } from "../src/gameConstants.js";
 import reportLinesCopy from "../src/copy/reportLines.js";
 import returnHomeCopy from "../src/copy/returnHome.js";
 import edgeCopy from "../src/copy/edge.js";
+import sceneRatesCopy from "../src/copy/sceneRates.js";
 import { LISTENING_BUST_SHARE } from "../src/viewModels/reportViewModels.js";
 import enScreens from "../src/locales/en/screens/index.js";
 import jaScreens from "../src/locales/ja/screens/index.js";
@@ -384,7 +385,7 @@ test("16-d: a return after a day has no seat; the 이어하기 card is as it was
  * phone upright and on its side: no spill, and axe finds nothing in them.
  */
 const withLang = (path, lang) => (lang === "ko" ? path : `${path}?lang=${lang}`);
-const WORDS = { ko: { reportLines: reportLinesCopy, edge: edgeCopy }, en: enScreens, ja: jaScreens };
+const WORDS = { ko: { reportLines: reportLinesCopy, edge: edgeCopy, sceneRates: sceneRatesCopy }, en: enScreens, ja: jaScreens };
 const fillBlanks = (line, values) => Object.entries(values).reduce((text, [key, value]) => text.replaceAll(`{${key}}`, String(value)), line);
 const SIGN_NUMBERS = { nameNeed: SIGN_NAME_ENDING, termsNeed: SIGN_TERMS_ENDING, k: SIGN_ENDING_WEIGHT };
 
@@ -407,7 +408,7 @@ for (const { caseId, lang, viewport } of [
     const mirror = page.getByTestId("first-hour-mirror");
     await expect(mirror).toBeVisible({ timeout: TRANSITION_TIMEOUT_MS });
     await expect(page.locator("html")).toHaveAttribute("lang", lang);
-    const words = WORDS[lang].reportLines.standing;
+    const words = WORDS[lang].sceneRates;
     const gate = Math.round(ENDING_GATES.collapseRecklessRate * 100);
     await expect(mirror).toHaveText(`${words.mirrorTitle} ${fillBlanks(words.mirrorAfter, { code: "05", then: 30, rate, gate })}`);
     await mirror.scrollIntoViewIfNeeded();
@@ -461,7 +462,7 @@ for (const { lang, viewport } of [
     await expect(page.locator("html")).toHaveAttribute("lang", lang);
     const line = page.locator(".gx-gauge-read").getByTestId("listen-line");
     await expect(line).toHaveCount(1);
-    const words = WORDS[lang].reportLines.standing;
+    const words = WORDS[lang].sceneRates;
     const blanks = { code: "05", rate: 35, gate: Math.round(ENDING_GATES.collapseRecklessRate * 100), heard: Math.round(LISTENING_BUST_SHARE * 100) };
     await expect(line.locator("[aria-hidden='true']")).toHaveText(fillBlanks(words.listen, blanks));
     await expect(line.locator(".sr-only")).toHaveText(fillBlanks(words.listenSpoken, blanks));
