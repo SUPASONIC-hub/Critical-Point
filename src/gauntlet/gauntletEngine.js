@@ -45,7 +45,7 @@ import {
   WINDOW_SECONDS,
 } from "./tableRules.js";
 import { decisionWindowSeconds } from "./stakeClock.js";
-import { IDLE_EROSION_PERCENT, isWallWeekRule, MARKET_SHOCK_BOARD, MARKET_SHOCK_WALL, MARKET_SHOCK_WOBBLE, normalizeWeekRuleId, playsWallWeek, WALL_WEEK_EDITION, WALL_WEEK_FIRST, weekRuleHasDevice, weekRuleOverlay } from "./weeklyRules.js";
+import { IDLE_EROSION_PERCENT, isWallWeekRule, MARKET_SHOCK_BOARD, MARKET_SHOCK_WALL, MARKET_SHOCK_WOBBLE, normalizeWeekEdition, normalizeWeekRuleId, playsWallWeek, WALL_WEEK_FIRST, weekRuleHasDevice, weekRuleOverlay } from "./weeklyRules.js";
 import { settleAudit } from "./auditRisk.js";
 import { addRelicWork } from "./relicWork.js";
 import { getStoryTilt } from "./storyTilt.js";
@@ -1410,8 +1410,9 @@ export function normalizeRunState(value) {
   if (run.veteran && typeof source.lastEnding === "string" && /^[a-z-]{1,40}$/.test(source.lastEnding)) run.lastEnding = source.lastEnding;
   run.story = source.story === true;
   run.weekRule = normalizeWeekRuleId(source.weekRule);
-  // 17-a, 18-a: the edition of the week's rules the season took at its start (weeklyRules.js `weekEditionAt`); only ever written when set.
-  if (run.weekRule && source.weekEdition === WALL_WEEK_EDITION) run.weekEdition = WALL_WEEK_EDITION;
+  // 17-a, 18-a: the edition of the week's rules the season took at its start (weeklyRules.js `weekEditionAt`): 2 under a wall rule, 3 under any; only ever written when set.
+  const edition = normalizeWeekEdition(source.weekEdition, run.weekRule);
+  if (edition) run.weekEdition = edition;
   // A run that says no mark is this page's; a save from before RULES_MARK 17 is marked 16 as it is read (`withSeasonMark`).
   run.rulesMark = Number.isInteger(source.rulesMark) && source.rulesMark > 0 ? source.rulesMark : RUN_INITIAL_STATE.rulesMark;
   run.linksIn = normalizeLinks(source.linksIn);

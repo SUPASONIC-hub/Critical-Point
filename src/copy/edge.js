@@ -46,6 +46,8 @@ const edgeCopy = {
     // 17-b (12-04): the season's count so far, this case as it is signed now included (gauntlet/signCount.js `readSignCount`).
     tally: "이번 시즌 셈(이 사건 포함): 이름만 {name}번 · 조건 {terms}번(안 고름 포함). 이름만 {nameNeed}번이면 마지막 답이 올리는 값 +{k}, 조건 {termsNeed}번이면 믿음 −{k}.",
   },
+  // 18-a: in a season begun under a rule of the week the signature moves no board, so this line stands where `sign.nameWall` does.
+  signWeek: "이번 주의 규칙 시즌이라 어떻게 써도 판은 그 규칙 그대로다.",
   // G23 여는 판돈 (WeekRulePanel.jsx OpeningAsk).
   opening: { kicker: "여는 판돈", question: "이번 사건을 어떻게 열까? 고르지 않으면 보통으로 연다.", normal: "보통으로 연다", big: "크게 연다", bigNote: "크게 열면 이 사건의 모든 카드 칩이 {chips}배, 대신 벽이 열기 {wall}부터 설 수 있다." },
   // ComfortDialog.jsx
