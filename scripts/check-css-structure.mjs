@@ -647,6 +647,9 @@ const fileBudgets = {
   // New on 2026-12-04 (pc-wide, PC 테스트 12-03, 3안 중 2안): the 게시판 and the 랭킹 as two panes at 1240px and wider,
   // in a file of its own so base-intro-ranking.css's budget is not touched. Measured.
   "pc-wide.css": { lines: 104, bytes: 2229 },
+  // New on 2026-12-07 (pc-result, 시안): three proposals for a case's report at 1240px and wider (debug `?pc-result=1|2|3`),
+  // in a file of its own. The two not picked go, and this comes down. Measured.
+  "pc-result.css": { lines: 90, bytes: 3382 },
 };
 
 /** Every rule, in cascade order, tagged with the at-rules it sits inside. */

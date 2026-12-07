@@ -26,7 +26,8 @@
      case-steps          「결재까지 N판」 and the 결재 판 (11-e)
      pc-home             a return's start screen as a board of three at 1240px and wider
      pc-home-first       the first visit's and a same-day save's start screen as a board of three at 1240px and wider
-     pc-wide             the 게시판 and the 랭킹 as two panes at 1240px and wider */
+     pc-wide             the 게시판 and the 랭킹 as two panes at 1240px and wider
+     pc-result           시안: a case's report at 1240px and wider, three proposals (debug `?pc-result=`) */
 @import "./app/base-intro-ranking.css";
 @import "./app/play.css";
 @import "./app/plate.css";
@@ -51,3 +52,4 @@
 @import "./app/return-seat.css";
 @import "./app/act-short.css";
 @import "./app/pc-wide.css";
+@import "./app/pc-result.css";
