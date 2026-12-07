@@ -1,0 +1,67 @@
+/* PC result screen (pc-result, 2026-12-07, PC test 12-03 at 1873x1066, the
+   third of three proposals): a case's report was one 1240px column, a sixth
+   of a desktop empty on each side and two and a half screens tall, and with
+   the room's drawing in the consequence card the way on had slid under the
+   first screen at 1280x720. From 1240px a report with a way on (the next
+   case's panel) is 1560px wide:
+     the lead row   the two halves as before, the way on drawn over the
+                    interlude so its button is on the first screen
+     the header     one band: the headline, the profile card beside it, the
+                    medal at the end
+     the last row   the score beside the three whys, which stack
+   The markup's order, and Tab's, are unchanged (`order` moves the drawing
+   only). The season's last report has no way on and is as it was; under
+   1240px nothing here applies. */
+@media (min-width: 1240px) {
+  .result-page:has(> .next-case-panel) {
+    width: min(1560px, 100%);
+  }
+
+  /* The lead row. Everything from the interlude on is drawn after the way
+     on; both cards start their lines at the top when the row stretches them,
+     and the lines stay a readable length in the wider halves. */
+  .result-page:has(> .next-case-panel) > .interlude-panel,
+  .result-page:has(> .next-case-panel) > .interlude-panel ~ :not(.next-case-panel) {
+    order: 1;
+  }
+  .result-page:has(> .next-case-panel) > :is(.interlude-panel, .next-case-panel) {
+    align-content: start;
+  }
+  .result-page:has(> .next-case-panel) > :is(.outcome-panel, .interlude-panel, .next-case-panel) p {
+    max-width: 44em;
+  }
+
+  /* The header as a band. */
+  .result-page:has(> .next-case-panel) > .result-hero {
+    padding: clamp(22px, 2.4vw, 36px);
+  }
+  .result-page:has(> .next-case-panel) .result-hero-copy {
+    grid-template-columns: minmax(0, 1.1fr) minmax(0, 1fr);
+    align-items: center;
+    column-gap: clamp(20px, 2.4vw, 40px);
+  }
+  .result-page:has(> .next-case-panel) .result-hero h1 {
+    grid-column: 1;
+    font-size: clamp(1.875rem, 3vw, 3rem);
+  }
+  .result-page:has(> .next-case-panel) .judgment-profile-panel {
+    grid-column: 2;
+    grid-row: 1 / span 2;
+  }
+
+  /* The score and the three whys share a row. */
+  .result-page:has(> .next-case-panel) > .rank-panel {
+    grid-column: 1 / span 8;
+    align-content: start;
+  }
+  .result-page:has(> .next-case-panel) > .result-why {
+    grid-column: 9 / -1;
+    align-content: start;
+  }
+  .result-page:has(> .next-case-panel) .result-why-grid {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .result-page:has(> .next-case-panel) .result-why .panel-title-row {
+    flex-wrap: wrap;
+  }
+}

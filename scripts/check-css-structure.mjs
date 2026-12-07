@@ -651,6 +651,9 @@ const fileBudgets = {
   // New on 2026-12-04 (pc-wide, PC 테스트 12-03, 3안 중 2안): the 게시판 and the 랭킹 as two panes at 1240px and wider,
   // in a file of its own so base-intro-ranking.css's budget is not touched. Measured.
   "pc-wide.css": { lines: 104, bytes: 2229 },
+  // New on 2026-12-07 (pc-result, PC 테스트 12-03, 3안 중 3안): a case's report at 1240px and wider (1560px, the way on over the
+  // interlude, the header as one band, the score beside the three whys), in a file of its own so result.css's budget is not touched. Measured.
+  "pc-result.css": { lines: 53, bytes: 1466 },
   // New on 2026-12-04 (pc-play): the game shell's bottom room over its action bar from 720px to 1024px, which responsive.css's .shell padding took
   // (a staked hand ended 11px under the bar at 1024x768), in a file of its own because play.css is at its structure cap. Measured.
   // 6 / 160 -> 42 / 1059 on 2026-12-07 (pc-play): a block for the short desk window narrower than the two panes (1024-1079px wide, up to 820px tall, a mouse): the cards' floor, the read pane's paddings and gaps a step each, the clock, the header on one line and the bar's own room under the table
