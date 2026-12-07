@@ -8,6 +8,7 @@ import { noteSelfTrace, readSelfTrace, traceRunOf } from "./selfTrace.js";
 import { isAutoCashTable } from "./storyAutoCash.js";
 import { getAccessibility } from "../state/accessibilitySettings.js";
 import { useTableTraceLine } from "../state/useSceneBustRates.js";
+import { describeListenLine } from "./listenLine.js";
 // 11-e: the case's steps ride this namespace into the stage (check:runtime-budget's import count).
 export * as Steps from "./CaseSteps.jsx";
 
@@ -100,6 +101,24 @@ export function OthersRead({ run, scene }) {
     <span className="gx-others-read" data-testid="others-trace">
       <span aria-hidden="true">{others.text}</span>
       <span className="sr-only">{others.spoken}</span>
+    </span>
+  );
+}
+
+/**
+ * Q-나 (12-04, listenLine.js): 사건 06's first board, once a season, for a hand whose BUST rate stood near the
+ * third door at the first hour's mirror -- what a hand that listens does, in the others' line's place and form
+ * (threshold.css: a line of its own at the reading row's foot, read out only on a phone on its side). Display only.
+ */
+// A sentence, not a reading: it wraps inside the row's width (the row's own items are kept on one line each).
+const LISTEN_WRAPS = { whiteSpace: "normal", lineHeight: 1.25 };
+export function ListenLine({ run, scene, season }) {
+  const line = describeListenLine({ caseId: scene.node.caseId, run, caseResults: season?.caseResults });
+  if (!line) return null;
+  return (
+    <span className="gx-others-read" data-testid="listen-line" style={LISTEN_WRAPS}>
+      <span aria-hidden="true">{line.text}</span>
+      <span className="sr-only">{line.spoken}</span>
     </span>
   );
 }
