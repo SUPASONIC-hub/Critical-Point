@@ -79,6 +79,11 @@ const reportLinesCopy = {
     title: "서명 셈",
     text: "이번 시즌 이름만 {name}번 · 조건 {terms}번(안 고름 포함). 이름만 {nameNeed}번이면 마지막 답이 올리는 값 +{k}, 조건 {termsNeed}번이면 믿음 −{k}.",
   },
+  // 18-c (12-07): the act-end reports' line on the season's tables cashed at ×{at} or more (seasonNotes.js `describeSkilledCashes`). {share} is the season's (8 from RULES_MARK 35, 4 before).
+  skilledCashes: {
+    title: "×{at} 확정 비율",
+    text: "×{at} 이상으로 확정한 판 {count} / 전체 {tables}판({rate}%). 이 판들은 {harmLabel} 1/{share}만 냅니다.",
+  },
   nearest: {
     line: "가장 가까웠던 다른 결말: {ending}까지 {gaps}",
     door: "판에서 연 문: 판을 잘 쳐서 기록 결말의 문턱이 낮아졌습니다.",

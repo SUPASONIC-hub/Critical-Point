@@ -50,6 +50,10 @@ export default {
     title: "Signature count",
     text: "This season: Name only {name} · conditions {terms} (not choosing counts). Name only {nameNeed} times: what your last answer raises +{k}. Conditions {termsNeed} times: Trust −{k}.",
   },
+  skilledCashes: {
+    title: "×{at}+ commits",
+    text: "Hands committed at ×{at} or more: {count} of {tables} ({rate}%). {harmLabel} on these hands: only 1/{share}.",
+  },
   nearest: {
     line: "Closest other ending: {ending}. Short of it: {gaps}",
     door: "The door you opened at the table: strong play lowered the bar for the record endings.",
