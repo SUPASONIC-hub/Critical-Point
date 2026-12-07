@@ -1,7 +1,7 @@
 import { expect, test } from "./helpers/network.js";
 import { completeCurrentCase, dismissProtocolBreach, startDebugNode, TRANSITION_TIMEOUT_MS } from "./helpers/gameFlow.js";
 import { measureStakedTable, measureTable } from "./helpers/layout.js";
-import { readJsonStorage, TEST_STORAGE_KEYS } from "./helpers/storage.js";
+import { readJsonStorage, TEST_STORAGE_KEYS, writeJsonStorage } from "./helpers/storage.js";
 
 /**
  * A desk, a mouse and a keyboard (PC audit 2026-11-30): keys pressed fast
@@ -158,36 +158,174 @@ test("Tab walks the two-pane board and ranking in the page's own order", async (
   await expect(page.getByRole("button", { name: "첫 화면으로 돌아가기" })).toBeFocused();
 });
 
-// 1024x768 with a mouse (a small desk window): one column, narrower than the two panes. The room the bar takes
-// had been lost to the page's 16px padding, and the laptop's height rules alone left the column 608px tall in
-// 570px (styles/app/tablet-dock.css): case 01's first hand ended 18px under the bar, 41px with a card staked.
-// A touch screen of this size has no such promise (it keeps the tablet's sizes and scrolls), so it is not read.
-test("a 1024x768 window keeps every card above the action bar, open, with each card staked, and staked and pushed", async ({ page, hasTouch }) => {
-  test.skip(hasTouch, "the short desk window's rules are a mouse's (pointer: fine)");
-  await page.setViewportSize({ width: 1024, height: 768 });
-  await startDebugNode(page, "case01", "start");
-  await page.addStyleTag({ content: ".debug-overlay { display: none !important; } .gx-table { transform: none !important; }" });
-  const open = await measureTable(page);
-  expect(open.lastCard, `the open hand ends ${open.lastCard - open.actionsTop}px under the bar`).toBeLessThanOrEqual(open.actionsTop);
-  for (const row of await measureStakedTable(page)) {
-    expect(row.lastCard, `card ${row.staked} staked: ${row.lastCard - row.actionsTop}px under the bar`).toBeLessThanOrEqual(row.actionsTop);
+// A desk window from 1024px to 1079px with a mouse (Q-판1024, 2026-12-07; styles/app/tablet-dock.css). It was one
+// 760px column, and at 1024x768 a hand of five ended under the action bar with a card staked and the page scrolled.
+// It is two panes now, as from 1080px, with what the narrower window needs: a hand of five or six as two columns
+// of three rows (a card as wide as it was in one column), rows that grow with a staked card's words, and the read
+// pane never under 26rem. Held for hands of four and five, open and with each card staked, in the three languages,
+// at 1024x768 and 1024x700: every card above the bar, no scroll either way, no card's words out of its card, the
+// portrait on the screen. A touch screen of this width keeps one column and is not read.
+const DESK_1024 = [[1024, 768], [1024, 700]];
+
+async function openDeskHand(page, lang, nodeId, { sixth = false } = {}) {
+  const address = `/?debug=1${lang === "ko" ? "" : `&lang=${lang}`}`;
+  await page.goto(address);
+  await startDebugNode(page, "case01", nodeId, { navigate: false });
+  if (sixth) {
+    // No written scene deals six: the sixth is the speaker's own card, dealt once the log holds two scenes of
+    // theirs (GameRuntime's relationshipChoice). The save is written from a static page, as openBrokenBoard does.
+    const save = await readJsonStorage(page, TEST_STORAGE_KEYS.save);
+    await page.goto("/profile.jpg");
+    const entry = { nodeId: "start", caseId: "case01", speaker: "한서윤", choiceId: "x", title: "", choice: "", spokenChoice: "" };
+    save.log = [...(save.log ?? []), entry, { ...entry }];
+    await writeJsonStorage(page, TEST_STORAGE_KEYS.save, save);
+    await page.goto(address);
+    await page.locator(".choices .choice").first().waitFor();
+    await dismissProtocolBreach(page);
   }
+  await page.addStyleTag({ content: ".debug-overlay { display: none !important; } .gx-table { transform: none !important; }" });
+}
+
+/** The table's boxes at this moment: where the hand ends, what scrolls, what leaves its card, where the portrait is. */
+const measureDeskTable = (page) =>
+  page.evaluate(async () => {
+    const hand = document.querySelector(".gx-hand");
+    await Promise.all(hand.getAnimations({ subtree: true }).filter((animation) => Number.isFinite(animation.effect?.getComputedTiming().endTime)).map((animation) => animation.finished.catch(() => {})));
+    await new Promise((resolve) => requestAnimationFrame(() => requestAnimationFrame(resolve)));
+    const box = (node) => node.getBoundingClientRect();
+    const cards = [...document.querySelectorAll(".choices .choice")];
+    const bar = box(document.querySelector(".gx-actions"));
+    const portrait = box(document.querySelector(".gx-portrait"));
+    // A card's own parts against its bottom edge. Its type and its key sit on the edge by design and are not read.
+    const spill = Math.max(...cards.map((card) => Math.max(...[...card.children].filter((part) => !part.matches(".gx-card-type, .gx-card-key") && box(part).width > 0).map((part) => box(part).bottom)) - box(card).bottom));
+    return {
+      cards: cards.length,
+      panes: getComputedStyle(document.querySelector(".gx-table")).gridTemplateColumns.split(" ").length,
+      handColumns: getComputedStyle(hand).gridTemplateColumns.split(" ").length,
+      cardWidth: Math.round(box(cards[0]).width),
+      lastCard: Math.round(Math.max(...cards.map((card) => box(card).bottom))),
+      bar: Math.round(bar.top),
+      scrollY: document.documentElement.scrollHeight - innerHeight,
+      scrollX: document.documentElement.scrollWidth - innerWidth,
+      widest: Math.round(Math.max(...[...document.querySelectorAll(".game-shell *")].filter((node) => !node.ownerSVGElement && !node.parentElement.closest(".sr-only")).map((node) => box(node).right))) - innerWidth,
+      spill: Math.round(spill),
+      portrait: Math.round(portrait.width),
+      portraitOnScreen: portrait.width > 0 && portrait.top >= 0 && portrait.left >= 0 && portrait.bottom <= bar.top && portrait.right <= innerWidth,
+      headLines: [...document.querySelector(".gx-hand-head").children].slice(0, 2).map((part) => Math.round(box(part).height / (parseFloat(getComputedStyle(part).fontSize) * 1.45))),
+    };
+  });
+
+function expectDeskTable(table, where) {
+  expect(table.panes, `${where}: two panes`).toBe(2);
+  expect(table.lastCard, `${where}: the last card ends ${table.lastCard - table.bar}px under the bar`).toBeLessThanOrEqual(table.bar);
+  expect(table.scrollY, `${where}: the page scrolls`).toBeLessThanOrEqual(0);
+  expect(table.scrollX, `${where}: the page scrolls sideways`).toBeLessThanOrEqual(0);
+  expect(table.widest, `${where}: wider than the screen`).toBeLessThanOrEqual(1);
+  expect(table.spill, `${where}: a card's words end ${table.spill}px under its own edge`).toBeLessThanOrEqual(0);
+  expect(table.portrait, `${where}: the portrait is no smaller`).toBeGreaterThanOrEqual(56);
+  expect(table.portraitOnScreen, `${where}: the portrait is on the screen`).toBe(true);
+  expect(Math.max(...table.headLines), `${where}: HAND and the count of cards are a line each`).toBe(1);
+}
+
+/** Every size open, then every card staked in turn and every size again. */
+async function expectDeskHandAtEverySize(page, name, dealt, columns) {
+  const everySize = async (state) => {
+    for (const [width, height] of DESK_1024) {
+      await page.setViewportSize({ width, height });
+      const table = await measureDeskTable(page);
+      expect(table.cards, `${name}: the hand dealt`).toBe(dealt);
+      expect(table.handColumns, `${name}: the hand's columns`).toBe(columns);
+      expectDeskTable(table, `${name} ${state} @ ${width}x${height}`);
+      // Five and six keep the width a card had in one column (247px), not a third of the pane (159px).
+      if (dealt > 4) expect(table.cardWidth, `${name}: a card's width`).toBeGreaterThanOrEqual(230);
+    }
+  };
+  await everySize("open");
+  const cards = page.locator(".choices .choice:not(.gx-card-wild):not([aria-disabled='true'])");
+  const count = await cards.count();
+  expect(count, `${name}: cards to stake`).toBeGreaterThanOrEqual(dealt - 1);
+  for (let index = 0; index < count; index += 1) {
+    await page.setViewportSize({ width: DESK_1024[0][0], height: DESK_1024[0][1] });
+    const card = cards.nth(index);
+    await card.click();
+    await card.locator(".gx-card-preview").waitFor();
+    await everySize(`card ${index + 1} staked`);
+  }
+}
+
+for (const lang of ["ko", "en", "ja"]) {
+  test(`a 1024px desk window has the two-pane table with hands of four and five above the bar, staked too, and no scroll (${lang})`, async ({ page, hasTouch }) => {
+    test.skip(hasTouch, "a mouse's rules (pointer: fine): a touch screen of this width keeps one column");
+    test.setTimeout(240_000);
+    await page.setViewportSize({ width: 1024, height: 768 });
+    for (const [nodeId, dealt, columns] of [["start", 4, 2], ["c1_start_hold", 5, 2]]) {
+      await openDeskHand(page, lang, nodeId);
+      await expectDeskHandAtEverySize(page, `${nodeId} (${lang})`, dealt, columns);
+    }
+  });
+}
+
+test("a 1024x768 window keeps a hand of six above the bar as two columns of three rows, and a staked and pushed hand too", async ({ page, hasTouch }) => {
+  test.skip(hasTouch, "a mouse's rules (pointer: fine)");
+  test.setTimeout(180_000);
+  await page.setViewportSize({ width: 1024, height: 768 });
+  await openDeskHand(page, "ko", "c1_start_hold", { sixth: true });
+  await expectDeskHandAtEverySize(page, "six cards", 6, 2);
+  // Staked and pushed: the gauge moves and the hand is still above the bar.
+  await page.setViewportSize({ width: 1024, height: 768 });
   const stage = page.getByTestId("gauntlet-stage");
-  const card = page.locator(".choices .choice:not(.gx-card-wild):not([aria-disabled='true'])").first();
-  await card.click();
-  await card.locator(".gx-card-preview").waitFor();
   const gauge = await stage.getAttribute("data-gauge");
   await page.getByTestId("commit-push").click();
   await expect.poll(() => stage.getAttribute("data-gauge"), { message: "the push moved the gauge" }).not.toBe(gauge);
   await expect(stage, "the push did not end the hand").toHaveAttribute("data-status", "live");
-  await page.locator(".gx-hand").evaluate(async (hand) => {
-    await Promise.all(hand.getAnimations({ subtree: true }).filter((animation) => Number.isFinite(animation.effect?.getComputedTiming().endTime)).map((animation) => animation.finished.catch(() => {})));
-    await new Promise((resolve) => requestAnimationFrame(() => requestAnimationFrame(resolve)));
-  });
-  const staked = await measureTable(page);
-  expect(staked.lastCard, `staked and pushed, the last card ends ${staked.lastCard - staked.actionsTop}px under the bar`).toBeLessThanOrEqual(staked.actionsTop);
-  expect(staked.widest).toBeLessThanOrEqual(staked.innerWidth + 1);
-  expect(await page.evaluate(() => document.documentElement.scrollHeight - window.innerHeight), "the page does not scroll").toBeLessThanOrEqual(0);
+  expectDeskTable(await measureDeskTable(page), "staked and pushed");
+});
+
+// The two panes are drawn with CSS alone, so Tab still walks the page's own order: the read pane's controls, the
+// cards from the first to the last, then the bar. No step goes back in the document.
+test("Tab walks the 1024px two-pane table in the page's own order", async ({ page, hasTouch }) => {
+  test.skip(hasTouch, "a mouse's rules (pointer: fine)");
+  await page.setViewportSize({ width: 1024, height: 768 });
+  await openDeskHand(page, "ko", "c1_start_hold");
+  const cards = page.locator(".choices .choice");
+  const dealt = await cards.count();
+  await page.locator(".gauntlet-stage button:not([disabled])").first().focus();
+  let onCards = 0;
+  for (let press = 0; press < 40; press += 1) {
+    const step = await page.evaluate(async () => {
+      const before = document.activeElement;
+      return { before: before.className.toString(), inStage: Boolean(before.closest(".gauntlet-stage")), card: before.matches(".choices .choice") ? [...document.querySelectorAll(".choices .choice")].indexOf(before) : -1 };
+    });
+    if (!step.inStage) break;
+    if (step.card >= 0) {
+      expect(step.card, "the cards are walked from the first to the last").toBe(onCards);
+      onCards += 1;
+    }
+    const before = await page.evaluateHandle(() => document.activeElement);
+    await page.keyboard.press("Tab");
+    const forward = await before.evaluate((node) => {
+      const now = document.activeElement;
+      return !now.closest(".gauntlet-stage") || Boolean(node.compareDocumentPosition(now) & Node.DOCUMENT_POSITION_FOLLOWING);
+    });
+    expect(forward, `Tab ${press + 1} from .${step.before.split(" ")[0]} goes on in the document`).toBe(true);
+  }
+  expect(onCards, "every card took the focus").toBe(dealt);
+});
+
+// One pixel under, the first two-pane width of every pointer, and a touch screen of the desk window's width: as before.
+test("1023px keeps one column, 1080px its three columns of five, and a touch screen of 1024px one column", async ({ page, hasTouch }) => {
+  await openDeskHand(page, "ko", "c1_start_hold");
+  const shape = async (width, height) => {
+    await page.setViewportSize({ width, height });
+    return page.evaluate(() => ({
+      panes: getComputedStyle(document.querySelector(".gx-table")).gridTemplateColumns.split(" ").length,
+      handColumns: getComputedStyle(document.querySelector(".gx-hand")).gridTemplateColumns.split(" ").length,
+      table: Math.round(document.querySelector(".gx-table").getBoundingClientRect().width),
+    }));
+  };
+  expect(await shape(1023, 768), "1023x768").toEqual({ panes: 1, handColumns: 3, table: 760 });
+  expect(await shape(1080, 768), "1080x768").toEqual({ panes: 2, handColumns: 3, table: 1024 });
+  expect(await shape(1024, 768), "1024x768").toEqual(hasTouch ? { panes: 1, handColumns: 3, table: 760 } : { panes: 2, handColumns: 2, table: 968 });
 });
 
 // A wide, tall monitor (PC 테스트 12-03, 1873x1066; styles/app/pc-wide-3.css): from 1600px by 900px the table is
