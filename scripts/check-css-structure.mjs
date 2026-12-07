@@ -664,7 +664,8 @@ const fileBudgets = {
   // the read pane's 26rem floor, rows that grow with a staked card, a hand of five or six as two columns of three rows, the heading's parts a line each, the header on one line up to 820px tall). Measured 46 / 1411 +4.
   // -> 71 / 2055 on 2026-12-07 (pc-1080, Q-pan1080): from 1080px to 1239px wide and 760px tall, any pointer, a hand of five or six is two columns of three rows and a row of any hand grows with a staked card's words
   // (the detail ran 69px to 109px out under its card at 1080x768). Measured 67 / 2051 +4.
-  "tablet-dock.css": { lines: 71, bytes: 2055 },
+  // -> 73 / 2154 the same day: the header on one line at 1024px itself only (from 1025px the case count sat under the header's buttons, beside the account box). Measured 69 / 2150 +4.
+  "tablet-dock.css": { lines: 73, bytes: 2154 },
   // New on 2026-12-04 (pc-play): the table on a wide, tall monitor (from 1600px by 900px it is 1440px wide and its read pane a step larger), the third of three proposals; the other two and the `?pc-wide` switch are gone. Measured.
   "pc-wide-3.css": { lines: 37, bytes: 900 },
   // New on 2026-12-07 (pc-low, Q-pan-low): three proposals for the two panes in a window 1080px to 1239px wide and under 760px tall, behind `?pc-low=1|2|3` (a debug build only); the owner picks one and the file goes. Measured.

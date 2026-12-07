@@ -32,8 +32,9 @@
    - a row of any hand grows with a staked card's words: at 1024x700 an
      English card of a hand of four ran 31px out of its 185px row;
    - HAND and the count of cards a line each (they broke as HA/ND).
-   In a window up to 820px tall the case count stays on the header's one line
-   beside the title, as on a phone on its side: the table's room is 13px more.
+   At 1024px itself, in a window up to 820px tall, the case count stays on the
+   header's one line beside the title, as on a phone on its side: the table's
+   room is 13px more.
    A touch screen of this width keeps one column, and 1080px and wider keep
    the three columns they had. */
 @media (min-width: 1024px) and (max-width: 1079px) and (pointer: fine) {
@@ -68,6 +69,12 @@
   .game-shell {
     padding-top: 12px;
   }
+}
+/* The header's one line at 1024px itself only (2026-12-07): from 1025px the
+   header keeps room on its right for the account box (money.css), and on one
+   line the case count sat under the header's buttons and the title was cut,
+   while the hand's key line ran under the box (seen at 1050x700). */
+@media (min-width: 1024px) and (max-width: 1024px) and (max-height: 820px) and (pointer: fine) {
   .gauntlet-shell .game-header {
     grid-template-areas: "title status tools";
     grid-template-columns: auto minmax(0, 1fr) auto;
