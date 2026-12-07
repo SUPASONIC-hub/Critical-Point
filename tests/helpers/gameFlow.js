@@ -112,6 +112,9 @@ export async function dismissProtocolBreach(page) {
   const gate = page.locator(TABLE_GATES).first();
   for (let pass = 0; pass < 5 && (await gate.isVisible()); pass += 1) {
     const cleared = await gate.getAttribute("data-testid");
+    // Q-가 (RULES_MARK 36): a case that asks how to sign opens no table until it is signed by choice. A walk signs with
+    // conditions, which is what not choosing read as before, so the boards it plays are the ones it played.
+    if (cleared === "open-table" && (await page.getByTestId("open-note").count()) > 0) await page.getByTestId("sign-terms").click();
     // The pointer, where it lands. This was a synthetic event for a long time,
     // because the gates keep moving and click() waits for stillness -- but a
     // synthetic event reaches a button that is covered, off screen or not

@@ -111,7 +111,8 @@ test("18-b: three by name reach an ending the answer alone missed in a season of
 });
 
 // Q-가 「서명 꼭 고르게」 (the owner's Q-36 (1) of 2026-12-07): the page's gate and the panel's counts in a season of 36.
-const { mustSign, readSignProposal, SIGN_PROPOSALS } = await import("../../src/gauntlet/signMust.js");
+const { mustSign } = await import("../../src/gauntlet/signMust.js");
+const { readFileSync } = await import("node:fs");
 const { isSignChosen, readSignCount, signCountBlanks, signHalfBlanks } = await import("../../src/gauntlet/signCount.js");
 const { describeSignCount } = await import("../../src/seasonNotes.js");
 const edgeCopy = (await import("../../src/copy/edge.js")).default;
@@ -136,16 +137,20 @@ test("Q-가: a season of 36 must sign a case that asks before its first table; a
   assert.equal(isSignChosen(null), false);
 });
 
-test("Q-가: the three proposals are asked for in the address, the first without it", () => {
-  assert.deepEqual([...SIGN_PROPOSALS], [1, 2, 3]);
-  const at = (search) => readSignProposal({ location: { search } });
-  assert.equal(at(""), 1);
-  assert.equal(at("?sign=2"), 2);
-  assert.equal(at("?lang=ja&sign=3"), 3);
-  assert.equal(at("?sign=4"), 1);
-  assert.equal(at("?sign=x"), 1);
-  assert.equal(readSignProposal({}), 1);
-  assert.equal(readSignProposal({ get location() { throw new Error("no address"); } }), 1);
+test("Q-가 + 18-a: a week's season of the third edition is asked under 36 as any season is; one stamped 35 keeps the panel it had", () => {
+  const weekly = (mark, weekEdition) => engine.openCaseRun({ rulesMark: mark, weekRule: "crisis-week", ...(weekEdition ? { weekEdition } : {}) }, { caseId: "case44" });
+  assert.equal(engine.asksToSign(weekly(36, 3)), true);
+  assert.equal(mustSign(weekly(36, 3)), true);
+  assert.equal(mustSign(engine.signCase(weekly(36, 3), "name")), false);
+  assert.equal(mustSign(weekly(36, 2)), false, "an edition before the third deals no signature");
+  assert.equal(engine.asksToSign(weekly(35, 3)), true);
+  assert.equal(mustSign(weekly(35, 3)), false, "asked, with conditions pressed from the start");
+  // Its rows carry the mark, so three count for half there too.
+  const signed = ["name", "name", "name", "terms"].map((way, index) => ({ gauntlet: engine.createRunSummary(engine.signCase(engine.openCaseRun({ rulesMark: 36, weekRule: "crisis-week", weekEdition: 3 }, { caseId: SIGN_CASES[index] }), way)) }));
+  assert.deepEqual(readSignTally(signed), { seasonSignedByName: 3, seasonSignedTerms: 1, seasonSignHalf: true });
+  const panel = readFileSync(new URL("../../src/gauntlet/SignAskThirtySix.jsx", import.meta.url), "utf8");
+  assert.ok(panel.includes('run.weekRule ? <p id="gx-sign-name-wall" data-testid="sign-week-board">'), "the week's line stands where the wall's does");
+  assert.ok(readFileSync(new URL("../../src/gauntlet/WeekRulePanel.jsx", import.meta.url), "utf8").includes("if (runPlaysThirtySix(run)) return <SignAskThirtySix "));
 });
 
 test("Q-가 + 18-b: the count leaves an unsigned open case out, says half off rows of 36, and the lines carry the half's numbers as blanks", () => {
@@ -162,7 +167,7 @@ test("Q-가 + 18-b: the count leaves an unsigned open case out, says half off ro
   assert.match(line.text, /3/);
   const old = Object.fromEntries(rows(35, ["name", "terms", "name", "terms"]).slice(0, 2).map((row, index) => [SIGN_CASES[index], row]));
   assert.equal(describeSignCount({ caseId: "case46", caseResults: old }).text, fill(reportLinesCopy.signCount.text, signCountBlanks({ name: 1, terms: 1 })));
-  for (const key of ["endingHalf", "ruleFull", "ruleHalf", "meterName", "meterTerms"]) assert.doesNotMatch(edgeCopy.sign[key], /[3-9]/, `${key}: RULES_MARK 36's numbers are blanks`);
-  assert.match(edgeCopy.sign.endingHalf, /{half}.*{h}/);
+  for (const key of ["ruleFull", "ruleHalf", "meterName", "meterTerms"]) assert.doesNotMatch(edgeCopy.sign[key], /[3-9]/, `${key}: RULES_MARK 36's numbers are blanks`);
+  assert.match(edgeCopy.sign.ruleHalf, /{half}.*{h}/);
   assert.match(edgeCopy.sign.questionMust, /골라야/);
 });

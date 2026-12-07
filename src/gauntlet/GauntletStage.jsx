@@ -882,7 +882,7 @@ export function GauntletStage({
           resourceMeta={resourceMeta}
           moveOf={logic?.moveOf}
           onOpen={openTable}
-          reading={trackReading} signAsk={<SignAsk run={run} onSign={onSign && signWay} season={recordSlip} nudge={signNudge} onOpen={openTable} />} openNote={onSign ? SignAsk.note(run) : null} openHidden={Boolean(onSign) && SignAsk.ownsOpen(run)}
+          reading={trackReading} signAsk={<SignAsk run={run} onSign={onSign && signWay} season={recordSlip} nudge={signNudge} />} openNote={onSign ? SignAsk.note(run) : null}
         />
       )}
 

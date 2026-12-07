@@ -630,6 +630,10 @@ const fileBudgets = {
   // beside the card's words on a desk and under them on a phone, in a file of its own so briefing.css's budget is not touched.
   // Measured 166 / 2794 +4.
   "record-slip.css": { lines: 170, bytes: 2798 },
+  // New on 2026-12-07 (g18-sign36, Q-가 + 18-b RULES_MARK 36, 서명란 3안): the signature panel of a season of 36
+  // (SignAskThirtySix.jsx) -- the two choices with their ending line and the season's counts as steps of four -- in a file of its own
+  // so briefing.css's budget is not touched. Measured 67 / 1035 +4.
+  "sign-ask.css": { lines: 71, bytes: 1039 },
   // New on 2026-12-04 (pc-home-2, PC 테스트 12-03, 3안 중 2안): a return's start screen as a board of three at 1240px and wider
   // (card | paper | messages), in a file of its own so no intro file's budget is touched. Measured.
   // 91 / 2533 -> 98 / 2733 on 2026-12-04 (#828 단추 위로): under 1600px the stacked card's button is its first row. Measured.

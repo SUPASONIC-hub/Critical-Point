@@ -171,7 +171,6 @@ export function SceneBriefing({
   reading,
   signAsk = null,
   openNote = null,
-  openHidden = false,
 }) {
   const { letterKeys, keys } = useShortcutHints();
   const intro = getBriefingIntro(node, nodeId, run);
@@ -516,7 +515,6 @@ export function SceneBriefing({
             data-testid="open-table"
             onClick={() => onOpen(null)}
             aria-disabled={openNote ? true : undefined}
-            style={openHidden ? { display: "none" } : undefined}
             aria-keyshortcuts={keys("Space Enter W")}
             // The name starts with what the button shows (WCAG 2.5.3); the space
             // after the label is not drawn in the flex row.
