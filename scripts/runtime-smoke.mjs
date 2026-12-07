@@ -116,6 +116,8 @@ async function openTable() {
   await page.locator(".choices .choice, .result-page").first().waitFor();
   for (let pass = 0; pass < 4 && (await gate.isVisible()); pass += 1) {
     const cleared = await gate.getAttribute("data-testid");
+    // Q-가 (RULES_MARK 36): a case that asks how to sign is signed (with conditions) before its first table opens.
+    if (cleared === "open-table" && (await page.locator("[data-testid='open-note']").count()) > 0) await page.locator("[data-testid='sign-terms']").click({ timeout: TIMEOUT });
     // A real click, where the pointer lands: a gate that is covered, off screen
     // or not taking pointer events has to fail here, as it would for a player.
     // This used to be a synthetic event, which reaches a button whatever is in

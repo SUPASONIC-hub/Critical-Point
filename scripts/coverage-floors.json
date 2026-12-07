@@ -71,6 +71,7 @@
     "src/gauntlet/selfTrace.js": 100,
     "src/gauntlet/settlementPay.js": 100,
     "src/gauntlet/signCount.js": 100,
+    "src/gauntlet/signMust.js": 100,
     "src/gauntlet/sideCarry.js": 100,
     "src/gauntlet/skilledCashes.js": 100,
     "src/gauntlet/speakerLine.js": 100,

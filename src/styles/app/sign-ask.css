@@ -1,0 +1,71 @@
+/* Q-ga + 18-b (RULES_MARK 36): the signature panel of a season of 36 (SignAskThirtySix.jsx). */
+
+/* A choice with what it lays on the ending under its name. */
+.gx-sign-way {
+  display: grid;
+  gap: 2px;
+  justify-items: start;
+  min-height: 44px;
+  text-align: start;
+}
+
+.gx-sign-way small,
+.gx-sign-weights small {
+  font-size: 0.86em;
+  font-weight: 400;
+  opacity: 0.86;
+}
+
+/* Said when a table was asked for before the choice. */
+.gx-sign-must {
+  font-weight: 700;
+}
+
+/* The season's two counts as steps of four, with the three weights in words under them. */
+.gx-sign-weights {
+  display: grid;
+  gap: 4px;
+  margin-top: 8px;
+}
+
+.gx-sign-weights p {
+  margin: 0;
+}
+
+.gx-sign-weights > p:first-child {
+  font-weight: 700;
+}
+
+.gx-sign-counts {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 10px;
+}
+
+.gx-sign-steps {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 4px;
+  margin: 4px 0 2px;
+}
+
+.gx-sign-steps span {
+  display: grid;
+  place-items: center;
+  min-height: 20px;
+  border: 1px dashed currentColor;
+  border-radius: 3px;
+  font-size: 0.8em;
+  line-height: 1.2;
+}
+
+/* The third and the fourth step carry a weight. */
+.gx-sign-steps span.is-mark {
+  border-style: solid;
+}
+
+.gx-sign-steps span.is-on {
+  background: color-mix(in srgb, currentColor 30%, transparent);
+  border: 2px solid currentColor;
+  font-weight: 700;
+}

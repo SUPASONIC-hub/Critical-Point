@@ -45,11 +45,17 @@ test("12-f: the longest BUST run counts the first hour only, across cases", () =
 });
 
 test("12-f: the signing policies sign as named; listens-name signs by name only for a hand that listens", () => {
-  assert.deepEqual([...SIGN_POLICIES], ["name", "terms", "listens-name"]);
+  assert.deepEqual([...SIGN_POLICIES], ["name", "terms", "listens-name", "name3", "split", "name1", "low-wall"]);
   assert.equal(signWayOf("name", { listens: false }), "name");
   assert.equal(signWayOf("terms", { listens: true }), "terms");
   assert.equal(signWayOf("listens-name", { listens: true }), "name");
   assert.equal(signWayOf("listens-name", { listens: false }), "terms");
+  // 18-b: the hands that mix (the first n of 사건 44·46·48·49 by name; the last case's wall is always 3 closer).
+  const at = (caseId) => ({ open: { caseId, windowIndex: 0 } });
+  assert.deepEqual(["case44", "case46", "case48", "case49"].map((id) => signWayOf("name3", null, at(id))), ["name", "name", "name", "terms"]);
+  assert.deepEqual(["case44", "case46", "case48", "case49"].map((id) => signWayOf("split", null, at(id))), ["name", "name", "terms", "terms"]);
+  assert.deepEqual(["case44", "case46", "case48", "case49"].map((id) => signWayOf("name1", null, at(id))), ["name", "terms", "terms", "terms"]);
+  assert.equal(signWayOf("low-wall", null, at("case49")), "terms");
 });
 
 test("Y3 짝 측정: a season's seed depends on its index alone, and differs season to season", async () => {
