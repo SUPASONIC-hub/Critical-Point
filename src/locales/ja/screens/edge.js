@@ -45,6 +45,7 @@ export default {
     meterTerms: "条件 {terms}/{termsNeed}",
     confirm: "署名して最初の卓を開く",
   },
+  signWeek: "今週のルールのシーズンなので、どう書いても卓はそのルールのまま。",
   // G23 여는 판돈 (WeekRulePanel.jsx OpeningAsk).
   opening: { kicker: "開く賭け金", question: "この事件をどう開く?選ばなければ普通に開く。", normal: "普通に開く", big: "大きく開く", bigNote: "大きく開くと、この事件のすべてのカードのチップが{chips}倍。ただし壁が熱{wall}から立つことがある。" },
   comfort: {
