@@ -109,3 +109,60 @@ test("18-b: three by name reach an ending the answer alone missed in a season of
   const input = { endingId: season(mean, way).id, resources: mean, seasonResources: mean, discoveredClues: clues, log: after(way), casesPlayed: 10, seasonWindows: 100 };
   assert.notDeepEqual(nearestEnding({ ...input, seasonSignedByName: 3, seasonSignedTerms: 1, seasonSignHalf: true }), nearestEnding({ ...input, seasonSignedByName: 3, seasonSignedTerms: 1 }));
 });
+
+// Q-가 「서명 꼭 고르게」 (the owner's Q-36 (1) of 2026-12-07): the page's gate and the panel's counts in a season of 36.
+const { mustSign, readSignProposal, SIGN_PROPOSALS } = await import("../../src/gauntlet/signMust.js");
+const { isSignChosen, readSignCount, signCountBlanks, signHalfBlanks } = await import("../../src/gauntlet/signCount.js");
+const { describeSignCount } = await import("../../src/seasonNotes.js");
+const edgeCopy = (await import("../../src/copy/edge.js")).default;
+const reportLinesCopy = (await import("../../src/copy/reportLines.js")).default;
+const { fill } = await import("../../src/locale.js");
+
+test("Q-가: a season of 36 must sign a case that asks before its first table; a season before, or a case signed, need not", () => {
+  const open = (mark, caseId = "case44") => engine.openCaseRun({ rulesMark: mark }, { caseId });
+  assert.equal(mustSign(open(36)), true);
+  assert.equal(mustSign(engine.signCase(open(36), "terms")), false, "conditions chosen is chosen");
+  assert.equal(mustSign(engine.signCase(open(36), "name")), false);
+  assert.equal(mustSign(open(35)), false, "a season begun before 36 asks as it did");
+  assert.equal(mustSign(open(36, "case10")), false, "a case that does not ask");
+  assert.equal(mustSign(engine.openCaseRun({ rulesMark: 36, weekRule: "crisis-week" }, { caseId: "case44" })), false, "a week's rule deals no signature");
+  assert.equal(mustSign(null), false);
+  // The engine still reads a case nobody signed as conditions.
+  assert.equal(engine.createRunSummary(open(36)).signed, "terms");
+  assert.equal(isSignChosen({ signed: "name" }), true);
+  assert.equal(isSignChosen({ signed: "terms" }), true);
+  assert.equal(isSignChosen({}), false);
+  assert.equal(isSignChosen({ signed: "toString" }), false);
+  assert.equal(isSignChosen(null), false);
+});
+
+test("Q-가: the three proposals are asked for in the address, the first without it", () => {
+  assert.deepEqual([...SIGN_PROPOSALS], [1, 2, 3]);
+  const at = (search) => readSignProposal({ location: { search } });
+  assert.equal(at(""), 1);
+  assert.equal(at("?sign=2"), 2);
+  assert.equal(at("?lang=ja&sign=3"), 3);
+  assert.equal(at("?sign=4"), 1);
+  assert.equal(at("?sign=x"), 1);
+  assert.equal(readSignProposal({}), 1);
+  assert.equal(readSignProposal({ get location() { throw new Error("no address"); } }), 1);
+});
+
+test("Q-가 + 18-b: the count leaves an unsigned open case out, says half off rows of 36, and the lines carry the half's numbers as blanks", () => {
+  const stored = Object.fromEntries(rows(36, ["name", "terms", "name", "terms"]).slice(0, 2).map((row, index) => [SIGN_CASES[index], row]));
+  const run = { open: { caseId: "case48" } };
+  assert.deepEqual(readSignCount(stored, run, true), { name: 1, terms: 1, half: true }, "not chosen yet: not counted");
+  assert.deepEqual(readSignCount(stored, run), { name: 1, terms: 2, half: true }, "the engine's reading: conditions");
+  assert.deepEqual(readSignCount(stored, { open: { caseId: "case48", signed: "name" } }, false), { name: 2, terms: 1, half: true });
+  assert.deepEqual(readSignCount(Object.fromEntries(rows(35, ["name", "terms", "name", "terms"]).slice(0, 2).map((row, index) => [SIGN_CASES[index], row]))), { name: 1, terms: 1 }, "rows of 35: no half");
+  assert.deepEqual(signHalfBlanks({ name: 2, terms: 1, half: true }), { ...signCountBlanks({ name: 2, terms: 1 }), half: SIGN_HALF_COUNT, h: SIGN_HALF_WEIGHT });
+  // The report of a signed case in a season of 36 reads the half beside the full weight.
+  const line = describeSignCount({ caseId: "case46", caseResults: stored });
+  assert.equal(line.text, fill(reportLinesCopy.signCount.textHalf, signHalfBlanks({ name: 1, terms: 1 })));
+  assert.match(line.text, /3/);
+  const old = Object.fromEntries(rows(35, ["name", "terms", "name", "terms"]).slice(0, 2).map((row, index) => [SIGN_CASES[index], row]));
+  assert.equal(describeSignCount({ caseId: "case46", caseResults: old }).text, fill(reportLinesCopy.signCount.text, signCountBlanks({ name: 1, terms: 1 })));
+  for (const key of ["endingHalf", "ruleFull", "ruleHalf", "meterName", "meterTerms"]) assert.doesNotMatch(edgeCopy.sign[key], /[3-9]/, `${key}: RULES_MARK 36's numbers are blanks`);
+  assert.match(edgeCopy.sign.endingHalf, /{half}.*{h}/);
+  assert.match(edgeCopy.sign.questionMust, /골라야/);
+});

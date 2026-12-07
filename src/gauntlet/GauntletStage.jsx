@@ -397,6 +397,7 @@ export function GauntletStage({
   /** Closes the briefing and starts the clock, with a card already staked if one was picked there. */
   function openTable(cardId = null, byClock = false) {
     if (!briefingOpen) return;
+    if (onSign && SignAsk.must(run)) return setSignNudge((count) => count + 1); // Q-가 (a season of 36): no table opens until the case is signed by choice; the panel says so (signMust.js)
     const card = cards.find((item) => item.id === cardId);
     if (card && !isCardOpen(card)) return;
     // D-11: the page that just closed, as the case row will count it.
@@ -485,6 +486,7 @@ export function GauntletStage({
 
   // 지금 상황 듣기 (E3): each ask, by I or the heart's button, is one line from the table's voice.
   const [asked, setAsked] = useState(0);
+  const [signNudge, setSignNudge] = useState(0); // Q-가: tables asked for before the signature was chosen
   const askStatus = () => setAsked((count) => count + 1);
   // The hook that owns the keys also says which of them a control may name.
   const { letterKeys, keys, drawn } = useTableKeys({
@@ -880,7 +882,7 @@ export function GauntletStage({
           resourceMeta={resourceMeta}
           moveOf={logic?.moveOf}
           onOpen={openTable}
-          reading={trackReading} signAsk={<SignAsk run={run} onSign={onSign && signWay} season={recordSlip} />}
+          reading={trackReading} signAsk={<SignAsk run={run} onSign={onSign && signWay} season={recordSlip} nudge={signNudge} onOpen={openTable} />} openNote={onSign ? SignAsk.note(run) : null} openHidden={Boolean(onSign) && SignAsk.ownsOpen(run)}
         />
       )}
 

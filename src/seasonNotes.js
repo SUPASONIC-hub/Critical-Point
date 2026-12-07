@@ -1,5 +1,5 @@
 import { CASE_SEQUENCE, caseDisplayCode } from "./gameCases.js";
-import { readSignCount, signCountBlanks } from "./gauntlet/signCount.js";
+import { readSignCount, signCountBlanks, signHalfBlanks } from "./gauntlet/signCount.js";
 import { getSeasonStanding } from "./seasonStanding.js";
 import reportLinesCopy from "./copy/reportLines.js";
 import { fill } from "./locale.js";
@@ -62,5 +62,8 @@ export function describeMirrorAfter({ caseId, caseResults = {}, standing, route 
 export function describeSignCount({ caseId, caseResults = {} } = {}) {
   const signed = caseResults?.[caseId]?.gauntlet?.signed;
   if (signed !== "name" && signed !== "terms") return null;
-  return { id: "sign-count", title: reportLinesCopy.signCount.title, text: fill(reportLinesCopy.signCount.text, signCountBlanks(readSignCount(caseResults))) };
+  const count = readSignCount(caseResults);
+  // 18-b (RULES_MARK 36): a season whose rows say 36 reads the half weight of three beside the full one of four.
+  if (count.half) return { id: "sign-count", title: reportLinesCopy.signCount.title, text: fill(reportLinesCopy.signCount.textHalf, signHalfBlanks(count)) };
+  return { id: "sign-count", title: reportLinesCopy.signCount.title, text: fill(reportLinesCopy.signCount.text, signCountBlanks(count)) };
 }
