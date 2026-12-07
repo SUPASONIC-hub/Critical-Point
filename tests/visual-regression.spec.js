@@ -746,18 +746,19 @@ test.describe("PC layout", () => {
         };
       });
       const near = (a, b) => expect(Math.abs(a - b)).toBeLessThanOrEqual(1.5);
-      // The consequence on the left, the interlude over the next case on the right.
+      // The consequence on the left; on the right the next case over the interlude (12-07, styles/app/pc-result.css:
+      // drawn in that order from 1240px so the way on is on the first screen; the markup's order is as it was).
       near(boxes.outcome.left, boxes.page.left);
       near(boxes.interlude.left, boxes.next.left);
       near(boxes.interlude.right, boxes.page.right);
       near(boxes.next.right, boxes.page.right);
-      expect(boxes.interlude.left).toBeGreaterThan(boxes.outcome.right);
-      near(boxes.outcome.top, boxes.interlude.top);
-      near(boxes.outcome.bottom, boxes.next.bottom);
+      expect(boxes.next.left).toBeGreaterThan(boxes.outcome.right);
+      near(boxes.outcome.top, boxes.next.top);
+      near(boxes.outcome.bottom, boxes.interlude.bottom);
       // Two equal halves, and the page's edges on both sides.
       expect(Math.abs(boxes.outcome.width - boxes.next.width)).toBeLessThanOrEqual(1.5);
       near(boxes.interlude.width, boxes.next.width);
-      expect(boxes.next.top).toBeGreaterThan(boxes.interlude.bottom);
+      expect(boxes.interlude.top).toBeGreaterThan(boxes.next.bottom);
     });
   }
 });

@@ -78,6 +78,8 @@ const reportLinesCopy = {
   signCount: {
     title: "서명 셈",
     text: "이번 시즌 이름만 {name}번 · 조건 {terms}번(안 고름 포함). 이름만 {nameNeed}번이면 마지막 답이 올리는 값 +{k}, 조건 {termsNeed}번이면 믿음 −{k}.",
+    // 18-b (RULES_MARK 36): three count for half, and every case is signed by choice.
+    textHalf: "이번 시즌 이름만 {name}번 · 조건 {terms}번. 이름만 {nameNeed}번이면 마지막 답이 올리는 값 +{k}, {half}번이면 +{h}. 조건 {termsNeed}번이면 믿음 −{k}, {half}번이면 −{h}.",
   },
   // 18-c (12-07): the act-end reports' line on the season's tables cashed at ×{at} or more (seasonNotes.js `describeSkilledCashes`). {share} is the season's (8 from RULES_MARK 35, 4 before).
   skilledCashes: {

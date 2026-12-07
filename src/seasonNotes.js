@@ -1,5 +1,5 @@
 import { CASE_SEQUENCE, caseDisplayCode } from "./gameCases.js";
-import { readSignCount, signCountBlanks } from "./gauntlet/signCount.js";
+import { readSignCount, signCountBlanks, signHalfBlanks } from "./gauntlet/signCount.js";
 import { readSkilledCashes } from "./gauntlet/skilledCashes.js";
 import { SKILL_HARM_QUARTER, skillHarmShareAt } from "./gauntlet/nextTableRules.js";
 import { easyResourceLabels } from "./playerLanguage.js";
@@ -65,7 +65,10 @@ export function describeMirrorAfter({ caseId, caseResults = {}, standing, route 
 export function describeSignCount({ caseId, caseResults = {} } = {}) {
   const signed = caseResults?.[caseId]?.gauntlet?.signed;
   if (signed !== "name" && signed !== "terms") return null;
-  return { id: "sign-count", title: reportLinesCopy.signCount.title, text: fill(reportLinesCopy.signCount.text, signCountBlanks(readSignCount(caseResults))) };
+  const count = readSignCount(caseResults);
+  // 18-b (RULES_MARK 36): a season whose rows say 36 reads the half weight of three beside the full one of four.
+  if (count.half) return { id: "sign-count", title: reportLinesCopy.signCount.title, text: fill(reportLinesCopy.signCount.textHalf, signHalfBlanks(count)) };
+  return { id: "sign-count", title: reportLinesCopy.signCount.title, text: fill(reportLinesCopy.signCount.text, signCountBlanks(count)) };
 }
 
 /** RULES_MARK 15 (G48): the first mark at which a table cashed at ×64 or more takes a share of its 사람 피해 smaller than half. */

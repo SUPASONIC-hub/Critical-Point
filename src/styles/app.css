@@ -28,7 +28,8 @@
      pc-home-first       the first visit's and a same-day save's start screen as a board of three at 1240px and wider
      pc-wide             the 게시판 and the 랭킹 as two panes at 1240px and wider
      tablet-dock         the table's room over its action bar from 720px to 1024px, and what the two panes add from 1024px to 1239px
-     pc-wide-3           the table on a wide, tall monitor, 1440px from 1600px by 900px */
+     pc-wide-3           the table on a wide, tall monitor, 1440px from 1600px by 900px
+     pc-result           a case's report at 1240px and wider: 1560px, the way on first, the score beside the whys */
 @import "./app/base-intro-ranking.css";
 @import "./app/play.css";
 @import "./app/plate.css";
@@ -48,6 +49,7 @@
 @import "./app/unlock-cards.css";
 @import "./app/case-steps.css";
 @import "./app/record-slip.css";
+@import "./app/sign-ask.css";
 @import "./app/pc-home.css";
 @import "./app/pc-home-first.css";
 @import "./app/return-seat.css";
@@ -55,3 +57,4 @@
 @import "./app/pc-wide.css";
 @import "./app/tablet-dock.css";
 @import "./app/pc-wide-3.css";
+@import "./app/pc-result.css";

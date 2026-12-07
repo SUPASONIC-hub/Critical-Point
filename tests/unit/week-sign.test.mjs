@@ -123,8 +123,9 @@ test("18-a: a wall rule's third edition keeps the second's numbers: the wall at 
 
 test("18-a: the season's signatures are counted and lean on the last answer, as in an ordinary season", () => {
   const rows = (way) => SIGN_CASES.map((caseId) => ({ gauntlet: engine.createRunSummary(engine.signCase(open({ weekRule: "short-clock", weekEdition: 3 }, caseId), way)) }));
-  assert.deepEqual(standing.readSignTally(rows("name")), { seasonSignedByName: 4, seasonSignedTerms: 0 });
-  assert.deepEqual(standing.readSignTally(rows("terms")), { seasonSignedByName: 0, seasonSignedTerms: 4 });
+  // 18-b (RULES_MARK 36): the rows of a season begun now carry 36, so the tally says three count for half too (rules-mark36.test.mjs).
+  assert.deepEqual(standing.readSignTally(rows("name")), { seasonSignedByName: 4, seasonSignedTerms: 0, seasonSignHalf: true });
+  assert.deepEqual(standing.readSignTally(rows("terms")), { seasonSignedByName: 0, seasonSignedTerms: 4, seasonSignHalf: true });
   assert.deepEqual(standing.readSignLean("witness", standing.readSignTally(rows("name"))), { way: "name", count: 4, key: "trust", delta: 6 });
   assert.deepEqual(standing.readSignLean("burn", standing.readSignTally(rows("terms"))), { way: "terms", count: 4, key: "trust", delta: -6 });
   // The panel's count so far reads the same rows, this case as it is signed now included.
