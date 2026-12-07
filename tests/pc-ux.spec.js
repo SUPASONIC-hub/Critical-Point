@@ -163,9 +163,10 @@ test("Tab walks the two-pane board and ranking in the page's own order", async (
 // It is two panes now, as from 1080px, with what the narrower window needs: a hand of five or six as two columns
 // of three rows (a card as wide as it was in one column), rows that grow with a staked card's words, and the read
 // pane never under 26rem. Held for hands of four and five, open and with each card staked, in the three languages,
-// at 1024x768 and 1024x700: every card above the bar, no scroll either way, no card's words out of its card, the
+// at 1024x768: every card above the bar, no scroll either way, no card's words out of its card, the
 // portrait on the screen. A touch screen of this width keeps one column and is not read.
-const DESK_1024 = [[1024, 768], [1024, 700]];
+// 1024x700 is a low window's ledger column since pc-low (below); the two columns of three rows are held at 768px.
+const DESK_1024 = [[1024, 768]];
 
 async function openDeskHand(page, lang, nodeId, { sixth = false } = {}) {
   const address = `/?debug=1${lang === "ko" ? "" : `&lang=${lang}`}`;
@@ -325,7 +326,7 @@ test("1023px keeps one column, 1080px its two panes, and a touch screen of 1024p
   };
   expect(await shape(1023, 768), "1023x768").toEqual({ panes: 1, handColumns: 3, table: 760 });
   expect(await shape(1080, 768), "1080x768").toEqual({ panes: 2, handColumns: 2, table: 1024 });
-  expect(await shape(1080, 700), "1080x700").toEqual({ panes: 2, handColumns: 3, table: 1024 });
+  expect(await shape(1080, 700), "1080x700").toEqual({ panes: 2, handColumns: 1, table: 1024 });
   expect(await shape(1024, 768), "1024x768").toEqual(hasTouch ? { panes: 1, handColumns: 3, table: 760 } : { panes: 2, handColumns: 2, table: 968 });
 });
 
@@ -377,9 +378,9 @@ for (const lang of ["ko", "en", "ja"]) {
   });
 }
 
-// One pixel past either edge the hand of five keeps its three columns: 1240px wide, and a window under 760px tall
-// (three rows of English cards ended under the bar at 1080x700; 1093x614 is a 1366x768 laptop at 125%).
-test("a hand of five keeps three columns at 1240px wide and in a 1080px window under 760px tall", async ({ page }) => {
+// One pixel past either edge: at 1240px wide the hand of five keeps its three columns, and under 760px tall (three
+// rows of English cards ended under the bar at 1080x700) it is a low window's ledger column (styles/app/pc-low.css).
+test("a hand of five keeps three columns at 1240px wide, and under 760px tall it is a low window's", async ({ page }) => {
   await page.setViewportSize({ width: 1080, height: 768 });
   await openDeskHand(page, "ko", "c1_start_hold");
   const columns = async (width, height) => {
@@ -389,8 +390,93 @@ test("a hand of five keeps three columns at 1240px wide and in a 1080px window u
   expect(await columns(1080, 768), "1080x768").toBe(2);
   expect(await columns(1239, 760), "1239x760").toBe(2);
   expect(await columns(1240, 768), "1240x768").toBe(3);
-  expect(await columns(1080, 759), "1080x759").toBe(3);
-  expect(await columns(1093, 614), "1093x614").toBe(3);
+  expect(await columns(1080, 759), "1080x759 (a low window: the ledger's column)").toBe(1);
+  expect(await columns(1093, 614), "1093x614 (a low window: the ledger's column)").toBe(1);
+});
+
+// A low desk window (Q-판낮은창, 2026-12-07; styles/app/pc-low.css): under 760px tall, from 1080px to 1239px wide and
+// from 1024px with a mouse. At 1093x614 (a 1366x768 laptop at 125%) a hand of five was three columns of 172px cards
+// in two fixed rows: a card's words ran up to 182px out under its edge, the read pane was taller than its room and
+// the stances' row lay under the action bar while the page scrolled. A hand of five or six is a ledger's column
+// here (one card a line), a smaller hand keeps its columns with rows that grow, and the read pane's heights are a
+// step each. Held for hands of four and five, open and with each card staked, in the three languages.
+// A board with a rules line in its read pane (.gx-active-rules, every scene after a case's first) is 93px taller
+// and is not held here yet: it does not fit 614px with heights alone.
+const LOW_WINDOWS = [[1093, 614], [1080, 700], [1050, 700], [1024, 700], [1239, 759]];
+
+async function expectLowHandAtEverySize(page, name, dealt, sizes) {
+  const everySize = async (state) => {
+    for (const [width, height] of sizes) {
+      await page.setViewportSize({ width, height });
+      const table = await measureDeskTable(page);
+      const where = `${name} ${state} @ ${width}x${height}`;
+      expect(table.cards, `${where}: the hand dealt`).toBe(dealt);
+      expect(table.panes, `${where}: two panes`).toBe(2);
+      expect(table.handColumns, `${where}: the hand's columns`).toBe(dealt > 4 ? 1 : 2);
+      expect(table.lastCard, `${where}: the last card ends ${table.lastCard - table.bar}px under the bar`).toBeLessThanOrEqual(table.bar);
+      expect(table.scrollY, `${where}: the page scrolls`).toBeLessThanOrEqual(0);
+      expect(table.scrollX, `${where}: the page scrolls sideways`).toBeLessThanOrEqual(0);
+      expect(table.widest, `${where}: wider than the screen`).toBeLessThanOrEqual(1);
+      expect(table.spill, `${where}: a card's words end ${table.spill}px under its own edge`).toBeLessThanOrEqual(0);
+      expect(table.portrait, `${where}: the portrait is no smaller`).toBeGreaterThanOrEqual(56);
+      expect(table.portraitOnScreen, `${where}: the portrait is on the screen`).toBe(true);
+      const stances = await page.evaluate(() => Math.round(document.querySelector(".gx-focus-modes").getBoundingClientRect().bottom - document.querySelector(".gx-actions").getBoundingClientRect().top));
+      expect(stances, `${where}: the stances' row ends ${stances}px under the bar's top`).toBeLessThanOrEqual(0);
+    }
+  };
+  await everySize("open");
+  const cards = page.locator(".choices .choice:not(.gx-card-wild):not([aria-disabled='true'])");
+  const count = await cards.count();
+  expect(count, `${name}: cards to stake`).toBeGreaterThanOrEqual(dealt - 1);
+  for (let index = 0; index < count; index += 1) {
+    await page.setViewportSize({ width: sizes[0][0], height: sizes[0][1] });
+    const card = cards.nth(index);
+    await card.click();
+    await card.locator(".gx-card-preview").waitFor();
+    await everySize(`card ${index + 1} staked`);
+  }
+}
+
+for (const lang of ["ko", "en", "ja"]) {
+  test(`a low desk window keeps hands of four and five above the bar with a staked card's detail inside its card, the stances above the bar and no scroll (${lang})`, async ({ page, hasTouch }) => {
+    test.skip(hasTouch, "1050px is two panes with a mouse only (pointer: fine)");
+    test.setTimeout(240_000);
+    await page.setViewportSize({ width: 1093, height: 614 });
+    for (const [nodeId, dealt] of [["start", 4], ["c1_start_hold", 5]]) {
+      await openDeskHand(page, lang, nodeId);
+      await expectLowHandAtEverySize(page, `${nodeId} (${lang})`, dealt, LOW_WINDOWS);
+    }
+  });
+}
+
+// No written scene deals six (the sixth is the speaker's own card). It is held from 700px tall; at 1093x614 six
+// lines of two-line English cards are 66px more than the room, and that is not closed with heights alone.
+test("a low desk window keeps a hand of six as a ledger's column above the bar from 700px tall", async ({ page }) => {
+  test.setTimeout(180_000);
+  await page.setViewportSize({ width: 1080, height: 700 });
+  await openDeskHand(page, "ko", "c1_start_hold", { sixth: true });
+  await expectLowHandAtEverySize(page, "six cards", 6, [[1080, 700], [1239, 759]]);
+});
+
+// One pixel past each edge: 760px tall has its two columns of three rows, 1240px wide its three columns, and a
+// touch screen under 1080px wide its one column.
+test("a hand of five is a ledger's column only in a low window: not at 1093x760, 1240x700 or on a touch screen of 1050px", async ({ page, hasTouch }) => {
+  await page.setViewportSize({ width: 1093, height: 614 });
+  await openDeskHand(page, "ko", "c1_start_hold");
+  const shape = async (width, height) => {
+    await page.setViewportSize({ width, height });
+    return page.evaluate(() => ({
+      panes: getComputedStyle(document.querySelector(".gx-table")).gridTemplateColumns.split(" ").length,
+      handColumns: getComputedStyle(document.querySelector(".gx-hand")).gridTemplateColumns.split(" ").length,
+    }));
+  };
+  expect(await shape(1093, 614), "1093x614").toEqual({ panes: 2, handColumns: 1 });
+  expect(await shape(1239, 759), "1239x759").toEqual({ panes: 2, handColumns: 1 });
+  expect(await shape(1093, 760), "1093x760").toEqual({ panes: 2, handColumns: 2 });
+  expect(await shape(1240, 700), "1240x700").toEqual({ panes: 2, handColumns: 3 });
+  expect(await shape(1050, 700), "1050x700").toEqual(hasTouch ? { panes: 1, handColumns: 3 } : { panes: 2, handColumns: 1 });
+  expect(await shape(1024, 614), "1024x614").toEqual(hasTouch ? { panes: 1, handColumns: 3 } : { panes: 2, handColumns: 1 });
+  expect(await shape(1023, 700), "1023x700").toEqual({ panes: 1, handColumns: 3 });
 });
 
 // A wide, tall monitor (PC 테스트 12-03, 1873x1066; styles/app/pc-wide-3.css): from 1600px by 900px the table is
