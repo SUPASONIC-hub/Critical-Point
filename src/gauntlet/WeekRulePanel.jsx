@@ -134,7 +134,7 @@ export function pastPick(picked, id, wild = 0) {
 // The touch target's floor (44px, WCAG 2.5.5), on every height: the comic card's own was 40 to 41px here (E1g).
 const SIGN_BUTTON = { minHeight: 44 };
 
-export function SignAsk({ run, onSign, season = null, nudge = 0 }) {
+function SignAskPanel({ run, onSign, season = null, nudge = 0 }) {
   if (onSign && asksOpening(run)) return <OpeningAsk run={run} onSign={onSign} />;
   if (!onSign || !asksToSign(run)) return null;
   // Q-가 + 18-b (RULES_MARK 36): a season of 36 signs by choice, on a panel of its own (SignAskThirtySix.jsx).
@@ -168,10 +168,11 @@ export function SignAsk({ run, onSign, season = null, nudge = 0 }) {
   );
 }
 
-// Q-가, for the stage (its import budget): whether the case must be signed before its first table (signMust.js), and what the
-// briefing's open button says in place of its seconds while it must, or null.
-SignAsk.must = mustSign;
-SignAsk.note = (run) => (mustSign(run) ? edgeCopy.sign.must : null);
+// Q-가, with the panel for the stage (its import budget): whether the case must be signed before its first table (signMust.js),
+// and what the briefing's open button says in place of its seconds while it must, or null. Both call `mustSign` when asked, never
+// hold it: in the production bundle signMust.js is another chunk's, not yet evaluated when this line runs, and `must: mustSign` held
+// undefined there (the runtime smoke: 「must is not a function」; the dev server evaluates in import order and showed nothing).
+export const SignAsk = Object.assign(SignAskPanel, { must: (run) => mustSign(run), note: (run) => (mustSign(run) ? edgeCopy.sign.must : null) });
 
 /** G23 여는 판돈 (RULES_MARK 8): the signature's frame, asking how to open a case. Not choosing is 보통. */
 function OpeningAsk({ run, onSign }) {
