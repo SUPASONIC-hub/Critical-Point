@@ -1,7 +1,9 @@
 import { expect, test } from "./helpers/network.js";
 import { existsSync, readFileSync } from "node:fs";
 import { cashStakedCard, completeCurrentCase, startDebugNode, TRANSITION_TIMEOUT_MS } from "./helpers/gameFlow.js";
+import AxeBuilder from "@axe-core/playwright";
 import { measureTable } from "./helpers/layout.js";
+import { savedRunAt, seedSave } from "./helpers/seededSave.js";
 import { readJsonStorage, TEST_STORAGE_KEYS } from "./helpers/storage.js";
 import { ACCESSIBILITY_SETTINGS_KEY } from "../src/appConfig.js";
 
@@ -440,6 +442,77 @@ for (const viewport of [
       expect(horizontalOverflow).toBe(0);
     });
   }
+}
+
+// PC 시작 화면 (12-04, pc-home-first.css): from 1240px the first visit and a save that is not a return are a board
+// of three under the title -- 시작 (or the 이어하기 card) | 오늘의 1면 | the premise, the numbers and the credit --
+// as a return's is (pc-home.css, tests/return-flow.spec.js). Each language, because the English premise is longer.
+for (const viewport of [{ width: 1280, height: 720 }, { width: 1366, height: 768 }, { width: 1440, height: 900 }, { width: 1873, height: 1066 }]) {
+  for (const lang of ["ko", "en", "ja"]) {
+    for (const state of ["first visit", "saved run"]) {
+      test(`the start screen is a board of three with its door on the first screen (${state}, ${lang}, ${viewport.width}x${viewport.height})`, { tag: "@prod" }, async ({ page }) => {
+        await page.setViewportSize(viewport);
+        if (state === "saved run") await seedSave(page, savedRunAt("case02", "c2_logs", { savedAt: new Date().toISOString() }));
+        await page.goto(lang === "ko" ? "/" : `/?lang=${lang}`);
+        const door = page.getByTestId(state === "saved run" ? "resume-save" : "start-first-case");
+        await expect(door).toBeVisible();
+        await expect(page.getByTestId("return-home"), "not a return").toHaveCount(0);
+        await expect(door).toBeInViewport({ ratio: 1 });
+        const doorBox = await door.boundingBox();
+        expect(doorBox.y + doorBox.height, "the door ends above the fold").toBeLessThanOrEqual(viewport.height);
+        const box = (selector) => page.locator(selector).first().boundingBox();
+        const action = await box(state === "saved run" ? ".intro-hero-copy > .resume-panel" : ".intro-launch");
+        const paper = await box(".intro-hero > .today-front");
+        const premise = await box(".intro-hero-copy > p:not([class])");
+        expect(Math.abs(action.y - paper.y), "the door's column and the paper share a top").toBeLessThanOrEqual(1);
+        expect(Math.abs(paper.y - premise.y), "the paper and the premise share a top").toBeLessThanOrEqual(1);
+        expect(action.x + action.width).toBeLessThanOrEqual(paper.x);
+        expect(paper.x + paper.width).toBeLessThanOrEqual(premise.x);
+        for (const selector of [".intro-stats", ".intro .studio-credit"]) expect((await box(selector)).x, `${selector} is in the premise's column`).toBeGreaterThanOrEqual(premise.x - 1);
+        expect(await page.evaluate(() => document.documentElement.scrollWidth - document.documentElement.clientWidth), "no sideways scroll").toBe(0);
+      });
+    }
+  }
+}
+
+// Under 1240px the order is the one before: the premise, the door, then the paper under them.
+for (const state of ["first visit", "saved run"]) {
+  test(`a tablet's start screen keeps its one column: the premise, the door, the paper (${state}, 1024x768)`, { tag: "@prod" }, async ({ page }) => {
+    await page.setViewportSize({ width: 1024, height: 768 });
+    if (state === "saved run") await seedSave(page, savedRunAt("case02", "c2_logs", { savedAt: new Date().toISOString() }));
+    await page.goto("/");
+    const door = page.getByTestId(state === "saved run" ? "resume-save" : "start-first-case");
+    await expect(door).toBeVisible();
+    const top = async (locator) => (await locator.boundingBox()).y;
+    const premise = await top(page.locator(".intro-hero-copy > p:not([class])"));
+    const paper = await top(page.locator(".intro-hero > .today-front"));
+    expect(premise).toBeLessThan(await top(door));
+    expect(await top(door)).toBeLessThan(paper);
+    expect(await page.locator(".intro-hero-copy").evaluate((element) => getComputedStyle(element).display)).toBe("flex");
+  });
+}
+
+// The copy column draws no box on the board (`display: contents`): what a screen reader is given is unchanged.
+for (const state of ["first visit", "saved run"]) {
+  test(`the board's start screen passes axe and keeps its order for a screen reader (${state}, 1440x900)`, { tag: "@prod" }, async ({ page }) => {
+    await page.setViewportSize({ width: 1440, height: 900 });
+    if (state === "saved run") await seedSave(page, savedRunAt("case02", "c2_logs", { savedAt: new Date().toISOString() }));
+    await page.goto("/");
+    const door = page.getByTestId(state === "saved run" ? "resume-save" : "start-first-case");
+    await expect(door).toBeVisible();
+    await expect(page.getByTestId("today-front-story")).toBeVisible();
+    await expect(page.getByRole("heading", { level: 1 })).toHaveCount(1);
+    // The page's own order: the title, the door, then the paper's headline.
+    const order = await page.evaluate((doorId) => {
+      const before = (a, b) => Boolean(a.compareDocumentPosition(b) & Node.DOCUMENT_POSITION_FOLLOWING);
+      const title = document.querySelector(".intro h1");
+      const doorEl = document.querySelector(`[data-testid="${doorId}"]`);
+      return before(title, doorEl) && before(doorEl, document.querySelector("#today-front-title"));
+    }, state === "saved run" ? "resume-save" : "start-first-case");
+    expect(order).toBe(true);
+    const audit = await new AxeBuilder({ page }).include(".intro-hero").analyze();
+    expect(audit.violations).toEqual([]);
+  });
 }
 
 // 오늘의 1면 (.today-front) flows under the start row on a phone with a gutter on
