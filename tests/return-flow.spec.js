@@ -10,6 +10,8 @@ import { ENDING_GATES } from "../src/gameConstants.js";
 import reportLinesCopy from "../src/copy/reportLines.js";
 import returnHomeCopy from "../src/copy/returnHome.js";
 import edgeCopy from "../src/copy/edge.js";
+import sceneRatesCopy from "../src/copy/sceneRates.js";
+import { LISTENING_BUST_SHARE } from "../src/viewModels/reportViewModels.js";
 import enScreens from "../src/locales/en/screens/index.js";
 import jaScreens from "../src/locales/ja/screens/index.js";
 import { RULES_MARK } from "../src/gauntlet/gauntletEngine.js";
@@ -383,7 +385,7 @@ test("16-d: a return after a day has no seat; the 이어하기 card is as it was
  * phone upright and on its side: no spill, and axe finds nothing in them.
  */
 const withLang = (path, lang) => (lang === "ko" ? path : `${path}?lang=${lang}`);
-const WORDS = { ko: { reportLines: reportLinesCopy, edge: edgeCopy }, en: enScreens, ja: jaScreens };
+const WORDS = { ko: { reportLines: reportLinesCopy, edge: edgeCopy, sceneRates: sceneRatesCopy }, en: enScreens, ja: jaScreens };
 const fillBlanks = (line, values) => Object.entries(values).reduce((text, [key, value]) => text.replaceAll(`{${key}}`, String(value)), line);
 const SIGN_NUMBERS = { nameNeed: SIGN_NAME_ENDING, termsNeed: SIGN_TERMS_ENDING, k: SIGN_ENDING_WEIGHT };
 
@@ -406,7 +408,7 @@ for (const { caseId, lang, viewport } of [
     const mirror = page.getByTestId("first-hour-mirror");
     await expect(mirror).toBeVisible({ timeout: TRANSITION_TIMEOUT_MS });
     await expect(page.locator("html")).toHaveAttribute("lang", lang);
-    const words = WORDS[lang].reportLines.standing;
+    const words = WORDS[lang].sceneRates;
     const gate = Math.round(ENDING_GATES.collapseRecklessRate * 100);
     await expect(mirror).toHaveText(`${words.mirrorTitle} ${fillBlanks(words.mirrorAfter, { code: "05", then: 30, rate, gate })}`);
     await mirror.scrollIntoViewIfNeeded();
@@ -424,6 +426,87 @@ test("17-c: 사건 06's report has no mirror line", { tag: "@once" }, async ({ p
   await expect(page.getByTestId("season-standing")).toBeVisible({ timeout: TRANSITION_TIMEOUT_MS });
   await expect(page.getByTestId("first-hour-mirror")).toHaveCount(0);
   await expect(page.getByTestId("sign-count")).toHaveCount(0);
+});
+
+/**
+ * Q-나 (12-04, src/gauntlet/listenLine.js): a season whose BUST rate stood near the third door when 사건 05 closed reads
+ * one line on 사건 06's first board -- its rate, the door and what a listening hand does -- at the foot of the reading row.
+ * It must not cost the table its first action: the first card and the action bar stay whole on the first screen, and
+ * on a phone on its side the line is read out only (threshold.css hides the row's foot lines there).
+ */
+// The case as the season opens it (runLifecycle's startCaseNow): its open snapshot on the season's window, so the table is the case's first board.
+const CASE06_OPEN = { windowIndex: 60, rulesMark: RULES_MARK, open: { caseId: "case06", windowIndex: 60 } };
+const listenBoard = async (page, lang, busts, cashes) => {
+  const caseResults = closedThrough("case05", () => closedCase(2, busts, cashes), true);
+  await seedSave(page, savedRunAt("case06", CASE_START_NODES.case06, { caseResults, dynamics: CASE06_OPEN }));
+  await page.goto(withLang("/", lang));
+  await clickElement(page.getByTestId("resume-save"), "resume onto 사건 06's first page");
+  await expect(page.locator(".game-shell")).toBeVisible({ timeout: TRANSITION_TIMEOUT_MS });
+  await dismissProtocolBreach(page);
+  await expect(page.locator(".choices .choice:not([aria-disabled='true'])").first()).toBeVisible({ timeout: TRANSITION_TIMEOUT_MS });
+};
+
+for (const { lang, viewport } of [
+  { lang: "ko", viewport: { width: 360, height: 740 } },
+  { lang: "en", viewport: { width: 390, height: 844 } },
+  { lang: "ja", viewport: { width: 740, height: 360 } },
+  { lang: "en", viewport: { width: 360, height: 740 } },
+  { lang: "ja", viewport: { width: 390, height: 844 } },
+  { lang: "ko", viewport: { width: 740, height: 360 } },
+]) {
+  test(`Q-나: 사건 06's first board reads the listening line and keeps its first action on the first screen (${lang}, ${viewport.width}x${viewport.height})`, { tag: "@once" }, async ({ page }) => {
+    test.setTimeout(90_000);
+    await page.setViewportSize(viewport);
+    // Ten closed cases, 7 BUSTs in 20 tables each: 35%, past 0.8 of the door and under it.
+    await listenBoard(page, lang, 7, 13);
+    await expect(page.locator("html")).toHaveAttribute("lang", lang);
+    const line = page.locator(".gx-gauge-read").getByTestId("listen-line");
+    await expect(line).toHaveCount(1);
+    const words = WORDS[lang].sceneRates;
+    const blanks = { code: "05", rate: 35, gate: Math.round(ENDING_GATES.collapseRecklessRate * 100), heard: Math.round(LISTENING_BUST_SHARE * 100) };
+    await expect(line.locator("[aria-hidden='true']")).toHaveText(fillBlanks(words.listen, blanks));
+    await expect(line.locator(".sr-only")).toHaveText(fillBlanks(words.listenSpoken, blanks));
+    const upright = viewport.height > 500;
+    if (upright) {
+      await expect(line).toBeInViewport({ ratio: 1 });
+      // The sentence wraps inside the row and none of it is cut off (it was, at 360 and 390 wide, while it was kept on one line).
+      expect(await line.evaluate((item) => { const row = item.parentElement.getBoundingClientRect(); const box = item.firstElementChild.getBoundingClientRect(); return item.scrollWidth - item.clientWidth <= 1 && box.left >= row.left - 1 && box.right <= row.right + 1; }), "the whole line inside the reading row").toBe(true);
+      // A line of its own, inside the bar's ends.
+      expect(await line.evaluate((item) => [...item.parentElement.children].filter((other) => other !== item && other.getClientRects().length && Math.abs(other.getBoundingClientRect().top - item.getBoundingClientRect().top) < 4).length)).toBe(0);
+    } else {
+      expect((await line.boundingBox()).height, "read out only on a phone on its side").toBeLessThanOrEqual(1);
+    }
+    expect(await page.evaluate(() => document.documentElement.scrollWidth - document.documentElement.clientWidth)).toBeLessThanOrEqual(1);
+    // The first action, without a scroll: the first card of the hand and the action bar under it.
+    expect(await page.evaluate(() => window.scrollY)).toBe(0);
+    // Upright, the hand's first card too; on its side the hand is under the fold with or without the line, and the bar is the first action.
+    if (upright) await expect(page.locator(".choices .choice:not([aria-disabled='true'])").first()).toBeInViewport({ ratio: 1 });
+    if (upright) await expect(page.getByTestId("gauntlet-bpm")).toBeInViewport({ ratio: 1 });
+    await expect(page.locator(".gx-actions")).toBeInViewport({ ratio: 1 });
+    const audit = await new AxeBuilder({ page }).include(".gx-gauge-read").analyze();
+    expect(audit.violations).toEqual([]);
+  });
+}
+
+test("Q-나: a hand that already listens, and a story season, read no listening line on 사건 06's first board", { tag: "@once" }, async ({ page, context }) => {
+  test.setTimeout(120_000);
+  await page.setViewportSize({ width: 360, height: 740 });
+  // 1 BUST in 20 tables a case: 5%, clear of the door.
+  await listenBoard(page, "ko", 1, 19);
+  await expect(page.getByTestId("gauntlet-bpm")).toBeVisible();
+  await expect(page.getByTestId("listen-line")).toHaveCount(0);
+  // The same near-door season in story mode.
+  const story = await context.newPage();
+  await story.setViewportSize({ width: 360, height: 740 });
+  const caseResults = closedThrough("case05", () => closedCase(2, 7, 13), true);
+  await story.addInitScript(({ key, value }) => { if (!sessionStorage.getItem("e2e-story-seeded")) { sessionStorage.setItem("e2e-story-seeded", "1"); localStorage.clear(); localStorage.setItem(key, JSON.stringify(value)); } },
+    { key: TEST_STORAGE_KEYS.save, value: savedRunAt("case06", CASE_START_NODES.case06, { caseResults, dynamics: { ...CASE06_OPEN, story: true } }) });
+  await story.goto("/");
+  await clickElement(story.getByTestId("resume-save"), "resume the story season onto 사건 06's first page");
+  await expect(story.locator(".game-shell")).toBeVisible({ timeout: TRANSITION_TIMEOUT_MS });
+  await dismissProtocolBreach(story);
+  await expect(story.getByTestId("gauntlet-bpm")).toBeVisible({ timeout: TRANSITION_TIMEOUT_MS });
+  await expect(story.getByTestId("listen-line")).toHaveCount(0);
 });
 
 const signedSeason = (caseId, signs) => ({ ...closedThrough(caseId, () => closedCase(2, 1, 9), true), ...Object.fromEntries(Object.entries(signs).map(([id, signed]) => [id, { ...closedCase(2, 1, 9), gauntlet: { signed } }])) });
