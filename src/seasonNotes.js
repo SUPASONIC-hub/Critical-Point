@@ -1,5 +1,8 @@
 import { CASE_SEQUENCE, caseDisplayCode } from "./gameCases.js";
 import { readSignCount, signCountBlanks } from "./gauntlet/signCount.js";
+import { readSkilledCashes } from "./gauntlet/skilledCashes.js";
+import { SKILL_HARM_QUARTER, skillHarmShareAt } from "./gauntlet/nextTableRules.js";
+import { easyResourceLabels } from "./playerLanguage.js";
 import { getSeasonStanding } from "./seasonStanding.js";
 import reportLinesCopy from "./copy/reportLines.js";
 import { fill } from "./locale.js";
@@ -63,4 +66,32 @@ export function describeSignCount({ caseId, caseResults = {} } = {}) {
   const signed = caseResults?.[caseId]?.gauntlet?.signed;
   if (signed !== "name" && signed !== "terms") return null;
   return { id: "sign-count", title: reportLinesCopy.signCount.title, text: fill(reportLinesCopy.signCount.text, signCountBlanks(readSignCount(caseResults))) };
+}
+
+/** RULES_MARK 15 (G48): the first mark at which a table cashed at ×64 or more takes a share of its 사람 피해 smaller than half. */
+const SKILLED_SHARE_FROM_MARK = 15;
+
+/**
+ * 게임성 18차 18-c (12-04 후보 1안): the line under the mirror's on the
+ * act-end reports (`MIRROR_AFTER_CASES`) -- of the season's tables so far,
+ * how many were cashed at ×64 or more, and the share of their 사람 피해 such
+ * a table leaves in this season (`skillHarmShareAt` of the case's own mark:
+ * 8 from RULES_MARK 35, 4 before). The BUST rate the mirror prints does not
+ * tell a hand that listens from one that does not; this share does
+ * (17차-측정 3절). Counted off the summaries (`readSkilledCashes`), and
+ * nothing reads it back. Null on any other case, in a story case (half
+ * only), before RULES_MARK 15 (no such share), and with no table to count.
+ *
+ * @param {{ caseId?: string, caseResults?: Record<string, any> | null }} [input]
+ */
+export function describeSkilledCashes({ caseId, caseResults = {} } = {}) {
+  if (!MIRROR_AFTER_CASES.includes(caseId)) return null;
+  const closed = caseResults?.[caseId];
+  const mark = closed?.gauntlet?.tableRules; // RULES_MARK_KEY, as the season's records read it
+  if (closed?.assistStory || (mark !== undefined && mark !== null && !(Number(mark) >= SKILLED_SHARE_FROM_MARK))) return null;
+  const { count, tables } = readSkilledCashes(caseResults);
+  if (!tables) return null;
+  const words = reportLinesCopy.skilledCashes;
+  const at = SKILL_HARM_QUARTER;
+  return { id: "skilled-cashes", title: fill(words.title, { at }), text: fill(words.text, { at, count, tables, rate: percentOf(count, tables), share: skillHarmShareAt(mark), harmLabel: easyResourceLabels.humanCost }) };
 }

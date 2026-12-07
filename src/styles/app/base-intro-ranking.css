@@ -3212,6 +3212,13 @@ body {
     flex-direction: column;
     align-items: stretch;
   }
+  /* A save from the same sitting (no #resume-away line): the button first, so
+     it stands where the static shell painted the start button (12-07; under
+     the card's lines it came in 93 to 125px lower). A return keeps its order:
+     its card already stands higher, the premise being left out. */
+  .intro-hero-copy > .resume-panel:not([data-testid], :has(#resume-away)) > button {
+    order: -1;
+  }
   .studio-credit dl {
     gap: 14px;
   }
