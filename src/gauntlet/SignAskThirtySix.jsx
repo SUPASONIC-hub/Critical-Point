@@ -23,7 +23,8 @@ import { readSignProposal } from "./signMust.js";
  *      long ending sentence; the page's own button opens the table.
  * Styled in place, as the panel before it (no CSS of its own), until one is chosen.
  */
-const BUTTON = { minHeight: 44 };
+// `position`: the card's 44px press area (play.css `.gx-comic-card::before`) is laid out against the card itself, also outside `.gx-comic-cards`.
+const BUTTON = { minHeight: 44, position: "relative" };
 const ROW = { ...BUTTON, display: "grid", gap: 2, textAlign: "start", justifyItems: "start", width: "100%" };
 const SMALL = { fontSize: "0.86em", opacity: 0.86, fontWeight: 400 };
 const STEPS = { display: "grid", gridTemplateColumns: "repeat(4, minmax(0, 1fr))", gap: 4, margin: "4px 0 2px" };
@@ -52,7 +53,7 @@ function Steps({ label, count, blanks, sign }) {
 function Weights({ blanks }) {
   const words = edgeCopy.sign;
   return (
-    <div data-testid="sign-weights" style={{ display: "grid", gap: 4 }}>
+    <div data-testid="sign-weights" style={{ display: "grid", gap: 4, marginTop: 8 }}>
       <p style={{ margin: 0, fontWeight: 700 }}>{words.ruleTitle}</p>
       <div style={{ display: "grid", gridTemplateColumns: "repeat(2, minmax(0, 1fr))", gap: 10 }}>
         <Steps label={fill(words.meterName, blanks)} count={blanks.name} blanks={blanks} sign="+" />
