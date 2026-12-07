@@ -655,7 +655,9 @@ const fileBudgets = {
   // (case 01's first hand 710 -> 648 at 1024x768 in Korean, 733 -> 669 with a card staked, the bar from 692). Measured.
   // 42 / 1059 -> 50 / 1415 on 2026-12-07 (pc-1024, Q-pan1024 3안): the short-window block gave way to the two panes from 1024px with a mouse; what 1024-1079px adds to them is here (the shell's padding at 1024px itself,
   // the read pane's 26rem floor, rows that grow with a staked card, a hand of five or six as two columns of three rows, the heading's parts a line each, the header on one line up to 820px tall). Measured 46 / 1411 +4.
-  "tablet-dock.css": { lines: 50, bytes: 1415 },
+  // -> 71 / 2055 on 2026-12-07 (pc-1080, Q-pan1080): from 1080px to 1239px wide and 760px tall, any pointer, a hand of five or six is two columns of three rows and a row of any hand grows with a staked card's words
+  // (the detail ran 69px to 109px out under its card at 1080x768). Measured 67 / 2051 +4.
+  "tablet-dock.css": { lines: 71, bytes: 2055 },
   // New on 2026-12-04 (pc-play): the table on a wide, tall monitor (from 1600px by 900px it is 1440px wide and its read pane a step larger), the third of three proposals; the other two and the `?pc-wide` switch are gone. Measured.
   "pc-wide-3.css": { lines: 37, bytes: 900 },
 };

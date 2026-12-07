@@ -75,3 +75,34 @@
     margin-bottom: 6px;
   }
 }
+
+/* The two panes from 1080px to 1239px, any pointer (2026-12-07, Q-pan1080).
+   A hand of five or six was three columns of 169px to 197px cards in two
+   fixed rows: four lines of seven Korean characters, and a staked card's
+   detail ran out under its card's edge (at 1080x768 by 69px in Korean and
+   Japanese and 109px in English; Korean held from 1239px, Japanese from
+   1200px, English at no width under 1240px). Here such a hand is two columns
+   of three rows, as from 1024px, and a row of any hand grows with a staked
+   card's words. The type is the pane's own. From 760px tall: at 1080x700 three
+   rows of English cards ended 20px under the bar, so a shorter window
+   (1093x614 is a 1366x768 laptop at 125%) keeps the three columns it had. */
+@media (min-width: 1080px) and (max-width: 1239px) and (min-height: 760px) {
+  .gauntlet-stage .gx-hand {
+    grid-auto-rows: minmax(clamp(118px, calc((100dvh - 330px) / 2), 232px), auto);
+  }
+  .gauntlet-stage .gx-hand:is(.hand-5, .hand-6) {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 8px;
+    grid-auto-rows: minmax(clamp(96px, calc((100dvh - 400px) / 3), 150px), auto);
+  }
+  .gauntlet-stage .gx-hand:is(.hand-5, .hand-6) > .gx-card {
+    gap: 6px;
+    padding: 8px 14px 8px 16px;
+  }
+  .gauntlet-stage .gx-hand.hand-6 {
+    gap: 6px;
+  }
+  .gauntlet-stage .gx-hand.hand-6 > .gx-card {
+    padding-block: 6px;
+  }
+}
