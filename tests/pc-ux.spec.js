@@ -1,5 +1,5 @@
 import { expect, test } from "./helpers/network.js";
-import { dismissProtocolBreach, startDebugNode } from "./helpers/gameFlow.js";
+import { completeCurrentCase, dismissProtocolBreach, startDebugNode, TRANSITION_TIMEOUT_MS } from "./helpers/gameFlow.js";
 import { measureStakedTable, measureTable } from "./helpers/layout.js";
 import { readJsonStorage, TEST_STORAGE_KEYS, writeJsonStorage } from "./helpers/storage.js";
 
@@ -399,4 +399,174 @@ test("under 1600px wide or 900px high the table keeps its 1240px and its type", 
     expect(table.label, `${width}x${height}: the card's words`).toBe(18);
     expect(table.portrait, `${width}x${height}: the portrait`).toBeLessThanOrEqual(74);
   }
+});
+
+// A case's report from 1240px (styles/app/pc-result.css, 2026-12-07, 3안 중 3안): 1560px wide, the way on drawn over the
+// interlude in the right half, the header as one band, the score beside the three whys. CSS alone: the markup's order
+// and Tab's are the page's own. Under 1240px, and on the season's last report (no way on), nothing of it applies.
+const measureReport = () => {
+  scrollTo(0, 0);
+  const page = document.querySelector(".result-page");
+  const box = (selector) => {
+    const b = page.querySelector(selector).getBoundingClientRect();
+    return { left: b.left, top: b.top, right: b.right, bottom: b.bottom, width: b.width };
+  };
+  const kids = [...page.children].filter((node) => node.getBoundingClientRect().height > 0);
+  const overlaps = [];
+  for (let i = 0; i < kids.length; i += 1) {
+    for (let j = i + 1; j < kids.length; j += 1) {
+      const a = kids[i].getBoundingClientRect();
+      const b = kids[j].getBoundingClientRect();
+      if (a.left < b.right - 1 && b.left < a.right - 1 && a.top < b.bottom - 1 && b.top < a.bottom - 1) overlaps.push(`${kids[i].className} x ${kids[j].className}`);
+    }
+  }
+  const after = (first, second) => Boolean(page.querySelector(first).compareDocumentPosition(page.querySelector(second)) & Node.DOCUMENT_POSITION_FOLLOWING);
+  const pageBox = page.getBoundingClientRect();
+  return {
+    view: { width: document.documentElement.clientWidth, height: innerHeight },
+    overflowX: document.documentElement.scrollWidth - document.documentElement.clientWidth,
+    page: { left: pageBox.left, right: pageBox.right, width: pageBox.width },
+    outcome: box(":scope > .outcome-panel"), interlude: box(":scope > .interlude-panel"), next: box(":scope > .next-case-panel"),
+    button: box("[data-testid=next-case-button]"), hero: box(".result-hero"), headline: box(".result-hero h1"), profile: box(".judgment-profile-panel"),
+    medal: box(".rank-mark"), score: box(":scope > .rank-panel"), why: box(":scope > .result-why"),
+    whys: [...page.querySelectorAll(".result-why-grid article")].map((node) => { const b = node.getBoundingClientRect(); return { left: b.left, top: b.top, bottom: b.bottom }; }),
+    overlaps,
+    markupOrder: after(":scope > .outcome-panel", ":scope > .interlude-panel") && after(":scope > .interlude-panel", ":scope > .next-case-panel") && after(":scope > .next-case-panel", ".result-hero") && after(":scope > .rank-panel", ":scope > .result-why"),
+  };
+};
+const near = (a, b, what) => expect(Math.abs(a - b), what).toBeLessThanOrEqual(1.5);
+
+function expectWideReport(m, label) {
+  expect(m.overflowX, `${label}: no sideways scroll`).toBeLessThanOrEqual(0);
+  expect(m.overlaps, `${label}: no panel over another`).toEqual([]);
+  expect(m.markupOrder, `${label}: the markup's order is the page's own`).toBe(true);
+  near(m.page.width, Math.min(1560, m.view.width - 2 * m.page.left), `${label}: the page is 1560px or the window`);
+  // The way on is on the first screen, whole.
+  expect(m.button.top, `${label}: the way on's button is on the first screen`).toBeGreaterThanOrEqual(0);
+  expect(m.button.bottom, `${label}: the way on's button is on the first screen`).toBeLessThanOrEqual(m.view.height);
+  // Two equal halves: the consequence | the way on over the interlude.
+  near(m.outcome.left, m.page.left, `${label}: the consequence at the page's left edge`);
+  near(m.next.right, m.page.right, `${label}: the way on at the page's right edge`);
+  near(m.interlude.left, m.next.left, `${label}: the right half's left edges`);
+  near(m.interlude.right, m.next.right, `${label}: the right half's right edges`);
+  near(m.outcome.width, m.next.width, `${label}: two equal halves`);
+  expect(m.next.left, `${label}: the way on beside the consequence`).toBeGreaterThan(m.outcome.right);
+  near(m.outcome.top, m.next.top, `${label}: the halves start together`);
+  near(m.outcome.bottom, m.interlude.bottom, `${label}: the halves end together`);
+  expect(m.interlude.top, `${label}: the interlude under the way on`).toBeGreaterThan(m.next.bottom);
+  // The header is one band: the headline, the profile, the medal.
+  expect(m.hero.top, `${label}: the header under the lead row`).toBeGreaterThan(m.outcome.bottom);
+  expect(m.profile.left, `${label}: the profile beside the headline`).toBeGreaterThanOrEqual(m.headline.right - 1);
+  expect(m.medal.left, `${label}: the medal after the profile`).toBeGreaterThanOrEqual(m.profile.right - 1);
+  expect(m.medal.right, `${label}: the medal inside the header`).toBeLessThanOrEqual(m.hero.right);
+  // The score beside the three whys, which stack.
+  near(m.score.left, m.page.left, `${label}: the score at the page's left edge`);
+  near(m.why.right, m.page.right, `${label}: the whys at the page's right edge`);
+  near(m.score.top, m.why.top, `${label}: the score and the whys start together`);
+  expect(m.why.left, `${label}: the whys beside the score`).toBeGreaterThan(m.score.right);
+  expect(m.whys).toHaveLength(3);
+  near(m.whys[0].left, m.whys[2].left, `${label}: the whys in one column`);
+  expect(m.whys[1].top, `${label}: the whys stack`).toBeGreaterThanOrEqual(m.whys[0].bottom);
+  expect(m.whys[2].top, `${label}: the whys stack`).toBeGreaterThanOrEqual(m.whys[1].bottom);
+}
+
+/** The report as it is under 1240px and on the season's last page: one 1240px column at most, every row in the markup's order. */
+function expectPlainReport(m, label, { stacked }) {
+  expect(m.overflowX, `${label}: no sideways scroll`).toBeLessThanOrEqual(0);
+  expect(m.overlaps, `${label}: no panel over another`).toEqual([]);
+  expect(m.page.width, `${label}: the page keeps its 1240px`).toBeLessThanOrEqual(1240.5);
+  if (stacked) {
+    expect(m.interlude.top, `${label}: the interlude under the consequence`).toBeGreaterThanOrEqual(m.outcome.bottom);
+    expect(m.next.top, `${label}: the way on under the interlude`).toBeGreaterThanOrEqual(m.interlude.bottom);
+  }
+  expect(m.profile.top, `${label}: the profile under the headline`).toBeGreaterThanOrEqual(m.headline.bottom);
+  expect(m.why.top, `${label}: the whys under the score`).toBeGreaterThanOrEqual(m.score.bottom);
+  near(m.why.width, m.score.width, `${label}: the whys as wide as the score`);
+}
+
+async function openCaseOneReport(page, lang) {
+  if (lang !== "ko") await page.goto(`/?debug=1&lang=${lang}`);
+  await startDebugNode(page, "case01", "c1_aftershock", { navigate: lang === "ko" });
+  await page.addStyleTag({ content: ".debug-overlay { display: none !important; }" });
+  await completeCurrentCase(page);
+  await expect(page.locator(".result-page > .interlude-panel")).toBeVisible();
+  await expect(page.getByTestId("next-case-button")).toBeVisible();
+  await page.evaluate(() => document.fonts.ready);
+}
+
+test("a desk's case report has the way on on the first screen, even columns, and the phone's and tablet's are as they were", async ({ page }) => {
+  test.setTimeout(150_000);
+  await page.setViewportSize({ width: 1440, height: 900 });
+  await openCaseOneReport(page, "ko");
+  for (const [width, height] of [[1280, 720], [1440, 900], [1873, 1066]]) {
+    await page.setViewportSize({ width, height });
+    expectWideReport(await page.evaluate(measureReport), `${width}x${height}`);
+  }
+  // Tab stops in the markup's order: `order` moves the drawing of the lead row, not the page.
+  await page.setViewportSize({ width: 1440, height: 900 });
+  const stops = await page.evaluate(() => {
+    const all = [...document.querySelectorAll(".result-page :is(button, summary, a[href], input, select, textarea)")].filter((node) => node.getClientRects().length > 0 && node.tabIndex >= 0 && !node.disabled);
+    all.forEach((node, index) => node.setAttribute("data-tab-stop", String(index)));
+    all[0].focus();
+    return all.length;
+  });
+  expect(stops).toBeGreaterThanOrEqual(8);
+  const walked = ["0"];
+  for (let press = 1; press < stops; press += 1) {
+    await page.keyboard.press("Tab");
+    walked.push(await page.evaluate(() => document.activeElement?.getAttribute("data-tab-stop") ?? "outside"));
+  }
+  expect(walked, "Tab walks the report in the markup's order").toEqual(Array.from({ length: stops }, (_, index) => String(index)));
+  const nextStop = await page.getByTestId("next-case-button").getAttribute("data-tab-stop");
+  const retryStop = await page.locator(".result-why-doors button").getAttribute("data-tab-stop");
+  expect(Number(nextStop), "the way on before the whys' retry").toBeLessThan(Number(retryStop));
+  // A tablet and a phone: one column, the consequence, the interlude, the way on, as before.
+  for (const [width, height] of [[1024, 768], [390, 844]]) {
+    await page.setViewportSize({ width, height });
+    expectPlainReport(await page.evaluate(measureReport), `${width}x${height}`, { stacked: true });
+    expect(await page.locator(".result-page > .result-hero").evaluate((node) => getComputedStyle(node).order), `${width}x${height}: nothing is reordered`).toBe("0");
+  }
+});
+
+for (const lang of ["en", "ja"]) {
+  test(`a desk's case report keeps the way on on the first screen in ${lang} (1440x900)`, async ({ page }) => {
+    test.setTimeout(150_000);
+    await page.setViewportSize({ width: 1440, height: 900 });
+    await openCaseOneReport(page, lang);
+    expectWideReport(await page.evaluate(measureReport), `${lang} 1440x900`);
+  });
+}
+
+test("the season's last report, which has no way on, is the one 1240px column it was on a desk", async ({ page }) => {
+  test.setTimeout(150_000);
+  await page.setViewportSize({ width: 1873, height: 1066 });
+  await startDebugNode(page, "final", "f_aftershock");
+  await page.addStyleTag({ content: ".debug-overlay { display: none !important; }" });
+  await completeCurrentCase(page);
+  const ending = page.locator(".ending-sequence");
+  await expect(ending).toBeVisible({ timeout: TRANSITION_TIMEOUT_MS });
+  for (let twist = 0; twist < 3; twist += 1) {
+    await expect(ending).toHaveClass(/ending-step-0/);
+    await ending.locator("button").click();
+  }
+  await expect(page.locator(".ending-step-1")).toBeVisible();
+  await page.getByTestId("ending-next").click();
+  await page.locator(".ending-step-2 textarea").fill("다음 사람에게.");
+  await page.locator(".ending-step-2 button").click();
+  await expect(page.locator(".ending-step-3")).toBeVisible();
+  await expect(page.locator(".result-page")).not.toHaveClass(/final-report-locked/);
+  await expect(page.locator(".result-page > .next-case-panel")).toHaveCount(0);
+  const m = await page.evaluate(() => {
+    const page = document.querySelector(".result-page");
+    const box = (selector) => page.querySelector(selector).getBoundingClientRect();
+    const [score, why, headline, profile] = [":scope > .rank-panel", ":scope > .result-why", ".result-hero h1", ".judgment-profile-panel"].map(box);
+    const whys = [...page.querySelectorAll(".result-why-grid article")].map((node) => node.getBoundingClientRect().top);
+    return {
+      width: page.getBoundingClientRect().width, overflowX: document.documentElement.scrollWidth - document.documentElement.clientWidth,
+      whyUnderScore: why.top >= score.bottom, whyAsWide: Math.abs(why.width - score.width) <= 1.5, profileUnderHeadline: profile.top >= headline.bottom,
+      whysInARow: whys.length === 3 && Math.abs(whys[0] - whys[2]) <= 1.5,
+      orders: [...page.children].map((node) => getComputedStyle(node).order).filter((order) => order !== "0"),
+    };
+  });
+  expect(m).toEqual({ width: 1240, overflowX: 0, whyUnderScore: true, whyAsWide: true, profileUnderHeadline: true, whysInARow: true, orders: [] });
 });
