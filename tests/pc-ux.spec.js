@@ -1,6 +1,6 @@
 import { expect, test } from "./helpers/network.js";
 import { dismissProtocolBreach, startDebugNode } from "./helpers/gameFlow.js";
-import { measureTable } from "./helpers/layout.js";
+import { measureStakedTable, measureTable } from "./helpers/layout.js";
 import { readJsonStorage, TEST_STORAGE_KEYS } from "./helpers/storage.js";
 
 /**
@@ -156,4 +156,109 @@ test("Tab walks the two-pane board and ranking in the page's own order", async (
   await page.getByRole("heading", { level: 1 }).focus();
   await page.keyboard.press("Shift+Tab");
   await expect(page.getByRole("button", { name: "첫 화면으로 돌아가기" })).toBeFocused();
+});
+
+// 1024x768 with a mouse (a small desk window): one column, narrower than the two panes. The room the bar takes
+// had been lost to the page's 16px padding, and the laptop's height rules alone left the column 608px tall in
+// 570px (styles/app/tablet-dock.css): case 01's first hand ended 18px under the bar, 41px with a card staked.
+// A touch screen of this size has no such promise (it keeps the tablet's sizes and scrolls), so it is not read.
+test("a 1024x768 window keeps every card above the action bar, open, with each card staked, and staked and pushed", async ({ page, hasTouch }) => {
+  test.skip(hasTouch, "the short desk window's rules are a mouse's (pointer: fine)");
+  await page.setViewportSize({ width: 1024, height: 768 });
+  await startDebugNode(page, "case01", "start");
+  await page.addStyleTag({ content: ".debug-overlay { display: none !important; } .gx-table { transform: none !important; }" });
+  const open = await measureTable(page);
+  expect(open.lastCard, `the open hand ends ${open.lastCard - open.actionsTop}px under the bar`).toBeLessThanOrEqual(open.actionsTop);
+  for (const row of await measureStakedTable(page)) {
+    expect(row.lastCard, `card ${row.staked} staked: ${row.lastCard - row.actionsTop}px under the bar`).toBeLessThanOrEqual(row.actionsTop);
+  }
+  const stage = page.getByTestId("gauntlet-stage");
+  const card = page.locator(".choices .choice:not(.gx-card-wild):not([aria-disabled='true'])").first();
+  await card.click();
+  await card.locator(".gx-card-preview").waitFor();
+  const gauge = await stage.getAttribute("data-gauge");
+  await page.getByTestId("commit-push").click();
+  await expect.poll(() => stage.getAttribute("data-gauge"), { message: "the push moved the gauge" }).not.toBe(gauge);
+  await expect(stage, "the push did not end the hand").toHaveAttribute("data-status", "live");
+  await page.locator(".gx-hand").evaluate(async (hand) => {
+    await Promise.all(hand.getAnimations({ subtree: true }).filter((animation) => Number.isFinite(animation.effect?.getComputedTiming().endTime)).map((animation) => animation.finished.catch(() => {})));
+    await new Promise((resolve) => requestAnimationFrame(() => requestAnimationFrame(resolve)));
+  });
+  const staked = await measureTable(page);
+  expect(staked.lastCard, `staked and pushed, the last card ends ${staked.lastCard - staked.actionsTop}px under the bar`).toBeLessThanOrEqual(staked.actionsTop);
+  expect(staked.widest).toBeLessThanOrEqual(staked.innerWidth + 1);
+  expect(await page.evaluate(() => document.documentElement.scrollHeight - window.innerHeight), "the page does not scroll").toBeLessThanOrEqual(0);
+});
+
+// A wide, tall monitor (PC 테스트 12-03, 1873x1066; styles/app/pc-wide-3.css): from 1600px by 900px the table is
+// 1440px wide, a hand of four or fewer takes more of the height, and the read pane is a step larger. The table's
+// rules are held, not eyeballed: one decision on one screen (no scroll), every card above the action bar with
+// each card staked in turn, the clock and the wall's band on the screen, and the hand's heading unbroken (HAND and
+// the count a line each; a mouse's key line of nine keys is 760px and still takes a second line of the 748px pane).
+const WIDE_SCENES = [
+  ["prologue01", "p1_ledger", 3],
+  ["case01", "start", 4],
+  ["case01", "c1_start_hold", 5],
+];
+for (const [width, height] of [[1873, 1066], [1600, 900]]) {
+  test(`a ${width}x${height} monitor has the 1440px table with every hand above the dock, staked too, and no scroll`, async ({ page }) => {
+    test.setTimeout(300_000);
+    await page.setViewportSize({ width, height });
+    for (const [caseId, nodeId, dealt] of WIDE_SCENES) {
+      const where = `${nodeId} @ ${width}x${height}`;
+      await startDebugNode(page, caseId, nodeId);
+      await page.addStyleTag({ content: ".debug-overlay { display: none !important; }" });
+      const table = await page.evaluate(() => {
+        const box = (selector) => document.querySelector(selector).getBoundingClientRect();
+        const dock = box(".gx-actions");
+        const onScreen = (rect) => rect.width > 0 && rect.top >= 0 && rect.bottom <= dock.top && rect.left >= 0 && rect.right <= window.innerWidth;
+        return {
+          width: Math.round(box(".gx-table").width),
+          columns: getComputedStyle(document.querySelector(".gx-table")).gridTemplateColumns.split(" ").length,
+          // Each part of the heading against its own type: its line height is `normal`, about 1.2 to 1.5 of the font size.
+          headLines: [...document.querySelector(".gx-hand-head").children].map((part) => Math.round(part.getBoundingClientRect().height / (parseFloat(getComputedStyle(part).fontSize) * 1.45))),
+          clock: Math.round(box(".gx-clock").width),
+          clockOnScreen: onScreen(box(".gx-clock")),
+          wallOnScreen: onScreen(box(".gx-gauge-band")),
+          label: parseFloat(getComputedStyle(document.querySelector(".gx-card-label")).fontSize),
+          scroll: document.documentElement.scrollHeight - window.innerHeight,
+        };
+      });
+      expect(table.width, `${where}: the table's width`).toBe(Math.min(1440, width - 56));
+      expect(table.columns, `${where}: two panes`).toBe(2);
+      expect(Math.max(...table.headLines.slice(0, 2)), `${where}: HAND and the count of cards are a line each, unbroken`).toBe(1);
+      expect(Math.max(...table.headLines), `${where}: the key line is two lines at most`).toBeLessThanOrEqual(2);
+      expect(table.clock, `${where}: the clock is no smaller`).toBeGreaterThanOrEqual(72);
+      expect(table.clockOnScreen, `${where}: the clock is on the screen`).toBe(true);
+      expect(table.wallOnScreen, `${where}: the wall's band is on the screen`).toBe(true);
+      expect(table.label, `${where}: the card's words are a step larger`).toBeGreaterThan(18);
+      expect(table.scroll, `${where}: the page does not scroll`).toBeLessThanOrEqual(0);
+      const open = await measureTable(page);
+      expect(open.cards, `${where}: the hand dealt`).toBeGreaterThanOrEqual(dealt);
+      expect(open.lastCard, `${where}: the last card ends ${open.lastCard - open.actionsTop}px under the dock`).toBeLessThanOrEqual(open.actionsTop);
+      expect(open.widest, `${where}: wider than the screen`).toBeLessThanOrEqual(open.innerWidth + 1);
+      for (const row of await measureStakedTable(page)) {
+        expect(row.lastCard, `${where}, card ${row.staked} staked: ${row.lastCard - row.actionsTop}px under the dock`).toBeLessThanOrEqual(row.actionsTop);
+        expect(row.widest, `${where}, card ${row.staked} staked: wider than the screen`).toBeLessThanOrEqual(row.innerWidth + 1);
+      }
+      expect(await page.evaluate(() => document.documentElement.scrollHeight - window.innerHeight), `${where}: no scroll with a card staked`).toBeLessThanOrEqual(0);
+    }
+  });
+}
+
+// One pixel under either edge, and the laptops: the table they had.
+test("under 1600px wide or 900px high the table keeps its 1240px and its type", async ({ page }) => {
+  test.setTimeout(180_000);
+  for (const [width, height] of [[1599, 900], [1600, 899], [1440, 900], [1280, 720]]) {
+    await page.setViewportSize({ width, height });
+    await startDebugNode(page, "case01", "start");
+    const table = await page.evaluate(() => ({
+      width: Math.round(document.querySelector(".gx-table").getBoundingClientRect().width),
+      label: parseFloat(getComputedStyle(document.querySelector(".gx-card-label")).fontSize),
+      portrait: Math.round(document.querySelector(".gx-portrait").getBoundingClientRect().width),
+    }));
+    expect(table.width, `${width}x${height}: the table's width`).toBe(Math.min(1240, width - 56));
+    expect(table.label, `${width}x${height}: the card's words`).toBe(18);
+    expect(table.portrait, `${width}x${height}: the portrait`).toBeLessThanOrEqual(74);
+  }
 });
