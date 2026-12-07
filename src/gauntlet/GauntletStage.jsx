@@ -687,7 +687,7 @@ export function GauntletStage({
               <button type="button" className="gx-listen" data-testid="table-listen" onClick={live ? askStatus : undefined} aria-disabled={!live}
                 aria-label={say.listen} title={say.listen} aria-keyshortcuts={keys("I")}><HeartPulse size={14} aria-hidden="true" /></button>
               {say.bpm} <b>{schema.sedated ? say.sedated : bpm}</b>
-            </span><Threshold.OthersRead run={run} scene={scene} />
+            </span><Threshold.OthersRead run={run} scene={scene} /><Threshold.ListenLine run={run} scene={scene} season={recordSlip} />
           </div>
         </div>
 

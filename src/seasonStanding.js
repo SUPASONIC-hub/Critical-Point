@@ -38,6 +38,8 @@ export const recklessGateFor = (weekRule = false) => (weekRule && RECKLESS_WEEK_
  * the season's own stamp says it.
  */
 export const WALL_WEEK_EDITION = 2; // weeklyRules.js WALL_WEEK_EDITION (a unit test holds the two together; this module stays without the catalogue)
+// 18-a: every rule of the week carries a stamp from the third edition on (2026-W51), so the door asks which rule too (weeklyRules.js WALL_WEEK_FIRST's ids; the same test).
+export const WALL_WEEK_RULES = Object.freeze(["near-wall", "crisis-week"]);
 export const harmGateFor = (wallWeek = false) => (wallWeek ? HARM_WALL_WEEK : HARM_PER_CASE);
 
 // G26 (RULES_MARK 8): the slack door opens further: the record bar 0.5, and OPEN OVERSIGHT's legitimacy and trust this much lower (6.1% of open doors change the ending).
@@ -66,6 +68,10 @@ export const clueCashed = (multiplier) => multiplier === null || multiplier === 
  * warning state hangs on; where it sits is the owner's call.
  */
 export const SEASON_STANDING_NEAR = 0.8;
+/** 16-c: the case that closes the first hour, where a season first reads its own BUST rate (reportViewModels.js `describeFirstHourMirror`). */
+export const FIRST_HOUR_MIRROR_CASE = "case05";
+/** About what a hand that listens busts over a season (게임성 16차 16-c: tables 4.6%, a season about 5%). */
+export const LISTENING_BUST_SHARE = 0.05;
 // 0.8 of 0.2 is 0.16000000000000003 in floating point: a season at 16 busts
 // in 100 windows is at the line, not under it.
 const NEAR_TOLERANCE = 1e-9;
@@ -229,9 +235,9 @@ export function readCollapseTally(summaries = []) {
     seasonCovers: summaries.filter((summary) => summary?.covered).length,
     seasonBusts: summaries.reduce((sum, summary) => sum + (Number(summary.pushRecord?.busts) || 0), 0),
     // Q16-2c: a season begun under a rule of the week stamps it on every case row (createRunSummary).
-    // 17-a: the rule's id (false without one), and whether the season took a wall rule's second edition (`weekEdition`, only ever written for one).
+    // 17-a: the rule's id (false without one), and whether the season took a wall rule's second edition or later (`weekEdition` 2 or more under one of the two rules).
     seasonWeekRule: summaries.map((summary) => summary?.gauntlet?.weekRule).find((id) => typeof id === "string" && id !== "") ?? false,
-    seasonWallWeek: summaries.some((summary) => Number(summary?.gauntlet?.weekEdition) >= WALL_WEEK_EDITION),
+    seasonWallWeek: summaries.some((summary) => WALL_WEEK_RULES.includes(summary?.gauntlet?.weekRule) && Number(summary?.gauntlet?.weekEdition) >= WALL_WEEK_EDITION),
   };
 }
 
