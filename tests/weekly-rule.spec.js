@@ -10,7 +10,7 @@ import AxeBuilder from "@axe-core/playwright";
 import { savedRunAt, seedSave } from "./helpers/seededSave.js";
 import { CASE_START_NODES } from "../src/gameData.js";
 import { RULES_MARK } from "../src/gauntlet/gauntletEngine.js";
-import { SIGN_ENDING_WEIGHT, SIGN_NAME_ENDING, SIGN_TERMS_ENDING } from "../src/gauntlet/nextTableRules.js";
+import { SIGN_ENDING_WEIGHT, SIGN_HALF_COUNT, SIGN_HALF_WEIGHT, SIGN_NAME_ENDING, SIGN_TERMS_ENDING } from "../src/gauntlet/nextTableRules.js";
 import edgeCopy from "../src/copy/edge.js";
 import enScreens from "../src/locales/en/screens/index.js";
 import jaScreens from "../src/locales/ja/screens/index.js";
@@ -345,9 +345,14 @@ for (const { lang, viewport } of [
     const words = SIGN_WORDS[lang];
     await expect(page.getByTestId("sign-week-board")).toHaveText(words.signWeek);
     await expect(page.getByTestId("sign-name-wall")).toHaveCount(0);
-    await expect(page.getByTestId("sign-ending")).toHaveText(fillBlanks(words.sign.ending, { name: SIGN_NAME_ENDING, terms: SIGN_TERMS_ENDING, k: SIGN_ENDING_WEIGHT }));
-    await expect(page.getByTestId("sign-terms")).toHaveAttribute("aria-pressed", "true");
-    await expect(page.getByTestId("sign-tally")).toHaveText(fillBlanks(words.sign.tally, { name: 0, terms: 1, nameNeed: SIGN_NAME_ENDING, termsNeed: SIGN_TERMS_ENDING, k: SIGN_ENDING_WEIGHT }));
+    // Q-가 + 18-b (RULES_MARK 36): the season signs by choice -- neither way pressed, the case not counted yet -- and reads the half of three.
+    const numbers = { nameNeed: SIGN_NAME_ENDING, termsNeed: SIGN_TERMS_ENDING, k: SIGN_ENDING_WEIGHT, half: SIGN_HALF_COUNT, h: SIGN_HALF_WEIGHT };
+    await expect(page.getByTestId("sign-ending")).toHaveText(`${fillBlanks(words.sign.ruleFull, numbers)} · ${fillBlanks(words.sign.ruleHalf, numbers)} · ${words.sign.ruleNone}`);
+    await expect(page.getByTestId("sign-terms")).toHaveAttribute("aria-pressed", "false");
+    await expect(page.getByTestId("sign-name")).toHaveAttribute("aria-pressed", "false");
+    await expect(page.getByTestId("open-note")).toHaveText(words.sign.must);
+    await expect(page.getByTestId("sign-tally")).toContainText(fillBlanks(words.sign.meterName, { name: 0, ...numbers }));
+    await expect(page.getByTestId("sign-tally")).toContainText(fillBlanks(words.sign.meterTerms, { terms: 0, ...numbers }));
     // Both buttons whole on the screen with the panel's top at the top, 44px or taller, nothing wider than the screen.
     await ask.evaluate((element) => element.scrollIntoView({ block: "start" }));
     const spill = await page.evaluate(() => {
@@ -365,7 +370,8 @@ for (const { lang, viewport } of [
     // The choice is the case's, counted at once and saved with the season's stamp.
     await page.getByTestId("sign-name").click();
     await expect(page.getByTestId("sign-name")).toHaveAttribute("aria-pressed", "true");
-    await expect(page.getByTestId("sign-tally")).toHaveText(fillBlanks(words.sign.tally, { name: 1, terms: 0, nameNeed: SIGN_NAME_ENDING, termsNeed: SIGN_TERMS_ENDING, k: SIGN_ENDING_WEIGHT }));
+    await expect(page.getByTestId("sign-tally")).toContainText(fillBlanks(words.sign.meterName, { name: 1, ...numbers }));
+    await expect(page.getByTestId("open-note")).toHaveCount(0);
     await expect.poll(async () => (await readJsonStorage(page, TEST_STORAGE_KEYS.save))?.dynamics?.open?.signed).toBe("name");
     const saved = (await readJsonStorage(page, TEST_STORAGE_KEYS.save)).dynamics;
     expect(saved.weekRule).toBe("short-clock");
