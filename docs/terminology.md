@@ -63,7 +63,7 @@ what the copy actually says today.
 | 이번 사건만 | This case only | この事件だけ | N26. 사건 09·11·14·16과 막 비틀기의 패널 |
 | 막 비틀기: 합병 / 흩어진 자리 / 청문회 | The Merger / Scattered Desks / The Hearing | 合併 / 散らばった席 / 公聴会 | 판 규칙 5 (G5). 3·5·7막 |
 | 막 비틀기: 떠넘겨진 손실 / 뒤늦은 청구서 / 학습된 벽 / 진술 고정 / 실명 서명 | Passed Down / The Late Bill / The Trained Wall / On the Record / Signed by Name | 押しつけられた損失 / 遅れてきた請求書 / 学習された壁 / 供述の固定 / 実名の署名 | 판 규칙 6 (G5). 1·2·4·6·8막 |
-| 서명란: 이름만 쓴다 / 조건을 단다 | The signature line: Name only / With conditions | 署名欄: 名前だけ書く / 条件をつける | 판 규칙 6 (G5 8막). 고르지 않으면 조건을 단다 |
+| 서명란: 이름만 쓴다 / 조건을 단다 | The signature line: Name only / With conditions | 署名欄: 名前だけ書く / 条件をつける | 판 규칙 6 (G5 8막). 고르지 않으면 조건을 단다(판 규칙 36부터 시작한 시즌은 골라야 첫 판이 열림) |
 | 조서에 남은 자세 | On record until the Case ends | 調書に残った構え | 판 규칙 6 (G5 6막). 자세 줄의 고정 표시 |
 | 지난 판 N에서 터짐 | Last BUST at N | 前回NでBUST | 판 규칙 6 (G15). 숨 고르기 옆, 60 이상이면 열기 −14(판 규칙 8부터 벽 +5, G22) |
 | 낮게 끊으면 감사 / 왜 | Low cash = audit / Why | 低く確定で監査 / なぜ | G17. 감사 한도 한 칸 앞에서 지금 확정하면 칸이 찰 때의 경고, 감사로 잃은 결과의 이유 줄 |
@@ -99,6 +99,7 @@ what the copy actually says today.
 | 이번 막 n번 일함 / 지난 막 n번 일함 | Worked n× this act / Worked n× last act | この幕でn回働いた / 前の幕でn回働いた | 2026-12-03 #767 (12-d). 도구 내려놓기 카드의 줄 |
 | 다른 분석관 N% BUST (판단 M번) | Others N% BUST (M calls) | ほかの分析官 N% BUST（判断M回） | 2026-12-03 #765 (D3). 열기 막대 아래 읽기 줄 끝, 판단 20번 이상일 때만 |
 | → 첫 조회 무료 | → first scout free | → 最初の照会は無料 | #745, #780에서 「첫 보기 무료」를 화면 용어 조회에 맞춤 |
+| ×64 확정 비율 / ×64 이상으로 확정한 판 n / 전체 m판 | ×64+ commits / Hands committed at ×64 or more: n of m | ×64確定の割合 / ×64以上で確定した勝負 n / 全m回 | 2026-12-07 (18-c). 사건 07·12·18 결과 화면, 거울 줄 밑 한 줄. 표시만. 64와 몫(1/8)은 빈칸 |
 
 ## People (prologue 01 to case 07)
 

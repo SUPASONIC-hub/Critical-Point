@@ -10,6 +10,7 @@ import { getQuietClueRate } from "../src/seasonStanding.js";
 import { isMarkFifteenOn, isMarkFourteenOn, isMarkNineOn, isMarkTenOn, isMarkThirteenOn, thirtyByDefault, thirtyFourByDefault } from "../src/gauntlet/nextTableRules.js";
 import { PAIRED as PAIR_RUN, pairSeed } from "./sim/round-twelve.mjs";
 import { formatSideLine } from "./sim/side-play.mjs";
+import { formatDocBaselines, isKeepingHand, readDocBaselines } from "./sim/doc-baselines.mjs";
 import { cascadeSeason, formatCascadeSplit, formatDraftRow, lateSwaps, newCascadeSplit, toolCombos, topHeldTool } from "./sim/round-eleven.mjs";
 import { AUDIT_VALUES, AUDIT_ON, CASCADE_ON, CHIP_MARGIN, createSeasonBot, LINK_VALUES, newLinkTally, POPULATION, RELICS_HELD_AT, SCOUT_EXTRA_TIMINGS, SCOUT_TIMINGS, WEEK_RULE, WEEK_VALUES } from "./sim/season-bot.mjs";
 
@@ -309,6 +310,8 @@ if (!process.env.ENDING_BASELINE) {
   assert.ok(spendCollapse >= 0.5, `spending people for position collapses only ${(spendCollapse * 100).toFixed(1)}% of seasons`);
 }
 
+/** 18-f: what the measurements below hand to the notes' baseline table at the end of this file (sim/doc-baselines.mjs). Read only. */
+const docBaseline = { endings: EXPECTED.map((id) => ({ id, percent: share(counts, id, SEASONS) * 100 })), seasons: SEASONS, paired: PAIR_RUN };
 const spread = EXPECTED.map((id) => `${id} ${(share(counts, id, SEASONS) * 100).toFixed(1)}%`).join(", ");
 if (reportMode) {
   console.log(JSON.stringify({
@@ -458,6 +461,7 @@ if (AUDIT_ON) console.log(`Audit (measured, values ${AUDIT_VALUES}): ${auditTall
   const apart = answered.filter((row) => row.endings[0] !== row.endings[1]).length;
   const answerShare = moves / Math.max(1, answered.length);
   console.log(`Last answer (G40, measured): of ${answered.length} standing seasons the ending moves with the answer in ${moves} (${(answerShare * 100).toFixed(1)}%), all three the same ${answered.length - moves} (${(((answered.length - moves) / Math.max(1, answered.length)) * 100).toFixed(1)}%), witness and control apart ${apart} (${((apart / Math.max(1, answered.length)) * 100).toFixed(1)}%)`);
+  if (answered.length) docBaseline.lastAnswer = answerShare * 100;
   if (isMarkTenOn() && !process.env.ENDING_BASELINE) assert.ok(answerShare >= 0.75, `G40: the finale's answer moves only ${(answerShare * 100).toFixed(1)}% of standing seasons' endings (target 75%)`);
   // G41 (RULES_MARK 10): the endings the money paths reach, and the second one's share of their standing seasons.
   for (const name of ["money", "spend-people"]) {
@@ -493,6 +497,7 @@ if (AUDIT_ON) console.log(`Audit (measured, values ${AUDIT_VALUES}): ${auditTall
     return [name, { blind: (100 * row.blind) / PAIR_SEASONS, listens: (100 * row.listens) / PAIR_SEASONS }];
   }));
   console.log(`Collapse by listening, paired (Q7, measured, ${PAIR_SEASONS} seasons a hand each played blind and on the heartbeat): ${PAIR_HANDS.map((name) => `${name} ${pairCollapse[name].blind.toFixed(1)} / ${pairCollapse[name].listens.toFixed(1)} (${(pairCollapse[name].blind - pairCollapse[name].listens).toFixed(1)} points)`).join(" · ")} (blind / listens, %; 시즌 하나 = ${Number((100 / PAIR_SEASONS).toFixed(2))}p)`);
+  Object.assign(docBaseline, { pairGap: pairCollapse.money.blind - pairCollapse.money.listens, pairSeasons: PAIR_SEASONS });
   if (isMarkFourteenOn() && !process.env.ENDING_BASELINE) assert.ok(pairCollapse.money.blind - pairCollapse.money.listens >= PAIR_GAP_LEAST, `Q7: the money hand collapses ${pairCollapse.money.listens.toFixed(1)}% listening against ${pairCollapse.money.blind.toFixed(1)}% blind on the same seasons (gap under ${PAIR_GAP_LEAST} points)`);
   // G42 OVERCLOCK 문턱 (RULES_MARK 10): the population's boards played OVERCLOCKed, and the share of the pot they paid.
   const watched = addSeen(populationSeen);
@@ -520,6 +525,7 @@ if (AUDIT_ON) console.log(`Audit (measured, values ${AUDIT_VALUES}): ${auditTall
   }
   const per = (part, whole) => ((100 * part) / Math.max(1, whole)).toFixed(1);
   const describe = (row) => `ending differs in ${row.moved} of ${row.pairs} (${per(row.moved, row.pairs)}%), collapse on one side only ${row.collapseMoved} (${per(row.collapseMoved, row.pairs)}%), collapse blind ${per(row.blindCollapse, row.pairs)}% / heartbeat ${per(row.listensCollapse, row.pairs)}%, busts a season ${(row.blindBusts / Math.max(1, row.pairs)).toFixed(1)} / ${(row.listensBusts / Math.max(1, row.pairs)).toFixed(1)}`;
+  Object.assign(docBaseline, { boardPairs: BOARD_PAIRS, listening: archetypeNames.filter((name) => isKeepingHand(name) && byName[name].pairs > 0).map((name) => ({ name, percent: (100 * byName[name].listensCollapse) / byName[name].pairs })) });
   console.log(`Board skill moves the ending (measured, ${BOARD_PAIRS} population slots each played blind and on the heartbeat on one seed): ${describe(total)}; ${archetypeNames.map((name) => `${name}: ${describe(byName[name])}`).join("; ")}`);
 }
 
@@ -1067,3 +1073,9 @@ if (reportMode) {
     }
   }
 }
+
+/**
+ * 18-f (게임성 18차, 12-04 후보 1안): the notes' five baselines against this run, last of all so that every line above is
+ * the line it was. A warning only -- nothing is asserted and no exit code moves (sim/doc-baselines.mjs).
+ */
+for (const line of formatDocBaselines(readDocBaselines(docBaseline))) console.log(line);

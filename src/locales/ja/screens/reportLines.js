@@ -49,6 +49,11 @@ export default {
   signCount: {
     title: "署名の数え",
     text: "今シーズン：名前だけ{name}回 · 条件{terms}回（選ばない場合も含む）。名前だけ{nameNeed}回で最後の答えが上げる値+{k}、条件{termsNeed}回で信頼−{k}。",
+    textHalf: "今シーズン：名前だけ{name}回 · 条件{terms}回。名前だけ{nameNeed}回で最後の答えが上げる値+{k}、{half}回で+{h}。条件{termsNeed}回で信頼−{k}、{half}回で−{h}。",
+  },
+  skilledCashes: {
+    title: "×{at}確定の割合",
+    text: "×{at}以上で確定した勝負 {count} / 全{tables}回（{rate}%）。この勝負の{harmLabel}は{share}分の1だけです。",
   },
   nearest: {
     line: "最も近かった別の結末：{ending}まで{gaps}",

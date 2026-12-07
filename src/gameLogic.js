@@ -1,4 +1,4 @@
-import { createTableRecord } from "./gauntlet/gauntletEngine.js";
+import { createTableKeys } from "./gauntlet/gauntletEngine.js";
 import { byEffectWeight, CASE_PACKS, CASE_SEQUENCE, characterProfiles, choiceVoiceLines, echoReplies, isResourceGain } from "./gameData.js";
 // Read through a namespace: the import-name budget (check-runtime-budget.mjs) is full at 20.
 import * as gameConstants from "./gameConstants.js";
@@ -666,14 +666,14 @@ export function getEndingVariant({
   sustainedPressure,
   seasonReframeRoutes,
   seasonResources = null,
-  seasonCovers = 0, storySeason = false, seasonWeekRule = false, seasonWallWeek = false, seasonSignedByName = 0, seasonSignedTerms = 0,
+  seasonCovers = 0, storySeason = false, seasonWeekRule = false, seasonWallWeek = false, seasonSignedByName = 0, seasonSignedTerms = 0, seasonSignHalf = false,
 } = {}) {
   // A caller that still passes only the old six fields (a report built before
   // `getSeasonStrain` moved here) reads as a whole season with the last case
   // standing in for its closing values. The collapse gate is `readCollapseGate`'s.
   const { cases, harm, bustRate, cause, door } = seasonStanding.readCollapseGate({ seasonHumanCost, resources, casesPlayed, seasonBusts, seasonWindows, seasonWeekRule, seasonWallWeek });
   const finale = getFinaleOutcome(log);
-  const standing = seasonResources ? seasonStanding.weighFinale(seasonResources, finale, { seasonSignedByName, seasonSignedTerms }) : resources; // G40 + 15-b's signatures on the mean
+  const standing = seasonResources ? seasonStanding.weighFinale(seasonResources, finale, { seasonSignedByName, seasonSignedTerms, seasonSignHalf }) : resources; // G40 + 15-b, 18-b's signs
   const trust = Number(standing.trust) || 0;
   const legitimacy = Number(standing.legitimacy) || 0;
   const capital = Number(standing.capital) || 0;
@@ -1072,7 +1072,7 @@ export function createCaseSummary(
     // case's log only, which the next case clears.
     reframeRouteCount: entries.filter((entry) => entry?.reframeOpenedRoute).length,
     peopleFirstCount: entries.filter((entry) => !entry?.isSystemEvent && isPeopleFirstEffect(entry?.effect)).length,
-    pushRecord: createTableRecord(entries),
+    ...createTableKeys(entries, replayOf), // pushRecord, and 18-c's skilledCashes
     // The logic streak's record of the case, when it has one (`createLogicRecord`);
     // a replayed case keeps its first, as the table record above does.
     ...(logicRecord ? { logicRecord } : {}),

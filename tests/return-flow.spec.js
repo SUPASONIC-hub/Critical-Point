@@ -10,10 +10,12 @@ import { ENDING_GATES } from "../src/gameConstants.js";
 import reportLinesCopy from "../src/copy/reportLines.js";
 import returnHomeCopy from "../src/copy/returnHome.js";
 import edgeCopy from "../src/copy/edge.js";
+import sceneRatesCopy from "../src/copy/sceneRates.js";
+import { LISTENING_BUST_SHARE } from "../src/viewModels/reportViewModels.js";
 import enScreens from "../src/locales/en/screens/index.js";
 import jaScreens from "../src/locales/ja/screens/index.js";
-import { RULES_MARK } from "../src/gauntlet/gauntletEngine.js";
-import { SIGN_ENDING_WEIGHT, SIGN_NAME_ENDING, SIGN_TERMS_ENDING } from "../src/gauntlet/nextTableRules.js";
+import { RULES_MARK, RULES_MARK_KEY } from "../src/gauntlet/gauntletEngine.js";
+import { SIGN_ENDING_WEIGHT, SIGN_HALF_COUNT, SIGN_HALF_WEIGHT, SIGN_NAME_ENDING, SIGN_TERMS_ENDING, SKILL_HARM_QUARTER, SKILL_HARM_SHARE, SKILL_HARM_SHARE_THIRTY_FIVE } from "../src/gauntlet/nextTableRules.js";
 
 /**
  * 재방문 동선 Q1 (2026-11-30 「전부 1」, src/returnVisit.js): a run left 30
@@ -383,7 +385,7 @@ test("16-d: a return after a day has no seat; the 이어하기 card is as it was
  * phone upright and on its side: no spill, and axe finds nothing in them.
  */
 const withLang = (path, lang) => (lang === "ko" ? path : `${path}?lang=${lang}`);
-const WORDS = { ko: { reportLines: reportLinesCopy, edge: edgeCopy }, en: enScreens, ja: jaScreens };
+const WORDS = { ko: { reportLines: reportLinesCopy, edge: edgeCopy, sceneRates: sceneRatesCopy }, en: enScreens, ja: jaScreens };
 const fillBlanks = (line, values) => Object.entries(values).reduce((text, [key, value]) => text.replaceAll(`{${key}}`, String(value)), line);
 const SIGN_NUMBERS = { nameNeed: SIGN_NAME_ENDING, termsNeed: SIGN_TERMS_ENDING, k: SIGN_ENDING_WEIGHT };
 
@@ -426,6 +428,87 @@ test("17-c: 사건 06's report has no mirror line", { tag: "@once" }, async ({ p
   await expect(page.getByTestId("sign-count")).toHaveCount(0);
 });
 
+/**
+ * Q-나 (12-04, src/gauntlet/listenLine.js): a season whose BUST rate stood near the third door when 사건 05 closed reads
+ * one line on 사건 06's first board -- its rate, the door and what a listening hand does -- at the foot of the reading row.
+ * It must not cost the table its first action: the first card and the action bar stay whole on the first screen, and
+ * on a phone on its side the line is read out only (threshold.css hides the row's foot lines there).
+ */
+// The case as the season opens it (runLifecycle's startCaseNow): its open snapshot on the season's window, so the table is the case's first board.
+const CASE06_OPEN = { windowIndex: 60, rulesMark: RULES_MARK, open: { caseId: "case06", windowIndex: 60 } };
+const listenBoard = async (page, lang, busts, cashes) => {
+  const caseResults = closedThrough("case05", () => closedCase(2, busts, cashes), true);
+  await seedSave(page, savedRunAt("case06", CASE_START_NODES.case06, { caseResults, dynamics: CASE06_OPEN }));
+  await page.goto(withLang("/", lang));
+  await clickElement(page.getByTestId("resume-save"), "resume onto 사건 06's first page");
+  await expect(page.locator(".game-shell")).toBeVisible({ timeout: TRANSITION_TIMEOUT_MS });
+  await dismissProtocolBreach(page);
+  await expect(page.locator(".choices .choice:not([aria-disabled='true'])").first()).toBeVisible({ timeout: TRANSITION_TIMEOUT_MS });
+};
+
+for (const { lang, viewport } of [
+  { lang: "ko", viewport: { width: 360, height: 740 } },
+  { lang: "en", viewport: { width: 390, height: 844 } },
+  { lang: "ja", viewport: { width: 740, height: 360 } },
+  { lang: "en", viewport: { width: 360, height: 740 } },
+  { lang: "ja", viewport: { width: 390, height: 844 } },
+  { lang: "ko", viewport: { width: 740, height: 360 } },
+]) {
+  test(`Q-나: 사건 06's first board reads the listening line and keeps its first action on the first screen (${lang}, ${viewport.width}x${viewport.height})`, { tag: "@once" }, async ({ page }) => {
+    test.setTimeout(90_000);
+    await page.setViewportSize(viewport);
+    // Ten closed cases, 7 BUSTs in 20 tables each: 35%, past 0.8 of the door and under it.
+    await listenBoard(page, lang, 7, 13);
+    await expect(page.locator("html")).toHaveAttribute("lang", lang);
+    const line = page.locator(".gx-gauge-read").getByTestId("listen-line");
+    await expect(line).toHaveCount(1);
+    const words = WORDS[lang].sceneRates;
+    const blanks = { code: "05", rate: 35, gate: Math.round(ENDING_GATES.collapseRecklessRate * 100), heard: Math.round(LISTENING_BUST_SHARE * 100) };
+    await expect(line.locator("[aria-hidden='true']")).toHaveText(fillBlanks(words.listen, blanks));
+    await expect(line.locator(".sr-only")).toHaveText(fillBlanks(words.listenSpoken, blanks));
+    const upright = viewport.height > 500;
+    if (upright) {
+      await expect(line).toBeInViewport({ ratio: 1 });
+      // The sentence wraps inside the row and none of it is cut off (it was, at 360 and 390 wide, while it was kept on one line).
+      expect(await line.evaluate((item) => { const row = item.parentElement.getBoundingClientRect(); const box = item.firstElementChild.getBoundingClientRect(); return item.scrollWidth - item.clientWidth <= 1 && box.left >= row.left - 1 && box.right <= row.right + 1; }), "the whole line inside the reading row").toBe(true);
+      // A line of its own, inside the bar's ends.
+      expect(await line.evaluate((item) => [...item.parentElement.children].filter((other) => other !== item && other.getClientRects().length && Math.abs(other.getBoundingClientRect().top - item.getBoundingClientRect().top) < 4).length)).toBe(0);
+    } else {
+      expect((await line.boundingBox()).height, "read out only on a phone on its side").toBeLessThanOrEqual(1);
+    }
+    expect(await page.evaluate(() => document.documentElement.scrollWidth - document.documentElement.clientWidth)).toBeLessThanOrEqual(1);
+    // The first action, without a scroll: the first card of the hand and the action bar under it.
+    expect(await page.evaluate(() => window.scrollY)).toBe(0);
+    // Upright, the hand's first card too; on its side the hand is under the fold with or without the line, and the bar is the first action.
+    if (upright) await expect(page.locator(".choices .choice:not([aria-disabled='true'])").first()).toBeInViewport({ ratio: 1 });
+    if (upright) await expect(page.getByTestId("gauntlet-bpm")).toBeInViewport({ ratio: 1 });
+    await expect(page.locator(".gx-actions")).toBeInViewport({ ratio: 1 });
+    const audit = await new AxeBuilder({ page }).include(".gx-gauge-read").analyze();
+    expect(audit.violations).toEqual([]);
+  });
+}
+
+test("Q-나: a hand that already listens, and a story season, read no listening line on 사건 06's first board", { tag: "@once" }, async ({ page, context }) => {
+  test.setTimeout(120_000);
+  await page.setViewportSize({ width: 360, height: 740 });
+  // 1 BUST in 20 tables a case: 5%, clear of the door.
+  await listenBoard(page, "ko", 1, 19);
+  await expect(page.getByTestId("gauntlet-bpm")).toBeVisible();
+  await expect(page.getByTestId("listen-line")).toHaveCount(0);
+  // The same near-door season in story mode.
+  const story = await context.newPage();
+  await story.setViewportSize({ width: 360, height: 740 });
+  const caseResults = closedThrough("case05", () => closedCase(2, 7, 13), true);
+  await story.addInitScript(({ key, value }) => { if (!sessionStorage.getItem("e2e-story-seeded")) { sessionStorage.setItem("e2e-story-seeded", "1"); localStorage.clear(); localStorage.setItem(key, JSON.stringify(value)); } },
+    { key: TEST_STORAGE_KEYS.save, value: savedRunAt("case06", CASE_START_NODES.case06, { caseResults, dynamics: { ...CASE06_OPEN, story: true } }) });
+  await story.goto("/");
+  await clickElement(story.getByTestId("resume-save"), "resume the story season onto 사건 06's first page");
+  await expect(story.locator(".game-shell")).toBeVisible({ timeout: TRANSITION_TIMEOUT_MS });
+  await dismissProtocolBreach(story);
+  await expect(story.getByTestId("gauntlet-bpm")).toBeVisible({ timeout: TRANSITION_TIMEOUT_MS });
+  await expect(story.getByTestId("listen-line")).toHaveCount(0);
+});
+
 const signedSeason = (caseId, signs) => ({ ...closedThrough(caseId, () => closedCase(2, 1, 9), true), ...Object.fromEntries(Object.entries(signs).map(([id, signed]) => [id, { ...closedCase(2, 1, 9), gauntlet: { signed } }])) });
 
 for (const { lang, viewport } of [
@@ -450,10 +533,11 @@ for (const { lang, viewport } of [
     expect(audit.violations).toEqual([]);
   });
 
-  test(`17-b: the signature panel counts this case as it is signed now, and the count moves with the choice (${lang}, ${viewport.width}x${viewport.height})`, { tag: "@once" }, async ({ page }) => {
+  // A season stamped 35 or before keeps this panel to its end (36 signs by choice, on its own panel: the tests under these).
+  test(`17-b: the signature panel of a season stamped 35 counts this case as it is signed now, and the count moves with the choice (${lang}, ${viewport.width}x${viewport.height})`, { tag: "@once" }, async ({ page }) => {
     await page.setViewportSize(viewport);
     const caseResults = signedSeason("case47", { case44: "name", case46: "terms" });
-    await seedSave(page, savedRunAt("case48", CASE_START_NODES.case48, { caseResults, dynamics: { windowIndex: 300, rulesMark: RULES_MARK, open: { caseId: "case48", windowIndex: 300 } } }));
+    await seedSave(page, savedRunAt("case48", CASE_START_NODES.case48, { caseResults, dynamics: { windowIndex: 300, rulesMark: 35, open: { caseId: "case48", windowIndex: 300 } } }));
     await page.goto(withLang("/", lang));
     await clickElement(page.getByTestId("resume-save"), "resume onto 사건 48's first page");
     const ask = page.getByTestId("sign-ask");
@@ -488,4 +572,188 @@ test("17-b: a season begun before RULES_MARK 33 has no count in the signature pa
   await expect(page.getByTestId("sign-ask")).toBeVisible({ timeout: TRANSITION_TIMEOUT_MS });
   await expect(page.getByTestId("sign-tally")).toHaveCount(0);
   await expect(page.getByTestId("sign-ending")).toHaveCount(0);
+});
+
+/**
+ * 게임성 18차 18-c (12-07, 12-04 후보 1안), display only: under the mirror's
+ * line, the reports of 사건 07·12·18 say how many of the season's tables were
+ * cashed at ×64 or more and the share of their 사람 피해 such a table leaves.
+ * In ko, en and ja on three phones, with a long season's numbers: the line is
+ * the mirror's next sibling, nothing spills, axe finds nothing -- and the
+ * start screen it is reached from still has 이어하기 on its first screen.
+ */
+const HARM_WORDS = { ko: "사람 피해", en: "Human cost", ja: "人的被害" };
+/** A long season: 200 tables a case, 40 and more of them cashed at ×64 or more. */
+const skilledSeason = (caseId, extra = {}) => {
+  const until = CASE_SEQUENCE.indexOf("case05");
+  return closedThrough(caseId, (index) => ({ ...closedCase(2, index <= until ? 60 : 20, index <= until ? 140 : 180), skilledCashes: 40 + index, ...extra }), true);
+};
+const skilledBlanks = (caseResults, lang, share = SKILL_HARM_SHARE_THIRTY_FIVE) => {
+  const summaries = Object.values(caseResults);
+  const count = summaries.reduce((sum, summary) => sum + summary.skilledCashes, 0);
+  return { at: SKILL_HARM_QUARTER, count, tables: summaries.length * 200, rate: Math.floor((count * 100) / (summaries.length * 200)), share, harmLabel: HARM_WORDS[lang] };
+};
+
+for (const [caseId, lang] of [["case07", "ko"], ["case12", "en"], ["case18", "ja"]]) {
+  for (const viewport of [{ width: 360, height: 740 }, { width: 390, height: 844 }, { width: 412, height: 839 }]) {
+    test(`18-c: ${caseId}'s report prints the season's ×64 cashes under the mirror (${lang}, ${viewport.width}x${viewport.height})`, { tag: "@once" }, async ({ page }) => {
+      await page.setViewportSize(viewport);
+      const caseResults = skilledSeason(caseId);
+      // A run left two hours ago: the return's start screen, whose 이어하기 the first screen holds (the tests at the top of this file).
+      await seedSave(page, savedRunAt(caseId, CASE_RESULT_NODES[caseId], { completedCases: Object.keys(caseResults), caseResults, started: true, paused: false, savedAt: new Date(Date.now() - 2 * HOUR).toISOString() }));
+      await page.goto(withLang("/", lang));
+      // The start screen the report is reached from: 이어하기 whole on the first screen, nothing wider than the phone.
+      const resume = page.getByTestId("resume-save");
+      await expect(resume).toBeVisible({ timeout: TRANSITION_TIMEOUT_MS });
+      await expect(resume).toBeInViewport({ ratio: 1 });
+      const button = await resume.boundingBox();
+      expect(button.y + button.height, "이어하기 ends above the fold").toBeLessThanOrEqual(viewport.height);
+      expect(button.height, "a touch target").toBeGreaterThanOrEqual(44);
+      expect(await page.evaluate(() => document.documentElement.scrollWidth - innerWidth), "no sideways scroll on the start screen").toBeLessThanOrEqual(0);
+      await clickElement(resume, `resume onto ${caseId}'s report`);
+      const line = page.getByTestId("skilled-cashes");
+      await expect(line).toBeVisible({ timeout: TRANSITION_TIMEOUT_MS });
+      await expect(page.locator("html")).toHaveAttribute("lang", lang);
+      const words = WORDS[lang].reportLines.skilledCashes;
+      const numbers = skilledBlanks(caseResults, lang);
+      expect(numbers.count, "a count of three or four figures").toBeGreaterThanOrEqual(400);
+      await expect(line).toHaveText(`${fillBlanks(words.title, numbers)} ${fillBlanks(words.text, numbers)}`);
+      // The standing line and the mirror are as they were, and this line is the mirror's next sibling.
+      await expect(page.getByTestId("season-standing")).toBeVisible();
+      await expect(page.getByTestId("first-hour-mirror")).toBeVisible();
+      await expect(page.locator("[data-testid='first-hour-mirror'] + [data-testid='skilled-cashes']")).toHaveCount(1);
+      await line.scrollIntoViewIfNeeded();
+      await expectNoSpill(page, "[data-testid='skilled-cashes']");
+      await expectNoSpill(page, "[data-testid='first-hour-mirror']");
+      const audit = await new AxeBuilder({ page }).include(".outcome-panel").analyze();
+      expect(audit.violations).toEqual([]);
+    });
+  }
+}
+
+test("18-c: a season stamped before RULES_MARK 35 reads its own share, and a hand that never reached ×64 reads 0", { tag: "@once" }, async ({ page }) => {
+  await page.setViewportSize({ width: 360, height: 740 });
+  const caseResults = closedThrough("case07", () => ({ ...closedCase(2, 1, 9), skilledCashes: 0, gauntlet: { [RULES_MARK_KEY]: 34 } }), true);
+  await seedSave(page, savedRunAt("case07", CASE_RESULT_NODES.case07, { completedCases: Object.keys(caseResults), caseResults }));
+  await page.goto("/");
+  await clickElement(page.getByTestId("resume-save"), "resume onto 사건 07's report");
+  const line = page.getByTestId("skilled-cashes");
+  await expect(line).toBeVisible({ timeout: TRANSITION_TIMEOUT_MS });
+  const words = reportLinesCopy.skilledCashes;
+  const numbers = { at: SKILL_HARM_QUARTER, count: 0, tables: Object.keys(caseResults).length * 10, rate: 0, share: SKILL_HARM_SHARE, harmLabel: HARM_WORDS.ko };
+  await expect(line).toHaveText(`${fillBlanks(words.title, numbers)} ${fillBlanks(words.text, numbers)}`);
+});
+
+for (const [caseId, why, extra] of [["case05", "the first mirror's report", {}], ["case06", "not an act's last case", {}], ["case07", "a story case", { assistStory: true }]]) {
+  test(`18-c: no ×64 line on ${caseId} (${why})`, { tag: "@once" }, async ({ page }) => {
+    const caseResults = skilledSeason(caseId, extra);
+    await seedSave(page, savedRunAt(caseId, CASE_RESULT_NODES[caseId], { completedCases: Object.keys(caseResults), caseResults }));
+    await page.goto("/");
+    await clickElement(page.getByTestId("resume-save"), `resume onto ${caseId}'s report`);
+    await expect(page.getByTestId("season-standing")).toBeVisible({ timeout: TRANSITION_TIMEOUT_MS });
+    await expect(page.getByTestId("skilled-cashes")).toHaveCount(0);
+  });
+}
+
+/**
+ * Q-가 「서명 꼭 고르게」 + 18-b (RULES_MARK 36, the owner's Q-36 (1) and Q-서명란 (1) of 2026-12-07): in a season of 36 a
+ * case that asks how to sign has neither way pressed, opens no table until one is chosen -- the page's button says the
+ * signature line comes first, and pressing it (or the table's key) brings the panel up with the reason -- and draws the
+ * season's two counts as steps of four, the third the half weight. The start screen and its 이어하기 are where they were.
+ */
+const SIGN_HALF = { ...SIGN_NUMBERS, half: SIGN_HALF_COUNT, h: SIGN_HALF_WEIGHT };
+const signedByName = () => ({ ...closedCase(2, 1, 9), gauntlet: { signed: "name", tableRules: RULES_MARK } });
+const namedTwice = () => ({ ...closedThrough("case47", () => closedCase(2, 1, 9), true), case44: signedByName(), case46: signedByName() });
+
+for (const lang of ["ko", "en", "ja"]) {
+  for (const viewport of [{ width: 390, height: 844 }, { width: 360, height: 740 }]) {
+    test(`Q-가: a season of 36 signs 사건 48 by choice before its first table, and a third by name lights the half step (${lang}, ${viewport.width}x${viewport.height})`, { tag: "@once" }, async ({ page }) => {
+      await page.setViewportSize(viewport);
+      const byKeys = viewport.width === 390;
+      await seedSave(page, savedRunAt("case48", CASE_START_NODES.case48, { started: true, paused: false, savedAt: new Date(Date.now() - 2 * HOUR).toISOString(), caseResults: namedTwice(), dynamics: { windowIndex: 300, rulesMark: RULES_MARK, open: { caseId: "case48", windowIndex: 300 } } }));
+      await page.goto(withLang("/", lang));
+      // The start screen (the static shell, then the app) is as it was: 이어하기 whole on the first screen.
+      const resume = page.getByTestId("resume-save");
+      await expect(resume).toBeVisible();
+      await expect(resume).toBeInViewport({ ratio: 1 });
+      await clickElement(resume, "resume onto 사건 48's first page");
+      const ask = page.getByTestId("sign-ask");
+      await expect(ask).toBeVisible({ timeout: TRANSITION_TIMEOUT_MS });
+      await expect(page.locator("html")).toHaveAttribute("lang", lang);
+      const words = WORDS[lang].edge.sign;
+      // The page as it opens: the speaker's portrait is drawn, and the button that opens the table is whole on the first screen.
+      await expect(page.locator(".gx-speaker-frame")).toBeVisible();
+      const open = page.getByTestId("open-table");
+      await expect(open).toBeInViewport({ ratio: 1 });
+      await expect(open).toHaveAttribute("aria-disabled", "true");
+      await expect(page.getByTestId("open-note")).toHaveText(words.must);
+      await expect(page.getByTestId("sign-name")).toHaveAttribute("aria-pressed", "false");
+      await expect(page.getByTestId("sign-terms")).toHaveAttribute("aria-pressed", "false");
+      await expect(page.locator("#gx-sign-ask")).toHaveText(words.questionMust);
+      // The case is not counted until it is signed: two by name so far, and the three weights in words.
+      const tally = page.getByTestId("sign-tally");
+      await expect(tally).toHaveAttribute("aria-live", "polite");
+      await expect(tally).toContainText(fillBlanks(words.meterName, { name: 2, ...SIGN_HALF }));
+      await expect(tally).toContainText(fillBlanks(words.meterTerms, { terms: 0, ...SIGN_HALF }));
+      await expect(page.getByTestId("sign-ending")).toHaveText(`${fillBlanks(words.ruleFull, SIGN_HALF)} · ${fillBlanks(words.ruleHalf, SIGN_HALF)} · ${words.ruleNone}`);
+      const steps = tally.locator(".gx-sign-steps").first().locator("span");
+      await expect(steps).toHaveCount(4);
+      await expect(tally.locator(".gx-sign-steps").first().locator("span.is-on")).toHaveCount(2);
+      await expect(steps.nth(2)).toHaveText(`+${SIGN_HALF_WEIGHT}`);
+      await expect(steps.nth(3)).toHaveText(`+${SIGN_ENDING_WEIGHT}`);
+      // No table before the choice: by the table's key or by the button, the briefing stays and the panel says why.
+      await expect(page.getByTestId("sign-must")).toHaveCount(0);
+      if (byKeys) await page.keyboard.press("w");
+      else await open.click({ force: true });
+      await expect(page.getByTestId("sign-must")).toHaveText(words.mustAlert);
+      await expect(page.getByTestId("sign-must")).toHaveAttribute("role", "alert");
+      await expect(page.getByTestId("scene-briefing")).toBeVisible();
+      await expect(ask).toBeInViewport();
+      // With the panel's top at the top of the screen: nothing wider than the screen, nothing cut, both buttons whole and 44px or taller.
+      await ask.evaluate((element) => element.scrollIntoView({ block: "start" }));
+      await expectNoSpill(page, "[data-testid='sign-ask']");
+      expect(await ask.evaluate((panel) => [...panel.querySelectorAll("*")].filter((element) => element.scrollWidth > element.clientWidth + 1 && getComputedStyle(element).display !== "inline").length), "no line of the panel is cut").toBe(0);
+      await expect.poll(async () => (await page.getByTestId("sign-name").boundingBox()).height).toBeGreaterThanOrEqual(44);
+      await expect(page.getByTestId("sign-name")).toBeInViewport({ ratio: 1 });
+      await expect(page.getByTestId("sign-terms")).toBeInViewport({ ratio: 1 });
+      await expect(open).toBeInViewport({ ratio: 1 });
+      const audit = await new AxeBuilder({ page }).include("[data-testid='sign-ask']").analyze();
+      expect(audit.violations).toEqual([]);
+      // Chosen (by the keyboard on one screen, the pointer on the other): counted at once, the third step lit, the table free to open.
+      if (byKeys) {
+        await page.getByTestId("sign-name").focus();
+        await page.keyboard.press("Enter");
+      } else await page.getByTestId("sign-name").click();
+      await expect(page.getByTestId("sign-name")).toHaveAttribute("aria-pressed", "true");
+      await expect(tally).toContainText(fillBlanks(words.meterName, { name: 3, ...SIGN_HALF }));
+      await expect(tally.locator(".gx-sign-steps").first().locator("span.is-on")).toHaveCount(3);
+      await expect(page.getByTestId("sign-must")).toHaveCount(0);
+      await expect(page.getByTestId("open-note")).toHaveCount(0);
+      await expect(open).not.toHaveAttribute("aria-disabled", "true");
+      await expect.poll(async () => (await readJsonStorage(page, TEST_STORAGE_KEYS.save))?.dynamics?.open?.signed).toBe("name");
+      await expectNoSpill(page, "[data-testid='sign-ask']");
+      // It can still be changed before the first table, and then the table opens.
+      await page.getByTestId("sign-terms").click();
+      await expect(page.getByTestId("sign-terms")).toHaveAttribute("aria-pressed", "true");
+      await expect(tally).toContainText(fillBlanks(words.meterTerms, { terms: 1, ...SIGN_HALF }));
+      if (byKeys) {
+        await page.getByTestId("sign-terms").blur();
+        await page.keyboard.press("w");
+      } else await open.click();
+      await expect(page.getByTestId("scene-briefing")).toHaveCount(0);
+      await expect(page.getByTestId("sign-ask")).toHaveCount(0);
+    });
+  }
+}
+
+test("Q-가: a season stamped 35 opens its table without a choice, 조건 pressed from the start", { tag: "@once" }, async ({ page }) => {
+  await seedSave(page, savedRunAt("case48", CASE_START_NODES.case48, { dynamics: { windowIndex: 300, rulesMark: 35, open: { caseId: "case48", windowIndex: 300 } } }));
+  await page.goto("/");
+  await clickElement(page.getByTestId("resume-save"), "resume onto 사건 48's first page");
+  await expect(page.getByTestId("sign-ask")).toBeVisible({ timeout: TRANSITION_TIMEOUT_MS });
+  await expect(page.getByTestId("sign-terms")).toHaveAttribute("aria-pressed", "true");
+  await expect(page.getByTestId("sign-weights")).toHaveCount(0);
+  await expect(page.getByTestId("open-note")).toHaveCount(0);
+  await page.getByTestId("open-table").click();
+  await expect(page.getByTestId("scene-briefing")).toHaveCount(0);
 });

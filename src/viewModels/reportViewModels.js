@@ -3,10 +3,10 @@
  * storage banner. All of it is a pure read of a finished run.
  */
 import { easyResourceLabels, subjectParticle, topicParticle } from "../playerLanguage.js";
-import { cutPerCase, getSeasonStanding, readHeldLine, readSignLean } from "../seasonStanding.js";
+import { cutPerCase, FIRST_HOUR_MIRROR_CASE, getSeasonStanding, LISTENING_BUST_SHARE, readHeldLine, readSignLean } from "../seasonStanding.js";
 import { fill } from "../locale.js";
 import reportLinesCopy from "../copy/reportLines.js";
-import { describeMirrorAfter, describeSignCount } from "../seasonNotes.js";
+import { describeMirrorAfter, describeSignCount, describeSkilledCashes } from "../seasonNotes.js";
 
 const { standing: STANDING, heldEndings: HELD_ENDINGS, witnessHeld: WITNESS_HELD, signLean: SIGN_LEAN, nearest: NEAREST, score: SCORE, badges: BADGE, pace: PACE } = reportLinesCopy;
 
@@ -46,7 +46,7 @@ export { HELD_LINE_CAPITAL_SHARE, readHeldLine } from "../seasonStanding.js";
  * @param {string | null} [input.finale] The finale's last answer (`getFinaleOutcome`), for `endingWitness`.
  * @param {NearestEnding} [input.nearest] What `nearestEnding` (src/nearestEnding.js) returned, for `endingNearest`.
  * @param {boolean} [input.mirror] Whether this report is the first hour's last (16-c, `FIRST_HOUR_MIRROR_CASE`), for `mirror`.
- * @param {{ seasonSignedByName?: number, seasonSignedTerms?: number } | null} [input.signs] The season's signatures (`readSignTally`), for `endingSigned`.
+ * @param {{ seasonSignedByName?: number, seasonSignedTerms?: number, seasonSignHalf?: boolean } | null} [input.signs] The season's signatures (`readSignTally`), for `endingSigned`.
  * @param {string} [input.caseId] The case this report closes, for `note`: 17-c's second mirror line (사건 07·12·18) and 17-b's signature count (seasonNotes.js).
  *
  * `held` (C3) is the sentence after the line when the season lost money and
@@ -60,6 +60,8 @@ export { HELD_LINE_CAPITAL_SHARE, readHeldLine } from "../seasonStanding.js";
  * the one line under the standing's, `{ id, title, text }` or null: the
  * mirror (`mirror`, 사건 05; 17-c's second line on 사건 07·12·18) or the
  * signature count of a signed case (17-b) -- the cases never meet.
+ * `skilled` (18-c) is the line under it on 사건 07·12·18: the season's tables
+ * cashed at ×64 or more (seasonNotes.js `describeSkilledCashes`), or null.
  */
 export function createSeasonStandingReadout({ caseResults, resources, cases = [], closing = null, endingId = "", finale = null, nearest = null, mirror = false, signs = null, caseId = "" } = {}) {
   const standing = getSeasonStanding({ caseResults, resources });
@@ -91,6 +93,7 @@ export function createSeasonStandingReadout({ caseResults, resources, cases = []
     endingNearest: describeNearestEnding(nearest),
     mirror: firstMirror,
     note: firstMirror ? { id: "first-hour-mirror", ...firstMirror } : describeMirrorAfter({ caseId, caseResults, standing, route }) ?? describeSignCount({ caseId, caseResults }),
+    skilled: describeSkilledCashes({ caseId, caseResults }),
     endingSigned: endingId && endingId !== "collapse" ? describeSignLean(readSignLean(finale, signs ?? {})) : null,
     harmCases: harmCases
       .filter((entry) => labels.has(entry.caseId))
@@ -108,9 +111,8 @@ export function createSeasonStandingReadout({ caseResults, resources, cases = []
  * `collapseRecklessRate`), never a number written here, so a season whose
  * rules move it reads its own.
  */
-export const FIRST_HOUR_MIRROR_CASE = "case05";
-/** About what a hand that listens busts over a season (게임성 16차 16-c: tables 4.6%, a season about 5%). */
-export const LISTENING_BUST_SHARE = 0.05;
+// Both live in seasonStanding.js, so the table's line (gauntlet/listenLine.js) reads them without this module.
+export { FIRST_HOUR_MIRROR_CASE, LISTENING_BUST_SHARE };
 
 /** The mirror's sentence, or null with no table played or no third door (before RULES_MARK 30). */
 export function describeFirstHourMirror(standing) {

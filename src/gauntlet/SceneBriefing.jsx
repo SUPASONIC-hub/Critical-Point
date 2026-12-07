@@ -170,6 +170,7 @@ export function SceneBriefing({
   onOpen,
   reading,
   signAsk = null,
+  openNote = null,
 }) {
   const { letterKeys, keys } = useShortcutHints();
   const intro = getBriefingIntro(node, nodeId, run);
@@ -513,6 +514,7 @@ export function SceneBriefing({
             className="gx-open-table"
             data-testid="open-table"
             onClick={() => onOpen(null)}
+            aria-disabled={openNote ? true : undefined}
             aria-keyshortcuts={keys("Space Enter W")}
             // The name starts with what the button shows (WCAG 2.5.3); the space
             // after the label is not drawn in the flex row.
@@ -520,7 +522,7 @@ export function SceneBriefing({
           >
             <Flame size={18} aria-hidden="true" />
             <span>{briefingCopy.open}</span>{" "}
-            <small>{fill(briefingCopy.openSeconds, { seconds: tableSeconds })}</small>
+            <small data-testid={openNote ? "open-note" : undefined}>{openNote ?? fill(briefingCopy.openSeconds, { seconds: tableSeconds })}</small>
           </button>
         </footer>
       </div>

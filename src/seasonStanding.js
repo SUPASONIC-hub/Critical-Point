@@ -2,6 +2,8 @@ import { CASE_SEQUENCE } from "./gameCases.js";
 import { ENDING_GATES, initialResources } from "./gameConstants.js";
 import { cashOpensClue, CLUE_CASH_MULTIPLIER, FINALE_WEIGHT_FOURTEEN, getUpkeep, isMarkEightOn, isMarkElevenOn, isMarkFourteenOn, isMarkTenOn, isMarkThirteenOn, readSoft, SOFT_KEYS, BURN_COVER_QUIET, REFORM_LEGITIMACY_TWENTY_FIVE, twentyFiveByDefault, SILENCE_TRUST_TWENTY_NINE, twentyNineByDefault, SIGN_ENDING_WEIGHT, SIGN_NAME_ENDING, SIGN_TERMS_ENDING } from "./gauntlet/nextTableRules.js";
 
+import { SIGN_HALF_COUNT, SIGN_HALF_WEIGHT, signHalfAt } from "./gauntlet/nextTableRules.js";
+
 /**
  * Where a season stands against SYSTEM COLLAPSE, read the one way the ending
  * reads it. `getSeasonStrain` takes its cases, harm, busts and windows from
@@ -38,6 +40,8 @@ export const recklessGateFor = (weekRule = false) => (weekRule && RECKLESS_WEEK_
  * the season's own stamp says it.
  */
 export const WALL_WEEK_EDITION = 2; // weeklyRules.js WALL_WEEK_EDITION (a unit test holds the two together; this module stays without the catalogue)
+// 18-a: every rule of the week carries a stamp from the third edition on (2026-W51), so the door asks which rule too (weeklyRules.js WALL_WEEK_FIRST's ids; the same test).
+export const WALL_WEEK_RULES = Object.freeze(["near-wall", "crisis-week"]);
 export const harmGateFor = (wallWeek = false) => (wallWeek ? HARM_WALL_WEEK : HARM_PER_CASE);
 
 // G26 (RULES_MARK 8): the slack door opens further: the record bar 0.5, and OPEN OVERSIGHT's legitimacy and trust this much lower (6.1% of open doors change the ending).
@@ -66,6 +70,10 @@ export const clueCashed = (multiplier) => multiplier === null || multiplier === 
  * warning state hangs on; where it sits is the owner's call.
  */
 export const SEASON_STANDING_NEAR = 0.8;
+/** 16-c: the case that closes the first hour, where a season first reads its own BUST rate (reportViewModels.js `describeFirstHourMirror`). */
+export const FIRST_HOUR_MIRROR_CASE = "case05";
+/** About what a hand that listens busts over a season (게임성 16차 16-c: tables 4.6%, a season about 5%). */
+export const LISTENING_BUST_SHARE = 0.05;
 // 0.8 of 0.2 is 0.16000000000000003 in floating point: a season at 16 busts
 // in 100 windows is at the line, not under it.
 const NEAR_TOLERANCE = 1e-9;
@@ -113,10 +121,16 @@ export function weighFinale(seasonResources, finale, signs) {
  * summaries (`gauntlet.signed`, written only in a season of 33): how many cases
  * were signed by name, and how many with conditions (not choosing is
  * conditions). A season before 33 has none, and its ending stays as it was.
+ * 18-b (RULES_MARK 36): `seasonSignHalf` beside them when every signed case's
+ * row carries a mark of 36 or later (`tableRules`, the mark its season was
+ * begun under; nextTableRules.js `signHalfAt`), so three one way lay half the
+ * weight (`readSignLean`). Left out otherwise: a season begun before 36 is
+ * counted, and ends, as it was.
  */
 export function readSignTally(summaries = []) {
-  const ways = summaries.map((summary) => summary?.gauntlet?.signed);
-  return { seasonSignedByName: ways.filter((way) => way === "name").length, seasonSignedTerms: ways.filter((way) => way === "terms").length };
+  const signed = summaries.map((summary) => summary?.gauntlet).filter((row) => row?.signed === "name" || row?.signed === "terms");
+  const tally = { seasonSignedByName: signed.filter((row) => row.signed === "name").length, seasonSignedTerms: signed.filter((row) => row.signed === "terms").length };
+  return signed.length > 0 && signed.every((row) => signHalfAt(row.tableRules)) ? { ...tally, seasonSignHalf: true } : tally;
 }
 /**
  * 15-b (RULES_MARK 33, the user's Q15b-3 (1) of 2026-12-03): what the counted
@@ -125,11 +139,18 @@ export function readSignTally(summaries = []) {
  * 개혁 공정함; 봉인 raises none, so nothing); else SIGN_TERMS_ENDING or more
  * with conditions: SIGN_ENDING_WEIGHT off 믿음 on any answer (PROFITABLE
  * SILENCE's side: its bar is 믿음 under the gate). No answer, no lean.
+ * 18-b (RULES_MARK 36): in a season whose tally says `seasonSignHalf`,
+ * SIGN_HALF_COUNT (3) by name lay SIGN_HALF_WEIGHT (3) the same way, else
+ * SIGN_HALF_COUNT with conditions take SIGN_HALF_WEIGHT off 믿음; 2:2 lays
+ * nothing.
  */
-export function readSignLean(finale, { seasonSignedByName = 0, seasonSignedTerms = 0 } = {}) {
+export function readSignLean(finale, { seasonSignedByName = 0, seasonSignedTerms = 0, seasonSignHalf = false } = {}) {
   if (!finale) return null;
   if (seasonSignedByName >= SIGN_NAME_ENDING) return FINALE_KEYS[finale] ? { way: "name", count: seasonSignedByName, key: FINALE_KEYS[finale], delta: SIGN_ENDING_WEIGHT } : null;
   if (seasonSignedTerms >= SIGN_TERMS_ENDING) return { way: "terms", count: seasonSignedTerms, key: "trust", delta: -SIGN_ENDING_WEIGHT };
+  if (!seasonSignHalf) return null;
+  if (seasonSignedByName === SIGN_HALF_COUNT) return FINALE_KEYS[finale] ? { way: "name", count: seasonSignedByName, key: FINALE_KEYS[finale], delta: SIGN_HALF_WEIGHT } : null;
+  if (seasonSignedTerms === SIGN_HALF_COUNT) return { way: "terms", count: seasonSignedTerms, key: "trust", delta: -SIGN_HALF_WEIGHT };
   return null;
 }
 /** The standing with `readSignLean` on it, held to 0~100; as it was without a lean. */
@@ -229,9 +250,9 @@ export function readCollapseTally(summaries = []) {
     seasonCovers: summaries.filter((summary) => summary?.covered).length,
     seasonBusts: summaries.reduce((sum, summary) => sum + (Number(summary.pushRecord?.busts) || 0), 0),
     // Q16-2c: a season begun under a rule of the week stamps it on every case row (createRunSummary).
-    // 17-a: the rule's id (false without one), and whether the season took a wall rule's second edition (`weekEdition`, only ever written for one).
+    // 17-a: the rule's id (false without one), and whether the season took a wall rule's second edition or later (`weekEdition` 2 or more under one of the two rules).
     seasonWeekRule: summaries.map((summary) => summary?.gauntlet?.weekRule).find((id) => typeof id === "string" && id !== "") ?? false,
-    seasonWallWeek: summaries.some((summary) => Number(summary?.gauntlet?.weekEdition) >= WALL_WEEK_EDITION),
+    seasonWallWeek: summaries.some((summary) => WALL_WEEK_RULES.includes(summary?.gauntlet?.weekRule) && Number(summary?.gauntlet?.weekEdition) >= WALL_WEEK_EDITION),
   };
 }
 

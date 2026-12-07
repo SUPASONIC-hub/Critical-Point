@@ -49,6 +49,11 @@ export default {
   signCount: {
     title: "Signature count",
     text: "This season: Name only {name} · conditions {terms} (not choosing counts). Name only {nameNeed} times: what your last answer raises +{k}. Conditions {termsNeed} times: Trust −{k}.",
+    textHalf: "This season: Name only {name} · conditions {terms}. Name only {nameNeed} times: what your last answer raises +{k}; {half} times: +{h}. Conditions {termsNeed} times: Trust −{k}; {half} times: −{h}.",
+  },
+  skilledCashes: {
+    title: "×{at}+ commits",
+    text: "Hands committed at ×{at} or more: {count} of {tables} ({rate}%). {harmLabel} on these hands: only 1/{share}.",
   },
   nearest: {
     line: "Closest other ending: {ending}. Short of it: {gaps}",

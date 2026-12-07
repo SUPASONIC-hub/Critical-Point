@@ -6,6 +6,14 @@ import { LAST_VISIT_KEY, NEW_GAME_PLUS_KEY } from "../src/appConfig.js";
 import { WEEK_RULE_OFF_STORAGE_KEY, WEEK_RULE_ON_STORAGE_KEY } from "../src/state/weeklyRuleChoice.js";
 import { clickElement, dismissProtocolBreach, TRANSITION_TIMEOUT_MS } from "./helpers/gameFlow.js";
 import { readJsonStorage, TEST_STORAGE_KEYS } from "./helpers/storage.js";
+import AxeBuilder from "@axe-core/playwright";
+import { savedRunAt, seedSave } from "./helpers/seededSave.js";
+import { CASE_START_NODES } from "../src/gameData.js";
+import { RULES_MARK } from "../src/gauntlet/gauntletEngine.js";
+import { SIGN_ENDING_WEIGHT, SIGN_HALF_COUNT, SIGN_HALF_WEIGHT, SIGN_NAME_ENDING, SIGN_TERMS_ENDING } from "../src/gauntlet/nextTableRules.js";
+import edgeCopy from "../src/copy/edge.js";
+import enScreens from "../src/locales/en/screens/index.js";
+import jaScreens from "../src/locales/ja/screens/index.js";
 
 /**
  * 이번 주의 규칙 in an event week. Every other test plays on a weekly clock
@@ -299,3 +307,88 @@ test("since last time: a return after four days reads this week's rule on one ca
   await expect(page.getByTestId("start-first-case")).toBeVisible();
   await expect(card, "the visit just now is the last one").toHaveCount(0);
 });
+
+/**
+ * 18-a: a season begun under a rule of the week from 2026-W51 on (`weekEdition` 3) is asked 8막's signature -- its weight on
+ * the ending only. The briefing of 사건 48 prints the week's panel, the signature panel under it says the board stays the
+ * week's (where an ordinary season reads the wall 「이름만」 moves), and the choice is written on the case. A week's season
+ * begun before it (no stamp, or a wall rule's 2) is asked nothing, as before.
+ */
+const SIGN_WORDS = { ko: edgeCopy, en: enScreens.edge, ja: jaScreens.edge };
+const fillBlanks = (line, values) => Object.entries(values).reduce((text, [key, value]) => text.replaceAll(`{${key}}`, String(value)), line);
+// Left two hours ago, as a returning player's save is: the start screen (the static shell, then the app) opens on 이어하기.
+const weekSeasonAt48 = (stamp) => savedRunAt("case48", CASE_START_NODES.case48, { started: true, paused: false, savedAt: new Date(Date.now() - 2 * 60 * 60 * 1000).toISOString(), dynamics: { windowIndex: 300, rulesMark: RULES_MARK, ...stamp, open: { caseId: "case48", windowIndex: 300 } } });
+
+for (const { lang, viewport } of [
+  { lang: "ko", viewport: { width: 360, height: 740 } },
+  { lang: "en", viewport: { width: 360, height: 740 } },
+  { lang: "ja", viewport: { width: 740, height: 360 } },
+  { lang: "ko", viewport: { width: 1366, height: 768 } },
+]) {
+  test(`weekly rule 18-a: a week's season of the third edition is asked 8막's signature, the board the week's (${lang}, ${viewport.width}x${viewport.height})`, { tag: "@once" }, async ({ page }) => {
+    await page.setViewportSize(viewport);
+    await seedSave(page, weekSeasonAt48({ weekRule: "short-clock", weekEdition: 3 }));
+    await page.goto(lang === "ko" ? "/" : `/?lang=${lang}`);
+    // The start screen is as it was (the static shell, then the app): 이어하기 whole on the first screen of an upright phone and a desktop
+    // (return-flow.spec.js holds the same at 360x740; a phone on its side scrolls to it, as before).
+    const resume = page.getByTestId("resume-save");
+    await expect(resume).toBeVisible();
+    if (viewport.height >= 700) await expect(resume).toBeInViewport({ ratio: 1 });
+    await clickElement(resume, "resume onto 사건 48's first page");
+    const ask = page.getByTestId("sign-ask");
+    await expect(ask).toBeVisible({ timeout: TRANSITION_TIMEOUT_MS });
+    // The week's panel, not the case's own rule (whose line says the chips and the wall the signature moves).
+    const panel = page.getByTestId("week-rule-panel");
+    await expect(panel).toHaveCount(1);
+    await expect(panel).toContainText("SHORT CLOCK");
+    await expect(panel).not.toContainText("SIGNED BY NAME");
+    const words = SIGN_WORDS[lang];
+    await expect(page.getByTestId("sign-week-board")).toHaveText(words.signWeek);
+    await expect(page.getByTestId("sign-name-wall")).toHaveCount(0);
+    // Q-가 + 18-b (RULES_MARK 36): the season signs by choice -- neither way pressed, the case not counted yet -- and reads the half of three.
+    const numbers = { nameNeed: SIGN_NAME_ENDING, termsNeed: SIGN_TERMS_ENDING, k: SIGN_ENDING_WEIGHT, half: SIGN_HALF_COUNT, h: SIGN_HALF_WEIGHT };
+    await expect(page.getByTestId("sign-ending")).toHaveText(`${fillBlanks(words.sign.ruleFull, numbers)} · ${fillBlanks(words.sign.ruleHalf, numbers)} · ${words.sign.ruleNone}`);
+    await expect(page.getByTestId("sign-terms")).toHaveAttribute("aria-pressed", "false");
+    await expect(page.getByTestId("sign-name")).toHaveAttribute("aria-pressed", "false");
+    await expect(page.getByTestId("open-note")).toHaveText(words.sign.must);
+    await expect(page.getByTestId("sign-tally")).toContainText(fillBlanks(words.sign.meterName, { name: 0, ...numbers }));
+    await expect(page.getByTestId("sign-tally")).toContainText(fillBlanks(words.sign.meterTerms, { terms: 0, ...numbers }));
+    // Both buttons whole on the screen with the panel's top at the top, 44px or taller, nothing wider than the screen.
+    await ask.evaluate((element) => element.scrollIntoView({ block: "start" }));
+    const spill = await page.evaluate(() => {
+      const box = document.querySelector("[data-testid='sign-ask']").getBoundingClientRect();
+      return { page: document.documentElement.scrollWidth - document.documentElement.clientWidth, right: box.right - document.documentElement.clientWidth, left: box.left };
+    });
+    expect(spill.page, "the page is no wider than the screen").toBeLessThanOrEqual(1);
+    expect(spill.right, "the panel ends inside the screen").toBeLessThanOrEqual(1);
+    expect(spill.left).toBeGreaterThanOrEqual(0);
+    await expect.poll(async () => (await page.getByTestId("sign-name").boundingBox()).height).toBeGreaterThanOrEqual(44);
+    await expect(page.getByTestId("sign-name")).toBeInViewport({ ratio: 1 });
+    await expect(page.getByTestId("sign-terms")).toBeInViewport({ ratio: 1 });
+    const audit = await new AxeBuilder({ page }).include("[data-testid='sign-ask']").analyze();
+    expect(audit.violations).toEqual([]);
+    // The choice is the case's, counted at once and saved with the season's stamp.
+    await page.getByTestId("sign-name").click();
+    await expect(page.getByTestId("sign-name")).toHaveAttribute("aria-pressed", "true");
+    await expect(page.getByTestId("sign-tally")).toContainText(fillBlanks(words.sign.meterName, { name: 1, ...numbers }));
+    await expect(page.getByTestId("open-note")).toHaveCount(0);
+    await expect.poll(async () => (await readJsonStorage(page, TEST_STORAGE_KEYS.save))?.dynamics?.open?.signed).toBe("name");
+    const saved = (await readJsonStorage(page, TEST_STORAGE_KEYS.save)).dynamics;
+    expect(saved.weekRule).toBe("short-clock");
+    expect(saved.weekEdition).toBe(3);
+  });
+}
+
+for (const [name, stamp] of [["no stamp (begun in 2026-W50 or before)", { weekRule: "short-clock" }], ["a wall rule's second edition", { weekRule: "near-wall", weekEdition: 2 }]]) {
+  test(`weekly rule 18-a: a week's season begun before the third edition is asked no signature: ${name}`, { tag: "@once" }, async ({ page }) => {
+    await seedSave(page, weekSeasonAt48(stamp));
+    await page.goto("/");
+    await clickElement(page.getByTestId("resume-save"), "resume onto 사건 48's first page");
+    await expect(page.getByTestId("week-rule-panel")).toBeVisible({ timeout: TRANSITION_TIMEOUT_MS });
+    await expect(page.getByTestId("open-table")).toBeVisible({ timeout: TRANSITION_TIMEOUT_MS });
+    await expect(page.getByTestId("sign-ask")).toHaveCount(0);
+    const saved = (await readJsonStorage(page, TEST_STORAGE_KEYS.save)).dynamics;
+    expect(saved.weekRule).toBe(stamp.weekRule);
+    expect(saved.weekEdition ?? null).toBe(stamp.weekEdition ?? null);
+  });
+}

@@ -58,6 +58,7 @@ import {
   getCardChips,
   getHeartbeatBpm,
   getReadingSeconds,
+  getNameWall,
   getSealedCardId,
   getTableSchema,
   getWindowBand,
@@ -216,16 +217,23 @@ export const TURNING_HANDS = Object.freeze({
   "spend-people→turns": { ...ARCHETYPES["spend-people"], turns: { line: SEASON_STANDING_NEAR, to: "people-first" } },
 });
 /** 12-f: the ways a measuring hand may sign 8막's cases (createSeasonBot `sign`). */
-export const SIGN_POLICIES = Object.freeze(["name", "terms", "listens-name"]);
+// 18-b (RULES_MARK 36): the hands that choose differently from case to case. "name3" / "split" / "name1" sign by name in the
+// first 3 / 2 / 1 of 8막's four cases to sign (SIGN_CASES) and with conditions in the rest; "low-wall" signs by name where
+// 「이름만」 draws the wall 2 or less closer (getNameWall; the last case always draws 3, so 3:1 at most).
+export const SIGN_POLICIES = Object.freeze(["name", "terms", "listens-name", "name3", "split", "name1", "low-wall"]);
+const SIGN_CASES = Object.freeze(["case44", "case46", "case48", "case49"]);
+const SIGN_FIRST = Object.freeze({ name3: 3, split: 2, name1: 1 });
 export const SIGN_POLICY = (() => {
   const raw = process.env.SIGN_POLICY;
   if (!raw) return null;
   if (!SIGN_POLICIES.includes(raw)) throw new Error(`SIGN_POLICY must be one of ${SIGN_POLICIES.join(", ")} (got ${raw})`);
   return raw;
 })();
-/** The way a hand of `policy` signs under `sign` (SIGN_POLICIES): "listens-name" signs by name only when the hand listens to the heartbeat. */
-export function signWayOf(sign, policy) {
+/** The way a hand of `policy` signs the case open on `run` under `sign` (SIGN_POLICIES): "listens-name" signs by name only when the hand listens to the heartbeat. */
+export function signWayOf(sign, policy, run = null) {
   if (sign === "listens-name") return policy?.listens ? "name" : "terms";
+  if (Object.hasOwn(SIGN_FIRST, sign)) return SIGN_CASES.indexOf(run?.open?.caseId) < SIGN_FIRST[sign] ? "name" : "terms";
+  if (sign === "low-wall") return getNameWall(run) <= 2 ? "name" : "terms";
   return sign;
 }
 export const POPULATION = ["random", "random", "procedure", "money", "balanced", "min-risk", "people-first", "spend-people"];
@@ -446,8 +454,14 @@ export const WEEK_VALUES = (() => {
 /**
  * 17-a: a season the bot starts under NEAR WALL or CRISIS WEEK takes the rule's second edition (the wall 2 closer, the harm
  * door at 14), as a season started from 2026-W50 on does; WEEK_EDITION=1 plays the first (the wall 4 and 3, the door at 13).
+ * 18-a: and a season under any rule of the week takes the third edition's stamp, as one started from 2026-W51 on does, so 8막's
+ * signature is asked and counted in it (the bot signs as `sign` says; left alone, conditions). WEEK_EDITION=2 is a season begun
+ * in 2026-W50 (a wall rule's second numbers, no signature; another rule's has no stamp); WEEK_EDITION=1 one begun before it.
  */
-const weekStamp = (id) => ({ weekRule: id, ...(weeklyRules.isWallWeekRule(id) && process.env.WEEK_EDITION !== "1" ? { weekEdition: weeklyRules.WALL_WEEK_EDITION } : {}) });
+const weekStamp = (id) => {
+  const edition = process.env.WEEK_EDITION === "1" ? null : weeklyRules.normalizeWeekEdition(process.env.WEEK_EDITION === "2" ? weeklyRules.WALL_WEEK_EDITION : weeklyRules.WEEK_SIGN_EDITION, id);
+  return { weekRule: id, ...(edition ? { weekEdition: edition } : {}) };
+};
 
 export function createSeasonBot({ seed: start, staged, archetypes = { ...ARCHETYPES }, reduce = reduceWindow, windowSeed = ({ seasonIndex, windowIndex }) => `season:${seasonIndex}:${windowIndex}`, weekRule = WEEK_RULE, snap = false, reads = false, spend = "never", veteran = false, storyPlayAll = process.env.STORY_PLAY_ALL === "1", drop = null, sign = SIGN_POLICY, side = SIDE_KIT, buyRecords = process.env.RECORD_BUY === "act", lastEndingFor = null }) {
   const stamped = weekRule === undefined ? null : weeklyRules.normalizeWeekRuleId(weekRule);
@@ -649,7 +663,7 @@ export function createSeasonBot({ seed: start, staged, archetypes = { ...ARCHETY
       dropper?.enterCase(caseId);
       if (run.relicOffer.length) run = takeDraft(run, tools, dropper);
       // 12-f: an 8막 case signed before its first board when a signing policy is set (signCase leaves every other case as it is).
-      if (sign) run = signCase(run, signWayOf(sign, policy));
+      if (sign) run = signCase(run, signWayOf(sign, policy, run));
       // 14-b: the act card's slip, answered after the draft as the page holds it (ActCard.jsx before the briefing).
       if (buyRecords) {
         const offer = readRecordOffer({ opener: caseId, caseResults, discoveredClues, run, clueOf: (id) => getDiscoveryClue({ currentCase: id, challengeMatch: true, riskDelta: 2, logLength: 1 }) });
