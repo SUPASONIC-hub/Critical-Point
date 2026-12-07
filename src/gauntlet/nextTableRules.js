@@ -1781,6 +1781,8 @@ export function runPlaysThirtyTwo(run) {
  * mode) 33 and 34 rest: no act twist is dealt there (caseRules.js
  * `caseRuleFor`), so no case asks for a signature, no summary carries
  * `signed`, nothing leans, and the last ending has no twist to place.
+ * 18-a: but a week's season begun from 2026-W51 on (`weekEdition` 3) is
+ * dealt 8막's signature alone, so 33 counts there; 34 still rests.
  */
 export const RULES_THIRTY_THREE_MARK = 33;
 export const SIGN_NAME_ENDING = 4;

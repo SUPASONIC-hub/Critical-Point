@@ -395,3 +395,37 @@ test("18-c: at 360x740 the shell and 이어하기 stand on the first screen, and
   expect(spill.right, "the line ends inside the phone").toBeLessThanOrEqual(1);
 });
 
+
+// #835 (12-04): from 1240px the start screen is a board of three in each of its states, and the shell paints the
+// first visit's (the paper's empty place makes it one). A device with a save gets the 이어하기 card where the
+// shell's start row stood: its button, the door a return presses, must not jump either. Before the shell had
+// the paper's place the start row came up 134 to 172px on a first visit.
+for (const visit of ["a save from today", "a return after two hours"]) for (const viewport of SHELL_VIEWPORTS.filter((size) => size.width >= 1240)) {
+  test(`/ at ${viewport.width}x${viewport.height}: the 이어하기 button stands where the shell's start button stood (${visit})`, { tag: "@prod" }, async ({ browser, page, baseURL, userAgent, deviceScaleFactor, isMobile, hasTouch, locale }) => {
+    const shellContext = await browser.newContext({ baseURL, userAgent, deviceScaleFactor, isMobile, hasTouch, locale, viewport, reducedMotion: "reduce" });
+    let before;
+    try {
+      await guardNetwork(shellContext);
+      const shellPage = await shellContext.newPage();
+      await blockScripts(shellPage);
+      await shellPage.goto("/");
+      await expect(shellPage.locator("[data-static-shell] h1.game-wordmark")).toBeVisible();
+      before = await boxesOf(shellPage);
+    } finally {
+      await shellContext.close();
+    }
+    await page.emulateMedia({ reducedMotion: "reduce" });
+    await page.setViewportSize(viewport);
+    const returning = visit !== "a save from today";
+    await seedSave(page, savedAtLastScene(returning ? { started: true, paused: false, savedAt: new Date(Date.now() - 2 * 60 * 60 * 1000).toISOString() } : { savedAt: new Date().toISOString() }));
+    await page.goto("/");
+    const resume = page.getByTestId("resume-save");
+    await expect(resume).toBeVisible();
+    await expect(page.getByTestId("return-home")).toHaveCount(returning ? 1 : 0);
+    await expect(page.locator("[data-static-shell]")).toHaveCount(0);
+    const after = await boxesOf(page);
+    const button = await resume.boundingBox();
+    expect(Math.abs(after.wordmark.y - before.wordmark.y), `the wordmark moved ${after.wordmark.y - before.wordmark.y}px`).toBeLessThanOrEqual(SHELL_DRIFT_PX);
+    expect(Math.abs(button.y - before.start.y), `the button moved ${button.y - before.start.y}px`).toBeLessThanOrEqual(SHELL_DRIFT_PX * 4);
+  });
+}

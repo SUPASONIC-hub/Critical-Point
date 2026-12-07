@@ -105,17 +105,39 @@ export const CRISIS_CHIPS = 1.2;
  * `WALL_WEEK_FIRST`. No new RULES_MARK: an ordinary season's table does not
  * move (사건 11 and 16 play the first numbers as before), and no migration:
  * the server's `weekly_rules` holds the week and the id.
+ *
+ * 18-a (the user's Q18-a (1) of 2026-12-04): a third edition, on a season of
+ * ANY rule of the week that starts from `WEEK_SIGN_FROM`'s Monday 00:00 KST
+ * on -- the one whose season is asked 8막's signature (caseRules.js
+ * `caseRuleFor`: its weight on the ending only, the board the week's own). It
+ * was to share the second edition's number and Monday, but did not reach the
+ * page before 2026-W50 began, so it has a number of its own and the week
+ * after: a season begun in 2026-W50 (SHORT CLOCK, no stamp; a wall rule's
+ * would be stamped 2) is asked no signature to its end. The editions stack: a
+ * wall rule's season stamped 3 has the wall at 2, the door at 14 and the
+ * signature (`playsWallWeek` reads 2 or more); another rule's has the
+ * signature alone (`playsWallWeek` and seasonStanding.js `readCollapseTally`
+ * ask the rule's id as well).
  */
 export const WALL_WEEK_EDITION = 2;
 export const WALL_WEEK_FROM = "2026-W50";
+/** 18-a: the edition from which a season of any rule of the week is asked 8막's signature, and the week it starts with (caseRules.js WEEK_SIGN_EDITION; a unit test holds the two together). */
+export const WEEK_SIGN_EDITION = 3;
+export const WEEK_SIGN_FROM = "2026-W51";
 export const WALL_WEEK_FIRST = Object.freeze({
   "near-wall": Object.freeze({ wallShift: -NEAR_WALL_SHIFT_FIRST }),
   "crisis-week": Object.freeze({ wallShift: -CRISIS_WALL_SHIFT_FIRST, chipsFactor: CRISIS_CHIPS }),
 });
 /** Whether `id` is one of the two rules that pull the wall in. */
 export const isWallWeekRule = (id) => typeof id === "string" && Object.hasOwn(WALL_WEEK_FIRST, id);
-/** The edition a season starting at `ms` under `id` is stamped with, or null (another rule, or a week before `WALL_WEEK_FROM`). */
-export const weekEditionAt = (ms, id) => (isWallWeekRule(id) && Number(ms) >= weekStartMs(WALL_WEEK_FROM) ? WALL_WEEK_EDITION : null);
+/** The edition a season starting at `ms` under the week's rule `id` is stamped with: 3 for any rule from `WEEK_SIGN_FROM` on, 2 for a wall rule from `WALL_WEEK_FROM` on, or null (no rule of the week, or a week before). */
+export function weekEditionAt(ms, id) {
+  if (!normalizeWeekRuleId(id)) return null;
+  if (Number(ms) >= weekStartMs(WEEK_SIGN_FROM)) return WEEK_SIGN_EDITION;
+  return isWallWeekRule(id) && Number(ms) >= weekStartMs(WALL_WEEK_FROM) ? WALL_WEEK_EDITION : null;
+}
+/** What a saved stamp is under the rule `id`: an edition that rule can have been stamped with, or null. */
+export const normalizeWeekEdition = (value, id) => (id && value === WEEK_SIGN_EDITION ? WEEK_SIGN_EDITION : isWallWeekRule(id) && value === WALL_WEEK_EDITION ? WALL_WEEK_EDITION : null);
 /** Whether a run (or a case summary's `gauntlet`) plays a wall rule's second edition: the wall 2 closer, the harm door at 14. */
 export const playsWallWeek = (run) => isWallWeekRule(run?.weekRule) && Number(run?.weekEdition) >= WALL_WEEK_EDITION;
 
