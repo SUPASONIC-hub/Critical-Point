@@ -1283,6 +1283,13 @@ README의 문장으로는 "예산은 내리기만 하고 올리지 않습니다.
   - 화면: 서명란의 벽 줄 자리에 「이번 주의 규칙 시즌이라 어떻게 써도 판은 그 규칙 그대로다.」(`edge.js` `signWeek`, ko/en/ja). 안내 3언어에 한 문단, `docs/event-week.md`에 「주간 규칙 시즌의 8막 서명」.
   - 시험: `check:endings` 단독(`WEEK_RULE=near-wall`, 도장 3) 600시즌 붕괴 19.5%, 결말 최저 5.8%, G40 76.0%, Q7 52.5p. 단위 2,872개(새 `week-sign.test.mjs` 7개), e2e `weekly-rule.spec.js` 22개(새 6개: 서명란 ko 360x740·en 360x740·ja 740x360·ko 1366x768, 도장 없음·도장 2 시즌은 서명란 없음) 로컬 3회 연속 통과. 예산은 CI 실측 +4.
   - Q-라2 (1)(12-07 「전부 1」): SHORT CLOCK·HEAVY FRACTURE 주의 G40 미달(75.2 / 73.0 / 74.9 / 73.5, 기준 75; CI run 47730977070, main `9727ed11`)은 값 탐침 없이 18-a로 풂. 근거는 `18차-측정.md` 1절 「무게만」의 두 주 G40 77.8~78.5. 붕괴 15.2~15.7%(띠 아래)는 기록만. Q-라 원래 결정의 「미달이면 값 하나 탐침」은 하지 않음.
+- 12-07 묶음 #853(12-07a): 아래 세 PR을 한 번에. 충돌 없음.
+  - #846 19-c 괄호 풀이 세는 검사(Q19-3 (1)): `npm run check:gloss-count`(`scripts/check-gloss-count.mjs`)가 장면의 `lead`·`text`를 화면과 같은 방식(`proseSentences.js`)으로 문장으로 잘라, 괄호 풀이가 둘 이상인 문장을 사건·언어별로 셈(`-- --list` 문장까지, `-- --first-hour` 프롤로그 01~사건 05만). 경고만 하고 항상 exit 0, `verify:static`에는 넣지 않음. main `9727ed11`에서 첫 시간 ko 0·en 0·ja 0, 시즌 전체 ko 2·en 2·ja 0이라 첫 시간의 사건 글은 그대로. `docs/writing-a-case.md` 안내, 단위 시험 4개.
+    - 첫 시간 밖 넷(Q-괄호 (1)): 사건 44 `c44_court`(ko, 자문료·배임 풀이)와 사건 25 `c25_firstday`(en, PF·officetel 괄호)를 두 문장으로 나눔 — 숫자·이름·풀이 문구는 그대로, 같은 장면의 다른 언어도 그대로. 사건 35 `c35_route_system`(ko·en)은 심사 시스템 사유 인용이라 그대로 두고 검사가 예외 목록(`KEPT`)으로 따로 찍음. 시즌 전체 ko 2 → 0, en 2 → 0, ja 0.
+  - #847 Q-나 사건 06 첫 판 듣기 줄(12-04 「전부 1」, 17-c 2안, 표시만): 사건 05 첫 시간 거울에서 BUST 비율이 셋째 문의 0.8배 이상(`SEASON_STANDING_NEAR`)이던 시즌이 사건 06의 첫 판에서 한 번 「내 BUST 비율 35% / BUST 문 40% · 심박이 빨라지면 확정 — 듣는 손은 약 5%」를 읽음(`src/gauntlet/listenLine.js`, 문구 `sceneRates.listen`·`listenSpoken` ko/en/ja). 규칙·점수·결말·도장은 그대로이고 저장도 없음. 사건 06 기록이 이미 있는 시즌(다시 하기), 연습 판, 이야기 모드, 문에서 먼 손에는 없고, 가로로 눕힌 폰(높이 500 이하)은 읽어 주기만. 문은 시즌의 것(주간 규칙이면 더 높은 문).
+    - 문구를 보고서 문구표에 두면 판 묶음이 보고서 모듈을 끌어와 `actCardCopy` 묶음이 20,309 → 62,110으로 커져(CI verify-quick) `sceneRates`로 옮기고, 상수 `FIRST_HOUR_MIRROR_CASE`·`LISTENING_BUST_SHARE`는 `seasonStanding.js`로 옮김. e2e 7개(ko/en/ja × 360x740·390x844·740x360 + 없는 경우) 로컬 3회 연속 통과, 단위 4개.
+  - #854 노트 한 편(한국어, 게시일 12-07) 「넓은 화면의 빈자리: 세 단과 두 칸」(`wide-screen-empty-space`) — 12-03 PC 테스트(1873×1066), 세 안을 찍어 모두 2안, 첫 방문·같은 날 저장 시작 화면 3단(#835)과 정적 셸의 시작 단추 이동, 게시판·순위 두 칸(#842), 1240px 미만 픽셀 동일, 남긴 규칙 둘. 시작 화면 「읽을거리」 새 글 셋은 `wide-screen-empty-space`·`returning-first-screen`·`rules-30-to-33`(`hall-of-fame-and-stamps`가 빠져 첫 화면 글 25바이트 줄어듦).
+  - 예산: CI verify-quick(`22ad19da`) 실측 +4. #852와 겹친 다섯 줄(gameLogic·PlayScreen gzip·locale ja·locale en·첫 화면 ko/en/ja)은 「임시(양쪽 합 어림 +60)」로 두었고 다음 CI 실측 +4로 조임.
 
 ## 7. 자료와 한계
 
