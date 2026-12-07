@@ -140,8 +140,11 @@ export function SignAsk({ run, onSign, season = null }) {
       <p className="gx-breach-kicker">{edgeCopy.sign.kicker}</p>
       <p id="gx-sign-ask">{edgeCopy.sign.question}</p>
       {/* G16 (RULES_MARK 7): the wall 「이름만」 moves in this case, drawn for it, before the choice; the group and
-          「이름만」 are described by it, so a player who only tabs to the buttons hears it too. */}
+          「이름만」 are described by it, so a player who only tabs to the buttons hears it too.
+          18-a: a week's season is asked for the signature's weight alone -- its board stays the week's, and the line says so. */}
+      {run.weekRule ? <p id="gx-sign-name-wall" data-testid="sign-week-board">{edgeCopy.signWeek}</p> : (
       <p id="gx-sign-name-wall" data-testid="sign-name-wall">{fill(edgeCopy.sign.nameWall, { wall: getNameWall(run) })}</p>
+      )}
       {/* 15-b (RULES_MARK 33): what the season's signatures, counted, lay on the last answer. */}
       {runPlaysThirtyThree(run) && <p data-testid="sign-ending">{fill(edgeCopy.sign.ending, { name: SIGN_NAME_ENDING, terms: SIGN_TERMS_ENDING, k: SIGN_ENDING_WEIGHT })}</p>}
       <div className="gx-comic-cards">
