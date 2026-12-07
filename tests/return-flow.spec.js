@@ -408,7 +408,7 @@ for (const { caseId, lang, viewport } of [
     const mirror = page.getByTestId("first-hour-mirror");
     await expect(mirror).toBeVisible({ timeout: TRANSITION_TIMEOUT_MS });
     await expect(page.locator("html")).toHaveAttribute("lang", lang);
-    const words = WORDS[lang].sceneRates;
+    const words = WORDS[lang].reportLines.standing;
     const gate = Math.round(ENDING_GATES.collapseRecklessRate * 100);
     await expect(mirror).toHaveText(`${words.mirrorTitle} ${fillBlanks(words.mirrorAfter, { code: "05", then: 30, rate, gate })}`);
     await mirror.scrollIntoViewIfNeeded();
