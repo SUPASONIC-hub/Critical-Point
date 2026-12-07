@@ -34,6 +34,12 @@ if (!hadSavedDataOnLoad || readStoredValue(FIRST_HOUR_KEY, "")) {
 }
 // Before the first paint: a still intro must not start moving and then stop.
 applyAccessibilityToDocument();
+// 시안 (pc-low, 2026-12-07): `?pc-low=1|2|3` draws one of three proposals for the two-pane table in a window
+// under 760px tall (styles/app/pc-low.css). A debug build only; a release folds the line away.
+if (__CP_DEBUG_BUILD__) {
+  const proposal = new URLSearchParams(location.search).get("pc-low");
+  if (["1", "2", "3"].includes(proposal)) document.documentElement.setAttribute("data-pc-low", proposal);
+}
 // Started here so the answer is usually in before the runtime chunk is.
 claimTabToken();
 // After `load`, and only in a release: what lets an installed copy open with
