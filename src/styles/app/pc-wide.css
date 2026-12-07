@@ -1,0 +1,132 @@
+/* PC 게시판·랭킹 두 칸 (pc-wide, 2026-12-04, PC 테스트 12-03 1873x1066, 3안 중
+   2안): the 게시판 was one 860px column and the 랭킹 one of 1040px, with a
+   quarter of a desktop empty on each side and no post on the first screen.
+   From 1240px each is two panes as wide as the start screen's board:
+     게시판  the title, what is public, the week's question and the composer
+             on the left; the makers' notice and the posts on the right
+     랭킹    the title and the status card on the left; the table and its
+             small print on the right
+   The left pane is floated and the right one is the page's own flow beside
+   it, so neither pane's heights reach into the other: a board with no notice
+   starts its posts at the top, and the composer growing moves no post. The
+   page's own order, and Tab's, are unchanged; under 1240px nothing here
+   applies. */
+@media (min-width: 1240px) {
+  .board-shell,
+  .ranking-shell {
+    width: min(1560px, 100%);
+  }
+  .board-page,
+  .ranking-page {
+    --pane: clamp(400px, 34%, 500px);
+    --pane-gap: clamp(20px, 2vw, 32px);
+    display: flow-root;
+    width: 100%;
+  }
+  .board-page .topbar,
+  .ranking-page .topbar {
+    margin-bottom: 28px;
+  }
+  .board-hero,
+  .board-page > .board-status-bar,
+  .ranking-hero {
+    float: left;
+    clear: left;
+    width: var(--pane);
+  }
+  .board-hero h1,
+  .ranking-hero h1 {
+    margin: 8px 0 12px;
+    font-size: 2.5rem;
+  }
+  /* A Japanese title breaks between phrases, not inside a word (ichiba/n). */
+  .ranking-hero h1:lang(ja),
+  .board-hero h1:lang(ja) {
+    word-break: auto-phrase;
+  }
+  /* The right pane. The notice is a status card too, so it is named after
+     the cards of the left pane. */
+  .board-page > .board-makers-notice,
+  .board-list-panel,
+  .ranking-table-panel,
+  .ranking-footnote {
+    float: none;
+    clear: none;
+    width: auto;
+    margin-left: calc(var(--pane) + var(--pane-gap));
+  }
+  /* The makers' bar is theirs alone: a row of its own between the panes' tops. */
+  .board-page > .board-admin-bar,
+  .board-footnote {
+    clear: both;
+  }
+  /* The composer follows the posts down the page. Until it is used its box is
+     one line high, so it is on the first screen of a laptop as well; it grows
+     in its own pane. */
+  .board-page > .board-composer {
+    position: sticky;
+    top: 16px;
+    float: left;
+    clear: left;
+    width: var(--pane);
+  }
+  /* What the box grows by is kept free under the composer until then, so the
+     page is no shorter with it closed: leaving it for another button (다시
+     불러오기 on a board with few posts) moved that button from under the press. */
+  .board-page > .board-composer:not(:focus-within):has(textarea:placeholder-shown) {
+    margin-bottom: 103px;
+  }
+  .board-composer:not(:focus-within) textarea:placeholder-shown {
+    height: 54px;
+    min-height: 54px;
+    overflow: hidden;
+    white-space: nowrap;
+  }
+  /* The status card follows the table: the baseline and 「내 기록 만들기」. */
+  .ranking-page > .ranking-status-bar {
+    position: sticky;
+    top: 16px;
+    float: left;
+    clear: left;
+    align-items: stretch;
+    flex-direction: column;
+    width: var(--pane);
+  }
+  .ranking-page > .ranking-status-bar button {
+    justify-content: center;
+  }
+}
+/* Under 1600px the table's pane is as wide as a tablet's page, and its rows
+   are laid out as a tablet's are: the small print on a row of its own, so
+   the badges are not pressed into a column. */
+@media (min-width: 1240px) and (max-width: 1599px) {
+  .ranking-row {
+    grid-template-columns: 46px minmax(0, 1fr) 68px 92px;
+  }
+  .ranking-detail {
+    grid-column: 2 / -1;
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: flex-start;
+    gap: 3px 10px;
+  }
+}
+/* A laptop's height (1440x900, 1280x720): the left pane's gaps are closed up
+   so 글 남기기 is as high on the first screen as it can be. */
+@media (min-width: 1240px) and (max-height: 920px) {
+  .board-page .topbar,
+  .ranking-page .topbar {
+    margin-bottom: 16px;
+  }
+  .board-hero {
+    margin-bottom: 14px;
+  }
+  .board-page > .board-status-bar {
+    margin-bottom: 10px;
+    padding: 14px 20px;
+  }
+  .board-page > .board-composer {
+    gap: 8px;
+    padding: 14px 16px;
+  }
+}
