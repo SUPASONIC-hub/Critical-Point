@@ -99,6 +99,7 @@ what the copy actually says today.
 | 이번 막 n번 일함 / 지난 막 n번 일함 | Worked n× this act / Worked n× last act | この幕でn回働いた / 前の幕でn回働いた | 2026-12-03 #767 (12-d). 도구 내려놓기 카드의 줄 |
 | 다른 분석관 N% BUST (판단 M번) | Others N% BUST (M calls) | ほかの分析官 N% BUST（判断M回） | 2026-12-03 #765 (D3). 열기 막대 아래 읽기 줄 끝, 판단 20번 이상일 때만 |
 | → 첫 조회 무료 | → first scout free | → 最初の照会は無料 | #745, #780에서 「첫 보기 무료」를 화면 용어 조회에 맞춤 |
+| ×64 확정 비율 / ×64 이상으로 확정한 판 n / 전체 m판 | ×64+ commits / Hands committed at ×64 or more: n of m | ×64確定の割合 / ×64以上で確定した勝負 n / 全m回 | 2026-12-07 (18-c). 사건 07·12·18 결과 화면, 거울 줄 밑 한 줄. 표시만. 64와 몫(1/8)은 빈칸 |
 
 ## People (prologue 01 to case 07)
 

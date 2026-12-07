@@ -14,8 +14,8 @@ import sceneRatesCopy from "../src/copy/sceneRates.js";
 import { LISTENING_BUST_SHARE } from "../src/viewModels/reportViewModels.js";
 import enScreens from "../src/locales/en/screens/index.js";
 import jaScreens from "../src/locales/ja/screens/index.js";
-import { RULES_MARK } from "../src/gauntlet/gauntletEngine.js";
-import { SIGN_ENDING_WEIGHT, SIGN_HALF_COUNT, SIGN_HALF_WEIGHT, SIGN_NAME_ENDING, SIGN_TERMS_ENDING } from "../src/gauntlet/nextTableRules.js";
+import { RULES_MARK, RULES_MARK_KEY } from "../src/gauntlet/gauntletEngine.js";
+import { SIGN_ENDING_WEIGHT, SIGN_HALF_COUNT, SIGN_HALF_WEIGHT, SIGN_NAME_ENDING, SIGN_TERMS_ENDING, SKILL_HARM_QUARTER, SKILL_HARM_SHARE, SKILL_HARM_SHARE_THIRTY_FIVE } from "../src/gauntlet/nextTableRules.js";
 
 /**
  * 재방문 동선 Q1 (2026-11-30 「전부 1」, src/returnVisit.js): a run left 30
@@ -573,6 +573,87 @@ test("17-b: a season begun before RULES_MARK 33 has no count in the signature pa
   await expect(page.getByTestId("sign-tally")).toHaveCount(0);
   await expect(page.getByTestId("sign-ending")).toHaveCount(0);
 });
+
+/**
+ * 게임성 18차 18-c (12-07, 12-04 후보 1안), display only: under the mirror's
+ * line, the reports of 사건 07·12·18 say how many of the season's tables were
+ * cashed at ×64 or more and the share of their 사람 피해 such a table leaves.
+ * In ko, en and ja on three phones, with a long season's numbers: the line is
+ * the mirror's next sibling, nothing spills, axe finds nothing -- and the
+ * start screen it is reached from still has 이어하기 on its first screen.
+ */
+const HARM_WORDS = { ko: "사람 피해", en: "Human cost", ja: "人的被害" };
+/** A long season: 200 tables a case, 40 and more of them cashed at ×64 or more. */
+const skilledSeason = (caseId, extra = {}) => {
+  const until = CASE_SEQUENCE.indexOf("case05");
+  return closedThrough(caseId, (index) => ({ ...closedCase(2, index <= until ? 60 : 20, index <= until ? 140 : 180), skilledCashes: 40 + index, ...extra }), true);
+};
+const skilledBlanks = (caseResults, lang, share = SKILL_HARM_SHARE_THIRTY_FIVE) => {
+  const summaries = Object.values(caseResults);
+  const count = summaries.reduce((sum, summary) => sum + summary.skilledCashes, 0);
+  return { at: SKILL_HARM_QUARTER, count, tables: summaries.length * 200, rate: Math.floor((count * 100) / (summaries.length * 200)), share, harmLabel: HARM_WORDS[lang] };
+};
+
+for (const [caseId, lang] of [["case07", "ko"], ["case12", "en"], ["case18", "ja"]]) {
+  for (const viewport of [{ width: 360, height: 740 }, { width: 390, height: 844 }, { width: 412, height: 839 }]) {
+    test(`18-c: ${caseId}'s report prints the season's ×64 cashes under the mirror (${lang}, ${viewport.width}x${viewport.height})`, { tag: "@once" }, async ({ page }) => {
+      await page.setViewportSize(viewport);
+      const caseResults = skilledSeason(caseId);
+      // A run left two hours ago: the return's start screen, whose 이어하기 the first screen holds (the tests at the top of this file).
+      await seedSave(page, savedRunAt(caseId, CASE_RESULT_NODES[caseId], { completedCases: Object.keys(caseResults), caseResults, started: true, paused: false, savedAt: new Date(Date.now() - 2 * HOUR).toISOString() }));
+      await page.goto(withLang("/", lang));
+      // The start screen the report is reached from: 이어하기 whole on the first screen, nothing wider than the phone.
+      const resume = page.getByTestId("resume-save");
+      await expect(resume).toBeVisible({ timeout: TRANSITION_TIMEOUT_MS });
+      await expect(resume).toBeInViewport({ ratio: 1 });
+      const button = await resume.boundingBox();
+      expect(button.y + button.height, "이어하기 ends above the fold").toBeLessThanOrEqual(viewport.height);
+      expect(button.height, "a touch target").toBeGreaterThanOrEqual(44);
+      expect(await page.evaluate(() => document.documentElement.scrollWidth - innerWidth), "no sideways scroll on the start screen").toBeLessThanOrEqual(0);
+      await clickElement(resume, `resume onto ${caseId}'s report`);
+      const line = page.getByTestId("skilled-cashes");
+      await expect(line).toBeVisible({ timeout: TRANSITION_TIMEOUT_MS });
+      await expect(page.locator("html")).toHaveAttribute("lang", lang);
+      const words = WORDS[lang].reportLines.skilledCashes;
+      const numbers = skilledBlanks(caseResults, lang);
+      expect(numbers.count, "a count of three or four figures").toBeGreaterThanOrEqual(400);
+      await expect(line).toHaveText(`${fillBlanks(words.title, numbers)} ${fillBlanks(words.text, numbers)}`);
+      // The standing line and the mirror are as they were, and this line is the mirror's next sibling.
+      await expect(page.getByTestId("season-standing")).toBeVisible();
+      await expect(page.getByTestId("first-hour-mirror")).toBeVisible();
+      await expect(page.locator("[data-testid='first-hour-mirror'] + [data-testid='skilled-cashes']")).toHaveCount(1);
+      await line.scrollIntoViewIfNeeded();
+      await expectNoSpill(page, "[data-testid='skilled-cashes']");
+      await expectNoSpill(page, "[data-testid='first-hour-mirror']");
+      const audit = await new AxeBuilder({ page }).include(".outcome-panel").analyze();
+      expect(audit.violations).toEqual([]);
+    });
+  }
+}
+
+test("18-c: a season stamped before RULES_MARK 35 reads its own share, and a hand that never reached ×64 reads 0", { tag: "@once" }, async ({ page }) => {
+  await page.setViewportSize({ width: 360, height: 740 });
+  const caseResults = closedThrough("case07", () => ({ ...closedCase(2, 1, 9), skilledCashes: 0, gauntlet: { [RULES_MARK_KEY]: 34 } }), true);
+  await seedSave(page, savedRunAt("case07", CASE_RESULT_NODES.case07, { completedCases: Object.keys(caseResults), caseResults }));
+  await page.goto("/");
+  await clickElement(page.getByTestId("resume-save"), "resume onto 사건 07's report");
+  const line = page.getByTestId("skilled-cashes");
+  await expect(line).toBeVisible({ timeout: TRANSITION_TIMEOUT_MS });
+  const words = reportLinesCopy.skilledCashes;
+  const numbers = { at: SKILL_HARM_QUARTER, count: 0, tables: Object.keys(caseResults).length * 10, rate: 0, share: SKILL_HARM_SHARE, harmLabel: HARM_WORDS.ko };
+  await expect(line).toHaveText(`${fillBlanks(words.title, numbers)} ${fillBlanks(words.text, numbers)}`);
+});
+
+for (const [caseId, why, extra] of [["case05", "the first mirror's report", {}], ["case06", "not an act's last case", {}], ["case07", "a story case", { assistStory: true }]]) {
+  test(`18-c: no ×64 line on ${caseId} (${why})`, { tag: "@once" }, async ({ page }) => {
+    const caseResults = skilledSeason(caseId, extra);
+    await seedSave(page, savedRunAt(caseId, CASE_RESULT_NODES[caseId], { completedCases: Object.keys(caseResults), caseResults }));
+    await page.goto("/");
+    await clickElement(page.getByTestId("resume-save"), `resume onto ${caseId}'s report`);
+    await expect(page.getByTestId("season-standing")).toBeVisible({ timeout: TRANSITION_TIMEOUT_MS });
+    await expect(page.getByTestId("skilled-cashes")).toHaveCount(0);
+  });
+}
 
 /**
  * Q-가 「서명 꼭 고르게」 + 18-b (RULES_MARK 36, the owner's Q-36 (1) and Q-서명란 (1) of 2026-12-07): in a season of 36 a

@@ -56,6 +56,7 @@ import { CASE_RULES_ON, caseRuleFor } from "./caseRules.js";
 import { FINAL_ACT_CASES, FINAL_ACT_CHIPS, getClimbMoves, HEARING_STAKE_CUT, LATE_BILL_CHIPS, LATE_BILL_KEEP, MERGER_EIGHT, PASSED_DOWN_HARM, readSignWay, SIGN_LAST_CASE, SIGN_NAME_CHIPS, SIGN_NAME_WALL, SIGN_NAME_WALL_HIGH, SIGN_NAME_WALL_LOW, SIGN_TERMS_WALL_TWENTY_FOUR, SIGN_WAYS, TRAINED_ABOVE, TRAINED_BELOW, TRAINED_MIN_WIDTH, twistHasDevice } from "./actTwists.js";
 import { COLD_BLOOD_WALL, listRefinable, NEXT_REROLL_COST, readRelicBoost, REFINE_COST, RELIC_BOOST_CAP } from "./relicsNext.js";
 import { BEFORE_EIGHT_RULE, BEFORE_SEVEN_RULE, COIN_GAIN_KEYS, COIN_GAIN_WEIGHT, getHotCashMultiplier, HOT_CASH_BPM, isHotCash, isMarkNineOn, isMarkTwelveOn, readEdgeCash, withEdgeBonus, BREATH_GAUGE, BREATH_HOT_FROM, BREATH_HOT_GAUGE, BREATH_HOT_WALL, BREATH_SECONDS, BREATH_WALL, CHARGE_LEAK_GRACE, CHARGE_LEAK_STEP, EIGHT_RULE, isMarkEightOn, isRefineOn, isOpeningCase, METRONOME_HOLD, OPEN_BIG_CHIPS, OPEN_BIG_WALL, OPEN_WAYS, trialByDefault, EXPOSURE_HEAT, getCatchChance, getExposure, isMarkSevenOn, isNextOn, narrowTrustAt, NEXT_RULE, OLD_RULE, SEVEN_RULE, SIGN_CHIPS, SIGN_MARK, STEADY_NEXT } from "./nextTableRules.js";
+import { countSkilledCashes } from "./skilledCashes.js";
 import { getExposeCarry, getSteadyLine, getStrikeHotCap, getStrikeHotGauge, isMarkSixteenOn, STEADY_LINE_SIXTEEN } from "./nextTableRules.js";
 import { getFrontPageStep, RULES_SEVENTEEN_MARK, runPlaysSeventeen, scoutPriceUnder, START_HEAT_DRAW } from "./nextTableRules.js";
 import { runPlaysTwentyFour } from "./nextTableRules.js";
@@ -2853,6 +2854,23 @@ export function createTableRecord(log = []) {
   const first = log.map((entry) => entry?.threshold?.firstRecord ?? entry?.threshold?.tempo?.firstRecord).findLast(Boolean);
   return first ? { ...createGauntletLedger([]), ...first } : createGauntletLedger(log);
 }
+
+/**
+ * What a case summary keeps of its tables (gameLogic.js `createCaseSummary`):
+ * the table record as `pushRecord`, and beside it 18-c's count of the tables cashed at ×64 or more as
+ * `skilledCashes` (skilledCashes.js; the act-end report's line only, read by no rule). A replayed case (`replayOf`, the summary it already has)
+ * keeps the count of its first close, as the record does
+ * (`createTableRecord`): the two are read together, and a first close from
+ * before the count was kept has none to keep.
+ *
+ * @param {Array<any>} [log]
+ * @param {Record<string, any> | null} [replayOf]
+ */
+export function createTableKeys(log = [], replayOf = null) {
+  const kept = replayOf ? replayOf.skilledCashes : countSkilledCashes(log);
+  return { pushRecord: createTableRecord(log), ...(Number.isInteger(kept) ? { skilledCashes: kept } : {}) };
+}
+
 
 /**
  * The mark of a case closed at the table of RULES_MARK 36 (18-b of the
