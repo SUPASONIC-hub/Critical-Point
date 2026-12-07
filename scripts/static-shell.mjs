@@ -181,7 +181,12 @@ export function staticShellMarkup({ language = "ko", title = GAME_TITLE } = {}) 
     // The intro's column runs on past the stage (the consent line, the stats, the credit), which
     // is what keeps its wordmark under the brand row; this floor does the same for the shell.
     `<div style="height:100svh"></div>` +
-    `</div></div></section></main>`
+    `</div>` +
+    // 오늘의 1면's place, empty and unseen (12-04, #835): from 1240px the first visit is a board of three whose
+    // condition is the paper standing beside the copy column (pc-home-first.css). Without it the shell kept the one
+    // column, premise over the start row, and the intro's start row came up 134 to 172px when it replaced the shell.
+    `<div class="today-front" ${HIDDEN}></div>` +
+    `</div></section></main>`
   );
 }
 
