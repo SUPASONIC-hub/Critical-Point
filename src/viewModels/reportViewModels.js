@@ -46,7 +46,7 @@ export { HELD_LINE_CAPITAL_SHARE, readHeldLine } from "../seasonStanding.js";
  * @param {string | null} [input.finale] The finale's last answer (`getFinaleOutcome`), for `endingWitness`.
  * @param {NearestEnding} [input.nearest] What `nearestEnding` (src/nearestEnding.js) returned, for `endingNearest`.
  * @param {boolean} [input.mirror] Whether this report is the first hour's last (16-c, `FIRST_HOUR_MIRROR_CASE`), for `mirror`.
- * @param {{ seasonSignedByName?: number, seasonSignedTerms?: number } | null} [input.signs] The season's signatures (`readSignTally`), for `endingSigned`.
+ * @param {{ seasonSignedByName?: number, seasonSignedTerms?: number, seasonSignHalf?: boolean } | null} [input.signs] The season's signatures (`readSignTally`), for `endingSigned`.
  * @param {string} [input.caseId] The case this report closes, for `note`: 17-c's second mirror line (사건 07·12·18) and 17-b's signature count (seasonNotes.js).
  *
  * `held` (C3) is the sentence after the line when the season lost money and

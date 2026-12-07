@@ -3,6 +3,9 @@ import { getCaseRule, getWeekRule, playsWallWeek } from "./weeklyRules.js";
 import { caseRuleFor, isTwistMoved } from "./caseRules.js";
 import { readSignWay } from "./actTwists.js";
 import { asksOpening, asksToSign, getNameWall } from "./gauntletEngine.js";
+import { runPlaysThirtySix } from "./nextTableRules.js";
+import { SignAskThirtySix } from "./SignAskThirtySix.jsx";
+import { mustSign } from "./signMust.js";
 import { OPEN_BIG_CHIPS, OPEN_BIG_WALL, OPEN_WAYS, runPlaysThirtyThree, runPlaysTwentySix, runPlaysTwentyOne, SIGN_ENDING_WEIGHT, SIGN_NAME_ENDING, SIGN_TERMS_ENDING } from "./nextTableRules.js";
 import { fill } from "../locale.js";
 import { readSignCount, signCountBlanks } from "./signCount.js";
@@ -131,9 +134,11 @@ export function pastPick(picked, id, wild = 0) {
 // The touch target's floor (44px, WCAG 2.5.5), on every height: the comic card's own was 40 to 41px here (E1g).
 const SIGN_BUTTON = { minHeight: 44 };
 
-export function SignAsk({ run, onSign, season = null }) {
+function SignAskPanel({ run, onSign, season = null, nudge = 0 }) {
   if (onSign && asksOpening(run)) return <OpeningAsk run={run} onSign={onSign} />;
   if (!onSign || !asksToSign(run)) return null;
+  // Q-가 + 18-b (RULES_MARK 36): a season of 36 signs by choice, on a panel of its own (SignAskThirtySix.jsx).
+  if (runPlaysThirtySix(run)) return <SignAskThirtySix run={run} onSign={onSign} season={season} nudge={nudge} />;
   const signed = readSignWay(run.open.signed);
   return (
     <div className="gx-panel gx-panel-breach gx-carry" data-testid="sign-ask" role="group" aria-labelledby="gx-sign-ask" aria-describedby="gx-sign-name-wall" style={{ gridArea: "auto" }}>
@@ -162,6 +167,12 @@ export function SignAsk({ run, onSign, season = null }) {
     </div>
   );
 }
+
+// Q-가, with the panel for the stage (its import budget): whether the case must be signed before its first table (signMust.js),
+// and what the briefing's open button says in place of its seconds while it must, or null. Both call `mustSign` when asked, never
+// hold it: in the production bundle signMust.js is another chunk's, not yet evaluated when this line runs, and `must: mustSign` held
+// undefined there (the runtime smoke: 「must is not a function」; the dev server evaluates in import order and showed nothing).
+export const SignAsk = Object.assign(SignAskPanel, { must: (run) => mustSign(run), note: (run) => (mustSign(run) ? edgeCopy.sign.must : null) });
 
 /** G23 여는 판돈 (RULES_MARK 8): the signature's frame, asking how to open a case. Not choosing is 보통. */
 function OpeningAsk({ run, onSign }) {

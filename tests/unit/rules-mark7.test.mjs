@@ -193,7 +193,7 @@ test("G13's climbing price says no particle on its number, in ko, en and ja (2, 
 test("G16: the sign panel's drawn wall describes the group and 「이름만」, so tabbing to the buttons hears it", async () => {
   const { readFileSync } = await import("node:fs");
   const panel = readFileSync(new URL("../../src/gauntlet/WeekRulePanel.jsx", import.meta.url), "utf8");
-  const ask = panel.slice(panel.indexOf("export function SignAsk("), panel.indexOf("function SeasonEchoPanel("));
+  const ask = panel.slice(panel.indexOf("function SignAskPanel("), panel.indexOf("function SeasonEchoPanel("));
   assert.match(ask, /role="group" aria-labelledby="gx-sign-ask" aria-describedby="gx-sign-name-wall"/);
   assert.match(ask, /<p id="gx-sign-name-wall" data-testid="sign-name-wall">\{fill\(edgeCopy\.sign\.nameWall, \{ wall: getNameWall\(run\) \}\)\}<\/p>/);
   assert.match(ask, /aria-describedby=\{way === "name" \? "gx-sign-name-wall" : undefined\}/);
