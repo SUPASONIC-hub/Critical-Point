@@ -1,6 +1,6 @@
 import { expect, test } from "./helpers/network.js";
 import { dismissProtocolBreach, startDebugNode } from "./helpers/gameFlow.js";
-import { measureTable } from "./helpers/layout.js";
+import { measureStakedTable, measureTable } from "./helpers/layout.js";
 import { readJsonStorage, TEST_STORAGE_KEYS } from "./helpers/storage.js";
 
 /**
@@ -96,3 +96,35 @@ for (const [width, height] of [[1093, 614], [1229, 691], [1366, 768], [1280, 720
     expect(layout.widest).toBeLessThanOrEqual(layout.innerWidth + 1);
   });
 }
+
+// 1024x768 with a mouse (a small desk window): one column, narrower than the two panes. The room the bar takes
+// had been lost to the page's 16px padding, and the laptop's height rules alone left the column 608px tall in
+// 570px (styles/app/tablet-dock.css): case 01's first hand ended 18px under the bar, 41px with a card staked.
+// A touch screen of this size has no such promise (it keeps the tablet's sizes and scrolls), so it is not read.
+test("a 1024x768 window keeps every card above the action bar, open, with each card staked, and staked and pushed", async ({ page, hasTouch }) => {
+  test.skip(hasTouch, "the short desk window's rules are a mouse's (pointer: fine)");
+  await page.setViewportSize({ width: 1024, height: 768 });
+  await startDebugNode(page, "case01", "start");
+  await page.addStyleTag({ content: ".debug-overlay { display: none !important; } .gx-table { transform: none !important; }" });
+  const open = await measureTable(page);
+  expect(open.lastCard, `the open hand ends ${open.lastCard - open.actionsTop}px under the bar`).toBeLessThanOrEqual(open.actionsTop);
+  for (const row of await measureStakedTable(page)) {
+    expect(row.lastCard, `card ${row.staked} staked: ${row.lastCard - row.actionsTop}px under the bar`).toBeLessThanOrEqual(row.actionsTop);
+  }
+  const stage = page.getByTestId("gauntlet-stage");
+  const card = page.locator(".choices .choice:not(.gx-card-wild):not([aria-disabled='true'])").first();
+  await card.click();
+  await card.locator(".gx-card-preview").waitFor();
+  const gauge = await stage.getAttribute("data-gauge");
+  await page.getByTestId("commit-push").click();
+  await expect.poll(() => stage.getAttribute("data-gauge"), { message: "the push moved the gauge" }).not.toBe(gauge);
+  await expect(stage, "the push did not end the hand").toHaveAttribute("data-status", "live");
+  await page.locator(".gx-hand").evaluate(async (hand) => {
+    await Promise.all(hand.getAnimations({ subtree: true }).filter((animation) => Number.isFinite(animation.effect?.getComputedTiming().endTime)).map((animation) => animation.finished.catch(() => {})));
+    await new Promise((resolve) => requestAnimationFrame(() => requestAnimationFrame(resolve)));
+  });
+  const staked = await measureTable(page);
+  expect(staked.lastCard, `staked and pushed, the last card ends ${staked.lastCard - staked.actionsTop}px under the bar`).toBeLessThanOrEqual(staked.actionsTop);
+  expect(staked.widest).toBeLessThanOrEqual(staked.innerWidth + 1);
+  expect(await page.evaluate(() => document.documentElement.scrollHeight - window.innerHeight), "the page does not scroll").toBeLessThanOrEqual(0);
+});
