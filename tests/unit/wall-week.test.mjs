@@ -35,7 +35,9 @@ test("17-a: the two wall rules, their two editions, and the Monday the second st
   assert.equal(weekEditionAt(FROM - 1, "crisis-week"), null, "2026-W49's last moment");
   assert.equal(weekEditionAt(FROM, "crisis-week"), 2);
   assert.equal(weekEditionAt(FROM, "near-wall"), 2);
-  assert.equal(weekEditionAt(FROM + 400 * DAY, "short-clock"), null, "no other rule has an edition");
+  // 18-a: another rule has no second edition; from 2026-W51 on every rule of the week is stamped with the third (week-sign.test.mjs).
+  assert.equal(weekEditionAt(FROM + 7 * DAY - 1, "short-clock"), null, "2026-W50's SHORT CLOCK seasons carry no stamp");
+  assert.equal(weekEditionAt(FROM + 7 * DAY - 1, "near-wall"), 2, "the second edition to 2026-W50's last moment");
   assert.equal(weekEditionAt(FROM, null), null);
   // No wall week on the calendar starts inside the notice: the next one after W49 is seven days or more past the edition's Monday.
   const ahead = WEEKLY_RULES.filter((entry) => isWallWeekRule(entry.id) && weekStartMs(entry.week) >= FROM);
@@ -52,11 +54,12 @@ test("17-a: a season is dealt the wall of the edition it was stamped with; one w
   assert.deepEqual(wall(board({ weekRule: "crisis-week", weekEdition: 2 })), [-2, -2]);
   assert.deepEqual(wall(board({ weekRule: "crisis-week" })), [-3, -3], "2026-W49's seasons");
   for (const run of [{ weekRule: "crisis-week", weekEdition: 2 }, { weekRule: "crisis-week" }]) assert.equal(board(run).chipsScale, BASE_SCHEMA.chipsScale * CRISIS_CHIPS, "the chips are the same in both");
-  // The stamp is kept for a wall rule only, and only as the edition there is.
+  // The second edition's stamp is kept for a wall rule only (18-a: the third for any rule of the week, week-sign.test.mjs), and only as an edition there is.
   assert.equal(normalizeRunState({ weekRule: "near-wall", weekEdition: 2 }).weekEdition, 2);
   assert.equal(Object.hasOwn(normalizeRunState({ weekRule: "near-wall" }), "weekEdition"), false);
   assert.equal(Object.hasOwn(normalizeRunState({ weekRule: "short-clock", weekEdition: 2 }), "weekEdition"), false);
-  assert.equal(Object.hasOwn(normalizeRunState({ weekRule: "near-wall", weekEdition: 3 }), "weekEdition"), false);
+  assert.equal(Object.hasOwn(normalizeRunState({ weekRule: "near-wall", weekEdition: 4 }), "weekEdition"), false);
+  assert.equal(Object.hasOwn(normalizeRunState({ weekRule: "near-wall", weekEdition: "2" }), "weekEdition"), false);
   assert.equal(Object.hasOwn(normalizeRunState({ weekEdition: 2 }), "weekEdition"), false);
   assert.equal(Object.hasOwn(RUN_INITIAL_STATE, "weekEdition"), false);
   assert.equal(playsWallWeek({ weekRule: "near-wall", weekEdition: 2 }), true);

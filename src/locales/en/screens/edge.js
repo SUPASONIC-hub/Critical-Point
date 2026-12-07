@@ -28,6 +28,7 @@ export default {
     ending: "Ending: sign Name only {name} times or more this season and what your last answer raises (Trust if you hand it outside, Fairness if you put rules on it) rises {k} more; sign with conditions {terms} times or more and Trust falls {k}.",
     tally: "This season, this Case included: Name only {name} · conditions {terms} (not choosing counts). Name only {nameNeed} times: what your last answer raises +{k}. Conditions {termsNeed} times: Trust −{k}.",
   },
+  signWeek: "A Rule of the Week season: either way, the table stays that rule’s.",
   // G23 여는 판돈 (WeekRulePanel.jsx OpeningAsk).
   opening: { kicker: "Opening stake", question: "How do you open this Case? If you don't choose, it opens normally.", normal: "Open normally", big: "Open big", bigNote: "Open big and every card's chips are ×{chips} this Case, but the Wall can stand as low as {wall} Heat." },
   comfort: {
