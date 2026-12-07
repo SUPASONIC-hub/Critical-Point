@@ -28,7 +28,8 @@
      pc-home-first       the first visit's and a same-day save's start screen as a board of three at 1240px and wider
      pc-wide             the 게시판 and the 랭킹 as two panes at 1240px and wider
      tablet-dock         the table's room over its action bar from 720px to 1024px, and a short desk window's heights
-     pc-wide-3           the table on a wide, tall monitor, 1440px from 1600px by 900px */
+     pc-wide-3           the table on a wide, tall monitor, 1440px from 1600px by 900px
+     pc-1024             three proposals for the table from 1024px to 1079px, behind `?pc-1024=1|2|3` (a debug build) */
 @import "./app/base-intro-ranking.css";
 @import "./app/play.css";
 @import "./app/plate.css";
@@ -55,3 +56,4 @@
 @import "./app/pc-wide.css";
 @import "./app/tablet-dock.css";
 @import "./app/pc-wide-3.css";
+@import "./app/pc-1024.css";

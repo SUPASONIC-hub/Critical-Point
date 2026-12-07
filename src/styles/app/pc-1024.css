@@ -1,0 +1,272 @@
+/* Proposals for the table from 1024px to 1079px with a mouse (pc-1024,
+   2026-12-07, Q-pan1024). Today the table is one 760px column here, and a hand
+   of five or six runs under the action bar and scrolls at 1024x768 (staked:
+   Korean 716 and 729, English 778 and 791, the bar from 692). Three proposals
+   behind `?pc-1024=1|2|3` (main.jsx, a debug build only); without the switch
+   nothing here applies, and a touch screen, 1023px and 1080px never match.
+   1: one column still, as wide as the window (968px), the action bar with it,
+      with the three situation cards and the three stances on one line.
+   2: the two panes of 1080px and wider, from 1024px: play.css's block and its
+      laptop-height block copied under the switch, rule for rule.
+   3: 2, with a hand of five or six as two columns of three rows of cards as
+      tall as their words, in the type the one column has today (15px at
+      1024px, 16.875px from 1025px), so a card is 218px to 260px wide and not
+      140px to 169px; and the read pane never under 26rem (468px from 1025px,
+      its width at 1080px), where 2 cut a place name and a situation value
+      by 3px to 5px at 1050px. HAND and the count of cards stay a line each.
+   The owner picks one; the other two and the switch are then removed and the
+   pick moves to play.css's own breakpoints. */
+@media (min-width: 1024px) and (max-width: 1079px) and (pointer: fine) {
+  :root[data-pc-1024="1"] .game-shell {
+    --gx-maxw: 968px;
+  }
+  :root[data-pc-1024="1"] .gauntlet-stage .gx-actions {
+    max-width: 968px;
+  }
+  :root[data-pc-1024="1"] .gauntlet-stage .gx-table > .gx-read {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    column-gap: 8px;
+  }
+  :root[data-pc-1024="1"] .gauntlet-stage .gx-table > .gx-read > * {
+    grid-column: 1 / -1;
+  }
+  :root[data-pc-1024="1"] .gauntlet-stage .gx-table > .gx-read > .gx-situation {
+    grid-column: 1;
+  }
+  :root[data-pc-1024="1"] .gauntlet-stage .gx-table > .gx-read > .gx-situation + .gx-focus-modes {
+    grid-column: 2;
+  }
+}
+@media (min-width: 1024px) and (max-width: 1079px) and (pointer: fine) {
+  :root:is([data-pc-1024="2"], [data-pc-1024="3"]) .game-shell {
+    --gx-maxw: 1240px;
+    --gx-gutter: 28px;
+    padding: 18px 28px calc(118px + env(safe-area-inset-bottom));
+  }
+  :root:is([data-pc-1024="2"], [data-pc-1024="3"]) .gx-table {
+    grid-template-columns: minmax(0, 0.94fr) minmax(0, 1.06fr);
+    grid-template-rows: auto auto 1fr;
+    align-items: start;
+    column-gap: 28px;
+    row-gap: 10px;
+  }
+  :root:is([data-pc-1024="2"], [data-pc-1024="3"]) .gx-table > .gx-read {
+    grid-row: 1 / -1;
+    gap: 10px;
+  }
+  :root:is([data-pc-1024="2"], [data-pc-1024="3"]) .gx-table > .gx-hand-head,
+  :root:is([data-pc-1024="2"], [data-pc-1024="3"]) .gx-table > .gx-hand {
+    grid-column: 2;
+  }
+  :root:is([data-pc-1024="2"], [data-pc-1024="3"]) .gx-hand-head {
+    display: flex;
+    align-items: baseline;
+    gap: 10px;
+    min-height: 26px;
+    padding: 0 2px;
+    color: var(--ui-text-2);
+  }
+  :root:is([data-pc-1024="2"], [data-pc-1024="3"]) .gx-hand-head > span {
+    color: var(--c-acid);
+    font-size: 0.6875rem;
+    font-weight: 800;
+    letter-spacing: 0.16em;
+  }
+  :root:is([data-pc-1024="2"], [data-pc-1024="3"]) .gx-hand-head > b {
+    color: var(--ui-text);
+    font-size: 0.875rem;
+    font-weight: 700;
+  }
+  :root:is([data-pc-1024="2"], [data-pc-1024="3"]) .gx-hand-head small {
+    margin-left: auto;
+    font-size: 0.75rem;
+  }
+  :root:is([data-pc-1024="2"], [data-pc-1024="3"]) .gx-hand-head kbd {
+    display: inline-grid;
+    place-items: center;
+    min-width: 1.25rem;
+    height: 1.25rem;
+    padding: 0 5px;
+    color: var(--ui-text-2);
+    background: var(--ui-surface-2);
+    border: 1px solid var(--ui-line-strong);
+    border-radius: 6px;
+    box-shadow: inset 0 -1px 0 rgb(22 24 26 / 0.04);
+    font: 700 0.625rem/1 var(--font-sans);
+  }
+  :root:is([data-pc-1024="2"], [data-pc-1024="3"]) .gx-hand {
+    gap: 12px;
+    grid-auto-rows: clamp(118px, calc((100dvh - 330px) / 2), 232px);
+  }
+  :root:is([data-pc-1024="2"], [data-pc-1024="3"]) .gauntlet-stage .gx-card {
+    gap: 10px;
+    min-height: 0;
+    padding: 16px 16px 14px;
+    border-radius: var(--ui-radius-lg);
+  }
+  :root:is([data-pc-1024="2"], [data-pc-1024="3"]) .gx-card-key {
+    top: 12px;
+    right: 12px;
+    min-width: 1.5rem;
+    height: 1.5rem;
+    border-radius: 7px;
+    font-size: 0.75rem;
+  }
+  :root:is([data-pc-1024="2"], [data-pc-1024="3"]) .gx-card-label {
+    padding-right: 32px;
+    font-size: 1rem;
+    line-height: 1.42;
+  }
+  :root:is([data-pc-1024="2"], [data-pc-1024="3"]) .gx-card-chips {
+    padding: 5px 10px;
+    font-size: 0.9375rem;
+  }
+  :root:is([data-pc-1024="2"], [data-pc-1024="3"]) .gx-card-burn {
+    padding: 4px 9px;
+    font-size: 0.75rem;
+  }
+  :root:is([data-pc-1024="2"], [data-pc-1024="3"]) .gx-hud {
+    gap: 8px 16px;
+    padding: 14px 16px 12px;
+    border-radius: var(--ui-radius-lg);
+  }
+  :root:is([data-pc-1024="2"], [data-pc-1024="3"]) .gx-pot-value {
+    font-size: calc(3.75 * var(--hud-rem));
+  }
+  :root:is([data-pc-1024="2"], [data-pc-1024="3"]) .gx-clock {
+    width: calc(4.5 * var(--hud-rem));
+    height: calc(4.5 * var(--hud-rem));
+  }
+  :root:is([data-pc-1024="2"], [data-pc-1024="3"]) .gx-clock b {
+    font-size: calc(1.5625 * var(--hud-rem));
+  }
+  :root:is([data-pc-1024="2"], [data-pc-1024="3"]) .gx-signals {
+    padding-top: 10px;
+  }
+  :root:is([data-pc-1024="2"], [data-pc-1024="3"]) .gx-gauge-track {
+    height: 30px;
+  }
+  :root:is([data-pc-1024="2"], [data-pc-1024="3"]) .gx-scene {
+    grid-template-columns: 72px 1fr;
+    gap: 14px;
+    padding: 12px 14px;
+    background: linear-gradient(180deg, var(--ui-surface-2), var(--ui-surface-1));
+    border: 1px solid var(--ui-line);
+    border-radius: var(--ui-radius-md);
+  }
+  :root:is([data-pc-1024="2"], [data-pc-1024="3"]) .gx-portrait {
+    width: 72px;
+    height: 72px;
+  }
+  :root:is([data-pc-1024="2"], [data-pc-1024="3"]) .gx-question {
+    font-size: 1.0625rem;
+  }
+  :root:is([data-pc-1024="2"], [data-pc-1024="3"]) .gx-situation-card {
+    padding: 10px 12px;
+  }
+  :root:is([data-pc-1024="2"], [data-pc-1024="3"]) .gx-actions {
+    inset: auto 0 14px;
+    grid-template-columns: minmax(0, 0.5fr) minmax(0, 0.44fr) minmax(0, 1.06fr);
+    gap: 10px;
+    width: calc(100% - 56px);
+    max-width: var(--gx-maxw);
+    padding: 10px;
+    background: var(--ui-glass-strong);
+    border: 1px solid var(--ui-line-strong);
+    border-radius: var(--ui-radius-xl);
+    box-shadow: var(--ui-shadow-2);
+    backdrop-filter: blur(18px) saturate(1.3);
+  }
+  :root:is([data-pc-1024="2"], [data-pc-1024="3"]) .gx-actions button {
+    min-height: 62px;
+    border-radius: var(--ui-radius-lg);
+    font-size: 1.125rem;
+  }
+  :root:is([data-pc-1024="2"], [data-pc-1024="3"]) .gauntlet-shell .debug-overlay {
+    bottom: calc(110px + env(safe-area-inset-bottom));
+  }
+}
+@media (min-width: 1024px) and (max-width: 1079px) and (pointer: fine) and (max-height: 820px) {
+  :root:is([data-pc-1024="2"], [data-pc-1024="3"]) .game-shell {
+    padding-top: 12px;
+  }
+  :root:is([data-pc-1024="2"], [data-pc-1024="3"]) .gx-table > .gx-read {
+    gap: 8px;
+  }
+  :root:is([data-pc-1024="2"], [data-pc-1024="3"]) .gx-hud {
+    gap: 6px 14px;
+    padding: 10px 14px 9px;
+  }
+  :root:is([data-pc-1024="2"], [data-pc-1024="3"]) .gx-pot-value {
+    font-size: calc(2.875 * var(--hud-rem));
+  }
+  :root:is([data-pc-1024="2"], [data-pc-1024="3"]) .gx-clock {
+    width: calc(3.625 * var(--hud-rem));
+    height: calc(3.625 * var(--hud-rem));
+  }
+  :root:is([data-pc-1024="2"], [data-pc-1024="3"]) .gx-clock b {
+    font-size: calc(1.3125 * var(--hud-rem));
+  }
+  :root:is([data-pc-1024="2"], [data-pc-1024="3"]) .gx-signals {
+    padding-top: 7px;
+  }
+  :root:is([data-pc-1024="2"], [data-pc-1024="3"]) .gauntlet-stage .gx-active-rules {
+    padding: 6px 11px;
+  }
+  :root:is([data-pc-1024="2"], [data-pc-1024="3"]) .gauntlet-stage .gx-active-rules small,
+  :root:is([data-pc-1024="2"], [data-pc-1024="3"]) .gauntlet-stage .gx-situation-card small,
+  :root:is([data-pc-1024="2"], [data-pc-1024="3"]) .gx-focus-modes small {
+    display: none;
+  }
+  :root:is([data-pc-1024="2"], [data-pc-1024="3"]) .gauntlet-stage .gx-active-rules p {
+    padding-top: 4px;
+  }
+  :root:is([data-pc-1024="2"], [data-pc-1024="3"]) .gx-gauge-track {
+    height: 22px;
+  }
+  :root:is([data-pc-1024="2"], [data-pc-1024="3"]) .gx-scene {
+    grid-template-columns: 56px 1fr;
+    padding: 8px 12px;
+  }
+  :root:is([data-pc-1024="2"], [data-pc-1024="3"]) .gx-portrait {
+    width: 56px;
+    height: 56px;
+  }
+  :root:is([data-pc-1024="2"], [data-pc-1024="3"]) .gx-question {
+    font-size: 1rem;
+  }
+  :root:is([data-pc-1024="2"], [data-pc-1024="3"]) .gx-situation-card {
+    padding: 7px 11px;
+  }
+  :root:is([data-pc-1024="2"], [data-pc-1024="3"]) .gx-focus-modes button {
+    min-height: 34px;
+  }
+  :root:is([data-pc-1024="2"], [data-pc-1024="3"]) .gx-hand {
+    gap: 10px;
+  }
+  :root:is([data-pc-1024="2"], [data-pc-1024="3"]) .gx-actions button {
+    min-height: 56px;
+  }
+}
+@media (min-width: 1024px) and (max-width: 1079px) and (pointer: fine) {
+  :root[data-pc-1024="3"] .gauntlet-stage .gx-table {
+    grid-template-columns: minmax(26rem, 0.94fr) minmax(0, 1.06fr);
+  }
+  :root[data-pc-1024="3"] .gauntlet-stage .gx-hand:is(.hand-5, .hand-6) {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 8px;
+    grid-auto-rows: minmax(clamp(96px, calc((100dvh - 400px) / 3), 150px), auto);
+  }
+  :root[data-pc-1024="3"] .gauntlet-stage .gx-hand:is(.hand-5, .hand-6) > .gx-card {
+    gap: 6px;
+    padding: 8px 14px 8px 16px;
+  }
+  :root[data-pc-1024="3"] .gauntlet-stage .gx-hand:is(.hand-5, .hand-6) .gx-card-label {
+    padding-right: 28px;
+    font-size: 0.9375rem;
+    line-height: 1.35;
+  }
+  :root[data-pc-1024="3"] .gauntlet-stage .gx-table .gx-hand-head > :is(span, b) {
+    white-space: nowrap;
+  }
+}
