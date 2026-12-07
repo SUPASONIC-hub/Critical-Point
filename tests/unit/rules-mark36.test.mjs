@@ -1,0 +1,111 @@
+// 18-b (RULES_MARK 36): three 8막 signatures one way lay half the weight four lay (the user's Q18-2b (1) of 2026-12-04).
+process.env.RULES_NEXT = "1";
+const assert = (await import("node:assert/strict")).default;
+const { test } = await import("node:test");
+const engine = await import("../../src/gauntlet/gauntletEngine.js");
+const {
+  RULES_THIRTY_SIX_MARK, runPlaysThirtySix, SIGN_ENDING_WEIGHT, SIGN_HALF_COUNT, SIGN_HALF_WEIGHT, SIGN_NAME_ENDING, SIGN_TERMS_ENDING, signHalfAt, thirtySixByDefault, wantsMarkThirtySix,
+} = await import("../../src/gauntlet/nextTableRules.js");
+const { getRowRules } = await import("../../src/rankingRecheck.js");
+const { leanBySigns, readSignLean, readSignTally, weighFinale } = await import("../../src/seasonStanding.js");
+const { getEndingVariant, getSeasonStrain } = await import("../../src/gameLogic.js");
+const { nearestEnding } = await import("../../src/nearestEnding.js");
+
+const SIGN_CASES = ["case44", "case46", "case48", "case49"];
+const after = (way) => [{ choiceId: `f_after_${way}` }];
+const clues = Array.from({ length: 10 }, (_, index) => `c${index}`);
+// A season read on its mean standing (as the runtime reads it), with the last answer `way` and the signatures `signs`.
+const season = (mean, way, signs = {}) => getEndingVariant({ resources: mean, seasonResources: mean, discoveredClues: clues, log: after(way), casesPlayed: 10, seasonWindows: 100, sustainedPressure: 20, seasonReframeRoutes: 0, ...signs });
+// The four cases to sign, closed in a season stamped `mark`, signed as `ways` says (null: never answered).
+const rows = (mark, ways) => SIGN_CASES.map((caseId, index) => {
+  const open = engine.openCaseRun({ rulesMark: mark }, { caseId });
+  return { gauntlet: engine.createRunSummary(ways[index] ? engine.signCase(open, ways[index]) : open) };
+});
+
+test("RULES_MARK 36: on by default, off in a script with RULES_MARK36=0, a new season stamped with it", () => {
+  assert.equal(RULES_THIRTY_SIX_MARK, 36);
+  assert.ok(engine.RULES_MARK >= 36);
+  assert.equal(wantsMarkThirtySix({}), true);
+  assert.equal(wantsMarkThirtySix({ process: { env: { RULES_MARK36: "0" } } }), false);
+  assert.equal(thirtySixByDefault(), true);
+  const fresh = engine.normalizeRunState(engine.RUN_INITIAL_STATE);
+  assert.ok(fresh.rulesMark >= 36);
+  assert.equal(runPlaysThirtySix(fresh), true);
+  assert.equal(runPlaysThirtySix({ rulesMark: 35 }), false);
+  assert.equal(runPlaysThirtySix({}), true, "a run that says nothing is this page's");
+  assert.equal(engine.createRunSummary({ ...fresh, rulesMark: 35 })[engine.RULES_MARK_KEY], 35, "a season begun at 35 writes 35 on its rows to its end");
+  assert.equal(engine.isRankedRulesMark(36), true);
+  assert.deepEqual([...getRowRules("case44", {}, 36)].sort(), [...getRowRules("case44", {}, 35)].sort(), "36 moves no table rule");
+});
+
+test("18-b: the numbers -- three is one short of four, and half its weight", () => {
+  assert.deepEqual([SIGN_HALF_COUNT, SIGN_HALF_WEIGHT], [3, 3]);
+  assert.equal(SIGN_HALF_COUNT, SIGN_NAME_ENDING - 1);
+  assert.equal(SIGN_HALF_COUNT, SIGN_TERMS_ENDING - 1);
+  assert.equal(SIGN_HALF_WEIGHT * 2, SIGN_ENDING_WEIGHT);
+  assert.equal(signHalfAt(36), true);
+  assert.equal(signHalfAt(37), true);
+  assert.equal(signHalfAt(35), false);
+  assert.equal(signHalfAt(undefined), false, "a row that names no mark is not a row of 36");
+  assert.equal(signHalfAt(null), false);
+});
+
+test("18-b: the tally says half only when every signed row is of 36; a season begun before is counted as it was", () => {
+  assert.deepEqual(readSignTally(rows(36, ["name", "name", "name", "terms"])), { seasonSignedByName: 3, seasonSignedTerms: 1, seasonSignHalf: true });
+  assert.deepEqual(readSignTally(rows(36, [null, null, null, null])), { seasonSignedByName: 0, seasonSignedTerms: 4, seasonSignHalf: true }, "not choosing is conditions");
+  assert.deepEqual(readSignTally(rows(35, ["name", "name", "name", "terms"])), { seasonSignedByName: 3, seasonSignedTerms: 1 });
+  assert.deepEqual(readSignTally(rows(33, ["name", "terms", "terms", "terms"])), { seasonSignedByName: 1, seasonSignedTerms: 3 });
+  assert.deepEqual(readSignTally([...rows(36, ["name", "name", "name", "terms"]).slice(0, 3), ...rows(35, ["name", "name", "name", "terms"]).slice(3)]), { seasonSignedByName: 3, seasonSignedTerms: 1 }, "one row of 35 among them: no half");
+  assert.deepEqual(readSignTally([]), { seasonSignedByName: 0, seasonSignedTerms: 0 });
+  assert.deepEqual(readSignTally([{ gauntlet: { signed: "name" } }, { gauntlet: { signed: "terms" } }, {}, null]), { seasonSignedByName: 1, seasonSignedTerms: 1 }, "rows without a mark");
+  // A case that is not one to sign carries no `signed`, and its mark is not asked.
+  const other = { gauntlet: engine.createRunSummary(engine.openCaseRun({ rulesMark: 20 }, { caseId: "case10" })) };
+  assert.equal(Object.hasOwn(other.gauntlet, "signed"), false);
+  assert.deepEqual(readSignTally([other, ...rows(36, ["terms", "terms", "terms", "name"])]), { seasonSignedByName: 1, seasonSignedTerms: 3, seasonSignHalf: true });
+  // The season's strain carries it to the ruling.
+  const strain = getSeasonStrain(Object.fromEntries(rows(36, ["name", "name", "name", "terms"]).map((row, index) => [SIGN_CASES[index], row])));
+  assert.equal(strain.seasonSignedByName, 3);
+  assert.equal(strain.seasonSignHalf, true);
+  assert.equal(Object.hasOwn(getSeasonStrain(Object.fromEntries(rows(35, ["name", "name", "name", "terms"]).map((row, index) => [SIGN_CASES[index], row]))), "seasonSignHalf"), false);
+});
+
+test("18-b: the lean -- 3 by name +3 on the answer's key, 3 with conditions -3 믿음, 4 as before, 2:2 nothing", () => {
+  const half = (name, terms) => ({ seasonSignedByName: name, seasonSignedTerms: terms, seasonSignHalf: true });
+  assert.deepEqual(readSignLean("witness", half(3, 1)), { way: "name", count: 3, key: "trust", delta: 3 });
+  assert.deepEqual(readSignLean("control", half(3, 1)), { way: "name", count: 3, key: "legitimacy", delta: 3 });
+  assert.equal(readSignLean("burn", half(3, 1)), null, "봉인 raises no key, and one with conditions takes nothing");
+  for (const way of ["witness", "control", "burn"]) assert.deepEqual(readSignLean(way, half(1, 3)), { way: "terms", count: 3, key: "trust", delta: -3 });
+  for (const way of ["witness", "control", "burn"]) assert.equal(readSignLean(way, half(2, 2)), null, "2:2");
+  assert.deepEqual(readSignLean("witness", half(4, 0)), { way: "name", count: 4, key: "trust", delta: 6 });
+  assert.deepEqual(readSignLean("burn", half(0, 4)), { way: "terms", count: 4, key: "trust", delta: -6 });
+  assert.equal(readSignLean(null, half(3, 1)), null, "no answer, no lean");
+  // Without the season's word (a season begun before 36), three lay nothing.
+  assert.equal(readSignLean("witness", { seasonSignedByName: 3, seasonSignedTerms: 1 }), null);
+  assert.equal(readSignLean("burn", { seasonSignedByName: 1, seasonSignedTerms: 3 }), null);
+  assert.deepEqual(leanBySigns({ trust: 99, legitimacy: 3 }, "witness", half(3, 1)), { trust: 100, legitimacy: 3 }, "held to 100");
+  assert.deepEqual(leanBySigns({ trust: 2, legitimacy: 50 }, "burn", half(1, 3)), { trust: 0, legitimacy: 50 }, "held to 0");
+  const mean = { trust: 70, legitimacy: 60, capital: 50 };
+  assert.equal(weighFinale(mean, "witness", half(3, 1)).trust - weighFinale(mean, "witness").trust, 3);
+  assert.equal(weighFinale(mean, "control", half(3, 1)).legitimacy - weighFinale(mean, "control").legitimacy, 3);
+  assert.equal(weighFinale(mean, "control", half(1, 3)).trust - weighFinale(mean, "control").trust, -3);
+});
+
+test("18-b: three by name reach an ending the answer alone missed in a season of 36, and none in a season of 35", () => {
+  const moved = [];
+  for (const way of ["witness", "control"]) {
+    for (let value = 20; value <= 95; value += 1) {
+      const key = way === "witness" ? "trust" : "legitimacy";
+      const mean = { trust: 50, legitimacy: 50, capital: 40, humanCost: 0, time: 50, fatigue: 0, [key]: value };
+      if (season(mean, way).id !== season(mean, way, { seasonSignedByName: 3, seasonSignedTerms: 1, seasonSignHalf: true }).id) moved.push([way, mean]);
+    }
+  }
+  assert.ok(moved.length > 0, "by name 3 times in a season of 36, the last answer's key reaches an ending it missed");
+  for (const [way, mean] of moved) {
+    assert.equal(season(mean, way, { seasonSignedByName: 3, seasonSignedTerms: 1 }).id, season(mean, way).id, "a season before 36: 3 by name moves nothing");
+    assert.equal(season(mean, way, { seasonSignedByName: 2, seasonSignedTerms: 2, seasonSignHalf: true }).id, season(mean, way).id, "2:2 moves nothing");
+  }
+  // The act card's nearest ending reads the same standing.
+  const [way, mean] = moved[0];
+  const input = { endingId: season(mean, way).id, resources: mean, seasonResources: mean, discoveredClues: clues, log: after(way), casesPlayed: 10, seasonWindows: 100 };
+  assert.notDeepEqual(nearestEnding({ ...input, seasonSignedByName: 3, seasonSignedTerms: 1, seasonSignHalf: true }), nearestEnding({ ...input, seasonSignedByName: 3, seasonSignedTerms: 1 }));
+});

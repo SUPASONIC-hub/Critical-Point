@@ -155,6 +155,7 @@ export function getRowRules(caseId, summary, mark = undefined) {
   const twentyFour = withMarkTwentyFour(twentyThree, Number(mark) >= RULES_TWENTY_FOUR_MARK);
   // RULES_MARK 27 (14-a): a row of 26 or before is played again as before27 (G13's ladder, no cap on looks).
   // RULES_MARK 35 (17-d) moves no rule set: the settlement recheck reads the share of a ×64 cash's harm off the row's mark (`skillHarmShareAt`).
+  // RULES_MARK 36 (18-b) moves no rule set: the ending reads three signatures' half weight off its rows' marks (seasonStanding.js `readSignTally`).
   return withMarkTwentySeven(twentyFour, Number(mark) >= RULES_TWENTY_SEVEN_MARK);
 }
 

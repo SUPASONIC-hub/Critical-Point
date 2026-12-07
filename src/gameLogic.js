@@ -666,14 +666,14 @@ export function getEndingVariant({
   sustainedPressure,
   seasonReframeRoutes,
   seasonResources = null,
-  seasonCovers = 0, storySeason = false, seasonWeekRule = false, seasonWallWeek = false, seasonSignedByName = 0, seasonSignedTerms = 0,
+  seasonCovers = 0, storySeason = false, seasonWeekRule = false, seasonWallWeek = false, seasonSignedByName = 0, seasonSignedTerms = 0, seasonSignHalf = false,
 } = {}) {
   // A caller that still passes only the old six fields (a report built before
   // `getSeasonStrain` moved here) reads as a whole season with the last case
   // standing in for its closing values. The collapse gate is `readCollapseGate`'s.
   const { cases, harm, bustRate, cause, door } = seasonStanding.readCollapseGate({ seasonHumanCost, resources, casesPlayed, seasonBusts, seasonWindows, seasonWeekRule, seasonWallWeek });
   const finale = getFinaleOutcome(log);
-  const standing = seasonResources ? seasonStanding.weighFinale(seasonResources, finale, { seasonSignedByName, seasonSignedTerms }) : resources; // G40 + 15-b's signatures on the mean
+  const standing = seasonResources ? seasonStanding.weighFinale(seasonResources, finale, { seasonSignedByName, seasonSignedTerms, seasonSignHalf }) : resources; // G40 + 15-b, 18-b's signs
   const trust = Number(standing.trust) || 0;
   const legitimacy = Number(standing.legitimacy) || 0;
   const capital = Number(standing.capital) || 0;

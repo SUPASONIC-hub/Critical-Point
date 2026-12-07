@@ -1893,3 +1893,55 @@ export const skillHarmShareFor = (run) => (runPlaysThirtyFive(run) ? SKILL_HARM_
 
 /** 17-d: the same for a stored case row's RULES_MARK (`mark`; none: as this page plays). */
 export const skillHarmShareAt = (mark) => skillHarmShareFor(mark === undefined || mark === null ? undefined : { rulesMark: mark });
+
+/* ------------------------------------------ RULES_MARK 36 (게임성 18차 18-b) */
+
+/**
+ * 18-b (the user's Q18-2b (1) of 2026-12-04, with Q-가 「서명 꼭 고르게」):
+ * RULES_MARK 36. 33 leaned on the last answer only when all four 8막 cases
+ * were signed one way, so a season that chose differently once had no lean at
+ * all (paired probe, 600 seasons: G40 79.0 / 78.5 with conditions four times,
+ * 76.1 / 75.4 at 3:1, 75.7 / 75.0 at 1:3). From 36 a count one short of the
+ * full one lays half the weight: SIGN_HALF_COUNT (3) cases by name lay
+ * SIGN_HALF_WEIGHT (3) more on the key the finale's answer raises, else
+ * SIGN_HALF_COUNT with conditions take SIGN_HALF_WEIGHT off 믿음; four or
+ * more stay at SIGN_ENDING_WEIGHT (6), and 2:2 lays nothing (seasonStanding.js
+ * `readSignLean`). Probe (SIGN_HALF=1, 메모-20261204 18차-측정): 3:1 81.2 /
+ * 80.8, 1:3 76.3 / 77.1, the least ending 5.3% or more. The ending reads it
+ * off the season's own rows: a signed case's summary carries the mark its
+ * season was begun under (gauntletEngine.js `createRunSummary`), and
+ * `readSignTally` says half only when every signed row says 36 or later
+ * (`signHalfAt`), so a season begun before 36 ends as it would have. No table
+ * rule moves, so a row is rechecked with the table rules before it.
+ * `RULES_MARK36=0` turns it off in a script.
+ */
+export const RULES_THIRTY_SIX_MARK = 36;
+export const SIGN_HALF_COUNT = 3;
+export const SIGN_HALF_WEIGHT = 3;
+
+/** Whether this page (or this script) plays RULES_MARK 36: `RULES_MARK36=0` turns it off in a script. */
+export function wantsMarkThirtySix(scope = globalThis) {
+  return scope.process?.env?.RULES_MARK36 !== "0";
+}
+
+/** This page's (or script's) choice, read once. It rides on 35, 17-d's. */
+let thirtySixChoice;
+export const thirtySixByDefault = () => (thirtySixChoice ??= wantsMarkThirtySix() && thirtyFiveByDefault());
+
+/**
+ * Whether a run plays RULES_MARK 36: a season stamped with `rulesMark` 36 or
+ * later (gauntletEngine.js `RUN_INITIAL_STATE`), or a run that says nothing of
+ * it, as this page plays.
+ */
+export function runPlaysThirtySix(run) {
+  const mark = run?.rulesMark;
+  if (mark !== undefined && mark !== null && !(Number(mark) >= RULES_THIRTY_SIX_MARK)) return false;
+  return thirtySixByDefault();
+}
+
+/**
+ * 18-b: whether a signed case's stored row of RULES_MARK `mark` counts toward
+ * the half weight. Unlike a run, a row that names no mark does not: every row
+ * that carries `signed` carries its season's mark beside it.
+ */
+export const signHalfAt = (mark) => Number(mark) >= RULES_THIRTY_SIX_MARK && thirtySixByDefault();
