@@ -100,11 +100,11 @@ const relicsCopy = {
     },
     carbonCopy: {
       name: "임경수의 사본",
-      text: "임경수가 태우지 않은 사본이 있다. BLACKOUT이 벽을 {shift}{particle} 아니라 {pull}만 당긴다.",
+      text: "임경수가 태우지 않은 사본이 있다. BLACKOUT이 당기는 벽을 {hold} 덜 당긴다.",
       proc: "사본이 벽을 붙잡았다",
       // G4: the condition that pays under the next rules (relicsNext.js).
       next: "BLACKOUT 판에서 확정하면 판돈 +{pct}%.",
-      softens: "사본: 벽 {pull}만 당김",
+      softens: "사본: 벽 {hold} 덜 당김",
     },
     testimony: {
       name: "오진우의 진술",

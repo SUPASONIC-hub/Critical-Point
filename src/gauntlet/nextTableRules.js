@@ -1947,3 +1947,76 @@ export function runPlaysThirtySix(run) {
  * that carries `signed` carries its season's mark beside it.
  */
 export const signHalfAt = (mark) => Number(mark) >= RULES_THIRTY_SIX_MARK && thirtySixByDefault();
+
+/* ------------------------------------------ RULES_MARK 37 (게임성 20차 20-a) */
+
+/**
+ * 20-a (게임성 20차, the user's Q20-a3 (1) of 2026-12-08): RULES_MARK 37.
+ * The board after a BUST went BUST 31~40% in every act against 8~9% for the
+ * rest (report:near-miss), because BLACKOUT pulls the wall 6 closer and turns
+ * the cards face down at once. From 2막 (사건 08) BLACKOUT pulls the wall
+ * `BLACKOUT_WALL_THIRTY_SEVEN` (4) closer, not BLACKOUT_WALL_SHIFT (6); the
+ * cards are still face down, and 1막 is as before (12-a's shallow cases 3,
+ * 사건 04~07 6). Paired probe, check:endings 600 (PAIR_SEED 20261203 / the
+ * default 20260927, 메모-20261208 20차-측정 11절): the board after a BUST in
+ * 2막~8막 33.5~40.3% -> 29.1~35.4% / 30.9~38.3% -> 27.9~31.4%, collapse 20.5
+ * -> 18.3% / 20.3 -> 18.5%, the least ending 6.7 -> 6.7% / 6.2 -> 6.8%, Q7
+ * money 43.75 -> 45.0p / 48.75 -> 46.25p, G40 79.0 -> 80.2 / 78.5 -> 78.3, a
+ * hand that listens never collapses. A row is rechecked under them only when
+ * its mark is `RULES_THIRTY_SEVEN_MARK` or later (rankingRecheck.js
+ * `getRowRules`); they ride on 27's rule set. `THIRTY_SEVEN_RULE` in a set
+ * plays them, `BEFORE_THIRTY_SEVEN_RULE` the rules before. `RULES_MARK37=0`
+ * turns them off in a script.
+ */
+export const RULES_THIRTY_SEVEN_MARK = 37;
+export const THIRTY_SEVEN_RULE = "mark37";
+export const BEFORE_THIRTY_SEVEN_RULE = "before37";
+export const BLACKOUT_WALL_THIRTY_SEVEN = 4;
+/** The act (relicWork.js `actOfCase`) from which RULES_MARK 37's BLACKOUT pulls `BLACKOUT_WALL_THIRTY_SEVEN`. */
+export const BLACKOUT_LIGHT_FROM_ACT = 2;
+
+/** Whether this page (or this script) plays RULES_MARK 37's rules: `RULES_MARK37=0` turns them off in a script. */
+export function wantsMarkThirtySeven(scope = globalThis) {
+  return scope.process?.env?.RULES_MARK37 !== "0";
+}
+
+/** What a rule set that names neither plays: this page's (or script's) choice, read once. It rides on 36 and 27's rule set. */
+let thirtySevenChoice;
+export const thirtySevenByDefault = () => (thirtySevenChoice ??= wantsMarkThirtySeven() && thirtySixByDefault() && isMarkTwentySevenOn(undefined));
+
+/** Whether `rules` plays RULES_MARK 37's rules (and so 27's too). */
+export function isMarkThirtySevenOn(rules) {
+  if (!isMarkTwentySevenOn(rules)) return false;
+  if (rules?.has?.(BEFORE_THIRTY_SEVEN_RULE)) return false;
+  if (rules?.has?.(THIRTY_SEVEN_RULE)) return true;
+  return thirtySevenByDefault();
+}
+
+const thirtySevenSets = new WeakMap();
+const beforeThirtySevenSets = new WeakMap();
+/** `rules` playing RULES_MARK 37's rules (`on`) or those before; the same set back when it already does. */
+export function withMarkThirtySeven(rules, on = thirtySevenByDefault()) {
+  if (!rules || typeof rules.has !== "function") return rules;
+  if (isMarkThirtySevenOn(rules) === Boolean(on) || (on && !isMarkTwentySevenOn(rules))) return rules;
+  const mark = on ? THIRTY_SEVEN_RULE : BEFORE_THIRTY_SEVEN_RULE;
+  const drop = on ? BEFORE_THIRTY_SEVEN_RULE : THIRTY_SEVEN_RULE;
+  if (!(rules instanceof Set)) return { has: (id) => id === mark || (id !== drop && rules.has(id)) };
+  const cache = on ? thirtySevenSets : beforeThirtySevenSets;
+  if (!cache.has(rules)) cache.set(rules, Object.freeze(new Set([...[...rules].filter((id) => id !== drop), mark])));
+  return cache.get(rules);
+}
+
+/**
+ * Whether a run plays RULES_MARK 37: a season stamped with `rulesMark` 37 or
+ * later (gauntletEngine.js `RUN_INITIAL_STATE`), or a run that says nothing of
+ * it, as this page plays. A season begun under 36 (or before) keeps
+ * BLACKOUT's 6 to its end.
+ */
+export function runPlaysThirtySeven(run) {
+  const mark = run?.rulesMark;
+  if (mark !== undefined && mark !== null && !(Number(mark) >= RULES_THIRTY_SEVEN_MARK)) return false;
+  return thirtySevenByDefault();
+}
+
+/** 20-a: how much closer BLACKOUT pulls the wall in act `act` under `rules` (`fallback`: the wall before 37). */
+export const blackoutWallAt = (act, rules, fallback) => (isMarkThirtySevenOn(rules) && Number(act) >= BLACKOUT_LIGHT_FROM_ACT ? BLACKOUT_WALL_THIRTY_SEVEN : fallback);
