@@ -753,7 +753,7 @@ export function createSeasonBot({ seed: start, staged, archetypes = { ...ARCHETY
         const nextNode = skip?.nodeId ?? plannedNode;
         const caseClosed = CASE_RESULT_NODES[caseId] === nextNode;
         const { verdict, nextRun } = (tools?.settle ?? resolveWindow)({ run, window, card: choice, offered, caseClosed, offerRelics: caseId !== "final", rules, nextRules: caseClosed ? nextCaseRules : rules, audit, cascade: isLinkDue(run, linkLog, linkRun, rules), shock: isShockDue(run, countCaseBoards(log), caseClosed), sign: !caseClosed && isSignScene(caseId, nextNode), narrows: countNarrows(log), scouts: countScouts(log), freeScout: isScoutFree(log) });
-        dropper?.see(verdict);
+        dropper?.see(verdict, { run, window }); // 20-b: the board, for the tools' G4 conditions
         audit = verdict.audit?.count ?? 0;
         eroded += verdict.eroded ?? 0;
         if (verdict.audit?.caught) {
