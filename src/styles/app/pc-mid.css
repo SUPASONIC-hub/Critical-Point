@@ -46,7 +46,10 @@
     gap: 4px 12px;
     padding: 7px 44px 7px 16px;
   }
-  .gauntlet-stage .gx-hand:is(.hand-5, .hand-6) > .gx-card > :not(.gx-card-label, .gx-card-stats, .gx-card-key, .gx-card-type) {
+  .gauntlet-stage
+    .gx-hand:is(.hand-5, .hand-6)
+    > .gx-card
+    > :not(.gx-card-label, .gx-card-stats, .gx-card-key, .gx-card-type) {
     grid-column: 1 / -1;
   }
   .gauntlet-stage .gx-hand:is(.hand-5, .hand-6) .gx-card-label {
