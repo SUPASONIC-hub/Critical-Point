@@ -30,7 +30,7 @@
      tablet-dock         the table's room over its action bar from 720px to 1024px, and what the two panes add from 1024px to 1239px
      pc-wide-3           the table on a wide, tall monitor, 1440px from 1600px by 900px
      pc-result           a case's report at 1240px and wider: 1560px, the way on first, the score beside the whys
-     pc-mid              시안: the table in a 861px to 1023px window with a mouse, three proposals behind ?pc-mid */
+     pc-mid              the two panes in a 861px to 1023px window with a mouse: a hand of five or six as a ledger's column, a shorter read pane */
 @import "./app/base-intro-ranking.css";
 @import "./app/play.css";
 @import "./app/plate.css";
