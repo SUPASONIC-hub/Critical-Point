@@ -49,7 +49,7 @@ export function serializeInbox(list) {
 }
 
 /** The list a record holds (`{ v: 1, list }`, as stored or as carried); anything else is an empty list. */
-export function inboxOf(record) {
+function inboxOf(record) {
   const list = record && typeof record === "object" && Array.isArray(record.list) ? record.list : [];
   return list.filter(isEntry).sort(newestFirst).slice(0, MESSAGE_INBOX_LIMIT);
 }

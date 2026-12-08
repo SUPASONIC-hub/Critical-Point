@@ -203,7 +203,7 @@ export function isTimeOffClock(entry, record) {
  * 3%, for the heat the log rounds and the multiplier's steps. A log with no
  * read (an older build) is not read.
  */
-export function isReadOffReplay(read, window) {
+function isReadOffReplay(read, window) {
   if (!Array.isArray(read)) return false;
   const [bare, seer] = read.map(Number);
   if (!(Number.isFinite(bare) && Number.isFinite(seer) && bare >= 0 && seer >= 0)) return true;
