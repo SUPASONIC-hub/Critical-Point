@@ -22,9 +22,9 @@
      74px to 95px and put the stances 21px to 73px under the bar at
      1093x614. The rule names start the way out and are in the briefing.
    - The scene's place and its speaker are one line, the speaker after the
-     place (the place gives way first), for the last 2px to 19px of a hand of five or six on that board,
+     place (the place half the line at most), for the last 2px to 19px of a hand of five or six on that board,
      and the heat line's items are 5px apart, not 8px (English put the
-     heartbeat on a second line), the pot's parts 6px and its
+     heartbeat on a second line), the pot's parts 6px (the HUD's columns 8px) and its
      「sign-off in N hands」 two lines beside the figure (a staked English pot
      on an overclocked board took a second line), and the hand's
      heading 6px with its keys 3px in (HAND and the count unbroken left
@@ -45,6 +45,7 @@
   }
   .gauntlet-stage .gx-hud {
     padding: 5px 14px 4px;
+    column-gap: 8px;
   }
   .gauntlet-stage .gx-clock {
     width: calc(3.25 * var(--hud-rem));
@@ -126,10 +127,10 @@
     column-gap: 0;
   }
   .gauntlet-stage .gx-dateline {
-    flex: 0 4 auto;
+    max-width: 50%;
   }
   .gauntlet-stage .gx-speaker {
-    flex: 0 1 auto;
+    flex: 1 1 0;
   }
   .gauntlet-stage .gx-dateline + .gx-speaker::before {
     margin: 0 6px;
@@ -166,7 +167,7 @@
     padding: 0 3px;
   }
   .gauntlet-stage .gx-step-line {
-    max-width: 7.5em;
+    max-width: 6em;
     white-space: normal;
   }
 }

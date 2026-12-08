@@ -173,42 +173,7 @@ async function openDeskHand(page, lang, nodeId, { sixth = false, schema = null }
   await page.goto(address);
   await startDebugNode(page, "case01", nodeId, { navigate: false });
   if (sixth || schema) {
-    // A board with a rules line in its read pane (.gx-active-rules, every scene after a case's first; Q-규칙줄판 (1),
-// 2026-12-08): the line was 74px to 95px and put the stances' row up to 73px under the bar at 1093x614. In a low
-// window it is a phone's line (the way out and the heat bar), and the scene's place and speaker are one line. Held
-// with one rule and with three, hands of four and five, open and each card staked, in the three languages.
-const RULE_BOARDS = [["one rule", { mutations: ["overclock"] }], ["three rules", OVERCLOCKED_BOARD]];
-for (const lang of ["ko", "en", "ja"]) {
-  test(`a low desk window keeps a board with its rules line in one screen: hands above the bar, the stances above the bar, no scroll (${lang})`, async ({ page, hasTouch }) => {
-    test.skip(hasTouch, "1050px is two panes with a mouse only (pointer: fine)");
-    test.setTimeout(360_000);
-    for (const [board, schema] of RULE_BOARDS) {
-      for (const [nodeId, dealt] of [["start", 4], ["c1_start_hold", 5]]) {
-        await page.setViewportSize({ width: 1093, height: 614 });
-        await openDeskHand(page, lang, nodeId, { schema });
-        await expect(page.getByTestId("active-mutations"), `${nodeId} (${lang}) ${board}: the rules line is on the table`).toBeVisible();
-        const line = await page.getByTestId("active-mutations").evaluate((node) => Math.round(node.getBoundingClientRect().height));
-        expect(line, `${nodeId} (${lang}) ${board}: the rules line is one line`).toBeLessThanOrEqual(32);
-        await expectLowHandAtEverySize(page, `${nodeId} (${lang}) ${board}`, dealt, [[1093, 614], [1080, 700], [1239, 759]]);
-      }
-    }
-  });
-}
-
-// HAND and the count of cards are a line each beside the keys from 1080px to 1239px at any height (they broke a
-// letter at a time, H A / N D, at 1080x768 to 1239x759 until 2026-12-08; styles/app/tablet-dock.css).
-test("from 1080px to 1239px the hand's heading keeps HAND and the count on a line each", async ({ page, hasTouch }) => {
-  test.skip(hasTouch, "the heading's keys are a mouse's");
-  await page.setViewportSize({ width: 1080, height: 768 });
-  await openDeskHand(page, "en", "c1_start_hold");
-  for (const [width, height] of [[1080, 768], [1160, 700], [1239, 759], [1093, 614]]) {
-    await page.setViewportSize({ width, height });
-    const table = await measureDeskTable(page);
-    expect(Math.max(...table.headLines), `${width}x${height}: HAND and the count are a line each`).toBe(1);
-  }
-});
-
-// No written scene deals six: the sixth is the speaker's own card, dealt once the log holds two scenes of
+    // No written scene deals six: the sixth is the speaker's own card, dealt once the log holds two scenes of
     // theirs (GameRuntime's relationshipChoice). The save is written from a static page, as openBrokenBoard does.
     // `schema`: the board's rules, as a scene after a case's first has them (the rules line in the read pane).
     const save = await readJsonStorage(page, TEST_STORAGE_KEYS.save);
@@ -483,6 +448,41 @@ for (const lang of ["ko", "en", "ja"]) {
     }
   });
 }
+
+// A board with a rules line in its read pane (.gx-active-rules, every scene after a case's first; Q-규칙줄판 (1),
+// 2026-12-08): the line was 74px to 95px and put the stances' row up to 73px under the bar at 1093x614. In a low
+// window it is a phone's line (the way out and the heat bar), and the scene's place and speaker are one line. Held
+// with one rule and with three, hands of four and five, open and each card staked, in the three languages.
+const RULE_BOARDS = [["one rule", { mutations: ["overclock"] }], ["three rules", OVERCLOCKED_BOARD]];
+for (const lang of ["ko", "en", "ja"]) {
+  test(`a low desk window keeps a board with its rules line in one screen: hands above the bar, the stances above the bar, no scroll (${lang})`, async ({ page, hasTouch }) => {
+    test.skip(hasTouch, "1050px is two panes with a mouse only (pointer: fine)");
+    test.setTimeout(360_000);
+    for (const [board, schema] of RULE_BOARDS) {
+      for (const [nodeId, dealt] of [["start", 4], ["c1_start_hold", 5]]) {
+        await page.setViewportSize({ width: 1093, height: 614 });
+        await openDeskHand(page, lang, nodeId, { schema });
+        await expect(page.getByTestId("active-mutations"), `${nodeId} (${lang}) ${board}: the rules line is on the table`).toBeVisible();
+        const line = await page.getByTestId("active-mutations").evaluate((node) => Math.round(node.getBoundingClientRect().height));
+        expect(line, `${nodeId} (${lang}) ${board}: the rules line is one line`).toBeLessThanOrEqual(32);
+        await expectLowHandAtEverySize(page, `${nodeId} (${lang}) ${board}`, dealt, [[1093, 614], [1080, 700], [1239, 759]]);
+      }
+    }
+  });
+}
+
+// HAND and the count of cards are a line each beside the keys from 1080px to 1239px at any height (they broke a
+// letter at a time, H A / N D, at 1080x768 to 1239x759 until 2026-12-08; styles/app/tablet-dock.css).
+test("from 1080px to 1239px the hand's heading keeps HAND and the count on a line each", async ({ page, hasTouch }) => {
+  test.skip(hasTouch, "the heading's keys are a mouse's");
+  await page.setViewportSize({ width: 1080, height: 768 });
+  await openDeskHand(page, "en", "c1_start_hold");
+  for (const [width, height] of [[1080, 768], [1160, 700], [1239, 759], [1093, 614]]) {
+    await page.setViewportSize({ width, height });
+    const table = await measureDeskTable(page);
+    expect(Math.max(...table.headLines), `${width}x${height}: HAND and the count are a line each`).toBe(1);
+  }
+});
 
 // No written scene deals six (the sixth is the speaker's own card). It is held from 700px tall; at 1093x614 six
 // lines of two-line English cards are 66px more than the room, and that is not closed with heights alone.

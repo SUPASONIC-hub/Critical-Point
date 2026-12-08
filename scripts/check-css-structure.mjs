@@ -670,8 +670,8 @@ const fileBudgets = {
   // New on 2026-12-04 (pc-play): the table on a wide, tall monitor (from 1600px by 900px it is 1440px wide and its read pane a step larger), the third of three proposals; the other two and the `?pc-wide` switch are gone. Measured.
   "pc-wide-3.css": { lines: 37, bytes: 900 },
   // New on 2026-12-07 (pc-low, Q-pan-low 3안): the two-pane table in a desk window under 760px tall (1080px to 1239px wide, from 1025px with a mouse): a hand of five or six as a ledger's column, rows of a smaller hand that grow, the read pane's heights a step each. Measured 64 / 1770 +4.
-  // -> 150 / 3369 on 2026-12-08 (pc-low2, Q-rules-line (1)): the rules line a phone's one line, the scene's place and speaker one line, the heat line, pot and the hand's heading a step closer. Measured 3365 bytes +4.
-  "pc-low.css": { lines: 150, bytes: 3369 },
+  // -> 150 / 3385 on 2026-12-08 (pc-low2, Q-rules-line (1)): the rules line a phone's one line, the scene's place and speaker one line, the heat line, pot and the hand's heading a step closer. Measured 3381 bytes +4.
+  "pc-low.css": { lines: 150, bytes: 3385 },
 };
 
 /** Every rule, in cascade order, tagged with the at-rules it sits inside. */
