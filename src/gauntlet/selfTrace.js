@@ -25,9 +25,9 @@ import { GAUGE_MAX } from "./gauntletEngine.js";
  * run, "side", and hold a slot of RUNS_KEPT for good (review of 2026-12-02,
  * 중간 2). `traceRunOf` gives no run for it, and a stored "side" run is dropped.
  */
-export const RUNS_KEPT = 3;
+const RUNS_KEPT = 3;
 /** How many runs before this one the bar shows, newest first. */
-export const RUNS_SHOWN = 2;
+const RUNS_SHOWN = 2;
 const TABLES_KEPT = 400;
 const ID = /^[A-Za-z0-9_.:-]{1,80}$/;
 
