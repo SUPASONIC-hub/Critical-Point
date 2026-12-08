@@ -668,6 +668,8 @@ const fileBudgets = {
   "tablet-dock.css": { lines: 73, bytes: 2154 },
   // New on 2026-12-04 (pc-play): the table on a wide, tall monitor (from 1600px by 900px it is 1440px wide and its read pane a step larger), the third of three proposals; the other two and the `?pc-wide` switch are gone. Measured.
   "pc-wide-3.css": { lines: 37, bytes: 900 },
+  // New on 2026-12-08 (pc-mid, Q-pan-mid): three proposals for the table in a window 861px to 1023px wide with a mouse, behind `?pc-mid=1|2|3` (a debug build only); the owner picks one and the file goes. Measured.
+  "pc-mid.css": { lines: 325, bytes: 9702 },
 };
 
 /** Every rule, in cascade order, tagged with the at-rules it sits inside. */
