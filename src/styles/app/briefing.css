@@ -853,6 +853,16 @@
     bottom: 8px;
     z-index: 2;
   }
+
+  /* The sticky button takes the scroller's foot (56px, its 5px lip, 8px
+     under it), so what the browser scrolls to -- a focus, a find, a
+     scrollIntoView -- stops above it. On a phone held sideways (740x360)
+     당신의 판단 is 179 to 226px tall against 241px over the button, and
+     brought to the middle it sat 2 to 25px under it (en/ja, 사건 44·25;
+     E1 run 47764898495). Layout does not move. */
+  .gx-comic-page {
+    scroll-padding-bottom: 76px;
+  }
 }
 
 /* A page that asks something before the table -- how to open (case08) or how
