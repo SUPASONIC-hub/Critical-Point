@@ -93,17 +93,24 @@ export function ProseItems({ items }) {
  * `who` names the speaker of the sentences in `whoAt` (their indexes, as
  * speakerLine.js's captionSentences cuts them): a box holding one of them
  * wears a small name chip, drawn from `data-who` so it adds nothing to the
- * box's text.
+ * box's text. `others` (`[{ at, who }]`, speakerLine.js getOtherSpeakers)
+ * are other people's speech: a box with one and none of the speaker's wears
+ * their name in an outlined chip, `data-who-other`.
  */
-export function ProseCaptions({ text = "", who, whoAt = [] }) {
+export function ProseCaptions({ text = "", who, whoAt = [], others = [] }) {
   const boxes = captionBoxes(text);
   const lines = markLines(boxes.map((box) => box.text));
   const seen = useSeenGlosses(text, lines);
   // Each box's first sentence and the one after its last, as whoAt counts them.
   const spans = boxes.map((box) => [box.first, box.first + box.count]);
-  return lines.map((segments, index) => (
-    <p key={index} className="gx-caption" data-who={who && whoAt.some((at) => at >= spans[index][0] && at < spans[index][1]) ? who : undefined}>
-      <Marked segments={segments} seen={seen} />
-    </p>
-  ));
+  const inBox = (index) => (at) => at >= spans[index][0] && at < spans[index][1];
+  return lines.map((segments, index) => {
+    const theirs = who && whoAt.some(inBox(index));
+    const other = theirs ? undefined : others.find(({ at }) => inBox(index)(at))?.who;
+    return (
+      <p key={index} className="gx-caption" data-who={theirs ? who : undefined} data-who-other={other}>
+        <Marked segments={segments} seen={seen} />
+      </p>
+    );
+  });
 }
