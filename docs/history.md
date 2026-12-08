@@ -1332,6 +1332,12 @@ README의 문장으로는 "예산은 내리기만 하고 올리지 않습니다.
   - 남는 것: 높이 760px 미만 1080~1239px 창(1093x614에서 카드 글 넘침 43~182px, 스크롤 43~60px)은 세 안 사진을 따로(Q-판낮은창, 갈래 `pc-low`). 1240px 이상 en 5장 건 카드 넘침 58~83px. 1050x700 en 5장은 바 아래 6px(스크롤 42, 전 16).
   - 테스트: `pc-ux.spec.js` 1080·1239x768 4·5장 ko/en/ja와 경계 밖 3열 유지, 로컬 3회 통과. `layout-css.test.mjs` 27 통과, `build:critical` 다시 생성. 예산 두 줄(index.css, 첫 화면)은 #863 때의 임시 합 어림에서 CI verify-quick(`89b92424`) 실측 +4로 조임(index.css 254,928 / 48,975, 첫 화면 397,230 / 471,881 / 481,630).
 - 12-07 밤 Full Coverage(run 47832247539) webkit만 실패: `production-build.spec.js` `/ja/` 390x844 4일 뒤 복귀의 이어하기 단추 이동 −92px이 허용치 84를 넘음(크로미엄 −81~+7). 4일 방문은 일부러 그대로 둔 동작(Q-셸 (1))이라 허용치만 84 → 96(`0564e52a`).
+- 12-08 릴리스 v2026.12.08 게시(10:18, #864 `e8869e49` 기준): 규칙 표시 36(8막 서명은 세 번이면 절반·꼭 고르기, 「이번 주의 규칙」 시즌에도 서명의 무게), 사건 06 듣기 줄, ×64 확정 비율 줄, 건너뛴 장면 뒤의 한 문장, PC 넓은 화면(판·결과 화면), 휴대폰 이어하기 단추, 노트 「넓은 화면의 빈자리」.
+- 12-08 #851 의존성 묶음(`75937dbc`, 갈래 bundle-deps-1207, 10:59 병합): 주간 Dependabot PR 세 개(#848 #849 #850)를 git 병합만으로 합침(lockfile 충돌 없음, 손 편집·npm 실행 없음). 메이저 올림 없음.
+  - 런타임: lucide-react 1.81.0 → 1.87.0(`send`·`navigation`·`mouse-pointer` 아이콘 모양 통일, 우리는 `Send` 사용 → 모양이 바뀔 수 있음).
+  - 빌드·도구: vite 8.4.0 → 8.4.1(CSS 모듈 크기를 Rolldown에 알림, 청크 크기가 달라질 수 있음), @electric-sql/pglite 0.6.0 → 0.6.1(테스트용 DB, Postgres 18.3), eslint 10.15.0 → 10.16.0, globals 17.14.0 → 17.15.0, prettier 3.10.1 → 3.10.2, subset-font 2.9.0 → 2.10.0, 간접 lock만 postcss·source-map-js·brace-expansion·minimatch·@eslint/config-array.
+  - 액션: actions/setup-node v7.1.0 → v7.2.0(`8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce`, 5곳 모두 전체 커밋 SHA 고정 유지). 볼 곳은 lucide `Send` 모양(visual-regression)·vite 청크 크기(번들 예산)·pglite(DB 테스트). 예산은 CI verify-quick 실측 +4로만 맞춤.
+- 12-08 #866 문서(`43b2201d`, 11:34 병합, 갈래 docs-1207b): #863·#864 기록, 번들 예산 두 줄(index.css, 첫 화면) CI verify-quick 실측 +4로 조임, 폰 4일 방문 허용치 84 → 96.
 
 ## 7. 자료와 한계
 
