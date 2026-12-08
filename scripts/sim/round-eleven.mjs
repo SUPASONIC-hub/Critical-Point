@@ -2,6 +2,8 @@ import { CASE_SEQUENCE } from "../../src/gameCases.js";
 import { ACT_START_CASES } from "../../src/gauntlet/actCardGate.js";
 import { AUDIT_LIMIT, SMOOTH_LIMIT } from "../../src/gauntlet/auditRisk.js";
 import { RELICS } from "../../src/gauntlet/relics.js";
+import { RELIC_BOOSTS } from "../../src/gauntlet/relicsNext.js";
+import { STANCE_CHARGE } from "../../src/gauntlet/gauntletEngine.js";
 
 /**
  * The pure pieces of the 게임성 11차 measurements (cp-archive 메모-20261202
@@ -153,8 +155,18 @@ export function formatDraftRow(name, { kinds, topShare }, { closes, swapped }) {
  * streak a change of type ended, FIELD NOTES a type held but not yet grown,
  * AUDIT CONTACT an audit one short of its limit, TESTIMONY a window the clock
  * bust. `weight` is what one sighting adds.
+ *
+ * 게임성 20차 20-b (12-08, Q20-b2 (1)): with the board it was played on
+ * (`board`: `{ run, window }`), a paid cash also counts for every tool whose
+ * G4 condition (relicsNext.js RELIC_BOOSTS) it met, held or not, under
+ * `pay:<id>` (`needOf` adds it). Without it TESTIMONY was counted only on a
+ * clock bust, which the bot never has, so the season-need hand put it down
+ * in 97% of seasons although check:pressure measures it +15.6% (5th); with it
+ * TESTIMONY is held in every season and HEAT SINK falls 93.8 -> 64.8%
+ * (cp-archive 메모-20261208 20차-측정.md 4절). METRONOME's G21 「held past」
+ * board is not read here (the engine's streak count), so its count is low.
  */
-export function countNeed(need, verdict, weight = 1) {
+export function countNeed(need, verdict, weight = 1, board = null) {
   const add = (key) => {
     need[key] = (need[key] ?? 0) + weight;
   };
@@ -165,11 +177,31 @@ export function countNeed(need, verdict, weight = 1) {
   if (verdict.logic?.move === "build" && verdict.logic.held > 1) add("tool:fieldNote");
   if ((verdict.audit?.level ?? verdict.audit?.count ?? 0) >= (verdict.audit?.level === undefined ? AUDIT_LIMIT : SMOOTH_LIMIT) - 1) add("tool:auditContact");
   if (verdict.cause === "creep" || verdict.cause === "timeout") add("tool:testimony");
+  const cash = board ? readBoostCash(verdict, board) : null;
+  if (cash) for (const [id, { when }] of Object.entries(RELIC_BOOSTS)) if (when(cash)) add(`pay:${id}`);
   return need;
 }
 
+/** 20-b: what the tools' G4 conditions read off a paid cash (gauntletEngine.js resolveWindow's `readRelicBoost` call), rebuilt from the verdict and its board; null for anything else. */
+export function readBoostCash(verdict, { run, window } = {}) {
+  if (verdict?.outcome !== "cash" || !(verdict.pot > 0) || !run) return null;
+  const seconds = Number(window?.schema?.seconds) || Number(run.schema?.seconds) || 1;
+  return {
+    gauge: verdict.gauge,
+    pushes: verdict.pushes,
+    move: verdict.logic?.move,
+    heldPast: false,
+    streak: verdict.logic?.streak ?? 0,
+    afterBust: run.lastOutcome === "bust",
+    mutations: run.schema?.mutations ?? [],
+    clockLeft: 1 - (Number(verdict.elapsed) || 0) / Math.max(1, seconds),
+    focusMode: verdict.focus?.mode,
+    focusCharged: (verdict.focus?.charge ?? 0) >= STANCE_CHARGE,
+  };
+}
+
 /** How much a season has needed a tool so far (`countNeed`'s key for it). */
-export const needOf = (need, id) => need[RELICS[id]?.softens?.mutation ?? `tool:${id}`] ?? 0;
+export const needOf = (need, id) => (need[RELICS[id]?.softens?.mutation ?? `tool:${id}`] ?? 0) + (need[`pay:${id}`] ?? 0);
 
 /** The ways the 11-d measuring bot puts a tool down: the fixed order (the default bot), the season's need, the need of the act it is in. */
 export const DROP_MODES = Object.freeze(["order", "season", "act"]);
@@ -203,8 +235,8 @@ export function createNeedDrop(mode = "season", order = []) {
         if (mode !== "act" || !ACT_START_CASES.includes(caseId)) return;
         for (const key of Object.keys(need)) need[key] *= ACT_CARRY;
       },
-      see(verdict) {
-        countNeed(need, verdict);
+      see(verdict, board = null) {
+        countNeed(need, verdict, 1, board);
       },
       weakest(ids) {
         return ids.reduce((low, id) => {
