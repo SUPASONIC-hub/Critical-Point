@@ -301,7 +301,7 @@ export const case04 = {
           label: "기사 시점을 늦추는 대신 전량 공개를 약속한다",
           effect: { time: -7, legitimacy: 6, trust: 6, capital: -3, humanCost: 2, fatigue: 4 },
           voice: "기사 시점을 늦추는 대신 전량 공개를 약속하겠습니다.",
-          echo: "시간을 사면 공개의 범위는 넓어지지만 약속은 되돌릴 수 없습니다.",
+          echo: "시간을 사자 공개의 범위는 넓어지지만 약속은 되돌릴 수 없게 됩니다.",
         },
       ],
     },
@@ -589,7 +589,7 @@ export const case04 = {
             label: "다른 자금과 손실 명단을 함께 공개한다",
             effect: { trust: 7, legitimacy: 7, capital: -9, humanCost: -4, fatigue: 7 },
             voice: "명단만 내밀 수는 없다고 보고, 다른 자금과 함께 공개한다.",
-            echo: "자금이 불확실해도 명단과 함께 놓이면 손실은 방치가 아니게 됩니다.",
+            echo: "명단과 함께 내놓자, 자금이 불확실해도 손실은 방치가 아니게 됩니다.",
             cognition: { persistence: 2 },
           },
           {
@@ -618,7 +618,7 @@ export const case04 = {
             label: "절차 기록과 피해 명단을 같은 문서에 올린다",
             effect: { legitimacy: 10, trust: 5, capital: -6, time: -7, fatigue: 7 },
             voice: "절차가 깨끗했다는 기록 옆에, 잃은 사람들의 이름을 나란히 놓는다.",
-            echo: "같은 문서에 놓이면 절차의 정당성과 피해가 함께 읽힙니다.",
+            echo: "같은 문서에 올리니 절차의 정당성과 피해가 함께 읽힙니다.",
             cognition: { persistence: 2, inference: 1 },
           },
           {
@@ -756,7 +756,7 @@ export const case04 = {
         label: "서비스 유지 효과를 근거로 재사용을 허용한다",
         effect: { capital: 10, trust: -4, legitimacy: -8, humanCost: 5, fatigue: -4 },
         voice: "서비스가 유지된다는 전망을 근거로 삼아, 다음 사용도 열어 둔다.",
-        echo: "좋은 전망이 근거가 되면, 나쁜 결과가 나오기 전까지는 아무도 멈추지 않습니다.",
+        echo: "좋은 전망을 근거로 삼자, 나쁜 결과가 나오기 전까지는 아무도 멈추지 않게 됩니다.",
         cognition: { risk: 2 },
       },
       {

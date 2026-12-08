@@ -520,7 +520,7 @@ export const case03 = {
             label: "빠른 안에 검증 기한을 조건으로 붙인다",
             effect: { capital: 7, legitimacy: 6, time: -5, humanCost: 2, fatigue: 5 },
             voice: "빠른 답이 그대로 굳는 것을 막으려고, 검증 기한을 조건으로 붙인다.",
-            echo: "기한을 붙이면 승기는 약해지고, 이긴 뒤의 책임은 명확해집니다.",
+            echo: "기한을 붙이자 승기는 약해지고, 이긴 뒤의 책임은 명확해집니다.",
             cognition: { persistence: 1, risk: 1 },
           },
           {
@@ -882,7 +882,7 @@ export const case03 = {
     },
     c3_start_person_deep: {
       voice: "한 번 믿은 사람을 다시 의심하지 않기 위해, 결함 쪽을 판다.",
-      echo: "사람을 믿은 판단을 지키려면 다른 곳에서 근거를 더 가져와야 합니다.",
+      echo: "사람을 믿은 판단을 지키기로 하니, 다른 곳에서 근거를 더 가져와야 합니다.",
     },
     c3_start_person_mirror: {
       voice: "오진우가 그 보호를 어떻게 쓸지 먼저 계산한다.",
