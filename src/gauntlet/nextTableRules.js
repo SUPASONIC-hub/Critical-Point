@@ -142,7 +142,7 @@ export function wantsMarkSeven(scope = globalThis) {
 
 /** What a rule set that names neither plays: this page's (or script's) choice, read once. */
 let sevenChoice;
-export const sevenByDefault = () => (sevenChoice ??= wantsMarkSeven());
+const sevenByDefault = () => (sevenChoice ??= wantsMarkSeven());
 
 /** Whether `rules` plays RULES_MARK 7's rules (and so the next rules too). */
 export function isMarkSevenOn(rules) {
@@ -197,13 +197,13 @@ export const EIGHT_RULE = "mark8";
 export const BEFORE_EIGHT_RULE = "before8";
 
 /** Whether this page (or this script) plays RULES_MARK 8's rules: `RULES_MARK8=0` turns them off in a script. */
-export function wantsMarkEight(scope = globalThis) {
+function wantsMarkEight(scope = globalThis) {
   return scope.process?.env?.RULES_MARK8 !== "0";
 }
 
 /** What a rule set that names neither plays: this page's (or script's) choice, read once. */
 let eightChoice;
-export const eightByDefault = () => (eightChoice ??= wantsMarkEight());
+const eightByDefault = () => (eightChoice ??= wantsMarkEight());
 
 /** Whether `rules` plays RULES_MARK 8's rules (and so 7's too). */
 export function isMarkEightOn(rules) {
@@ -249,7 +249,7 @@ export function wantsMarkNine(scope = globalThis) {
 
 /** What a rule set that names neither plays: this page's (or script's) choice, read once. */
 let nineChoice;
-export const nineByDefault = () => (nineChoice ??= wantsMarkNine());
+const nineByDefault = () => (nineChoice ??= wantsMarkNine());
 
 /** Whether `rules` plays RULES_MARK 9's rules (and so 8's too). */
 export function isMarkNineOn(rules) {
@@ -328,7 +328,7 @@ export function wantsMarkTen(scope = globalThis) {
 
 /** What a rule set that names neither plays: this page's (or script's) choice, read once. */
 let tenChoice;
-export const tenByDefault = () => (tenChoice ??= wantsMarkTen());
+const tenByDefault = () => (tenChoice ??= wantsMarkTen());
 
 /** Whether `rules` plays RULES_MARK 10's rules (and so 9's too). */
 export function isMarkTenOn(rules) {
@@ -409,7 +409,7 @@ export function wantsMarkEleven(scope = globalThis) {
 
 /** What a rule set that names neither plays: this page's (or script's) choice, read once. */
 let elevenChoice;
-export const elevenByDefault = () => (elevenChoice ??= wantsMarkEleven());
+const elevenByDefault = () => (elevenChoice ??= wantsMarkEleven());
 
 /** The mark RULES_MARK 11 rides on (whether `rules` plays the rules before it). */
 const isMarkBeforeElevenOn = (rules) => isMarkTenOn(rules);
@@ -441,8 +441,8 @@ export function withMarkEleven(rules, on = elevenByDefault()) {
  * `UPKEEP_FROM` taken off (100 opens at 93). What it takes, as an effect
  * (empty when nothing stands over it).
  */
-export const UPKEEP_FROM = 80;
-export const UPKEEP_KEYS = Object.freeze(["trust", "legitimacy", "capital"]);
+const UPKEEP_FROM = 80;
+const UPKEEP_KEYS = Object.freeze(["trust", "legitimacy", "capital"]);
 export function getUpkeep(resources = {}) {
   return Object.fromEntries(UPKEEP_KEYS.map((key) => [key, -Math.round(Math.max(0, (Number(resources?.[key]) || 0) - UPKEEP_FROM) / 3)]).filter(([, cut]) => Number(cut) < 0));
 }
@@ -474,7 +474,7 @@ export function wantsMarkTwelve(scope = globalThis) {
 
 /** What a rule set that names neither plays: this page's (or script's) choice, read once. */
 let twelveChoice;
-export const twelveByDefault = () => (twelveChoice ??= wantsMarkTwelve());
+const twelveByDefault = () => (twelveChoice ??= wantsMarkTwelve());
 
 /** The mark RULES_MARK 12 rides on (whether `rules` plays the rules before it). */
 const isMarkBeforeTwelveOn = (rules) => isMarkElevenOn(rules);
@@ -552,7 +552,7 @@ export function wantsMarkThirteen(scope = globalThis) {
 
 /** What a rule set that names neither plays: this page's (or script's) choice, read once. */
 let thirteenChoice;
-export const thirteenByDefault = () => (thirteenChoice ??= wantsMarkThirteen());
+const thirteenByDefault = () => (thirteenChoice ??= wantsMarkThirteen());
 
 /** The mark RULES_MARK 13 rides on (whether `rules` plays the rules before it). */
 const isMarkBeforeThirteenOn = (rules) => isMarkTwelveOn(rules);
@@ -596,7 +596,7 @@ export const capOpeningCapital = (capital) => Math.min(Number(capital) || 0, OPE
  * 100 from 96.4% to 54.3% at most (600 seasons, 게임성 6차 G44).
  */
 export const SOFT_KEYS = Object.freeze(["capital", "trust", "legitimacy"]);
-export const SOFT_STEPS = Object.freeze([Object.freeze([85, 1 / 3]), Object.freeze([70, 0.5]), Object.freeze([-Infinity, 1])]);
+const SOFT_STEPS = Object.freeze([Object.freeze([85, 1 / 3]), Object.freeze([70, 0.5]), Object.freeze([-Infinity, 1])]);
 const SOFT_TOP = 100;
 /** What `value` stands at after a gain of `gain` (a positive number) under the steps. */
 export function softGain(value, gain) {
@@ -686,7 +686,7 @@ export function wantsMarkFourteen(scope = globalThis) {
 
 /** What a rule set that names neither plays: this page's (or script's) choice, read once. */
 let fourteenChoice;
-export const fourteenByDefault = () => (fourteenChoice ??= wantsMarkFourteen());
+const fourteenByDefault = () => (fourteenChoice ??= wantsMarkFourteen());
 
 /** The mark RULES_MARK 14 rides on (whether `rules` plays the rules before it). */
 const isMarkBeforeFourteenOn = (rules) => isMarkThirteenOn(rules);
@@ -753,7 +753,7 @@ export function wantsMarkFifteen(scope = globalThis) {
 
 /** What a rule set that names neither plays: this page's (or script's) choice, read once. */
 let fifteenChoice;
-export const fifteenByDefault = () => (fifteenChoice ??= wantsMarkFifteen());
+const fifteenByDefault = () => (fifteenChoice ??= wantsMarkFifteen());
 
 /** The mark RULES_MARK 15 rides on (whether `rules` plays the rules before it). */
 const isMarkBeforeFifteenOn = (rules) => isMarkFourteenOn(rules);
@@ -817,7 +817,7 @@ export function wantsMarkSixteen(scope = globalThis) {
 
 /** What a rule set that names neither plays: this page's (or script's) choice, read once. */
 let sixteenChoice;
-export const sixteenByDefault = () => (sixteenChoice ??= wantsMarkSixteen());
+const sixteenByDefault = () => (sixteenChoice ??= wantsMarkSixteen());
 
 /** The mark RULES_MARK 16 rides on (whether `rules` plays the rules before it). */
 const isMarkBeforeSixteenOn = (rules) => isMarkFifteenOn(rules);
@@ -1513,7 +1513,7 @@ export function wantsMarkTwentySix(scope = globalThis) {
 
 /** This page's (or script's) choice, read once. It rides on 25. */
 let twentySixChoice;
-export const twentySixByDefault = () => (twentySixChoice ??= wantsMarkTwentySix() && twentyFiveByDefault());
+const twentySixByDefault = () => (twentySixChoice ??= wantsMarkTwentySix() && twentyFiveByDefault());
 
 /**
  * Whether a run plays RULES_MARK 26's climbing act chips: a season stamped
@@ -1544,8 +1544,8 @@ export function runPlaysTwentySix(run) {
  * the heartbeat (check:pressure 12-03: 3 +2.2%, 4 +6.5~10.1%, 6 +18.1~23.7%, looking late best).
  */
 export const RULES_TWENTY_SEVEN_MARK = 27;
-export const TWENTY_SEVEN_RULE = "mark27";
-export const BEFORE_TWENTY_SEVEN_RULE = "before27";
+const TWENTY_SEVEN_RULE = "mark27";
+const BEFORE_TWENTY_SEVEN_RULE = "before27";
 /** 14-a: the paid first looks a case sells (Q14a-1 (1): 6). `SCOUT_CAP` in a script measures another. */
 export const SCOUT_CASE_CAP = Number(globalThis.process?.env?.SCOUT_CAP) || 6;
 
@@ -1746,7 +1746,7 @@ export function wantsMarkThirtyTwo(scope = globalThis) {
 
 /** This page's (or script's) choice, read once. It rides on 30. */
 let thirtyTwoChoice;
-export const thirtyTwoByDefault = () => (thirtyTwoChoice ??= wantsMarkThirtyTwo() && thirtyByDefault());
+const thirtyTwoByDefault = () => (thirtyTwoChoice ??= wantsMarkThirtyTwo() && thirtyByDefault());
 
 /**
  * Whether a run plays RULES_MARK 32's 8막 chips: a season stamped with
@@ -1947,3 +1947,76 @@ export function runPlaysThirtySix(run) {
  * that carries `signed` carries its season's mark beside it.
  */
 export const signHalfAt = (mark) => Number(mark) >= RULES_THIRTY_SIX_MARK && thirtySixByDefault();
+
+/* ------------------------------------------ RULES_MARK 37 (게임성 20차 20-a) */
+
+/**
+ * 20-a (게임성 20차, the user's Q20-a3 (1) of 2026-12-08): RULES_MARK 37.
+ * The board after a BUST went BUST 31~40% in every act against 8~9% for the
+ * rest (report:near-miss), because BLACKOUT pulls the wall 6 closer and turns
+ * the cards face down at once. From 2막 (사건 08) BLACKOUT pulls the wall
+ * `BLACKOUT_WALL_THIRTY_SEVEN` (4) closer, not BLACKOUT_WALL_SHIFT (6); the
+ * cards are still face down, and 1막 is as before (12-a's shallow cases 3,
+ * 사건 04~07 6). Paired probe, check:endings 600 (PAIR_SEED 20261203 / the
+ * default 20260927, 메모-20261208 20차-측정 11절): the board after a BUST in
+ * 2막~8막 33.5~40.3% -> 29.1~35.4% / 30.9~38.3% -> 27.9~31.4%, collapse 20.5
+ * -> 18.3% / 20.3 -> 18.5%, the least ending 6.7 -> 6.7% / 6.2 -> 6.8%, Q7
+ * money 43.75 -> 45.0p / 48.75 -> 46.25p, G40 79.0 -> 80.2 / 78.5 -> 78.3, a
+ * hand that listens never collapses. A row is rechecked under them only when
+ * its mark is `RULES_THIRTY_SEVEN_MARK` or later (rankingRecheck.js
+ * `getRowRules`); they ride on 27's rule set. `THIRTY_SEVEN_RULE` in a set
+ * plays them, `BEFORE_THIRTY_SEVEN_RULE` the rules before. `RULES_MARK37=0`
+ * turns them off in a script.
+ */
+export const RULES_THIRTY_SEVEN_MARK = 37;
+export const THIRTY_SEVEN_RULE = "mark37";
+export const BEFORE_THIRTY_SEVEN_RULE = "before37";
+export const BLACKOUT_WALL_THIRTY_SEVEN = 4;
+/** The act (relicWork.js `actOfCase`) from which RULES_MARK 37's BLACKOUT pulls `BLACKOUT_WALL_THIRTY_SEVEN`. */
+export const BLACKOUT_LIGHT_FROM_ACT = 2;
+
+/** Whether this page (or this script) plays RULES_MARK 37's rules: `RULES_MARK37=0` turns them off in a script. */
+export function wantsMarkThirtySeven(scope = globalThis) {
+  return scope.process?.env?.RULES_MARK37 !== "0";
+}
+
+/** What a rule set that names neither plays: this page's (or script's) choice, read once. It rides on 36 and 27's rule set. */
+let thirtySevenChoice;
+export const thirtySevenByDefault = () => (thirtySevenChoice ??= wantsMarkThirtySeven() && thirtySixByDefault() && isMarkTwentySevenOn(undefined));
+
+/** Whether `rules` plays RULES_MARK 37's rules (and so 27's too). */
+export function isMarkThirtySevenOn(rules) {
+  if (!isMarkTwentySevenOn(rules)) return false;
+  if (rules?.has?.(BEFORE_THIRTY_SEVEN_RULE)) return false;
+  if (rules?.has?.(THIRTY_SEVEN_RULE)) return true;
+  return thirtySevenByDefault();
+}
+
+const thirtySevenSets = new WeakMap();
+const beforeThirtySevenSets = new WeakMap();
+/** `rules` playing RULES_MARK 37's rules (`on`) or those before; the same set back when it already does. */
+export function withMarkThirtySeven(rules, on = thirtySevenByDefault()) {
+  if (!rules || typeof rules.has !== "function") return rules;
+  if (isMarkThirtySevenOn(rules) === Boolean(on) || (on && !isMarkTwentySevenOn(rules))) return rules;
+  const mark = on ? THIRTY_SEVEN_RULE : BEFORE_THIRTY_SEVEN_RULE;
+  const drop = on ? BEFORE_THIRTY_SEVEN_RULE : THIRTY_SEVEN_RULE;
+  if (!(rules instanceof Set)) return { has: (id) => id === mark || (id !== drop && rules.has(id)) };
+  const cache = on ? thirtySevenSets : beforeThirtySevenSets;
+  if (!cache.has(rules)) cache.set(rules, Object.freeze(new Set([...[...rules].filter((id) => id !== drop), mark])));
+  return cache.get(rules);
+}
+
+/**
+ * Whether a run plays RULES_MARK 37: a season stamped with `rulesMark` 37 or
+ * later (gauntletEngine.js `RUN_INITIAL_STATE`), or a run that says nothing of
+ * it, as this page plays. A season begun under 36 (or before) keeps
+ * BLACKOUT's 6 to its end.
+ */
+export function runPlaysThirtySeven(run) {
+  const mark = run?.rulesMark;
+  if (mark !== undefined && mark !== null && !(Number(mark) >= RULES_THIRTY_SEVEN_MARK)) return false;
+  return thirtySevenByDefault();
+}
+
+/** 20-a: how much closer BLACKOUT pulls the wall in act `act` under `rules` (`fallback`: the wall before 37). */
+export const blackoutWallAt = (act, rules, fallback) => (isMarkThirtySevenOn(rules) && Number(act) >= BLACKOUT_LIGHT_FROM_ACT ? BLACKOUT_WALL_THIRTY_SEVEN : fallback);

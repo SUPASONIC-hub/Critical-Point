@@ -76,3 +76,49 @@ test("English 「Sign-off in N hands」 fits beside the pot on a 360 phone", { t
   expect(fits.right, JSON.stringify(fits)).toBeLessThanOrEqual(fits.room + 1);
   expect(fits.scroll).toBeLessThanOrEqual(1);
 });
+
+// 12-08 (E1 run 47764898495, Linux fonts): 사건 25's English title ran 7px past its row on a 360 phone and
+// ended in an ellipsis; its row now reaches 12px into the room the music pills keep, still short of them.
+test("English 사건 25 「Those Who Look Out the Window」 is whole beside the music pills on a 360 phone", async ({ page }) => {
+  // Measured on the phone (Pixel 7: touch, no classic scrollbar), where the sweep found them.
+  test.skip(test.info().project.name !== "mobile-chromium", "a phone layout");
+  await page.setViewportSize({ width: 360, height: 740 });
+  await page.goto("/?debug=1&lang=en");
+  await startDebugNode(page, "case25", "c25_firstday", { navigate: false });
+  await page.addStyleTag({ content: ".debug-overlay { display: none !important; }" });
+  const title = page.locator(".game-header h1");
+  await expect(title).toHaveText("Those Who Look Out the Window");
+  await page.evaluate(() => document.fonts.ready);
+  const fits = await title.evaluate((h1) => {
+    const own = h1.getBoundingClientRect();
+    const pills = document.querySelector(".music-controls").getBoundingClientRect();
+    const below = own.top >= pills.bottom || own.bottom <= pills.top;
+    return { cut: h1.scrollWidth - h1.clientWidth, right: Math.round(own.right), pills: Math.round(pills.left), below };
+  });
+  expect(fits.cut, JSON.stringify(fits)).toBeLessThanOrEqual(1);
+  if (!fits.below) expect(fits.right, JSON.stringify(fits)).toBeLessThanOrEqual(fits.pills - 4);
+});
+
+// 12-08 (E1 run 47764898495): on a phone held sideways 당신의 판단 was 179 to 226px tall, and scrolled to the
+// middle of the page it sat 2 to 25px under the sticky 판 열기. The page's scroll padding keeps it above.
+test("a phone on its side scrolls 사건 44's 「Your Call」 clear of the sticky Open the table", async ({ page }) => {
+  // Measured on the phone (Pixel 7: touch, no classic scrollbar), where the sweep found them.
+  test.skip(test.info().project.name !== "mobile-chromium", "a phone layout");
+  await page.setViewportSize({ width: 740, height: 360 });
+  await page.goto("/?debug=1&lang=en");
+  await startDebugNode(page, "case44", "c44_court", { navigate: false, openTable: false });
+  await page.addStyleTag({ content: "*, *::before, *::after { animation: none !important; transition: none !important; } .debug-overlay { display: none !important; }" });
+  const question = page.getByTestId("briefing-question");
+  const open = page.getByTestId("open-table");
+  await expect(question).toBeVisible();
+  await expect(open).toBeVisible();
+  await page.evaluate(() => document.fonts.ready);
+  const clear = await question.evaluate((box) => {
+    box.scrollIntoView({ block: "center" });
+    const own = box.getBoundingClientRect();
+    const button = document.querySelector("[data-testid='open-table']").getBoundingClientRect();
+    return { top: Math.round(own.top), bottom: Math.round(own.bottom), button: Math.round(button.top) };
+  });
+  expect(clear.top, JSON.stringify(clear)).toBeGreaterThanOrEqual(0);
+  expect(clear.bottom, JSON.stringify(clear)).toBeLessThanOrEqual(clear.button);
+});

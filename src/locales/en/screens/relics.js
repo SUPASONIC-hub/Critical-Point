@@ -81,11 +81,11 @@ export default {
     },
     carbonCopy: {
       name: "Lim Kyungsoo’s Copy",
-      text: "There is a copy Lim Kyungsoo never burned. BLACKOUT pulls the Wall in only {pull}, not {shift}.",
+      text: "There is a copy Lim Kyungsoo never burned. BLACKOUT pulls the Wall in {hold} less.",
       proc: "The copy held the Wall back",
       // G4: the condition that pays under the next rules (relicsNext.js).
       next: "Cash on a BLACKOUT hand: stake +{pct}%.",
-      softens: "Copy: Wall pulled in only {pull}",
+      softens: "Copy: Wall pulled in {hold} less",
     },
     testimony: {
       name: "Oh Jinwoo’s Testimony",

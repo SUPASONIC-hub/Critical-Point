@@ -174,7 +174,7 @@ export function readPace(nearest, { casesClosed = 0, casesCounted = casesClosed,
 }
 
 /** The pace's items in the card's words. */
-export function describePaceItems(pace) {
+function describePaceItems(pace) {
   const { trust, legitimacy } = easyResourceLabels;
   const words = actTallyCopy.pace.items;
   return pace.items.map(({ key, pace: step, count }) => fill(words[key], {

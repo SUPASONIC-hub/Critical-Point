@@ -380,7 +380,8 @@ const fileBudgets = {
   // -> 3352 / 64302 on 2026-12-03 (oc-line, 3안): a phone held upright gives the overclock chain a line of its own under LOCK and the streak. Measured 3348 / 64298 +4.
   // -> scout-ticks over oc-line: main + SCOUT's six ticks (14-a Q14a-3 (1)), thicker on a phone, outlined for more contrast and forced colours. Measured 3422 / 65457 +4.
   // -> 3426 / 65502 on 2026-12-07 (pc-1024, Q-pan1024 3안): the two-pane block also from 1024px with a mouse (its media line only). Measured 3422 / 65498 +4.
-  "play.css": { lines: 3426, bytes: 65502 },
+  // -> 3426 / 65527 on 2026-12-08 (phone-1208): a phone title row reaches 12px into the music pills' room (en 사건 25 cut 7px). Measured 65523 +4.
+  "play.css": { lines: 3426, bytes: 65527 },
   // plate.css arrived on 2026-09-22: the drawn room's palette, its two layers
   // of effects (flash, rays, steam, lightning; snow, stage light, LEDs, bokeh,
   // the price board, the near-plane sway, the mood grade, the light leak).
@@ -465,7 +466,8 @@ const fileBudgets = {
   // 938 / 17852 -> 978 / 18640 on 2026-12-01 (#739, 10-d 1안), measured 974 / 18636 +4: the phone caption's stamp of the last table's prop.
   // -> 994 / 18934 on 2026-12-01 (bundle-1201b: g9cd + 10-d both in briefing.css), measured 990 / 18930 +4.
   // -> 1003 / 19137 on 2026-12-02 (phone-fix-1202), measured 999 / 19133 +4: a short screen keeps the tallied act card's 계속 at its foot (sticky).
-  "briefing.css": { lines: 1003, bytes: 19137 },
+  // -> 1003 / 19194 on 2026-12-08 (phone-1208): the briefing page's scroll padding keeps 당신의 판단 above the sticky 판 열기. Measured 19190 +4.
+  "briefing.css": { lines: 1003, bytes: 19194 },
   // 270 / 5754 -> 330 / 7100 on 2026-10-06, measured 328 / 7068: the
   // developer's overlay came here from the foot of play.css.
   // 330 / 7100 -> 324 / 6702 on 2026-10-13: comments no longer counted
