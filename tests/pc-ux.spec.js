@@ -1,6 +1,6 @@
 import { expect, test } from "./helpers/network.js";
 import { completeCurrentCase, dismissProtocolBreach, startDebugNode, TRANSITION_TIMEOUT_MS } from "./helpers/gameFlow.js";
-import { measureStakedTable, measureTable } from "./helpers/layout.js";
+import { measureStakedTable, measureTable, OVERCLOCKED_BOARD } from "./helpers/layout.js";
 import { readJsonStorage, TEST_STORAGE_KEYS, writeJsonStorage } from "./helpers/storage.js";
 
 /**
@@ -168,17 +168,54 @@ test("Tab walks the two-pane board and ranking in the page's own order", async (
 // 1024x700 is a low window's ledger column since pc-low (below); the two columns of three rows are held at 768px.
 const DESK_1024 = [[1024, 768]];
 
-async function openDeskHand(page, lang, nodeId, { sixth = false } = {}) {
+async function openDeskHand(page, lang, nodeId, { sixth = false, schema = null } = {}) {
   const address = `/?debug=1${lang === "ko" ? "" : `&lang=${lang}`}`;
   await page.goto(address);
   await startDebugNode(page, "case01", nodeId, { navigate: false });
-  if (sixth) {
-    // No written scene deals six: the sixth is the speaker's own card, dealt once the log holds two scenes of
+  if (sixth || schema) {
+    // A board with a rules line in its read pane (.gx-active-rules, every scene after a case's first; Q-규칙줄판 (1),
+// 2026-12-08): the line was 74px to 95px and put the stances' row up to 73px under the bar at 1093x614. In a low
+// window it is a phone's line (the way out and the heat bar), and the scene's place and speaker are one line. Held
+// with one rule and with three, hands of four and five, open and each card staked, in the three languages.
+const RULE_BOARDS = [["one rule", { mutations: ["overclock"] }], ["three rules", OVERCLOCKED_BOARD]];
+for (const lang of ["ko", "en", "ja"]) {
+  test(`a low desk window keeps a board with its rules line in one screen: hands above the bar, the stances above the bar, no scroll (${lang})`, async ({ page, hasTouch }) => {
+    test.skip(hasTouch, "1050px is two panes with a mouse only (pointer: fine)");
+    test.setTimeout(360_000);
+    for (const [board, schema] of RULE_BOARDS) {
+      for (const [nodeId, dealt] of [["start", 4], ["c1_start_hold", 5]]) {
+        await page.setViewportSize({ width: 1093, height: 614 });
+        await openDeskHand(page, lang, nodeId, { schema });
+        await expect(page.getByTestId("active-mutations"), `${nodeId} (${lang}) ${board}: the rules line is on the table`).toBeVisible();
+        const line = await page.getByTestId("active-mutations").evaluate((node) => Math.round(node.getBoundingClientRect().height));
+        expect(line, `${nodeId} (${lang}) ${board}: the rules line is one line`).toBeLessThanOrEqual(32);
+        await expectLowHandAtEverySize(page, `${nodeId} (${lang}) ${board}`, dealt, [[1093, 614], [1080, 700], [1239, 759]]);
+      }
+    }
+  });
+}
+
+// HAND and the count of cards are a line each beside the keys from 1080px to 1239px at any height (they broke a
+// letter at a time, H A / N D, at 1080x768 to 1239x759 until 2026-12-08; styles/app/tablet-dock.css).
+test("from 1080px to 1239px the hand's heading keeps HAND and the count on a line each", async ({ page, hasTouch }) => {
+  test.skip(hasTouch, "the heading's keys are a mouse's");
+  await page.setViewportSize({ width: 1080, height: 768 });
+  await openDeskHand(page, "en", "c1_start_hold");
+  for (const [width, height] of [[1080, 768], [1160, 700], [1239, 759], [1093, 614]]) {
+    await page.setViewportSize({ width, height });
+    const table = await measureDeskTable(page);
+    expect(Math.max(...table.headLines), `${width}x${height}: HAND and the count are a line each`).toBe(1);
+  }
+});
+
+// No written scene deals six: the sixth is the speaker's own card, dealt once the log holds two scenes of
     // theirs (GameRuntime's relationshipChoice). The save is written from a static page, as openBrokenBoard does.
+    // `schema`: the board's rules, as a scene after a case's first has them (the rules line in the read pane).
     const save = await readJsonStorage(page, TEST_STORAGE_KEYS.save);
     await page.goto("/profile.jpg");
     const entry = { nodeId: "start", caseId: "case01", speaker: "한서윤", choiceId: "x", title: "", choice: "", spokenChoice: "" };
-    save.log = [...(save.log ?? []), entry, { ...entry }];
+    if (sixth) save.log = [...(save.log ?? []), entry, { ...entry }];
+    if (schema) save.dynamics = { ...(save.dynamics ?? {}), schema: { ...(save.dynamics?.schema ?? {}), ...schema }, relicOffer: [], openSeed: null };
     await writeJsonStorage(page, TEST_STORAGE_KEYS.save, save);
     await page.goto(address);
     await page.locator(".choices .choice").first().waitFor();
@@ -400,8 +437,6 @@ test("a hand of five keeps three columns at 1240px wide, and under 760px tall it
 // the stances' row lay under the action bar while the page scrolled. A hand of five or six is a ledger's column
 // here (one card a line), a smaller hand keeps its columns with rows that grow, and the read pane's heights are a
 // step each. Held for hands of four and five, open and with each card staked, in the three languages.
-// A board with a rules line in its read pane (.gx-active-rules, every scene after a case's first) is 93px taller
-// and is not held here yet: it does not fit 614px with heights alone.
 const LOW_WINDOWS = [[1093, 614], [1080, 700], [1050, 700], [1024, 700], [1239, 759]];
 
 async function expectLowHandAtEverySize(page, name, dealt, sizes) {

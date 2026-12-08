@@ -17,7 +17,19 @@
      1093x614 an English hand of four ended 3px under the bar staked).
    - The read pane's heights are a step each: its gaps and paddings, the
      clock 58px to 52px, and the room over the bar 26px to 8px.
-   No type is smaller and nothing is hidden. From 760px tall, under 1024px,
+   - The rules line (every scene after a case's first) is a phone's: the way
+     out and the heat bar on one line (Q-rules-line (1), 2026-12-08). It was
+     74px to 95px and put the stances 21px to 73px under the bar at
+     1093x614. The rule names start the way out and are in the briefing.
+   - The scene's place and its speaker are one line, the speaker after the
+     place (the place gives way first), for the last 2px to 19px of a hand of five or six on that board,
+     and the heat line's items are 5px apart, not 8px (English put the
+     heartbeat on a second line), the pot's parts 6px and its
+     「sign-off in N hands」 two lines beside the figure (a staked English pot
+     on an overclocked board took a second line), and the hand's
+     heading 6px with its keys 3px in (HAND and the count unbroken left
+     English keys a third line).
+   No type is smaller. From 760px tall, under 1024px,
    from 1240px and on a touch screen under 1080px nothing here applies. */
 @media (min-width: 1080px) and (max-width: 1239px) and (max-height: 759px),
   (min-width: 1024px) and (max-width: 1079px) and (max-height: 759px) and (pointer: fine) {
@@ -83,5 +95,78 @@
   }
   .gauntlet-stage .gx-hand.hand-6 > .gx-card {
     padding-block: 2px;
+  }
+  .gauntlet-stage .gx-active-rules {
+    grid-template-columns: minmax(0, 1fr) 56px;
+    gap: 3px 8px;
+    padding: 5px 10px;
+  }
+  .gauntlet-stage .gx-active-rules > div,
+  .gauntlet-stage .gx-active-rules ul {
+    display: none;
+  }
+  .gauntlet-stage .gx-active-rules p {
+    grid-row: 1;
+    grid-column: 1;
+    overflow: hidden;
+    padding-top: 0;
+    border-top: 0;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+  .gauntlet-stage .gx-active-rules > i {
+    grid-row: 1;
+    grid-column: 2;
+    align-self: center;
+  }
+  .gauntlet-stage .gx-scene > div {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: baseline;
+    column-gap: 0;
+  }
+  .gauntlet-stage .gx-dateline {
+    flex: 0 4 auto;
+  }
+  .gauntlet-stage .gx-speaker {
+    flex: 0 1 auto;
+  }
+  .gauntlet-stage .gx-dateline + .gx-speaker::before {
+    margin: 0 6px;
+    color: var(--ui-line-strong);
+    content: "·";
+  }
+  .gauntlet-stage .gx-brief:not([open]) {
+    order: 1;
+    margin-left: auto;
+    padding-left: 8px;
+  }
+  .gauntlet-stage .gx-question {
+    flex-basis: 100%;
+    order: 2;
+  }
+  .gauntlet-stage .gx-brief[open] {
+    flex-basis: 100%;
+    order: 3;
+  }
+  .gauntlet-stage .gx-brief:not([open]) summary::before {
+    height: 100%;
+  }
+  .gauntlet-stage .gx-gauge-read {
+    gap: 3px 5px;
+    padding-inline: 0;
+  }
+  .gauntlet-stage .gx-pot {
+    column-gap: 6px;
+  }
+  .gauntlet-stage .gx-table .gx-hand-head {
+    gap: 6px;
+  }
+  .gauntlet-stage .gx-hand-head kbd {
+    padding: 0 3px;
+  }
+  .gauntlet-stage .gx-step-line {
+    max-width: 7.5em;
+    white-space: normal;
   }
 }

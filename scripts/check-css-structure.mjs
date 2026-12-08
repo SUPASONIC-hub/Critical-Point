@@ -665,11 +665,13 @@ const fileBudgets = {
   // -> 71 / 2055 on 2026-12-07 (pc-1080, Q-pan1080): from 1080px to 1239px wide and 760px tall, any pointer, a hand of five or six is two columns of three rows and a row of any hand grows with a staked card's words
   // (the detail ran 69px to 109px out under its card at 1080x768). Measured 67 / 2051 +4.
   // -> 73 / 2154 the same day: the header on one line at 1024px itself only (from 1025px the case count sat under the header's buttons, beside the account box). Measured 69 / 2150 +4.
-  "tablet-dock.css": { lines: 73, bytes: 2154 },
+  // -> 73 / 2276 on 2026-12-08 (pc-low2): HAND and the count unbroken from 1080px to 1239px at any height, the rule shared with 1024px to 1079px. Measured 2272 bytes +4.
+  "tablet-dock.css": { lines: 73, bytes: 2276 },
   // New on 2026-12-04 (pc-play): the table on a wide, tall monitor (from 1600px by 900px it is 1440px wide and its read pane a step larger), the third of three proposals; the other two and the `?pc-wide` switch are gone. Measured.
   "pc-wide-3.css": { lines: 37, bytes: 900 },
   // New on 2026-12-07 (pc-low, Q-pan-low 3안): the two-pane table in a desk window under 760px tall (1080px to 1239px wide, from 1025px with a mouse): a hand of five or six as a ledger's column, rows of a smaller hand that grow, the read pane's heights a step each. Measured 64 / 1770 +4.
-  "pc-low.css": { lines: 72, bytes: 1786 },
+  // -> 150 / 3369 on 2026-12-08 (pc-low2, Q-rules-line (1)): the rules line a phone's one line, the scene's place and speaker one line, the heat line, pot and the hand's heading a step closer. Measured 3365 bytes +4.
+  "pc-low.css": { lines: 150, bytes: 3369 },
 };
 
 /** Every rule, in cascade order, tagged with the at-rules it sits inside. */
