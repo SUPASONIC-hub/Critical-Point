@@ -156,7 +156,7 @@ const case28Nodes = {
         label: "KD생명이 내민 절반 지급 합의를 받아들이게 한다",
         effect: { capital: 8, time: 5, legitimacy: -3, trust: 2, humanCost: 4, fatigue: -2 },
         voice: "다투는 동안에도 다친 손은 그대로라며, KD생명이 넌지시 내민 절반 지급 합의를 받아들이게 한다.",
-        echo: "절반이면 2,100만 원입니다. 채도훈은 고개를 끄덕이고, 제19조는 다음 사람에게도 그대로 남습니다.",
+        echo: "절반은 2,100만 원입니다. 채도훈은 고개를 끄덕이고, 제19조는 다음 사람에게도 그대로 남습니다.",
         cognition: { risk: 2 },
       },
       {

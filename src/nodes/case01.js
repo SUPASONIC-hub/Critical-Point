@@ -599,7 +599,7 @@ export const case01 = {
           label: "전화한 사람의 조건을 권고안에 넣는다",
           effect: { trust: 6, capital: -4, humanCost: -3 },
           voice: "계약서에 없던 목소리를 지우지 않고, 그 조건을 권고안에 넣겠다고 답한다.",
-          echo: "계약 밖의 조건을 받아들이면 신뢰는 올라갑니다. 다만 그 예외를 요구할 다음 전화가 반드시 걸려옵니다.",
+          echo: "조건을 권고안에 넣자 신뢰가 올라갑니다. 다만 그 예외를 요구할 다음 전화가 반드시 걸려옵니다.",
           next: "c1_final_system",
           cognition: { reframing: 1 },
         },
@@ -672,7 +672,7 @@ export const case01 = {
             label: "명단부터 확정하자고 하고 통보 순서는 나중에 둔다",
             effect: { capital: 11, time: 5, trust: -8, legitimacy: -6, humanCost: 6, fatigue: -3 },
             voice: "혼란을 줄이겠다는 이유로, 명단부터 닫자고 하고 통보 순서는 나중에 둔다.",
-            echo: "순서를 나중에 정하면, 가장 늦게 듣는 사람이 늘 정해져 있습니다.",
+            echo: "통보 순서를 나중으로 미루자, 가장 늦게 듣는 사람이 이번에도 그대로 정해집니다.",
             cognition: { risk: 2 },
           },
           {

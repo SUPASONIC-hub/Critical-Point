@@ -560,7 +560,7 @@ export default {
     "c7_ticket_reaction_choice_1": "A scene where you don’t go is powerful. After it, you are no longer someone to negotiate with but a case.",
     "c7_ticket_reaction_choice_2": "You go down, and there is no fuss. The files are already outside, and you are not inside.",
     "c7_ticket_reaction_choice_3": "The day of waiting changes nothing, and the access reduction takes effect as scheduled.",
-    "c7_branch_quota_a": "Put three sheets together and one line becomes an order. The time it takes to gather them is what you don’t have.",
+    "c7_branch_quota_a": "With three sheets together, one line reads as an order. The time it took to gather them was time you never had.",
     "c7_branch_quota_b": "One enlarged line is strong. One-line evidence gets closed with a one-line explanation.",
     "c7_branch_quota_c": "Pointing only at the chain of command protects the windows. A document without the windows can’t prove what happened on the floor.",
     "c7_branch_quota_follow_a": "Listing the three as victims widens the case back 3 years. You widened it without asking them.",

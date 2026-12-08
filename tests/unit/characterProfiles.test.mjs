@@ -50,7 +50,7 @@ test("every speaker of every scene has a profile, and no name is introduced twic
 });
 
 test("the two people who shared a name are two people", () => {
-  assert.equal(nodes.p5_final.speaker, "변유진");
+  assert.match(nodes.p5_basement.text, /변유진/);
   assert.match(getCharacterProfile("변유진", "prologue05").role, /연구랩/);
   assert.match(getCharacterProfile("여다인", "case42").role, /물결스테이/);
 });

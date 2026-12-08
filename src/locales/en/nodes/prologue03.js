@@ -183,7 +183,7 @@ export default {
     },
     "p3_minutes": {
       "title": "No Annexed Opinion",
-      "text": "When the members have left, Deputy President Jin Sera waves you over. In the draft minutes just produced, the last line under Item 4 is three words. 'No annexed opinion.' Jin Sera rests her pen tip on the line. 'What I heard was that it had been returned. Not that there was no opinion.' She puts the pen down. 'But the chair can only request annexed documents, and only before the meeting opens. I made no such request today.'",
+      "text": "When the members have left, Deputy President Jin Sera waves you over. In the draft minutes just produced, the last line under Item 4 is three words. 'No annexed opinion.' Jin Sera rests her pen tip on the line. 'What I heard was that it had been returned. Not that there was no opinion.' She puts the pen down. 'But the chair can only request annexed documents, and only before the meeting opens. I made no such request today.' At the end of the members’ table, Team Head Lim Kyungsoo, gathering the printouts, says as if to himself, 'With no one to request it, an opinion becomes one that never was.'",
       "memo": [
         "Draft minutes -- Item 4: 'No annexed opinion'",
         "Chair’s authority: request annexed documents before the meeting",
