@@ -467,7 +467,8 @@ const fileBudgets = {
   // -> 994 / 18934 on 2026-12-01 (bundle-1201b: g9cd + 10-d both in briefing.css), measured 990 / 18930 +4.
   // -> 1003 / 19137 on 2026-12-02 (phone-fix-1202), measured 999 / 19133 +4: a short screen keeps the tallied act card's 계속 at its foot (sticky).
   // -> 1003 / 19194 on 2026-12-08 (phone-1208): the briefing page's scroll padding keeps 당신의 판단 above the sticky 판 열기. Measured 19190 +4.
-  "briefing.css": { lines: 1003, bytes: 19194 },
+  // -> 1011 / 19378 on 2026-12-08 (a2-name, Q-A2-안 (1)): the outlined chip for another person's line, sharing the speaker chip's rule. Measured 1011 / 19374 +4.
+  "briefing.css": { lines: 1011, bytes: 19378 },
   // 270 / 5754 -> 330 / 7100 on 2026-10-06, measured 328 / 7068: the
   // developer's overlay came here from the foot of play.css.
   // 330 / 7100 -> 324 / 6702 on 2026-10-13: comments no longer counted

@@ -6,7 +6,7 @@ import { relicOf } from "./relics.js";
 import { RelicIcon } from "./RelicDraft.jsx";
 import { describeStanding } from "./tableReadout.js";
 import { getBriefingCaseRuleCase, getBriefingIntro, getBriefingOpening, getBriefingWeekRuleId, opensCase, recordFreesLook } from "./tableStaging.js";
-import { getSpeakerLine } from "./speakerLine.js";
+import { getOtherSpeakers, getSpeakerLine } from "./speakerLine.js";
 import { SPEAKER_NAMES } from "../speakerPortraits.js";
 import { fill, speakerName } from "../locale.js";
 import briefingCopy from "../copy/briefing.js";
@@ -179,7 +179,11 @@ export function SceneBriefing({
   const panelLines = unlockCards ? getUnlockPanelLines(node.caseId, run) : intro;
   // The names as the page prints them: prose in another language names people in it (src/locale.js).
   // A scene with no printed name is Korean prose (a case after the preview), so the Korean names find its speech.
-  const speech = useMemo(() => getSpeakerLine(node?.speakerName ? { ...node, speaker: node.speakerName } : node, node?.speakerName ? SPEAKER_NAMES.map(speakerName) : SPEAKER_NAMES), [node]);
+  const speech = useMemo(() => {
+    const told = node?.speakerName ? { ...node, speaker: node.speakerName } : node;
+    const names = node?.speakerName ? SPEAKER_NAMES.map(speakerName) : SPEAKER_NAMES;
+    return { ...getSpeakerLine(told, names), others: getOtherSpeakers(told, names) };
+  }, [node]);
   // A lead the balloon carries is narration: a caption's box, not speech.
   const Balloon = speech.fromLead ? "p" : "blockquote";
   // The case's opening voice, on its first page only, read after the title and
@@ -398,7 +402,7 @@ export function SceneBriefing({
             )}
             {/* A lead the balloon carries is not told twice. */}
             {told.lead && !speech.fromLead && <p className="gx-caption gx-caption-lead"><Prose text={told.lead} /></p>}
-            <ProseCaptions text={told.text} who={node.speakerName ?? node.speaker} whoAt={speech.whoAt} />
+            <ProseCaptions text={told.text} who={node.speakerName ?? node.speaker} whoAt={speech.whoAt} others={speech.others} />
           </div>
 
           {(told.memo?.length > 0 || trace || tiltLine || upkeepLine || recordLine || sideEchoLine) && (
