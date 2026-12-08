@@ -81,11 +81,11 @@ export default {
     },
     carbonCopy: {
       name: "イム・ギョンスの写し",
-      text: "イム・ギョンスが燃やさなかった写しがある。BLACKOUTが壁を{shift}ではなく{pull}だけ引き寄せる。",
+      text: "イム・ギョンスが燃やさなかった写しがある。BLACKOUTが壁を引き寄せる幅が{hold}減る。",
       proc: "写しが壁を押しとどめた",
       // G4: the condition that pays under the next rules (relicsNext.js).
       next: "BLACKOUTの盤で確定すると賭け金 +{pct}%。",
-      softens: "写し: 壁を{pull}だけ引き寄せる",
+      softens: "写し: 壁の引き寄せが{hold}減る",
     },
     testimony: {
       name: "オ・ジヌの証言",

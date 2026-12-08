@@ -55,6 +55,7 @@ import { RULES_TWENTY_TWO_MARK, withMarkTwentyTwo } from "./gauntlet/nextTableRu
 import { RULES_TWENTY_THREE_MARK, withMarkTwentyThree } from "./gauntlet/nextTableRules.js";
 import { RULES_TWENTY_FOUR_MARK, withMarkTwentyFour } from "./gauntlet/nextTableRules.js";
 import { RULES_TWENTY_SEVEN_MARK, withMarkTwentySeven } from "./gauntlet/nextTableRules.js";
+import { RULES_THIRTY_SEVEN_MARK, withMarkThirtySeven } from "./gauntlet/nextTableRules.js";
 import { RULES_TWENTY_MARK, RULES_TWENTY_ONE_MARK, withMarkTwenty, withMarkTwentyOne } from "./gauntlet/nextTableRules.js";
 import { isMarkFifteenOn, RULES_ELEVEN_MARK, RULES_FIFTEEN_MARK, RULES_FOURTEEN_MARK, RULES_SIXTEEN_MARK, RULES_THIRTEEN_MARK, RULES_TWELVE_MARK, withMarkEleven, withMarkFifteen, withMarkFourteen, withMarkSixteen, withMarkThirteen, withMarkTwelve } from "./gauntlet/nextTableRules.js";
 import { recheckWindow } from "./gauntlet/windowReplay.js";
@@ -156,7 +157,9 @@ export function getRowRules(caseId, summary, mark = undefined) {
   // RULES_MARK 27 (14-a): a row of 26 or before is played again as before27 (G13's ladder, no cap on looks).
   // RULES_MARK 35 (17-d) moves no rule set: the settlement recheck reads the share of a ×64 cash's harm off the row's mark (`skillHarmShareAt`).
   // RULES_MARK 36 (18-b) moves no rule set: the ending reads three signatures' half weight off its rows' marks (seasonStanding.js `readSignTally`).
-  return withMarkTwentySeven(twentyFour, Number(mark) >= RULES_TWENTY_SEVEN_MARK);
+  const twentySeven = withMarkTwentySeven(twentyFour, Number(mark) >= RULES_TWENTY_SEVEN_MARK);
+  // RULES_MARK 37 (20-a): a row of 36 or before is played again as before37 (BLACKOUT's 6 from 2막).
+  return withMarkThirtySeven(twentySeven, Number(mark) >= RULES_THIRTY_SEVEN_MARK);
 }
 
 /**
