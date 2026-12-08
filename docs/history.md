@@ -1338,6 +1338,10 @@ README의 문장으로는 "예산은 내리기만 하고 올리지 않습니다.
   - 빌드·도구: vite 8.4.0 → 8.4.1(CSS 모듈 크기를 Rolldown에 알림, 청크 크기가 달라질 수 있음), @electric-sql/pglite 0.6.0 → 0.6.1(테스트용 DB, Postgres 18.3), eslint 10.15.0 → 10.16.0, globals 17.14.0 → 17.15.0, prettier 3.10.1 → 3.10.2, subset-font 2.9.0 → 2.10.0, 간접 lock만 postcss·source-map-js·brace-expansion·minimatch·@eslint/config-array.
   - 액션: actions/setup-node v7.1.0 → v7.2.0(`8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce`, 5곳 모두 전체 커밋 SHA 고정 유지). 볼 곳은 lucide `Send` 모양(visual-regression)·vite 청크 크기(번들 예산)·pglite(DB 테스트). 예산은 CI verify-quick 실측 +4로만 맞춤.
 - 12-08 #866 문서(`43b2201d`, 11:34 병합, 갈래 docs-1207b): #863·#864 기록, 번들 예산 두 줄(index.css, 첫 화면) CI verify-quick 실측 +4로 조임, 폰 4일 방문 허용치 84 → 96.
+- 12-08 묶음 #873(`308a8d3f`, 13:42 병합, 갈래 bundle-1208b = #869 + #870): #869 휴대폰 화면 고침, #870 쓰지 않는 export 정리. 처음 묶음 #871은 e2e(7) `pc-ux.spec.js` ja 1093x614 시작 화면 4px 스크롤(Linux)로 닫고 #867 쪽 고침(pc-low2)으로 넘김. 예산은 CI verify-quick 실측 +4.
+- 12-08 #875 20-b 측정 봇 셈 고침(`ca72aff3`, 14:05, 갈래 tools-20b): TESTIMONY 봇 횟수를 잘못 세던 것. 측정 도구만, 게임 규칙 바뀜 없음.
+- 12-08 #872 화자 글(`bb644b6f`, 14:33, 갈래 immersion-1208): 재미·몰입 대조 Q-몰입 (1)의 글 고침(3언어). 첫 화면 예산 CI 실측 +4.
+- 12-08 #876 규칙 표시 37(20-a, `c956b9e6`, 17:05, 갈래 g20a, Q-37 (1)): 2막(사건 08)부터 BUST 다음 판의 BLACKOUT이 벽을 6이 아니라 4 당김. 1막 3·6 그대로, 36 이하로 시작한 시즌은 끝까지 6(재검사도 before37), 판이 `blackoutWall`을 들고 다녀 BLACKOUT 줄이 그 판의 숫자를 말함. 측정(CI run 47986799584, 600 짝): BUST 다음 판 평균 s 36.5 → 31.4%, d 34.2 → 29.2%; 붕괴 18.3 / 18.5%(띠 18~22 아래 끝), Q7 45.0 / 46.25p, G40 80.2 / 78.3, 최저 결말 6.7 / 6.8%. −5는 효과가 작아(막마다 1.0~3.9p) 버림. 마이그레이션 없음. 20차 나머지: 20-c 지출은 순수 비용(닫음), 20-d Q7 미달, 20-e 설계대로, Q-마 닫음(Q7 43.75p).
 
 ## 7. 자료와 한계
 
