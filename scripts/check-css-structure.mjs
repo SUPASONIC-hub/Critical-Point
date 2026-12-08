@@ -379,7 +379,8 @@ const fileBudgets = {
   // -> 3318 / 63637 on 2026-12-01 (g9b-final, 9-b 3안): the line on each last answer's card. Measured 3314 / 63633 +4.
   // -> 3352 / 64302 on 2026-12-03 (oc-line, 3안): a phone held upright gives the overclock chain a line of its own under LOCK and the streak. Measured 3348 / 64298 +4.
   // -> scout-ticks over oc-line: main + SCOUT's six ticks (14-a Q14a-3 (1)), thicker on a phone, outlined for more contrast and forced colours. Measured 3422 / 65457 +4.
-  "play.css": { lines: 3426, bytes: 65461 },
+  // -> 3426 / 65502 on 2026-12-07 (pc-1024, Q-pan1024 3안): the two-pane block also from 1024px with a mouse (its media line only). Measured 3422 / 65498 +4.
+  "play.css": { lines: 3426, bytes: 65502 },
   // plate.css arrived on 2026-09-22: the drawn room's palette, its two layers
   // of effects (flash, rays, steam, lightning; snow, stage light, LEDs, bokeh,
   // the price board, the near-plane sway, the mood grade, the light leak).
@@ -579,7 +580,8 @@ const fileBudgets = {
   // 282 / 5713 -> 283 / 5730 the same day, measured: the band under the music
   // pills (29), the corner box over the layers (30).
   // 283 / 5730 -> 298 / 6010 on 2026-11-30 (pc-ui-1130), measured: the box and the music pills one cluster on the header's right edge (--kd-edge), the binder on the same column from 1100px (6044 bytes once the edge read 100%, not 100vw).
-  "money.css": { lines: 298, bytes: 6044 },
+  // 6044 -> 6065 bytes on 2026-12-07 (pc-1024): the binder's two-pane width also from 1024px with a mouse (its media line only). Measured 298 / 6061 +4.
+  "money.css": { lines: 298, bytes: 6065 },
   // New on 2026-11-05 (kd-spend-ui, C9 PR 2 over main 2bd9a8ba): the relic
   // draft's two buys out of the KD은행 계좌 (다시 뽑기, 하나 더: RelicDraft.jsx's
   // DraftBuy), in a file of their own beside relics.css, whose 473 / 9410 was
@@ -658,7 +660,12 @@ const fileBudgets = {
   // (a staked hand ended 11px under the bar at 1024x768), in a file of its own because play.css is at its structure cap. Measured.
   // 6 / 160 -> 42 / 1059 on 2026-12-07 (pc-play): a block for the short desk window narrower than the two panes (1024-1079px wide, up to 820px tall, a mouse): the cards' floor, the read pane's paddings and gaps a step each, the clock, the header on one line and the bar's own room under the table
   // (case 01's first hand 710 -> 648 at 1024x768 in Korean, 733 -> 669 with a card staked, the bar from 692). Measured.
-  "tablet-dock.css": { lines: 42, bytes: 1059 },
+  // 42 / 1059 -> 50 / 1415 on 2026-12-07 (pc-1024, Q-pan1024 3안): the short-window block gave way to the two panes from 1024px with a mouse; what 1024-1079px adds to them is here (the shell's padding at 1024px itself,
+  // the read pane's 26rem floor, rows that grow with a staked card, a hand of five or six as two columns of three rows, the heading's parts a line each, the header on one line up to 820px tall). Measured 46 / 1411 +4.
+  // -> 71 / 2055 on 2026-12-07 (pc-1080, Q-pan1080): from 1080px to 1239px wide and 760px tall, any pointer, a hand of five or six is two columns of three rows and a row of any hand grows with a staked card's words
+  // (the detail ran 69px to 109px out under its card at 1080x768). Measured 67 / 2051 +4.
+  // -> 73 / 2154 the same day: the header on one line at 1024px itself only (from 1025px the case count sat under the header's buttons, beside the account box). Measured 69 / 2150 +4.
+  "tablet-dock.css": { lines: 73, bytes: 2154 },
   // New on 2026-12-04 (pc-play): the table on a wide, tall monitor (from 1600px by 900px it is 1440px wide and its read pane a step larger), the third of three proposals; the other two and the `?pc-wide` switch are gone. Measured.
   "pc-wide-3.css": { lines: 37, bytes: 900 },
 };
