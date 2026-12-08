@@ -671,6 +671,8 @@ const fileBudgets = {
   "tablet-dock.css": { lines: 73, bytes: 2154 },
   // New on 2026-12-04 (pc-play): the table on a wide, tall monitor (from 1600px by 900px it is 1440px wide and its read pane a step larger), the third of three proposals; the other two and the `?pc-wide` switch are gone. Measured.
   "pc-wide-3.css": { lines: 37, bytes: 900 },
+  // New on 2026-12-08 (pc-mid, Q-pan-mid 3안): the two panes in a desk window 861px to 1023px wide with a mouse (play.css's two panes from 861px): the shell's room, a hand of five or six as a ledger's column, rows that grow, the heading's parts a line each, up to 820px tall the header on one line and the read pane's heights a step each, from 700px a situation value in two lines, under 700px a hand of six 2px tighter. Measured 83 / 2432 +4.
+  "pc-mid.css": { lines: 87, bytes: 2436 },
 };
 
 /** Every rule, in cascade order, tagged with the at-rules it sits inside. */
