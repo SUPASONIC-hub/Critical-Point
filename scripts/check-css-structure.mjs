@@ -381,7 +381,8 @@ const fileBudgets = {
   // -> scout-ticks over oc-line: main + SCOUT's six ticks (14-a Q14a-3 (1)), thicker on a phone, outlined for more contrast and forced colours. Measured 3422 / 65457 +4.
   // -> 3426 / 65502 on 2026-12-07 (pc-1024, Q-pan1024 3안): the two-pane block also from 1024px with a mouse (its media line only). Measured 3422 / 65498 +4.
   // -> 3426 / 65527 on 2026-12-08 (phone-1208): a phone title row reaches 12px into the music pills' room (en 사건 25 cut 7px). Measured 65523 +4.
-  "play.css": { lines: 3426, bytes: 65527 },
+  // -> 3450 / 65997 on 2026-12-08 (phone-1208b): a phone header's 「Case 25 · 30/55」 puts the count under the case when the row is short. Measured 3446 / 65993 +4.
+  "play.css": { lines: 3450, bytes: 65997 },
   // plate.css arrived on 2026-09-22: the drawn room's palette, its two layers
   // of effects (flash, rays, steam, lightning; snow, stage light, LEDs, bokeh,
   // the price board, the near-plane sway, the mood grade, the light leak).

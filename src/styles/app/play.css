@@ -2436,6 +2436,36 @@
     font-size: 0.9375rem;
   }
 
+  /* 「Case 25 · 30/55」 has what the five tools leave of the row: 76px at
+     360px, and in English it ran 4 to 26px under the first of them (every
+     case; ko/ja the prologues and the finale; 390px the prologues too).
+     The count goes under the case when the row is short; the 「·」 is the
+     count's own then, drawn in the 1em the span reaches left past the
+     column, so a count that starts a line has it clipped away. Two lines at
+     1.15 are no taller than the 28px tools. */
+  .gauntlet-shell .game-header .status-bar > span {
+    display: flex;
+    flex-wrap: wrap;
+    margin-left: -1em;
+    overflow: hidden;
+    line-height: 1.15;
+  }
+
+  .gauntlet-shell .game-header .status-case {
+    padding-left: 1em;
+  }
+
+  .gauntlet-shell .game-header .status-bar > span > i {
+    display: none;
+  }
+
+  .gauntlet-shell .game-header .status-count::before {
+    display: inline-block;
+    width: 1em;
+    content: "·" / "";
+    text-align: center;
+  }
+
   .gauntlet-shell .top-actions.compact-actions,
   .gauntlet-stage .gx-bank .gx-relics {
     gap: 3px;
