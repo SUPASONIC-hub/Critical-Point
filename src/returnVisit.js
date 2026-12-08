@@ -35,7 +35,7 @@
  */
 import { LAST_PLAY_KEY, readStoredValue, removeStoredValue, writeStoredValue } from "./appConfig.js";
 
-export const RETURN_AWAY_MS = 30 * 60 * 1000;
+const RETURN_AWAY_MS = 30 * 60 * 1000;
 export const RETURN_TALLY_KEY = "critical-point-return-tally-v1";
 /** Press times kept for the row: the newest few, which is all a day's returns make. */
 const RESUME_TIMES_KEPT = 5;

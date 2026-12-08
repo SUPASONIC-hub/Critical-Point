@@ -37,7 +37,7 @@ import { saveFirstHourRecord, telemetryEnabled } from "./telemetry.js";
  */
 export { FIRST_HOUR_KEY };
 export const FIRST_HOUR_WINDOW_MS = 30 * 60 * 1000;
-export const PHONE_MAX_WIDTH = 767;
+const PHONE_MAX_WIDTH = 767;
 export const LOST_ANSWERS = Object.freeze(["stake", "next", "unknown"]);
 export const AGAIN_SCALE = Object.freeze([0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10]);
 export const FIRST_HOUR_FIELDS = Object.freeze([
@@ -97,7 +97,7 @@ function open() {
 }
 
 /** The record as sent: the listed fields that have a value. */
-export function firstHourPayload(source = record) {
+function firstHourPayload(source = record) {
   const payload = {};
   for (const field of FIRST_HOUR_FIELDS) {
     if (source?.[field] !== undefined && source[field] !== null) payload[field] = source[field];

@@ -38,7 +38,7 @@ export default {
     },
     "p2_site": {
       "title": "The Founder’s Route",
-      "text": "You head out to FlowOn’s headquarters and Gimpo Fulfillment Center 2. It’s your first due diligence. The founder, Kwon Taeho, gives the tour himself. The company he started with two trucks has grown to 1,140 employees in eight years. 'Bank people always look at the numbers first. I tell them to start with Line 3. Those people are our company.' His finger doesn’t hesitate as he spreads out the papers showing a debt-to-equity ratio of 179.6%. At six in the evening, the night shift comes in for the changeover.",
+      "text": "You head out to FlowOn’s headquarters and Gimpo Fulfillment Center 2. It’s your first due diligence, and Assistant Manager Oh Jinwoo drives. The founder, Kwon Taeho, gives the tour himself. The company he started with two trucks has grown to 1,140 employees in eight years. 'Bank people always look at the numbers first. I tell them to start with Line 3. Those people are our company.' His finger doesn’t hesitate as he spreads out the papers showing a debt-to-equity ratio of 179.6%. Walking back to the car park, Oh Jinwoo says quietly, 'First CEO who’s told me to start with the line. Still, 179.6 goes in the opinion.' At six in the evening, the night shift comes in for the changeover.",
       "memo": [
         "FlowOn: 1,140 employees · 210,000 boxes a day",
         "Gimpo Center 2 -- lease runs to 2026",
@@ -206,7 +206,7 @@ export default {
     },
     "p2_ledger": {
       "title": "The Man Who Pulled Four Weeks",
-      "text": "FlowOn’s CFO, Bae Sungjun, calls before you can call him. 'Ah, the December items. I pulled those forward.' Rent and delivery fees go out at year-end, and payments come in during January. So at the end of December, he says, the company’s liquidity looks its worst. 'So we pulled 4 weeks forward. The accounting firm said it was within normal practice. Honestly, I don’t know where the 180% line came from. It was in the bank’s contract, so we matched it.' A child’s voice comes over the line.",
+      "text": "Saturday morning, Manager Han Seoyun puts the review room phone on speaker. FlowOn’s CFO, Bae Sungjun, has called before you could call him. 'Ah, the December items. I pulled those forward.' Rent and delivery fees go out at year-end, and payments come in during January. So at the end of December, he says, the company’s liquidity looks its worst. 'So we pulled 4 weeks forward. The accounting firm said it was within normal practice. Honestly, I don’t know where the 180% line came from. It was in the bank’s contract, so we matched it.' A child’s voice comes over the speaker. When the call ends, Han Seoyun slides her notes over to you. 'Words from someone who calls first weigh more. However you take them, the name of whoever took them stays too.'",
       "memo": [
         "Bae Sungjun -- moved revenue booking by 4 weeks, admits it himself",
         "Accounting firm’s answer: 'within normal practice'",

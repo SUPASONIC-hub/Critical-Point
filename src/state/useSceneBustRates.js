@@ -73,7 +73,7 @@ export function useSceneTraceLine(caseId, nodeId) {
  * never asked for here -- so the table's line adds no request: a table the
  * briefing did not open first (a page resumed on the table) shows none.
  */
-export function useHeardSceneBustRates() {
+function useHeardSceneBustRates() {
   const [data, setData] = useState(() => answer ?? null);
   useEffect(() => hearSceneBustRates(setData), []);
   return data;

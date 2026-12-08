@@ -2422,8 +2422,14 @@
     display: none;
   }
 
+  /* The title's row runs 12px into the header's 96px for the music pills:
+     they take 92px from the screen's edge, the header 16px of it, so the
+     title still ends 8px short of them. The tools' row keeps the 96px.
+     en 사건 25 「Those Who Look Out the Window」 was cut by 7px at 360px
+     (E1 run 47764898495). */
   .gauntlet-shell .game-header > div:first-child {
     grid-column: 1 / -1;
+    margin-right: -12px;
   }
 
   .gauntlet-shell .game-header h1 {

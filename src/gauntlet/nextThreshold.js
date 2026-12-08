@@ -131,7 +131,7 @@ export function readNextBeat({ rules, bpm, cashBpm = bpm }) {
  * hangs from the tick to the right, near the end (over 78) to the left, and in
  * between the share of its width matches the tick's share of the bar.
  */
-export const FLAG_EDGE = 22;
+const FLAG_EDGE = 22;
 export function flagAnchor(heat) {
   const at = Math.max(0, Math.min(GAUGE_MAX, Number(heat) || 0));
   if (at < FLAG_EDGE) return { side: "start", shift: 0 };

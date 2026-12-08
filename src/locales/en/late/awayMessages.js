@@ -2,10 +2,10 @@
 export default {
   messages: {
     prologue01: [["Oh Jinwoo", "Still staring at that blank line?"], ["Yoon Sanghyuk", "I left the rest of your form blank."]],
-    prologue02: [["Kwon Taeho", "The night shift is asking for you."], ["Han Seoyun", "I lined up the sales dates again."]],
+    prologue02: [["Kang Taemin", "The night shift is asking for you."], ["Han Seoyun", "I lined up the sales dates again."]],
     prologue03: [["Lim Kyungsoo", "The printout’s in my drawer."], ["Han Seoyun", "The committee’s done. Let’s talk."]],
     prologue04: [["Do Yoonha", "My regular came back again."], ["Shin Youngran", "That was a savings account, right?"]],
-    prologue05: [["Oh Jinwoo", "What are you taking downstairs?"], ["Byun Yujin", "Introductions. You’re up next."]],
+    prologue05: [["Oh Jinwoo", "What are you taking downstairs?"], ["ECHO", "Introductions. You are next."]],
     case01: [["Ban Jaewook", "The books aren’t closed yet."], ["Do Yoonha", "I saved you a vest at the center."]],
     case02: [["Lee Minseo", "The ticket’s still in my wallet."], ["Oh Jinwoo", "My report’s conclusion stands."]],
     case03: [["Oh Jinwoo", "My savings rate is still ahead."], ["Ban Jaewook", "The whistleblower called again."]],

@@ -499,7 +499,7 @@ export const case07 = {
           label: "세 지점 목표표를 전부 모아 패턴으로 낸다",
           effect: { legitimacy: 11, trust: 5, capital: -8, time: -8, fatigue: 6 },
           voice: "한 장으로는 우연이라며, 세 지점 목표표를 전부 모은다.",
-          echo: "세 장이 모이면 한 줄은 지시가 됩니다. 모으는 데 필요한 시간은 당신에게 없는 것입니다.",
+          echo: "세 장을 모으자 한 줄이 지시로 읽힙니다. 모으는 데 든 시간은 원래 당신에게 없던 시간입니다.",
           next: "c7_branch_quota_follow",
           cognition: { inference: 2, persistence: 1 },
         },

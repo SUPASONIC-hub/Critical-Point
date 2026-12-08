@@ -277,7 +277,7 @@ const describeAudit = ({ count, limit, smooth }) =>
  */
 export const CASES_BEFORE_AUDIT = Object.freeze(["prologue01", "prologue02", "prologue03", "prologue04", "prologue05", "case01", "case02"]);
 export const CASES_BEFORE_AUDIT_MARK4 = Object.freeze(["prologue01", "prologue02", "prologue03", "prologue04", "prologue05", "case01"]);
-export const CASES_BEFORE_AUDIT_MARK3 = Object.freeze(["prologue01", "prologue02", "prologue03"]);
+const CASES_BEFORE_AUDIT_MARK3 = Object.freeze(["prologue01", "prologue02", "prologue03"]);
 
 /**
  * The table record's audit sentence (GauntletLedger.jsx), or null: one more

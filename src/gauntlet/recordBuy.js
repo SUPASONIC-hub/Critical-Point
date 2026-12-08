@@ -25,13 +25,13 @@ import { runPlaysTwentyEight } from "./nextTableRules.js";
  * down by its cost (chainRecheck.js `draftSpend`). Never in story mode, in a
  * replay, or on a season stamped before 28.
  */
-export const RECORD_BUY_RATE = 2;
+const RECORD_BUY_RATE = 2;
 export const RECORD_BUY_LEAST = 10_000;
 /** The most a buy is taken at: far over any act's vault a case. */
-export const RECORD_BUY_MOST = 2_000_000;
+const RECORD_BUY_MOST = 2_000_000;
 
 /** The cases that open acts 1 to 8; the card of each from the second sells a record of the act before it. */
-export const ACT_OPENERS = Object.freeze(["case01", "case08", "case13", "case19", "case25", "case31", "case37", "case43"]);
+const ACT_OPENERS = Object.freeze(["case01", "case08", "case13", "case19", "case25", "case31", "case37", "case43"]);
 
 /** The cases of the act the act card of `opener` closes, or [] for a case that opens no act after the first. */
 export function closedActCases(opener) {
