@@ -27,7 +27,7 @@
      pc-home             a return's start screen as a board of three at 1240px and wider
      pc-home-first       the first visit's and a same-day save's start screen as a board of three at 1240px and wider
      pc-wide             the 게시판 and the 랭킹 as two panes at 1240px and wider
-     tablet-dock         the table's room over its action bar from 720px to 1024px, and the two panes of a desk window from 1024px to 1079px
+     tablet-dock         the table's room over its action bar from 720px to 1024px, and what the two panes add from 1024px to 1239px
      pc-wide-3           the table on a wide, tall monitor, 1440px from 1600px by 900px
      pc-result           a case's report at 1240px and wider: 1560px, the way on first, the score beside the whys */
 @import "./app/base-intro-ranking.css";
