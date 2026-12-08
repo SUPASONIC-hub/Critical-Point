@@ -22,7 +22,7 @@ import { CASE_STAMPS_KEY, DEVICE_RECORD_WRITTEN_EVENT, readStoredValue, writeSto
 export const STAMP_IDS = Object.freeze(["people", "clean", "bold"]);
 const LETTER = Object.freeze({ people: "p", clean: "c", bold: "x" });
 /** The multiplier 「×32 이상」 asks for: the record's and the half harm's line (nextThreshold.js). */
-export const BOLD_STAMP_MULTIPLIER = 32;
+const BOLD_STAMP_MULTIPLIER = 32;
 const CASE_ID = /^[a-z0-9-]{1,24}$/;
 const CASES_KEPT = 80;
 
