@@ -673,7 +673,8 @@ const fileBudgets = {
   "pc-wide-3.css": { lines: 37, bytes: 900 },
   // New on 2026-12-07 (pc-low, Q-pan-low 3안): the two-pane table in a desk window under 760px tall (1080px to 1239px wide, from 1025px with a mouse): a hand of five or six as a ledger's column, rows of a smaller hand that grow, the read pane's heights a step each. Measured 64 / 1770 +4.
   // -> 150 / 3385 on 2026-12-08 (pc-low2, Q-rules-line (1)): the rules line a phone's one line, the scene's place and speaker one line, the heat line, pot and the hand's heading a step closer. Measured 3381 bytes +4.
-  "pc-low.css": { lines: 150, bytes: 3385 },
+  // -> 155 / 3714 the same day (pc-low3, Q-6장en (1)): a hand of six with its lines touching, no keys over it, 3px over the bar, its type tags at the right. Measured 151 / 3710 +4.
+  "pc-low.css": { lines: 155, bytes: 3714 },
 };
 
 /** Every rule, in cascade order, tagged with the at-rules it sits inside. */
