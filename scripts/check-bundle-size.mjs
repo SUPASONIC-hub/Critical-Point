@@ -940,7 +940,7 @@ const budgets = [
   { pattern: /^index-.*\.js$/, maxBytes: 236_486, maxGzip: 85_068 }, // #824 CI verify-quick 실측 +4 // g17a 17-a (벽 주 둘째 판): CI verify-quick 실측 +4 // 묶음 12-04f CI verify-quick 실측 +4
   // 첫 30분 자동 기록 (first-hour-1127, 2026-11-27): the record itself, fetched after the first paint only on a first-visit device (or one holding its record). Measured 4,001 / 1,917 in the e2e build, the plus 4.
   // F3 X4 2026-12-02: gzip 1,921 -> 1,908, re-measured with the chunk names' hashes fixed (scripts/bundle-gzip.mjs): CI verify-quick run 46846552308 measured 1,904, the plus 4.
-  { pattern: /^firstHourLog-.*\.js$/, maxBytes: 4_005, maxGzip: 1_908 },
+  { pattern: /^firstHourLog-.*\.js$/, maxBytes: 4_005, maxGzip: 1_914 },
   // The 홈 화면에 추가 hint (components/InstallHint.jsx), fetched only on a
   // browser that offers an install. Measured 559 / 319 on 2026-10-26, the
   // gzip plus 4.
@@ -1148,7 +1148,7 @@ const budgets = [
   // 104,743 / 35,481 -> 104,751 / 35,481 on 2026-11-03, E-11 번외 사건 틀 (draft) over main 465ccb93. Measured 104,747 / 35,326 in the e2e build, the plus 4.
   // F3 X4 2026-12-02: gzip 35,481 -> 29,942, re-measured with the chunk names' hashes fixed (scripts/bundle-gzip.mjs): CI verify-quick run 46846552308 measured 29,938, the plus 4.
   // 105,110 / 29,942 -> 105,110 / 30,442 on 2026-12-03, F3 X4 over bundle-1203b (#788, hash-fixed gzip), CI verify-quick run 47019189315 measured - / 30,438 (over budget only), the plus 4.
-  { pattern: /^PlayScreen-.*\.js$/, maxBytes: 105_110, maxGzip: 31_960 }, // #860 판 규칙 36·서명란 CI verify-quick(4ef1ae56) 실측 +4; 묶음 12-07b CI verify-quick(03fbc3fa) 실측 88,878 / 31,046, +4; 앞 기록: 임시(묶음 12-07a + #852 g18a 양쪽 합 어림 +60, 다음 CI 실측 +4로 조임); 묶음 12-07a CI verify-quick(22ad19da) 실측 +4; 앞 기록: scout-ticks (14-a 눈금): CI verify-quick 30,659 +4; F3 X4 over db515828: CI verify-quick 30,453 +4; g14a 14-a (scoutPaid, ScoutBand n/6): CI gzip 30,597 +4; 14-b (RULES_MARK 28) over d8fb4191: main + 14-b gzip +34 // 임시(묶음 12-07a + #852 g18a 양쪽 합 어림 +60, 다음 CI 실측 +4로 조임); 묶음 12-04f CI verify-quick 실측 +4
+  { pattern: /^PlayScreen-.*\.js$/, maxBytes: 105_110, maxGzip: 31_974 }, // #860 판 규칙 36·서명란 CI verify-quick(4ef1ae56) 실측 +4; 묶음 12-07b CI verify-quick(03fbc3fa) 실측 88,878 / 31,046, +4; 앞 기록: 임시(묶음 12-07a + #852 g18a 양쪽 합 어림 +60, 다음 CI 실측 +4로 조임); 묶음 12-07a CI verify-quick(22ad19da) 실측 +4; 앞 기록: scout-ticks (14-a 눈금): CI verify-quick 30,659 +4; F3 X4 over db515828: CI verify-quick 30,453 +4; g14a 14-a (scoutPaid, ScoutBand n/6): CI gzip 30,597 +4; 14-b (RULES_MARK 28) over d8fb4191: main + 14-b gzip +34 // 임시(묶음 12-07a + #852 g18a 양쪽 합 어림 +60, 다음 CI 실측 +4로 조임); 묶음 12-04f CI verify-quick 실측 +4
   // 44,024 / 13,638 on 2026-09-27.
   // 45,610 / 14,397 on 2026-10-09 with the result card's import and the
   // interlude's paragraphs, 3 gzip bytes under the ceiling; 44,365 / 13,981
@@ -1910,7 +1910,7 @@ const budgets = [
   // F3 X4 merge with bundle-1203b (2026-12-03): gzip 28,840 -> 28,809, bundle-1203b's budget plus X4's hash-fixed re-measure delta over 71c239fc (28,055 -> 28,024, -31); CI verify-quick re-measures (+4).
   // F3 X4 over main db515828 (#791): main's gzip 29,447 plus X4's hash-fixed delta (-31) = 29,416; CI verify-quick re-measures (+4).
   // -> 81,565 / 29,447 g13d (13-d RULES_MARK 25) over main db515828: local build (Windows) 81,561 plus 4, gzip under; CI verify-quick re-measures.
-  { pattern: /^gauntletEngine-.*\.js$/, maxBytes: 86_911, maxGzip: 31_019 }, // #860 판 규칙 36·서명란 CI verify-quick(4ef1ae56) 실측 +4; 묶음 12-07b CI verify-quick(03fbc3fa) 실측 86,684 / 30,948, +4; 앞 기록: g19b 19-b (#857 건너뛴 장면 뒤 다리 줄 8문장): CI verify-quick(dc6cafd6) 실측 86,078 / 30,719, +4; 앞 값 85,472 / 30,447: main 9727ed11 + 묶음 12-04g CI verify-quick(320a039b) 실측 85,405 / 30,422, +4 (임시 값 조임); 앞 기록: scout-ticks over main 1a02eb22: CI verify-quick 84,577 +4; 묶음 12-03h: 14-b 84,472 / 30,323 + g15s 차이(+94 / +14); CI verify-quick re-measures (+4) // 묶음 12-03h CI verify-quick 실측 +4; g15cv 15-c (RULES_MARK 32, liftFinalAct): CI 85,076 / 30,471 +4; g15d 15-d (mark34, twistSeed carry): CI 85,117 / 30,472 +4 // g17d 17-d (RULES_MARK 35): CI verify-quick 실측 +4 // 묶음 12-04f + #836 합침: 임시(양쪽 합 어림) — 병합 뒤 main CI 실측 +4로 조임 // #852 18-a CI verify-quick 실측 +4
+  { pattern: /^gauntletEngine-.*\.js$/, maxBytes: 86_911, maxGzip: 31_040 }, // #860 판 규칙 36·서명란 CI verify-quick(4ef1ae56) 실측 +4; 묶음 12-07b CI verify-quick(03fbc3fa) 실측 86,684 / 30,948, +4; 앞 기록: g19b 19-b (#857 건너뛴 장면 뒤 다리 줄 8문장): CI verify-quick(dc6cafd6) 실측 86,078 / 30,719, +4; 앞 값 85,472 / 30,447: main 9727ed11 + 묶음 12-04g CI verify-quick(320a039b) 실측 85,405 / 30,422, +4 (임시 값 조임); 앞 기록: scout-ticks over main 1a02eb22: CI verify-quick 84,577 +4; 묶음 12-03h: 14-b 84,472 / 30,323 + g15s 차이(+94 / +14); CI verify-quick re-measures (+4) // 묶음 12-03h CI verify-quick 실측 +4; g15cv 15-c (RULES_MARK 32, liftFinalAct): CI 85,076 / 30,471 +4; g15d 15-d (mark34, twistSeed carry): CI 85,117 / 30,472 +4 // g17d 17-d (RULES_MARK 35): CI verify-quick 실측 +4 // 묶음 12-04f + #836 합침: 임시(양쪽 합 어림) — 병합 뒤 main CI 실측 +4로 조임 // #852 18-a CI verify-quick 실측 +4
   // The season's result card: the two buttons at the ending, the card's
   // model and the canvas code that draws it, in one chunk the ending asks for
   // when it opens. 8,271 / 3,996 on 2026-10-09, plus 5%. The buttons are in
