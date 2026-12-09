@@ -10,8 +10,10 @@
      line, the words on the left and the amounts on the right, a staked
      card's detail across the line under them.
    - A hand of six (a scene's five and the speaker's own card) is 2px
-     tighter a line: its Japanese lines ended 2px under the bar at
-     1093x614. Its English lines still do there, by about 30px.
+     tighter a line and its lines touch (Q-6장en (1), 2026-12-08): its English lines ended 20px under the bar
+     at 1093x614 with a card staked. Its type tags sit at the right of the
+     line's top edge, where they covered the first line of the words on the
+     left.
    - A hand of five or six is 2px between lines, not 4px, and the room over
      the bar is 3px, not 8px (2026-12-09): with its first card staked the
      page scrolled 7px in English and 9px in Japanese at 1093x614.
@@ -99,6 +101,13 @@
   }
   .gauntlet-stage .gx-hand:is(.hand-5, .hand-6) .gx-card-stats {
     justify-content: flex-end;
+  }
+  .gauntlet-stage .gx-hand.hand-6 {
+    gap: 0;
+  }
+  .gauntlet-stage .gx-hand.hand-6 > .gx-card > .gx-card-type:not(.gx-card-name, .gx-card-link) {
+    right: 52px;
+    left: auto;
   }
   .gauntlet-stage .gx-hand.hand-6 > .gx-card {
     padding-block: 2px;

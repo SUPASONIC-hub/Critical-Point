@@ -534,14 +534,19 @@ test("from 1080px to 1239px the hand's heading keeps HAND and the count on a lin
   }
 });
 
-// No written scene deals six (the sixth is the speaker's own card). It is held from 700px tall; at 1093x614 six
-// lines of two-line English cards are 66px more than the room, and that is not closed with heights alone.
-test("a low desk window keeps a hand of six as a ledger's column above the bar from 700px tall", async ({ page }) => {
-  test.setTimeout(180_000);
-  await page.setViewportSize({ width: 1080, height: 700 });
-  await openDeskHand(page, "ko", "c1_start_hold", { sixth: true });
-  await expectLowHandAtEverySize(page, "six cards", 6, [[1080, 700], [1239, 759]]);
-});
+// No written scene deals six (the sixth is the speaker's own card). At 1093x614 six lines of two-line English cards,
+// the sixth card's locked line and a staked card's two lines of detail ended 20px under the bar (Q-6장en (1),
+// 2026-12-08): a hand of six has its lines touching, no keys over it and 3px over the bar. Held in the three
+// languages, with each card staked, at 1093x614 and from 700px tall.
+for (const lang of ["ko", "en", "ja"]) {
+  test(`a low desk window keeps a hand of six as a ledger's column above the bar (${lang})`, async ({ page, hasTouch }) => {
+    test.skip(hasTouch, "1050px is two panes with a mouse only (pointer: fine)");
+    test.setTimeout(240_000);
+    await page.setViewportSize({ width: 1093, height: 614 });
+    await openDeskHand(page, lang, "c1_start_hold", { sixth: true });
+    await expectLowHandAtEverySize(page, `six cards (${lang})`, 6, [[1093, 614], [1080, 700], [1239, 759]]);
+  });
+}
 
 // One pixel past each edge: 760px tall has its two columns of three rows, 1240px wide its three columns, and a
 // touch screen under 1080px wide its one column.

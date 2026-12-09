@@ -676,7 +676,8 @@ const fileBudgets = {
   // New on 2026-12-07 (pc-low, Q-pan-low 3안): the two-pane table in a desk window under 760px tall (1080px to 1239px wide, from 1025px with a mouse): a hand of five or six as a ledger's column, rows of a smaller hand that grow, the read pane's heights a step each. Measured 64 / 1770 +4.
   // -> 150 / 3385 on 2026-12-08 (pc-low2, Q-rules-line (1)): the rules line a phone's one line, the scene's place and speaker one line, the heat line, pot and the hand's heading a step closer. Measured 3381 bytes +4.
   // -> 150 / 3438 on 2026-12-09 (#880): no keys over a hand of five or six (a board of three rules put English keys on three lines and a staked hand of five 10px under the bar on Linux). Measured 3434 bytes +4.
-  "pc-low.css": { lines: 150, bytes: 3438 },
+  // -> 152 / 3624 the same day (pc-low3 on #880, Q-6장en (1)): a hand of six with its lines touching, its type tags at the right. Measured 148 / 3620 +4.
+  "pc-low.css": { lines: 152, bytes: 3624 },
   // New on 2026-12-08 (pc-mid, Q-pan-mid 3안): the two panes in a desk window 861px to 1023px wide with a mouse (play.css's two panes from 861px): the shell's room, a hand of five or six as a ledger's column, rows that grow, the heading's parts a line each, up to 820px tall the header on one line and the read pane's heights a step each, from 700px a situation value in two lines, under 700px a hand of six 2px tighter. Measured 83 / 2432 +4.
   // -> 105 / 2875 on 2026-12-08 (bundle #879): up to 720px tall a step more (the shell's top room, the header's gap, a hand of four's rows and its cards' gaps), since Linux CI's wider English scrolled a staked hand of four 7px at 861x700. Measured 101 / 2871 +4.
   "pc-mid.css": { lines: 105, bytes: 2875 },
