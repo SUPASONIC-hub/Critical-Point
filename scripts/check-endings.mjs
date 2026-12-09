@@ -11,6 +11,7 @@ import { isMarkFifteenOn, isMarkFourteenOn, isMarkNineOn, isMarkTenOn, isMarkThi
 import { PAIRED as PAIR_RUN, pairSeed } from "./sim/round-twelve.mjs";
 import { formatSideLine } from "./sim/side-play.mjs";
 import { formatDocBaselines, isKeepingHand, readDocBaselines } from "./sim/doc-baselines.mjs";
+import { addListenCollapse, formatListenCollapse, newListenCollapse } from "./sim/listen-collapse.mjs";
 import { cascadeSeason, formatCascadeSplit, formatDraftRow, lateSwaps, newCascadeSplit, toolCombos, topHeldTool } from "./sim/round-eleven.mjs";
 import { AUDIT_VALUES, AUDIT_ON, CASCADE_ON, CHIP_MARGIN, createSeasonBot, LINK_VALUES, newLinkTally, POPULATION, RELICS_HELD_AT, SCOUT_EXTRA_TIMINGS, SCOUT_TIMINGS, WEEK_RULE, WEEK_VALUES } from "./sim/season-bot.mjs";
 
@@ -486,17 +487,22 @@ if (AUDIT_ON) console.log(`Audit (measured, values ${AUDIT_VALUES}): ${auditTall
   const PAIR_HANDS = ["money", "spend-people", "min-risk"];
   const PAIR_GAP_LEAST = isMarkFifteenOn() ? 40 : 18;
   const pairBot = createSeasonBot({ seed: 20260927, staged, archetypes: { ...ARCHETYPES, ...Object.fromEntries(PAIR_HANDS.flatMap((name) => ["blind", "listens"].map((board) => [`${name}@${board}`, { ...ARCHETYPES[name], board }]))) } });
+  // 21차 21-d (Q21-d (1)): the listening money hand's collapses split by door, act and early / late, beside its standing seasons. Report only.
+  const listenMoney = newListenCollapse();
   const pairCollapse = Object.fromEntries(PAIR_HANDS.map((name, handIndex) => {
     const row = { blind: 0, listens: 0 };
     for (let index = 0; index < PAIR_SEASONS; index += 1) {
       for (const board of ["blind", "listens"]) {
         pairBot.reseed(((PAIR_SEED ^ (index * 2654435761)) >>> 0) + handIndex);
-        if (pairBot.playSeason(`pair:${name}:${index}`, `${name}@${board}`, false).ending.id === "collapse") row[board] += 1;
+        const season = pairBot.playSeason(`pair:${name}:${index}`, `${name}@${board}`, false);
+        if (season.ending.id === "collapse") row[board] += 1;
+        if (name === "money" && board === "listens") addListenCollapse(listenMoney, season);
       }
     }
     return [name, { blind: (100 * row.blind) / PAIR_SEASONS, listens: (100 * row.listens) / PAIR_SEASONS }];
   }));
   console.log(`Collapse by listening, paired (Q7, measured, ${PAIR_SEASONS} seasons a hand each played blind and on the heartbeat): ${PAIR_HANDS.map((name) => `${name} ${pairCollapse[name].blind.toFixed(1)} / ${pairCollapse[name].listens.toFixed(1)} (${(pairCollapse[name].blind - pairCollapse[name].listens).toFixed(1)} points)`).join(" · ")} (blind / listens, %; 시즌 하나 = ${Number((100 / PAIR_SEASONS).toFixed(2))}p)`);
+  for (const line of formatListenCollapse(listenMoney, PAIR_SEASONS)) console.log(line);
   Object.assign(docBaseline, { pairGap: pairCollapse.money.blind - pairCollapse.money.listens, pairSeasons: PAIR_SEASONS });
   if (isMarkFourteenOn() && !process.env.ENDING_BASELINE) assert.ok(pairCollapse.money.blind - pairCollapse.money.listens >= PAIR_GAP_LEAST, `Q7: the money hand collapses ${pairCollapse.money.listens.toFixed(1)}% listening against ${pairCollapse.money.blind.toFixed(1)}% blind on the same seasons (gap under ${PAIR_GAP_LEAST} points)`);
   // G42 OVERCLOCK 문턱 (RULES_MARK 10): the population's boards played OVERCLOCKed, and the share of the pot they paid.
