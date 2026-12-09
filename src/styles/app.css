@@ -31,7 +31,8 @@
      pc-wide-3           the table on a wide, tall monitor, 1440px from 1600px by 900px
      pc-result           a case's report at 1240px and wider: 1560px, the way on first, the score beside the whys
      pc-low              the two panes in a desk window under 760px tall: a hand of five or six as a ledger's column, a shorter read pane, a one-line rules line
-     pc-mid              the two panes in a 861px to 1023px window with a mouse: a hand of five or six as a ledger's column, a shorter read pane */
+     pc-mid              the two panes in a 861px to 1023px window with a mouse: a hand of five or six as a ledger's column, a shorter read pane
+     edge-pill           the edge notice on a phone: a one-line pill, up on the account band when it would cover a card */
 @import "./app/base-intro-ranking.css";
 @import "./app/play.css";
 @import "./app/plate.css";
@@ -62,3 +63,4 @@
 @import "./app/pc-result.css";
 @import "./app/pc-low.css";
 @import "./app/pc-mid.css";
+@import "./app/edge-pill.css";
