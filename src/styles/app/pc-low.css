@@ -10,14 +10,17 @@
      line, the words on the left and the amounts on the right, a staked
      card's detail across the line under them.
    - A hand of six (a scene's five and the speaker's own card) is 2px
-     tighter a line, its lines touch and the hand's keys are not shown over
-     it (Q-6장en (1), 2026-12-08): its English lines ended 20px under the bar
+     tighter a line and its lines touch (Q-6장en (1), 2026-12-08): its English lines ended 20px under the bar
      at 1093x614 with a card staked. Its type tags sit at the right of the
      line's top edge, where they covered the first line of the words on the
      left.
    - A hand of five or six is 2px between lines, not 4px, and the room over
      the bar is 3px, not 8px (2026-12-09): with its first card staked the
      page scrolled 7px in English and 9px in Japanese at 1093x614.
+   - Over a hand of five or six the hand's keys are not shown (2026-12-09):
+     on a board of three rules English keys took three lines and a staked
+     hand of five ended 10px under the bar at 1093x614 on Linux. The keys
+     stay in the help and over a hand of four or fewer.
    - A hand of four or fewer keeps its columns; its rows start lower and
      grow with a staked card's words, with 10px over and under them (at
      1093x614 an English hand of four ended 3px under the bar staked).
@@ -106,11 +109,11 @@
     right: 52px;
     left: auto;
   }
-  .gauntlet-stage .gx-table:has(.gx-hand.hand-6) .gx-hand-head small {
-    display: none;
-  }
   .gauntlet-stage .gx-hand.hand-6 > .gx-card {
     padding-block: 2px;
+  }
+  .gauntlet-stage .gx-table:has(.gx-hand:is(.hand-5, .hand-6)) .gx-hand-head small {
+    display: none;
   }
   .gauntlet-stage .gx-active-rules {
     grid-template-columns: minmax(0, 1fr) 56px;
