@@ -161,7 +161,8 @@ test("English 「Case N · n/55」 stays clear of the header's tools on a 360 ph
 // 12-09 (E1 run 48234012775, Linux fonts): when the count went under the case its 「·」 stayed in the left
 // margin (x≈4~16, up to 12px outside the column) at 360 and 390 -- the span reaches 1em left for it, so
 // overflow:hidden kept it. A clip-path now cuts that 1em: a line-start dot is gone, a mid-line one stays.
-// Hit-testing follows clip-path, so the point under the dot's middle says whether it is painted there.
+// Hit-testing follows clip-path, so the elements under the dot's middle (all of them: a briefing's panel can lie
+// over the header) say whether it is painted there.
 test("the header's 「·」 never shows left of the column when the count starts a line (360/390, ko/en/ja)", async ({ page }) => {
   test.skip(test.info().project.name !== "mobile-chromium", "a phone layout");
   test.setTimeout(120_000);
@@ -186,10 +187,11 @@ test("the header's 「·」 never shows left of the column when the count starts
           const em = parseFloat(getComputedStyle(count).fontSize);
           const x = box.left + em / 2;
           const y = box.top + box.height / 2;
-          const hit = document.elementFromPoint(x, y);
+          const hits = document.elementsFromPoint(x, y);
+          const hit = hits.find((el) => span.contains(el));
           return {
             text: span.textContent.replace(/\s+/g, " ").trim(), column: Math.round(column), dotLeft: Math.round(box.left), dotRight: Math.round(box.left + em),
-            startsLine: box.top >= caseBox.bottom - 1, shown: Boolean(hit && span.contains(hit)), hit: hit ? hit.className || hit.tagName : null,
+            startsLine: box.top >= caseBox.bottom - 1, shown: Boolean(hit), hit: hit ? hit.className || hit.tagName : null,
           };
         });
         const where = `${lang} ${width}x${height} ${caseId}: ${JSON.stringify(dot)}`;
