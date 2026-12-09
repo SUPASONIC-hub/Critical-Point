@@ -2436,6 +2436,36 @@
     font-size: 0.9375rem;
   }
 
+  /* 「Case 25 · 30/55」 has what the five tools leave of the row: 76px at
+     360px, and in English it ran 4 to 26px under the first of them (every
+     case; ko/ja the prologues and the finale; 390px the prologues too).
+     The count goes under the case when the row is short; the 「·」 is the
+     count's own then, drawn in the 1em the span reaches left past the
+     column, so a count that starts a line has it clipped away. Two lines at
+     1.15 are no taller than the 28px tools. */
+  .gauntlet-shell .game-header .status-bar > span {
+    display: flex;
+    flex-wrap: wrap;
+    margin-left: -1em;
+    overflow: hidden;
+    line-height: 1.15;
+  }
+
+  .gauntlet-shell .game-header .status-case {
+    padding-left: 1em;
+  }
+
+  .gauntlet-shell .game-header .status-bar > span > i {
+    display: none;
+  }
+
+  .gauntlet-shell .game-header .status-count::before {
+    display: inline-block;
+    width: 1em;
+    content: "·" / "";
+    text-align: center;
+  }
+
   .gauntlet-shell .top-actions.compact-actions,
   .gauntlet-stage .gx-bank .gx-relics {
     gap: 3px;
@@ -3394,8 +3424,10 @@
    is 1093 CSS px wide and fell to one column, the cards scrolling under the
    fixed dock while the clock ran (PC audit 11-30). From 1024px with a mouse
    (2026-12-07): a 1024x768 window's hand of five ran under the bar in one
-   column; what that width adds is in tablet-dock.css. */
-@media (min-width: 1080px), (min-width: 1024px) and (pointer: fine) {
+   column; what that width adds is in tablet-dock.css. From 861px with a mouse
+   (2026-12-08): the one column scrolled 124px to 354px in a window 600px to
+   768px tall; what 861-1023px adds is in pc-mid.css. */
+@media (min-width: 1080px), (min-width: 861px) and (pointer: fine) {
   .game-shell {
     --gx-maxw: 1240px;
     --gx-gutter: 28px;

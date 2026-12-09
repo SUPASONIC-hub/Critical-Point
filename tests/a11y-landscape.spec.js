@@ -122,3 +122,38 @@ test("a phone on its side scrolls 사건 44's 「Your Call」 clear of the stick
   expect(clear.top, JSON.stringify(clear)).toBeGreaterThanOrEqual(0);
   expect(clear.bottom, JSON.stringify(clear)).toBeLessThanOrEqual(clear.button);
 });
+
+// 12-08 (phone-1208b probe, Linux fonts): 「Case 25 · 30/55」 ran 4 to 26px under the first tool button on a
+// 360 phone in English (every case), and the prologues did in ko/ja and at 390. The count now goes under the case.
+test("English 「Case N · n/55」 stays clear of the header's tools on a 360 phone", async ({ page }) => {
+  // Measured on the phone (Pixel 7: touch, no classic scrollbar), where the sweep found them.
+  test.skip(test.info().project.name !== "mobile-chromium", "a phone layout");
+  await page.setViewportSize({ width: 360, height: 740 });
+  await page.goto("/?debug=1&lang=en");
+  await startDebugNode(page, "prologue01", "p1_start", { navigate: false, openTable: false });
+  for (const [caseId, nodeId] of [["prologue01", "p1_start"], ["case25", "c25_start"], ["final", "f_start"]]) {
+    if (caseId !== "prologue01") {
+      await page.evaluate(([c, n]) => window.__cpDebugJump(c, n), [caseId, nodeId]);
+      await expect(page.getByTestId("debug-overlay").locator(".debug-overlay-heading b")).toHaveText(`${caseId} / ${nodeId}`);
+    }
+    await page.evaluate(() => document.fonts.ready);
+    const row = await page.locator(".game-header .status-bar > span").evaluate((span) => {
+      const tools = [...document.querySelectorAll(".game-header .top-actions button")].map((b) => b.getBoundingClientRect());
+      const runs = [...span.querySelectorAll(".status-case, .status-count")].map((part) => {
+        const range = document.createRange();
+        range.selectNodeContents(part);
+        return range.getBoundingClientRect();
+      });
+      let over = 0;
+      for (const run of runs) for (const tool of tools) {
+        const dx = Math.min(run.right, tool.right) - Math.max(run.left, tool.left);
+        const dy = Math.min(run.bottom, tool.bottom) - Math.max(run.top, tool.top);
+        if (dx > 0.5 && dy > 0.5) over = Math.max(over, dx);
+      }
+      const box = span.getBoundingClientRect();
+      return { text: span.textContent, over: Math.round(over), height: Math.round(box.height), tools: Math.round(tools[0].height) };
+    });
+    expect(row.over, `${caseId}: ${JSON.stringify(row)}`).toBe(0);
+    expect(row.height, `${caseId}: no taller than the tools`).toBeLessThanOrEqual(row.tools);
+  }
+});

@@ -218,3 +218,23 @@ for (const lang of LANGS) {
     });
   }
 }
+
+/**
+ * A-2 후반 (Q-A2-안 (1), 2026-12-08): in 프롤로그 03's committee the speaker is
+ * 한서윤, and 진세라's two lines, each right after her name, wear her name in
+ * the outlined chip, in every language; 한서윤's own keep the filled one.
+ */
+test("another person's lines in the briefing wear an outlined name chip, in all three languages", { tag: "@once" }, async ({ page }) => {
+  test.setTimeout(120_000);
+  await page.setViewportSize({ width: 390, height: 844 });
+  for (const [lang, chair, speaker] of [["ko", "진세라", "한서윤"], ["en", "Jin Sera", "Han Seoyun"], ["ja", "チン・セラ", "ハン・ソユン"]]) {
+    await page.goto(withLang("/?debug=1", lang));
+    await startDebugNode(page, "prologue03", "p3_committee", { navigate: false, openTable: false });
+    const story = page.getByTestId("scene-briefing").locator(".gx-panel-story");
+    await expect(story.locator(`.gx-caption[data-who-other="${chair}"]`).first(), lang).toBeVisible();
+    await expect(story.locator(`.gx-caption[data-who="${speaker}"]`).first(), lang).toBeVisible();
+    await expect(story.locator(`.gx-caption[data-who-other="${speaker}"]`), lang).toHaveCount(0);
+    const chip = await story.locator(".gx-caption[data-who-other]").first().evaluate((box) => getComputedStyle(box, "::before").borderTopStyle);
+    expect(chip, lang).toBe("solid");
+  }
+});
