@@ -34,6 +34,7 @@ import relicsCopy from "../copy/relics.js";
 import { fill } from "../locale.js";
 import { AUDIT_CONTACT_SLACK, AUDIT_LIMIT, SMOOTH_LIMIT } from "./auditRisk.js";
 import { FRONT_PAGE_STEP_EIGHTEEN, isMarkEighteenOn, isMarkNineOn, isNextOn, runPlaysEighteen } from "./nextTableRules.js";
+import { CARBON_COPY_HOLD_THIRTY_NINE, thirtyNineByDefault } from "./nextTableRules.js";
 import { boostPercent, COLD_BLOOD_WALL, HOT_CASH_HEAT, LONG_STREAK, LOW_CASH_HEAT, RELIC_BOOSTS, SIDE_STREAK } from "./relicsNext.js";
 import {
   AFTERSHOCK_START,
@@ -90,7 +91,9 @@ const relicWords = relicsCopy.relics;
  */
 function relic(id, { label, icon, softens = null, unlock = null }, values = {}, eighteen = isMarkEighteenOn()) {
   // 9-g (RULES_MARK 18): a tool whose rule changed under 18 says 18's (FRONT PAGE's push).
-  const words = eighteen && relicWords[id].textEighteen ? { ...relicWords[id], text: relicWords[id].textEighteen, softens: relicWords[id].softensEighteen } : relicWords[id];
+  const marked = eighteen && relicWords[id].textEighteen ? { ...relicWords[id], text: relicWords[id].textEighteen, softens: relicWords[id].softensEighteen } : relicWords[id];
+  // 21-b (RULES_MARK 39): a tool whose rule changed under 39 says 39's (CARBON COPY's hold).
+  const words = marked.textThirtyNine && thirtyNineByDefault() ? { ...marked, text: marked.textThirtyNine, softens: marked.softensThirtyNine } : marked;
   // G4: under the next rules a tool says the condition that pays (relicsNext.js);
   // COLD BLOOD says what it does instead, since it does something else.
   const next = isNextOn();
@@ -120,8 +123,9 @@ function buildRelics(eighteen) {
     // C-7's five, each a person of the season (2026-10-25).
     auditContact: at("auditContact", { label: "AUDIT CONTACT", icon: "clipboard" }, { limit: (isMarkNineOn() ? SMOOTH_LIMIT : AUDIT_LIMIT) + AUDIT_CONTACT_SLACK }),
     carbonCopy: at("carbonCopy", { label: "CARBON COPY", icon: "files", softens: "blackout" }, {
-      // 20-a (RULES_MARK 37): BLACKOUT pulls 6 or, from 2막, 4, so the copy says what it holds back.
-      hold: CARBON_COPY_HOLD,
+      // 20-a (RULES_MARK 37): BLACKOUT pulls 6 or, from 2막, 4, so the copy says what it holds back;
+      // 21-b (RULES_MARK 39): from 2막 2, 1막 still 3.
+      hold: thirtyNineByDefault() ? CARBON_COPY_HOLD_THIRTY_NINE : CARBON_COPY_HOLD, firstHold: CARBON_COPY_HOLD,
     }),
     testimony: at("testimony", { label: "TESTIMONY", icon: "hourglass" }, { share: TESTIMONY_SHARE }),
     frontPage: at("frontPage", { label: "FRONT PAGE", icon: "newspaper", softens: "overclock" }, {

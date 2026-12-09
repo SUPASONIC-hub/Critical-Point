@@ -29,6 +29,8 @@ import { runPlaysTwentyThree, twentyThreeByDefault, withMarkTwentyThree } from "
 import { runPlaysTwentyFour, twentyFourByDefault, withMarkTwentyFour } from "./nextTableRules.js";
 import { runPlaysTwentySeven, twentySevenByDefault, withMarkTwentySeven } from "./nextTableRules.js";
 import { runPlaysThirtySeven, thirtySevenByDefault, withMarkThirtySeven } from "./nextTableRules.js";
+import { runPlaysThirtyEight, thirtyEightByDefault, withMarkThirtyEight } from "./nextTableRules.js";
+import { runPlaysThirtyNine, thirtyNineByDefault, withMarkThirtyNine } from "./nextTableRules.js";
 
 /**
  * The switch, on since 2026-10-09. Off, every case plays under every rule and
@@ -260,7 +262,8 @@ const STEPS = [
     adds: ["aftershock"],
     storyIntro: [],
     // 20-a (RULES_MARK 37): the line says 2막's 4 too.
-    intro: thirtySevenByDefault() ? unlocksCopy.steps.case04.introThirtySeven : twentyThreeByDefault() ? unlocksCopy.steps.case04.introTwentyThree : unlocksCopy.steps.case04.intro,
+    // 21-a (RULES_MARK 38): and that 8막 is 6 again.
+    intro: thirtyEightByDefault() ? unlocksCopy.steps.case04.introThirtyEight : thirtySevenByDefault() ? unlocksCopy.steps.case04.introThirtySeven : twentyThreeByDefault() ? unlocksCopy.steps.case04.introTwentyThree : unlocksCopy.steps.case04.intro,
   },
   {
     caseId: "case05",
@@ -422,7 +425,13 @@ export function rulesFor(caseId, options) {
   const markedTwentySeven = twentySeven === twentySevenByDefault() ? markedTwentyFour : withMarkTwentySeven(markedTwentyFour, twentySeven);
   // RULES_MARK 37 (20-a): a season begun before it keeps BLACKOUT's 6 from 2막 to its end.
   const thirtySeven = options?.thirtySeven ?? thirtySevenByDefault();
-  const rules = thirtySeven === thirtySevenByDefault() ? markedTwentySeven : withMarkThirtySeven(markedTwentySeven, thirtySeven);
+  const markedThirtySeven = thirtySeven === thirtySevenByDefault() ? markedTwentySeven : withMarkThirtySeven(markedTwentySeven, thirtySeven);
+  // RULES_MARK 38 (21-a): a season begun before it keeps its own 8막 BLACKOUT to its end.
+  const thirtyEight = options?.thirtyEight ?? thirtyEightByDefault();
+  const markedThirtyEight = thirtyEight === thirtyEightByDefault() ? markedThirtySeven : withMarkThirtyEight(markedThirtySeven, thirtyEight);
+  // RULES_MARK 39 (21-b): a season begun before it keeps CARBON COPY's 3 to its end.
+  const thirtyNine = options?.thirtyNine ?? thirtyNineByDefault();
+  const rules = thirtyNine === thirtyNineByDefault() ? markedThirtyEight : withMarkThirtyNine(markedThirtyEight, thirtyNine);
   return PEAK_CASES.includes(caseId) ? withPeak(rules) : rules;
 }
 
@@ -467,7 +476,7 @@ export function introFor(caseId, options) {
  * mark its case was opened with and the RULES_MARK its season began under
  * (`rulesMark`, read by `runPlaysSeventeen`).
  */
-const runOptions = (run, staged) => ({ veteran: run?.veteran === true, story: run?.story === true, staged, seventeen: runPlaysSeventeen(run), eighteen: runPlaysEighteen(run), nineteen: runPlaysNineteen(run), twenty: runPlaysTwenty(run), twentyOne: runPlaysTwentyOne(run), twentyTwo: runPlaysTwentyTwo(run), twentyThree: runPlaysTwentyThree(run), twentyFour: runPlaysTwentyFour(run), twentySeven: runPlaysTwentySeven(run), thirtySeven: runPlaysThirtySeven(run) });
+const runOptions = (run, staged) => ({ veteran: run?.veteran === true, story: run?.story === true, staged, seventeen: runPlaysSeventeen(run), eighteen: runPlaysEighteen(run), nineteen: runPlaysNineteen(run), twenty: runPlaysTwenty(run), twentyOne: runPlaysTwentyOne(run), twentyTwo: runPlaysTwentyTwo(run), twentyThree: runPlaysTwentyThree(run), twentyFour: runPlaysTwentyFour(run), twentySeven: runPlaysTwentySeven(run), thirtySeven: runPlaysThirtySeven(run), thirtyEight: runPlaysThirtyEight(run), thirtyNine: runPlaysThirtyNine(run) });
 
 export function getTableRules(caseId, run, staged = STAGED) {
   return rulesFor(caseId, runOptions(run, staged));

@@ -63,7 +63,8 @@ import { runPlaysTwentyFour } from "./nextTableRules.js";
 import { isMarkTwentyThreeOn, SHALLOW_BLACKOUT_CASES, SHALLOW_BLACKOUT_WALL } from "./nextTableRules.js";
 import { getLogicCapFor, isMarkTwentyOn } from "./nextTableRules.js";
 import { runPlaysThirtyFour, runPlaysThirtyThree, runPlaysThirtyTwo, runPlaysTwentyOne, runPlaysTwentySix } from "./nextTableRules.js";
-import { blackoutWallAt, RULES_THIRTY_SEVEN_MARK } from "./nextTableRules.js";
+import { blackoutWallAt, carbonHoldAt } from "./nextTableRules.js";
+import { RULES_THIRTY_NINE_MARK } from "./nextTableRules.js";
 import { CASCADE_MUTATION, CASCADE_MUTATION_TOP, describeLinkMade, getLinkShift, normalizeLinks } from "./cascadeRisk.js";
 import mutationsCopy from "../copy/mutations.js";
 import runLines from "../copy/runLines.js";
@@ -1264,9 +1265,9 @@ export const RUN_INITIAL_STATE = Object.freeze({
   // The RULES_MARK the season was begun under (RULES_MARK 17, 9-a and 9-e):
   // stamped once at its start and carried to its end, so a season begun
   // before a mark plays that mark's ladder and start heat off to its end
-  // (nextTableRules.js `runPlaysSeventeen`, 18's FRONT PAGE `runPlaysEighteen`, 19's free look `runPlaysNineteen`, 20's streak caps `runPlaysTwenty`, 21's hearing clock `runPlaysTwentyOne`, 26's climbing act chips `runPlaysTwentySix`, 27's six looks a case `runPlaysTwentySeven`, 32's 8막 chips `runPlaysThirtyTwo`, 34's ending-placed twists `runPlaysThirtyFour`, 35's eighth of the harm at ×64 `runPlaysThirtyFive`, 36's half weight of three signatures `runPlaysThirtySix`, 37's BLACKOUT 4 from 2막 `runPlaysThirtySeven`). A save from before 17 has none
+  // (nextTableRules.js `runPlaysSeventeen`, 18's FRONT PAGE `runPlaysEighteen`, 19's free look `runPlaysNineteen`, 20's streak caps `runPlaysTwenty`, 21's hearing clock `runPlaysTwentyOne`, 26's climbing act chips `runPlaysTwentySix`, 27's six looks a case `runPlaysTwentySeven`, 32's 8막 chips `runPlaysThirtyTwo`, 34's ending-placed twists `runPlaysThirtyFour`, 35's eighth of the harm at ×64 `runPlaysThirtyFive`, 36's half weight of three signatures `runPlaysThirtySix`, 37's BLACKOUT 4 from 2막 `runPlaysThirtySeven`, 38's BLACKOUT 6 again in 8막 `runPlaysThirtyEight`, 39's CARBON COPY 2 from 2막 `runPlaysThirtyNine`). A save from before 17 has none
   // and is read as 16 (`withSeasonMark`, as the save is read). The page's mark, `RULES_MARK`.
-  rulesMark: RULES_THIRTY_SEVEN_MARK,
+  rulesMark: RULES_THIRTY_NINE_MARK,
   // B2's links across a case's close (cascadeRisk.js, SAVE_SCHEMA_VERSION 4):
   // those the case on the table opened with, and those its close hands the
   // next real case. Empty on a table without links.
@@ -1594,7 +1595,7 @@ export function describeMutations(schema) {
  * rules once, never twice. HEAT SINK is applied where the debt is computed,
  * because it needs the heat the debt is taken from.
  */
-export function applyRelics(schema, relics = [], rules = ALL_RULES) {
+export function applyRelics(schema, relics = [], rules = ALL_RULES, carbonHold = CARBON_COPY_HOLD) {
   const board = normalizeSchema(schema);
   const pending = normalizeRelicIds(relics).filter((id) => !board.relics.includes(id));
   if (!pending.length) return board;
@@ -1621,8 +1622,9 @@ export function applyRelics(schema, relics = [], rules = ALL_RULES) {
     // board: the audit's judgement and the streak's hold read the run's relics,
     // and TESTIMONY is read where a bust's pot is settled (`resolveWindow`).
     if (id === "carbonCopy" && next.mutations.includes("blackout")) {
-      next.wallMin += CARBON_COPY_HOLD;
-      next.wallMax += CARBON_COPY_HOLD;
+      // 21-b (RULES_MARK 39): from 2막 it holds back CARBON_COPY_HOLD_THIRTY_NINE (`carbonHoldFor`).
+      next.wallMin += carbonHold;
+      next.wallMax += carbonHold;
     }
     if (id === "frontPage" && next.mutations.includes("overclock")) {
       // 9-g (RULES_MARK 18): 1 to 2 back, not 2 to 3 (nextTableRules.js `getFrontPageStep`).
@@ -2205,12 +2207,17 @@ export function isShallowBlackoutCase(run, rules = ALL_RULES) {
   return isMarkTwentyThreeOn(rules) && run?.veteran !== true && !run?.practice && SHALLOW_BLACKOUT_CASES.includes(run?.open?.caseId);
 }
 
-/** 20-a (RULES_MARK 37): how much closer a BUST on `run`'s table pulls BLACKOUT's wall: BLACKOUT_WALL_THIRTY_SEVEN from 2막, else BLACKOUT_WALL_SHIFT. */
+/** 20-a (RULES_MARK 37): how much closer a BUST on `run`'s table pulls BLACKOUT's wall: BLACKOUT_WALL_THIRTY_SEVEN from 2막 (21-a, RULES_MARK 38: to 7막), else BLACKOUT_WALL_SHIFT. */
 export function blackoutWallFor(run, rules = ALL_RULES) {
   return blackoutWallAt(actOfCase(run?.open?.caseId) ?? 0, rules, BLACKOUT_WALL_SHIFT);
 }
 
-export function buildNextSchema({ outcome, cause, gauge, pushes, streak, burnAxis, caseClosed, relics = [], focusMode = "strike", focusCharge = 0, focusHits = 0, stanceMastery = EMPTY_STANCE_MASTERY, windowIndex = 0, rules = ALL_RULES, cascade = false, shock = false, sign = false, logicStreak = 0, twist = null, stanceLocked = null, shallowBlackout = false, blackoutWall = BLACKOUT_WALL_SHIFT }) {
+/** 21-b (RULES_MARK 39): how much of BLACKOUT's pull CARBON COPY holds back on `run`'s table: CARBON_COPY_HOLD_THIRTY_NINE from 2막, else CARBON_COPY_HOLD. */
+export function carbonHoldFor(run, rules = ALL_RULES) {
+  return carbonHoldAt(actOfCase(run?.open?.caseId) ?? 0, rules, CARBON_COPY_HOLD);
+}
+
+export function buildNextSchema({ outcome, cause, gauge, pushes, streak, burnAxis, caseClosed, relics = [], focusMode = "strike", focusCharge = 0, focusHits = 0, stanceMastery = EMPTY_STANCE_MASTERY, windowIndex = 0, rules = ALL_RULES, cascade = false, shock = false, sign = false, logicStreak = 0, twist = null, stanceLocked = null, shallowBlackout = false, blackoutWall = BLACKOUT_WALL_SHIFT, carbonHold = CARBON_COPY_HOLD }) {
   if (caseClosed) return applyLockShut(applyPeak(applyRelics(applySeasonEscalation(applyStanceMastery({ ...BASE_SCHEMA, mutations: ["reboot"] }, stanceMastery, rules), windowIndex), relics, rules), rules), logicStreak, rules);
   const schema = { ...BASE_SCHEMA, mutations: [] };
   if (outcome === "bust") {
@@ -2221,7 +2228,7 @@ export function buildNextSchema({ outcome, cause, gauge, pushes, streak, burnAxi
     if (rules.has("blackout")) {
       // 12-a (RULES_MARK 23): 프롤로그 02 to 사건 03 deal the wall alone, SHALLOW_BLACKOUT_WALL closer, the cards face up.
       const shallow = shallowBlackout === true;
-      // 20-a (RULES_MARK 37): from 2막 the wall comes BLACKOUT_WALL_THIRTY_SEVEN closer (`blackoutWallFor`).
+      // 20-a (RULES_MARK 37): from 2막 the wall comes BLACKOUT_WALL_THIRTY_SEVEN closer (`blackoutWallFor`); 21-a (RULES_MARK 38): 8막 BLACKOUT_WALL_SHIFT again.
       const shift = shallow ? SHALLOW_BLACKOUT_WALL : blackoutWall;
       if (shallow) schema.shallowBlackout = true;
       else schema.faceDown = true;
@@ -2293,7 +2300,7 @@ export function buildNextSchema({ outcome, cause, gauge, pushes, streak, burnAxi
   const record = rules.has("stance") && twistHasDevice(twist, "onRecord");
   const onRecord = record ? (outcome === "cash" && FOCUS_MODES.includes(focusMode) ? focusMode : FOCUS_MODES.includes(stanceLocked) ? stanceLocked : null) : null;
   if (onRecord) schema.stanceLocked = onRecord;
-  return applyLockShut(applyPeak(applyRelics(applySeasonEscalation(applyStanceMastery(applyFocusCarry(schema, { outcome, focusMode, focusCharge, focusHits, record }, rules), stanceMastery, rules), windowIndex), relics, rules), rules), logicStreak, rules);
+  return applyLockShut(applyPeak(applyRelics(applySeasonEscalation(applyStanceMastery(applyFocusCarry(schema, { outcome, focusMode, focusCharge, focusHits, record }, rules), stanceMastery, rules), windowIndex), relics, rules, carbonHold), rules), logicStreak, rules);
 }
 
 const UNLOCKED = Object.freeze({ focus: 0, focusCombo: 0, maxFocusCombo: 0, focusHits: 0 });
@@ -2532,6 +2539,8 @@ export function resolveWindow({ run, window: closedWindow, card, forced, offered
     shallowBlackout: isShallowBlackoutCase(current, rules),
     // 20-a (RULES_MARK 37): from 2막 BLACKOUT's wall 4, in a season begun at 37.
     blackoutWall: blackoutWallFor(current, rules),
+    // 21-b (RULES_MARK 39): from 2막 CARBON COPY holds back 2 of it, in a season begun at 39.
+    carbonHold: carbonHoldFor(current, rules),
   });
   const nextMutations = describeMutations(nextSchema);
   const relicProcs = [
@@ -2888,7 +2897,13 @@ export function createTableKeys(log = [], replayOf = null) {
 
 
 /**
- * The mark of a case closed at the table of RULES_MARK 37 (20-a of the
+ * The mark of a case closed at the table of RULES_MARK 39 (21-b of the
+ * twenty-first gameplay notes, Q21-b2 (1) of 2026-12-09: from 2막 CARBON COPY holds back
+ * CARBON_COPY_HOLD_THIRTY_NINE (2) of BLACKOUT's pull, not 3; nextTableRules.js `carbonHoldAt`, for a season
+ * begun at 39 or later, and a row of 38 or before is rechecked as before39). 38 was (21-a of the
+ * twenty-first gameplay notes, Q21-a2 (1) of 2026-12-09: from 8막 a BUST's BLACKOUT pulls the wall
+ * BLACKOUT_WALL_SHIFT (6) closer again, 2~7막 keep 37's 4; nextTableRules.js `blackoutWallAt`, for a season
+ * begun at 38 or later, and a row of 37 or before is rechecked as before38). 37 was (20-a of the
  * twentieth gameplay notes, Q20-a3 (1) of 2026-12-08: from 2막 a BUST's BLACKOUT pulls the wall
  * BLACKOUT_WALL_THIRTY_SEVEN (4) closer, not 6, the cards face down as before; nextTableRules.js
  * `blackoutWallAt`, for a season begun at 37 or later, and a row of 36 or before is rechecked as before37). 36 was (18-b of the
@@ -3000,7 +3015,7 @@ export function createTableKeys(log = [], replayOf = null) {
  * ranking only (src/state/useLocalRanking.js).
  */
 export const RULES_MARK_KEY = "tableRules";
-export const RULES_MARK = 37;
+export const RULES_MARK = 39;
 /**
  * The lowest mark a season may rank at (the user's 「1」 of 2026-12-02, Q-V):
  * the mark the last ranking wipe asked for (*_ranking_reset_1130.sql, `>= 7`,
