@@ -69,9 +69,9 @@ export function GameHeader({
       {/* Layer 1 keeps exactly two standing numbers: which case, and how far in. */}
       <div className="status-bar" role="group" aria-label={headerCopy.statusLabel}>
         <span>
-          {caseLabel ? <b>{caseLabel}</b> : <>{CASE_NUMBER[0]}<b>{caseNumber}</b>{CASE_NUMBER[1]}</>}
+          <span className="status-case">{caseLabel ? <b>{caseLabel}</b> : <>{CASE_NUMBER[0]}<b>{caseNumber}</b>{CASE_NUMBER[1]}</>}</span>
           <i aria-hidden="true"> · </i>
-          {caseNumber}/{caseTotal}
+          <span className="status-count">{caseNumber}/{caseTotal}</span>
         </span>
         <div
           className="status-bar-progress"

@@ -448,7 +448,7 @@
 }
 
 /* The speaker's own speech in the story: their name as a chip, from data-who. */
-.gx-caption[data-who]::before {
+.gx-caption:is([data-who], [data-who-other])::before {
   margin-right: 6px;
   padding: 1px 7px;
   content: attr(data-who);
@@ -457,6 +457,16 @@
   border-radius: 999px;
   font-size: 0.75rem;
   font-weight: 800;
+}
+
+/* Someone else's speech, where the name is right before it (A-2 후반, 1안):
+   the same chip, outlined, so the speaker's own stays the one filled in. */
+.gx-caption[data-who-other]::before {
+  padding: 0 6px;
+  content: attr(data-who-other);
+  color: var(--ledger-ink);
+  background: none;
+  border: 1px solid;
 }
 
 /* Narration as a strip of caption boxes, two or three sentences to a box
