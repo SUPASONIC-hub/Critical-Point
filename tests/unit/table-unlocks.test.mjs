@@ -230,8 +230,8 @@ test("사건 02 and 03 tell the audit and the links by their own numbers", async
 test("사건 04 and 05 tell AFTERSHOCK and SILENCE by their own numbers, and a story run is told neither", async () => {
   const { AFTERSHOCK_START, BLACKOUT_WALL_SHIFT, SILENCE_SECONDS } = await import("../../src/gauntlet/tableRules.js");
   const { BLACKOUT_WALL_THIRTY_SEVEN, SHALLOW_BLACKOUT_WALL } = await import("../../src/gauntlet/nextTableRules.js");
-  // 12-a (RULES_MARK 23): 사건 04 also says BLACKOUT turns the cards from here, by its own number; 20-a (RULES_MARK 37): and 2막's.
-  const aftershockLine = `이번 사건부터 벽에 닿으면 다음 판은 카드가 가려지고 벽이 ${BLACKOUT_WALL_SHIFT} 가까워지며(2막 사건 08부터는 ${BLACKOUT_WALL_THIRTY_SEVEN}), 열기 ${AFTERSHOCK_START}에서 시작합니다.`;
+  // 12-a (RULES_MARK 23): 사건 04 also says BLACKOUT turns the cards from here, by its own number; 20-a (RULES_MARK 37): and 2막's; 21-a (RULES_MARK 38): to 7막.
+  const aftershockLine = `이번 사건부터 벽에 닿으면 다음 판은 카드가 가려지고 벽이 ${BLACKOUT_WALL_SHIFT} 가까워지며(2막 사건 08부터 7막까지는 ${BLACKOUT_WALL_THIRTY_SEVEN}), 열기 ${AFTERSHOCK_START}에서 시작합니다.`;
   assert.deepEqual(introFor("case04", staged).slice(1), [aftershockLine]);
   assert.deepEqual(introFor("case04", sixteen), [aftershockLine]);
   assert.deepEqual(introFor("case05", staged), [`이번 사건부터 시간을 다 흘려보내 판을 잃으면, 다음 판은 심박이 벽을 알려 주지 않고 결정 시간이 ${SILENCE_SECONDS}초입니다.`]);

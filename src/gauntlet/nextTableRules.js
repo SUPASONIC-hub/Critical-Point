@@ -2018,5 +2018,149 @@ export function runPlaysThirtySeven(run) {
   return thirtySevenByDefault();
 }
 
-/** 20-a: how much closer BLACKOUT pulls the wall in act `act` under `rules` (`fallback`: the wall before 37). */
-export const blackoutWallAt = (act, rules, fallback) => (isMarkThirtySevenOn(rules) && Number(act) >= BLACKOUT_LIGHT_FROM_ACT ? BLACKOUT_WALL_THIRTY_SEVEN : fallback);
+/**
+ * 20-a: how much closer BLACKOUT pulls the wall in act `act` under `rules` (`fallback`: the wall before 37).
+ * 21-a (RULES_MARK 38): from `BLACKOUT_DEEP_FROM_ACT` (8막) the wall before 37 again.
+ */
+export const blackoutWallAt = (act, rules, fallback) => {
+  if (!isMarkThirtySevenOn(rules) || !(Number(act) >= BLACKOUT_LIGHT_FROM_ACT)) return fallback;
+  return isMarkThirtyEightOn(rules) && Number(act) >= BLACKOUT_DEEP_FROM_ACT ? fallback : BLACKOUT_WALL_THIRTY_SEVEN;
+};
+
+/* ------------------------------------------ RULES_MARK 38 (게임성 21차 21-a) */
+
+/**
+ * 21-a (게임성 21차, the user's Q21-a2 (1) of 2026-12-09): RULES_MARK 38.
+ * Under 37 8막 became the lightest act: its board after a BUST went BUST 30.2%
+ * / 31.4% against 2~7막's 29~35%, and the collapse sat on the band's floor
+ * (18.3%). From 8막 (사건 43~최종, `BLACKOUT_DEEP_FROM_ACT`) BLACKOUT pulls the
+ * wall BLACKOUT_WALL_SHIFT (6) closer again; 2~7막 keep 37's 4, 1막 and the
+ * first hour are as before. Paired probe (probe-21 `PROBE_WALL=w8`, CI run
+ * 48226012257, 메모-20261209 21차-측정): check:endings 600 (PAIR_SEED 20261203 /
+ * the default 20260927) collapse 18.3 -> 19.0% / 18.5 -> 18.5%, the least
+ * ending 6.7 -> 6.2% / 6.8 -> 7.0%, Q7 45.0 -> 43.75p / 46.25 -> 46.25p, G40
+ * 80.2 -> 79.8 / 78.3 -> 78.1, a hand that listens never collapses; near-miss
+ * 240 8막 board after a BUST 30.2 -> 37.1% / 31.4 -> 36.8%, 8막 BUST 11.0 ->
+ * 11.7% / 9.6 -> 10.2%. A row is rechecked under them only when its mark is
+ * `RULES_THIRTY_EIGHT_MARK` or later (rankingRecheck.js `getRowRules`); they
+ * ride on 37's. `THIRTY_EIGHT_RULE` in a set plays them,
+ * `BEFORE_THIRTY_EIGHT_RULE` the rules before. `RULES_MARK38=0` turns them off
+ * in a script.
+ */
+export const RULES_THIRTY_EIGHT_MARK = 38;
+export const THIRTY_EIGHT_RULE = "mark38";
+export const BEFORE_THIRTY_EIGHT_RULE = "before38";
+/** The act (relicWork.js `actOfCase`) from which RULES_MARK 38's BLACKOUT pulls the wall BLACKOUT_WALL_SHIFT again. */
+export const BLACKOUT_DEEP_FROM_ACT = 8;
+
+/** Whether this page (or this script) plays RULES_MARK 38's rules: `RULES_MARK38=0` turns them off in a script. */
+export function wantsMarkThirtyEight(scope = globalThis) {
+  return scope.process?.env?.RULES_MARK38 !== "0";
+}
+
+/** What a rule set that names neither plays: this page's (or script's) choice, read once. It rides on 37's. */
+let thirtyEightChoice;
+export const thirtyEightByDefault = () => (thirtyEightChoice ??= wantsMarkThirtyEight() && thirtySevenByDefault());
+
+/** Whether `rules` plays RULES_MARK 38's rules (and so 37's too). */
+export function isMarkThirtyEightOn(rules) {
+  if (!isMarkThirtySevenOn(rules)) return false;
+  if (rules?.has?.(BEFORE_THIRTY_EIGHT_RULE)) return false;
+  if (rules?.has?.(THIRTY_EIGHT_RULE)) return true;
+  return thirtyEightByDefault();
+}
+
+const thirtyEightSets = new WeakMap();
+const beforeThirtyEightSets = new WeakMap();
+/** `rules` playing RULES_MARK 38's rules (`on`) or those before; the same set back when it already does. */
+export function withMarkThirtyEight(rules, on = thirtyEightByDefault()) {
+  if (!rules || typeof rules.has !== "function") return rules;
+  if (isMarkThirtyEightOn(rules) === Boolean(on) || (on && !isMarkThirtySevenOn(rules))) return rules;
+  const mark = on ? THIRTY_EIGHT_RULE : BEFORE_THIRTY_EIGHT_RULE;
+  const drop = on ? BEFORE_THIRTY_EIGHT_RULE : THIRTY_EIGHT_RULE;
+  if (!(rules instanceof Set)) return { has: (id) => id === mark || (id !== drop && rules.has(id)) };
+  const cache = on ? thirtyEightSets : beforeThirtyEightSets;
+  if (!cache.has(rules)) cache.set(rules, Object.freeze(new Set([...[...rules].filter((id) => id !== drop), mark])));
+  return cache.get(rules);
+}
+
+/**
+ * Whether a run plays RULES_MARK 38: a season stamped with `rulesMark` 38 or
+ * later (gauntletEngine.js `RUN_INITIAL_STATE`), or a run that says nothing of
+ * it, as this page plays. A season begun under 37 (or before) keeps its own
+ * BLACKOUT to its end.
+ */
+export function runPlaysThirtyEight(run) {
+  const mark = run?.rulesMark;
+  if (mark !== undefined && mark !== null && !(Number(mark) >= RULES_THIRTY_EIGHT_MARK)) return false;
+  return thirtyEightByDefault();
+}
+
+/* ------------------------------------------ RULES_MARK 39 (게임성 21차 21-b) */
+
+/**
+ * 21-b (게임성 21차, the user's Q21-b2 (1) of 2026-12-09): RULES_MARK 39, on
+ * top of 38. From 2막 (`CARBON_LIGHT_FROM_ACT`) CARBON COPY holds back
+ * `CARBON_COPY_HOLD_THIRTY_NINE` (2) of BLACKOUT's pull, not CARBON_COPY_HOLD
+ * (3): under 37 it held back 3 of 4, so BLACKOUT all but vanished for the hand
+ * that held it while the stake still paid ×1.7. 1막 keeps 3. Paired probe
+ * (probe-21 `PROBE_CARBON_HOLD=2`, CI run 48226012257, 메모-20261209 21차-측정
+ * 3절): check:endings 600 both seeds as before (the default bot never holds
+ * it); probe-tools a light BLACKOUT board's BUST for a hand holding it 28.4 ->
+ * 31.2% (act bot) / 28.1 -> 30.7% (season bot), the share holding it and its
+ * season's vault as before. A row is rechecked under them only when its mark
+ * is `RULES_THIRTY_NINE_MARK` or later (rankingRecheck.js `getRowRules`); they
+ * ride on 38's. `THIRTY_NINE_RULE` in a set plays them, `BEFORE_THIRTY_NINE_RULE`
+ * the rules before. `RULES_MARK39=0` turns them off in a script.
+ */
+export const RULES_THIRTY_NINE_MARK = 39;
+export const THIRTY_NINE_RULE = "mark39";
+export const BEFORE_THIRTY_NINE_RULE = "before39";
+export const CARBON_COPY_HOLD_THIRTY_NINE = 2;
+/** The act (relicWork.js `actOfCase`) from which RULES_MARK 39's CARBON COPY holds back `CARBON_COPY_HOLD_THIRTY_NINE`. */
+export const CARBON_LIGHT_FROM_ACT = 2;
+
+/** Whether this page (or this script) plays RULES_MARK 39's rules: `RULES_MARK39=0` turns them off in a script. */
+export function wantsMarkThirtyNine(scope = globalThis) {
+  return scope.process?.env?.RULES_MARK39 !== "0";
+}
+
+/** What a rule set that names neither plays: this page's (or script's) choice, read once. It rides on 38's. */
+let thirtyNineChoice;
+export const thirtyNineByDefault = () => (thirtyNineChoice ??= wantsMarkThirtyNine() && thirtyEightByDefault());
+
+/** Whether `rules` plays RULES_MARK 39's rules (and so 38's too). */
+export function isMarkThirtyNineOn(rules) {
+  if (!isMarkThirtyEightOn(rules)) return false;
+  if (rules?.has?.(BEFORE_THIRTY_NINE_RULE)) return false;
+  if (rules?.has?.(THIRTY_NINE_RULE)) return true;
+  return thirtyNineByDefault();
+}
+
+const thirtyNineSets = new WeakMap();
+const beforeThirtyNineSets = new WeakMap();
+/** `rules` playing RULES_MARK 39's rules (`on`) or those before; the same set back when it already does. */
+export function withMarkThirtyNine(rules, on = thirtyNineByDefault()) {
+  if (!rules || typeof rules.has !== "function") return rules;
+  if (isMarkThirtyNineOn(rules) === Boolean(on) || (on && !isMarkThirtyEightOn(rules))) return rules;
+  const mark = on ? THIRTY_NINE_RULE : BEFORE_THIRTY_NINE_RULE;
+  const drop = on ? BEFORE_THIRTY_NINE_RULE : THIRTY_NINE_RULE;
+  if (!(rules instanceof Set)) return { has: (id) => id === mark || (id !== drop && rules.has(id)) };
+  const cache = on ? thirtyNineSets : beforeThirtyNineSets;
+  if (!cache.has(rules)) cache.set(rules, Object.freeze(new Set([...[...rules].filter((id) => id !== drop), mark])));
+  return cache.get(rules);
+}
+
+/**
+ * Whether a run plays RULES_MARK 39: a season stamped with `rulesMark` 39 or
+ * later, or a run that says nothing of it, as this page plays. A season begun
+ * under 38 (or before) keeps CARBON COPY's 3 to its end.
+ */
+export function runPlaysThirtyNine(run) {
+  const mark = run?.rulesMark;
+  if (mark !== undefined && mark !== null && !(Number(mark) >= RULES_THIRTY_NINE_MARK)) return false;
+  return thirtyNineByDefault();
+}
+
+/** 21-b: how much of BLACKOUT's pull CARBON COPY holds back in act `act` under `rules` (`fallback`: the hold before 39). */
+export const carbonHoldAt = (act, rules, fallback) => (isMarkThirtyNineOn(rules) && Number(act) >= CARBON_LIGHT_FROM_ACT ? CARBON_COPY_HOLD_THIRTY_NINE : fallback);

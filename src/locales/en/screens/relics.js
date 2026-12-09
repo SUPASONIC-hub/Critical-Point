@@ -86,6 +86,8 @@ export default {
       // G4: the condition that pays under the next rules (relicsNext.js).
       next: "Cash on a BLACKOUT hand: stake +{pct}%.",
       softens: "Copy: Wall pulled in {hold} less",
+      textThirtyNine: "There is a copy Lim Kyungsoo never burned. BLACKOUT pulls the Wall in {hold} less ({firstHold} in Act 1).",
+      softensThirtyNine: "Copy: Wall pulled in {hold} less ({firstHold} in Act 1)",
     },
     testimony: {
       name: "Oh Jinwoo’s Testimony",
