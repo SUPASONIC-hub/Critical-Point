@@ -669,9 +669,14 @@ const fileBudgets = {
   // -> 71 / 2055 on 2026-12-07 (pc-1080, Q-pan1080): from 1080px to 1239px wide and 760px tall, any pointer, a hand of five or six is two columns of three rows and a row of any hand grows with a staked card's words
   // (the detail ran 69px to 109px out under its card at 1080x768). Measured 67 / 2051 +4.
   // -> 73 / 2154 the same day: the header on one line at 1024px itself only (from 1025px the case count sat under the header's buttons, beside the account box). Measured 69 / 2150 +4.
-  "tablet-dock.css": { lines: 73, bytes: 2154 },
+  // -> 73 / 2276 on 2026-12-08 (pc-low2): HAND and the count unbroken from 1080px to 1239px at any height, the rule shared with 1024px to 1079px. Measured 2272 bytes +4.
+  "tablet-dock.css": { lines: 73, bytes: 2276 },
   // New on 2026-12-04 (pc-play): the table on a wide, tall monitor (from 1600px by 900px it is 1440px wide and its read pane a step larger), the third of three proposals; the other two and the `?pc-wide` switch are gone. Measured.
   "pc-wide-3.css": { lines: 37, bytes: 900 },
+  // New on 2026-12-07 (pc-low, Q-pan-low 3안): the two-pane table in a desk window under 760px tall (1080px to 1239px wide, from 1025px with a mouse): a hand of five or six as a ledger's column, rows of a smaller hand that grow, the read pane's heights a step each. Measured 64 / 1770 +4.
+  // -> 150 / 3385 on 2026-12-08 (pc-low2, Q-rules-line (1)): the rules line a phone's one line, the scene's place and speaker one line, the heat line, pot and the hand's heading a step closer. Measured 3381 bytes +4.
+  // -> 150 / 3438 on 2026-12-09 (#880): no keys over a hand of five or six (a board of three rules put English keys on three lines and a staked hand of five 10px under the bar on Linux). Measured 3434 bytes +4.
+  "pc-low.css": { lines: 150, bytes: 3438 },
   // New on 2026-12-08 (pc-mid, Q-pan-mid 3안): the two panes in a desk window 861px to 1023px wide with a mouse (play.css's two panes from 861px): the shell's room, a hand of five or six as a ledger's column, rows that grow, the heading's parts a line each, up to 820px tall the header on one line and the read pane's heights a step each, from 700px a situation value in two lines, under 700px a hand of six 2px tighter. Measured 83 / 2432 +4.
   // -> 105 / 2875 on 2026-12-08 (bundle #879): up to 720px tall a step more (the shell's top room, the header's gap, a hand of four's rows and its cards' gaps), since Linux CI's wider English scrolled a staked hand of four 7px at 861x700. Measured 101 / 2871 +4.
   "pc-mid.css": { lines: 105, bytes: 2875 },
