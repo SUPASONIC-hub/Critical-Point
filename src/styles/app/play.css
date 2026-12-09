@@ -2443,7 +2443,7 @@
      count's own then, drawn in the 1em the span reaches left past the
      column, so a count that starts a line has it clipped away: clip-path
      cuts that 1em (overflow:hidden kept it, the span's own box reaching
-     there; E1 run 48234012775 Linux, 「·」 at x≈4~16 on 360/390px). Two
+     there; E1 run 48234012775 Linux, 「·」 at x 4~16 on 360/390px). Two
      lines at 1.15 are no taller than the 28px tools. */
   .gauntlet-shell .game-header .status-bar > span {
     display: flex;
