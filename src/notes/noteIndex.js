@@ -249,6 +249,12 @@ export const NOTES = [
     title: "넓은 화면의 빈자리: 세 단과 두 칸",
     summary: "PC에서 시작 화면은 세 단, 게시판과 순위는 두 칸으로 다시 놓았습니다. 세 안을 찍어 고른 일과 잰 값을 적었습니다.",
   },
+  {
+    slug: "five-cards-mid-window",
+    published: "2026-12-09",
+    title: "다섯 장이 들어갈 자리: 1024~1239px 창의 판",
+    summary: "노트북 폭 창에서 5~6장 손이 바 아래로, 카드 밖으로 밀리던 판을 2열 3줄로 고쳤습니다. 세 안과 잰 값, 그 뒤에 고친 낮은 창을 적었습니다.",
+  },
 ];
 
 /** The notes' byline, the makers' names as every plain page's foot prints them (src/credits.js). */
