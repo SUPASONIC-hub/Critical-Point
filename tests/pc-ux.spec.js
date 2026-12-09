@@ -315,8 +315,9 @@ test("Tab walks the 1024px two-pane table in the page's own order", async ({ pag
   expect(onCards, "every card took the focus").toBe(dealt);
 });
 
-// One pixel under, the first two-pane width of every pointer, and a touch screen of the desk window's width: as before.
-test("1023px keeps one column, 1080px its two panes, and a touch screen of 1024px one column", async ({ page, hasTouch }) => {
+// One pixel under the two panes of a mouse, the first two-pane width of every pointer, and a touch screen of a desk
+// window's width: one column, as before.
+test("860px keeps one column, 861px to 1079px with a mouse and 1080px are two panes, and a touch screen of 1023px or 1024px one column", async ({ page, hasTouch }) => {
   await openDeskHand(page, "ko", "c1_start_hold");
   const shape = async (width, height) => {
     await page.setViewportSize({ width, height });
@@ -326,11 +327,60 @@ test("1023px keeps one column, 1080px its two panes, and a touch screen of 1024p
       table: Math.round(document.querySelector(".gx-table").getBoundingClientRect().width),
     }));
   };
-  expect(await shape(1023, 768), "1023x768").toEqual({ panes: 1, handColumns: 3, table: 760 });
+  expect(await shape(860, 768), "860x768").toEqual({ panes: 1, handColumns: 3, table: 760 });
   expect(await shape(1080, 768), "1080x768").toEqual({ panes: 2, handColumns: 2, table: 1024 });
   expect(await shape(1080, 700), "1080x700").toEqual({ panes: 2, handColumns: 1, table: 1024 });
-  expect(await shape(1024, 768), "1024x768").toEqual(hasTouch ? { panes: 1, handColumns: 3, table: 760 } : { panes: 2, handColumns: 2, table: 968 });
+  const touch = { panes: 1, handColumns: 3, table: 760 };
+  expect(await shape(861, 768), "861x768").toEqual(hasTouch ? touch : { panes: 2, handColumns: 1, table: 805 });
+  expect(await shape(1023, 768), "1023x768").toEqual(hasTouch ? touch : { panes: 2, handColumns: 1, table: 967 });
+  expect(await shape(1024, 768), "1024x768").toEqual(hasTouch ? touch : { panes: 2, handColumns: 2, table: 968 });
 });
+
+// A desk window from 861px to 1023px with a mouse (Q-판중간, 2026-12-08; styles/app/pc-mid.css). It was one 760px
+// column at any width, the read pane over the hand, and the page scrolled in every window 600px to 768px tall (by
+// 124px to 354px; cards 4 to 6 under the bar at 768px). It is two panes now, as from 1024px: a hand of four as two
+// columns, a hand of five or six as a ledger's column (one card a line), and up to 820px tall the header on one line
+// and the read pane's heights a step each. Held from 700px tall, at the first and the last width, for hands of four
+// and five open and with each card staked and a hand of six open, in the three languages: every card above the bar,
+// no scroll either way, no card's words out of its card, the portrait on the screen, no smaller type.
+const DESK_MID = [[861, 700], [1023, 700], [960, 768]];
+for (const lang of ["ko", "en", "ja"]) {
+  test(`from 861px to 1023px with a mouse the table is two panes with every hand above the bar, staked too, and no scroll (${lang})`, async ({ page, hasTouch }) => {
+    test.skip(hasTouch, "a mouse's rules (pointer: fine): a touch screen of this width keeps one column");
+    test.setTimeout(300_000);
+    await page.setViewportSize({ width: 1023, height: 768 });
+    const everySize = async (name, dealt, columns, state) => {
+      for (const [width, height] of DESK_MID) {
+        await page.setViewportSize({ width, height });
+        const table = await measureDeskTable(page);
+        const where = `${name} ${state} @ ${width}x${height}`;
+        expect(table.cards, `${where}: the hand dealt`).toBe(dealt);
+        expect(table.handColumns, `${where}: the hand's columns`).toBe(columns);
+        expectDeskTable(table, where);
+        // A ledger's line is the hand pane's width, and the words keep the 15px they had in one column.
+        if (dealt > 4) expect(table.cardWidth, `${where}: a line's width`).toBeGreaterThanOrEqual(400);
+        expect(await page.locator(".gx-card-label").first().evaluate((node) => parseFloat(getComputedStyle(node).fontSize)), `${where}: the card's words`).toBeGreaterThanOrEqual(15);
+      }
+    };
+    for (const [nodeId, dealt, columns] of [["start", 4, 2], ["c1_start_hold", 5, 1]]) {
+      await openDeskHand(page, lang, nodeId);
+      const name = `${nodeId} (${lang})`;
+      await everySize(name, dealt, columns, "open");
+      const cards = page.locator(".choices .choice:not(.gx-card-wild):not([aria-disabled='true'])");
+      const count = await cards.count();
+      expect(count, `${name}: cards to stake`).toBeGreaterThanOrEqual(dealt - 1);
+      for (let index = 0; index < count; index += 1) {
+        await page.setViewportSize({ width: 1023, height: 768 });
+        const card = cards.nth(index);
+        await card.click();
+        await card.locator(".gx-card-preview").waitFor();
+        await everySize(name, dealt, columns, `card ${index + 1} staked`);
+      }
+    }
+    await openDeskHand(page, lang, "c1_start_hold", { sixth: true });
+    await everySize(`six cards (${lang})`, 6, 1, "open");
+  });
+}
 
 // The two panes from 1080px to 1239px, any pointer, in a window 760px tall or taller (Q-판1080, 2026-12-07;
 // styles/app/tablet-dock.css). A hand of five was three columns of 169px to 197px cards in two fixed rows, and a
@@ -511,7 +561,7 @@ test("a hand of five is a ledger's column only in a low window: not at 1093x760,
   expect(await shape(1240, 700), "1240x700").toEqual({ panes: 2, handColumns: 3 });
   expect(await shape(1050, 700), "1050x700").toEqual(hasTouch ? { panes: 1, handColumns: 3 } : { panes: 2, handColumns: 1 });
   expect(await shape(1024, 614), "1024x614").toEqual(hasTouch ? { panes: 1, handColumns: 3 } : { panes: 2, handColumns: 1 });
-  expect(await shape(1023, 700), "1023x700").toEqual({ panes: 1, handColumns: 3 });
+  expect(await shape(1023, 700), "1023x700").toEqual(hasTouch ? { panes: 1, handColumns: 3 } : { panes: 2, handColumns: 1 }); // pc-mid (#879): two panes from 861px with a mouse
 });
 
 // A wide, tall monitor (PC 테스트 12-03, 1873x1066; styles/app/pc-wide-3.css): from 1600px by 900px the table is
