@@ -61,6 +61,12 @@
     font-size: 0.9375rem;
     line-height: 1.35;
   }
+}
+/* HAND and the count of cards each one line beside the keys, from 1024px with
+   a mouse and from 1080px to 1239px at any height: there they broke a letter
+   at a time (H A / N D, 5 ca / rds) at 1080x768 to 1239x700 (2026-12-08). */
+@media (min-width: 1024px) and (max-width: 1079px) and (pointer: fine),
+  (min-width: 1080px) and (max-width: 1239px) {
   .gauntlet-stage .gx-table .gx-hand-head > :is(span, b) {
     white-space: nowrap;
   }
