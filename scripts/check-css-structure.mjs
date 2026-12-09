@@ -382,7 +382,8 @@ const fileBudgets = {
   // -> 3426 / 65502 on 2026-12-07 (pc-1024, Q-pan1024 3안): the two-pane block also from 1024px with a mouse (its media line only). Measured 3422 / 65498 +4.
   // -> 3426 / 65527 on 2026-12-08 (phone-1208): a phone title row reaches 12px into the music pills' room (en 사건 25 cut 7px). Measured 65523 +4.
   // -> 3450 / 65997 on 2026-12-08 (phone-1208b): a phone header's 「Case 25 · 30/55」 puts the count under the case when the row is short. Measured 3446 / 65993 +4.
-  "play.css": { lines: 3450, bytes: 65997 },
+  // -> 3450 / 66016 on 2026-12-09 (phone-1209, Q-E1점 (1)): the phone header span cuts its left 1em with clip-path, not overflow:hidden, so a line-start 「·」 is gone. Measured 3446 / 66012 +4.
+  "play.css": { lines: 3450, bytes: 66016 },
   // plate.css arrived on 2026-09-22: the drawn room's palette, its two layers
   // of effects (flash, rays, steam, lightning; snow, stage light, LEDs, bokeh,
   // the price board, the near-plane sway, the mood grade, the light leak).
