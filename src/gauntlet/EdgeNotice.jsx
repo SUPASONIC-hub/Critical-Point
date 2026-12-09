@@ -32,7 +32,13 @@ import { MessageFace, receiveMessage } from "../components/MessageInbox.jsx";
  *
  * A file of its own (EDGE_NOTICE in vite.config.js), the way the week's panel
  * is: the PlayScreen chunk has no room for it (scripts/check-bundle-size.mjs).
- * Its style is messages.css's, with the inbox's.
+ * Its style is messages.css's, with the inbox's; on a phone edge-pill.css's.
+ *
+ * On a phone (Q-E1알림en 3안, 2026-12-09) the bubble is a one-line pill in the
+ * same corner, and when that pill would cover a card of the hand it goes up
+ * to the KD은행 account band at the top of the screen for its four seconds
+ * (data-place="top"); the hand never moves. Linux CI: English at 360x740 put
+ * the two-line bubble 52px over the hand's last card.
  */
 
 /** The presses that bring a notice: the third a message, the sixth a mail. A window shows each once. */
@@ -67,6 +73,17 @@ export function pickEdgeNotice(pushes, n = 0, caseId) {
 }
 
 const STILL = "(prefers-reduced-motion: reduce)";
+/** edge-pill.css's phone: a narrow screen, or one on its side. */
+const PHONE = "(max-width: 480px), (max-height: 500px)";
+
+/** Whether the notice's box lies over any card of the hand. */
+function coversCard(element) {
+  const box = element.getBoundingClientRect();
+  return [...document.querySelectorAll(".choices .choice")].some((card) => {
+    const b = card.getBoundingClientRect();
+    return b.width > 0 && box.left < b.right && box.right > b.left && box.top < b.bottom && box.bottom > b.top;
+  });
+}
 let shown = 0;
 
 /**
@@ -88,6 +105,7 @@ export function EdgeNotice({ voice, caseId }) {
   const { edgeNotices } = useAccessibility();
   const [notice, setNotice] = useState(null);
   const [seen, setSeen] = useState(pushes);
+  const [topFor, setTopFor] = useState(null);
   const ref = useRef(null);
   const kept = useRef(null);
 
@@ -108,21 +126,32 @@ export function EdgeNotice({ voice, caseId }) {
   }, [caseId]);
 
   const visible = notice && live && edgeNotices ? notice : null;
+  const onTop = Boolean(visible) && topFor === visible;
 
   // Over the action bar as it stands: its buttons wrap with the font and the
   // width, and a press can rewrap them while the notice is up, so its top is
   // read now and again whenever it moves (messages.css's bottom is the fallback).
+  // On a phone the pill is checked against the hand then and as the hand
+  // scrolls: once over a card it stays at the top until it goes.
   useLayoutEffect(() => {
     const bar = document.querySelector(".gx-actions");
     if (!bar || !visible) return;
+    const phone = globalThis.matchMedia?.(PHONE).matches;
     const place = () => {
+      const element = ref.current;
       const top = bar.getBoundingClientRect().top;
-      if (ref.current && top) ref.current.style.bottom = `${Math.max(8, window.innerHeight - top + 8)}px`;
+      if (!element) return;
+      if (top) element.style.setProperty("--edge-bottom", `${Math.max(8, window.innerHeight - top + 8)}px`);
+      if (phone && !element.dataset.place && coversCard(element)) setTopFor(visible);
     };
     place();
     const watch = globalThis.ResizeObserver && new ResizeObserver(place);
     watch?.observe(bar);
-    return () => watch?.disconnect();
+    if (phone) document.addEventListener("scroll", place, { capture: true, passive: true });
+    return () => {
+      watch?.disconnect();
+      document.removeEventListener("scroll", place, { capture: true });
+    };
   }, [visible]);
 
   // Each notice keeps its own few seconds, whatever is pressed meanwhile.
@@ -148,7 +177,7 @@ export function EdgeNotice({ voice, caseId }) {
   return createPortal(
     <div className="gx-edge-live" role="status" aria-live="polite" aria-atomic="true">
       {visible && (
-        <div ref={ref} className={`gx-edge-notice gx-edge-${visible.kind}`} data-testid="edge-notice" data-kind={visible.kind}>
+        <div ref={ref} className={`gx-edge-notice gx-edge-${visible.kind}`} data-testid="edge-notice" data-kind={visible.kind} data-place={onTop ? "top" : undefined}>
           <MessageFace message={visible} size={32} />
           <p className="gx-edge-bubble">
             <b>

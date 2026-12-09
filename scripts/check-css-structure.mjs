@@ -613,7 +613,9 @@ const fileBudgets = {
   // 131 / 2682 -> 211 / 4248 on 2026-11-30 (return-flow-1130, 재방문 Q4): the return block's message summary,
   // its two bubbles and the merged 「지난번 이후」 lines (ReturnHome.jsx), and the Enter hint hidden on touch. Measured.
   // 211 / 4248 -> 218 / 4402 on 2026-12-03 (side-exit-1203, 폰 측정 A32): the story's 나가기 kept on one line. Measured.
-  "messages.css": { lines: 218, bytes: 4402 },
+  // 218 / 4402 -> 218 / 4426 on 2026-12-09 (notice-1209): the bubble's bottom read from --edge-bottom (EdgeNotice.jsx), so edge-pill.css's
+  // band can take it off. Measured 4422 bytes +4.
+  "messages.css": { lines: 218, bytes: 4426 },
   // New on 2026-11-30 (g9f-hud, 9-f 3안): the next threshold's tick on the heat bar, the flag under it,
   // the tick at the charge on LOCK's bar and the pulse's line, in a file of its own so play.css's budget is not touched. Measured 75 / 1264; 92 / 1533 with the pulse's /110 drawn after its reading (::after, not on a phone, where the row is one line), and the short-screen rule that drops the flag's row and the pulse's /110 on a phone on its side.
   // New on 2026-11-30 (gameplay-g9, RULES_MARK 17 9-e 3안): the stances and the relics as a card with a
@@ -681,6 +683,10 @@ const fileBudgets = {
   // New on 2026-12-08 (pc-mid, Q-pan-mid 3안): the two panes in a desk window 861px to 1023px wide with a mouse (play.css's two panes from 861px): the shell's room, a hand of five or six as a ledger's column, rows that grow, the heading's parts a line each, up to 820px tall the header on one line and the read pane's heights a step each, from 700px a situation value in two lines, under 700px a hand of six 2px tighter. Measured 83 / 2432 +4.
   // -> 105 / 2875 on 2026-12-08 (bundle #879): up to 720px tall a step more (the shell's top room, the header's gap, a hand of four's rows and its cards' gaps), since Linux CI's wider English scrolled a staked hand of four 7px at 861x700. Measured 101 / 2871 +4.
   "pc-mid.css": { lines: 105, bytes: 2875 },
+  // New on 2026-12-09 (notice-1209, Q-E1알림en 3안): the edge notice on a phone as a one-line pill in its corner, and on the
+  // KD은행 account band at the top when the pill would cover a card (EdgeNotice.jsx), in a file of its own so messages.css's budget
+  // only takes the bottom's variable. Measured 73 / 1533 +4.
+  "edge-pill.css": { lines: 77, bytes: 1537 },
 };
 
 /** Every rule, in cascade order, tagged with the at-rules it sits inside. */
