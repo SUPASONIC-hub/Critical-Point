@@ -6,7 +6,7 @@
   position: fixed;
   z-index: 30;
   left: max(8px, env(safe-area-inset-left));
-  bottom: calc(96px + env(safe-area-inset-bottom));
+  bottom: var(--edge-bottom, calc(96px + env(safe-area-inset-bottom)));
   display: flex;
   align-items: flex-end;
   gap: 8px;

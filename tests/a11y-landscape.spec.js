@@ -157,3 +157,54 @@ test("English 「Case N · n/55」 stays clear of the header's tools on a 360 ph
     expect(row.height, `${caseId}: no taller than the tools`).toBeLessThanOrEqual(row.tools);
   }
 });
+
+// 12-09 (E1 run 48234012775, Linux fonts): when the count went under the case its 「·」 stayed in the left
+// margin (x≈4~16, up to 12px outside the column) at 360 and 390 -- the span reaches 1em left for it, so
+// overflow:hidden kept it. A clip-path now cuts that 1em: a line-start dot is gone, a mid-line one stays.
+// Hit-testing follows clip-path, so the elements under the dot's middle (all of them: a briefing's panel can lie
+// over the header) say whether it is painted there.
+test("the header's 「·」 never shows left of the column when the count starts a line (360/390, ko/en/ja)", async ({ page }) => {
+  test.skip(test.info().project.name !== "mobile-chromium", "a phone layout");
+  test.setTimeout(120_000);
+  let wrapped = 0;
+  for (const [width, height] of [[360, 740], [390, 844]]) {
+    for (const lang of ["ko", "en", "ja"]) {
+      await page.setViewportSize({ width, height });
+      await page.goto(`/?debug=1&lang=${lang}`);
+      await startDebugNode(page, "prologue01", "p1_start", { navigate: false, openTable: false });
+      await page.addStyleTag({ content: ".debug-overlay { display: none !important; }" });
+      for (const [caseId, nodeId] of [["prologue01", "p1_start"], ["case08", "c8_start"], ["final", "f_start"]]) {
+        if (caseId !== "prologue01") {
+          await page.evaluate(([c, n]) => window.__cpDebugJump(c, n), [caseId, nodeId]);
+          await expect(page.getByTestId("debug-overlay").locator(".debug-overlay-heading b")).toHaveText(`${caseId} / ${nodeId}`);
+        }
+        await page.evaluate(() => document.fonts.ready);
+        const dot = await page.locator(".game-header .status-bar > span").evaluate((span) => {
+          const column = span.parentElement.getBoundingClientRect().left;
+          const count = span.querySelector(".status-count");
+          const caseBox = span.querySelector(".status-case").getBoundingClientRect();
+          const box = count.getBoundingClientRect();
+          const em = parseFloat(getComputedStyle(count).fontSize);
+          const x = box.left + em / 2;
+          const y = box.top + box.height / 2;
+          const hits = document.elementsFromPoint(x, y);
+          const hit = hits.find((el) => span.contains(el));
+          return {
+            text: span.textContent.replace(/\s+/g, " ").trim(), column: Math.round(column), dotLeft: Math.round(box.left), dotRight: Math.round(box.left + em),
+            startsLine: box.top >= caseBox.bottom - 1, shown: Boolean(hit), hit: hit ? hit.className || hit.tagName : null,
+          };
+        });
+        const where = `${lang} ${width}x${height} ${caseId}: ${JSON.stringify(dot)}`;
+        if (dot.startsLine) {
+          wrapped += 1;
+          expect(dot.dotLeft, `${where} -- the line-start dot sits in the 1em left of the column`).toBeLessThan(dot.column);
+          expect(dot.shown, `${where} -- the line-start dot is clipped`).toBe(false);
+        } else {
+          expect(dot.dotLeft, `${where} -- a mid-line dot is inside the column`).toBeGreaterThanOrEqual(dot.column);
+          expect(dot.shown, `${where} -- a mid-line dot is painted`).toBe(true);
+        }
+      }
+    }
+  }
+  expect(wrapped, "some count went under its case (en at 360 does on every case)").toBeGreaterThan(0);
+});
