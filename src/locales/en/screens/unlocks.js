@@ -83,6 +83,7 @@ export default {
       intro: ["From this case on, hit the Wall and the next hand starts at Heat 22."],
       introTwentyThree: ["From this case on, hit the Wall and the next hand hides the cards, brings the Wall 6 closer and starts at Heat 22."],
       introThirtySeven: ["From this case on, hit the Wall and the next hand hides the cards, brings the Wall 6 closer (4 from Act 2, Case 08) and starts at Heat 22."],
+      introThirtyEight: ["From this case on, hit the Wall and the next hand hides the cards, brings the Wall 6 closer (4 from Act 2, Case 08, through Act 7) and starts at Heat 22."],
     },
     case05: {
       intro: ["From this case on, let the clock run out and lose the hand, and the next hand’s heartbeat won’t point at the Wall, with 30 seconds to decide."],
