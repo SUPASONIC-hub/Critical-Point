@@ -105,6 +105,9 @@ const relicsCopy = {
       // G4: the condition that pays under the next rules (relicsNext.js).
       next: "BLACKOUT 판에서 확정하면 판돈 +{pct}%.",
       softens: "사본: 벽 {hold} 덜 당김",
+      // 21-b (RULES_MARK 39): from 2막 it holds back 2, 1막 still 3.
+      textThirtyNine: "임경수가 태우지 않은 사본이 있다. BLACKOUT이 당기는 벽을 {hold} 덜 당긴다(1막은 {firstHold}).",
+      softensThirtyNine: "사본: 벽 {hold} 덜 당김(1막 {firstHold})",
     },
     testimony: {
       name: "오진우의 진술",

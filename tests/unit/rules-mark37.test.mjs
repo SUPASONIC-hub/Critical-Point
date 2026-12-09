@@ -17,6 +17,8 @@ import { RELICS } from "../../src/gauntlet/relics.js";
 const THIRTY_SEVEN = withMarkThirtySeven(ALL_RULES, true);
 const BEFORE = withMarkThirtySeven(ALL_RULES, false);
 const fresh = normalizeRunState(RUN_INITIAL_STATE);
+// 21-a/21-b (RULES_MARK 38, 39) move 8막's wall and CARBON COPY's hold; a season stamped 37 plays 37 as it was.
+const thirtySevenRun = normalizeRunState({ ...RUN_INITIAL_STATE, rulesMark: 37 });
 const thirtySix = normalizeRunState({ ...RUN_INITIAL_STATE, rulesMark: 36 });
 const inCase = (run, caseId) => ({ ...run, open: { caseId } });
 const bustAfter = (run, caseId, relics = []) => {
@@ -44,7 +46,7 @@ test("20-a: from 2막 a BUST's BLACKOUT pulls the wall 4, the cards still face d
   assert.equal(actOfCase("case07"), 1);
   assert.equal(actOfCase("case08"), 2);
   for (const caseId of ["case08", "case20", "case44"]) {
-    const board = bustAfter(fresh, caseId);
+    const board = bustAfter(thirtySevenRun, caseId);
     assert.equal(board.wallMin, BASE_SCHEMA.wallMin - 4, caseId);
     assert.equal(board.wallMax, BASE_SCHEMA.wallMax - 4, caseId);
     assert.equal(board.faceDown, true, caseId);
@@ -63,12 +65,13 @@ test("20-a: from 2막 a BUST's BLACKOUT pulls the wall 4, the cards still face d
 test("20-a: the table deals it -- resolveWindow's BUST in 2막 moves the wall 4, CARBON COPY holds 3 of it back", () => {
   const staked = { id: "c", chips: 10, burn: {} };
   const bust = (run) => resolveWindow({ run, window: { status: "bust", cause: "push", gauge: 70 }, card: staked, rules: getTableRules("case20", run) }).nextRun.schema;
-  const plain = bust(normalizeRunState({ ...RUN_INITIAL_STATE, open: { caseId: "case20" } }));
-  const copy = bust(normalizeRunState({ ...RUN_INITIAL_STATE, relics: ["carbonCopy"], open: { caseId: "case20" } }));
+  const plain = bust(normalizeRunState({ ...RUN_INITIAL_STATE, rulesMark: 37, open: { caseId: "case20" } }));
+  const copy = bust(normalizeRunState({ ...RUN_INITIAL_STATE, rulesMark: 37, relics: ["carbonCopy"], open: { caseId: "case20" } }));
   const old = bust(normalizeRunState({ ...RUN_INITIAL_STATE, rulesMark: 36, open: { caseId: "case20" } }));
   assert.equal(copy.wallMin - plain.wallMin, CARBON_COPY_HOLD);
   assert.equal(plain.wallMin - old.wallMin, BLACKOUT_WALL_SHIFT - BLACKOUT_WALL_THIRTY_SEVEN);
-  assert.ok(RELICS.carbonCopy.text.includes(`${CARBON_COPY_HOLD} 덜 당긴다`));
+  // 21-b (RULES_MARK 39): the page's copy says 39's hold now (rules-mark39.test.mjs); the sentence is the same.
+  assert.ok(RELICS.carbonCopy.text.includes("덜 당긴다"));
 });
 
 test("20-a: BLACKOUT's line says the board's own wall, in the briefing of 사건 04 too, in three languages", () => {
@@ -76,7 +79,8 @@ test("20-a: BLACKOUT's line says the board's own wall, in the briefing of 사건
   assert.match(light.text, /벽이 4 가까워진다/);
   const [deep] = describeMutations(bustAfter(fresh, "case05")).filter((entry) => entry.id === "blackout");
   assert.match(deep.text, /벽이 6 가까워진다/);
-  assert.ok(getUnlockIntro("case04", fresh).includes(unlocksCopy.steps.case04.introThirtySeven[0]));
+  // 21-a (RULES_MARK 38): the page's briefing says 38's (rules-mark38.test.mjs); 37's line is kept as it was.
+  assert.ok(getUnlockIntro("case04", fresh).includes(unlocksCopy.steps.case04.introThirtyEight[0]));
   assert.match(unlocksCopy.steps.case04.introThirtySeven[0], /2막 사건 08부터는 4/);
   assert.match(enUnlocks.steps.case04.introThirtySeven[0], /4 from Act 2, Case 08/);
   assert.match(jaUnlocks.steps.case04.introThirtySeven[0], /事件08からは4/);

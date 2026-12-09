@@ -56,6 +56,7 @@ import { RULES_TWENTY_THREE_MARK, withMarkTwentyThree } from "./gauntlet/nextTab
 import { RULES_TWENTY_FOUR_MARK, withMarkTwentyFour } from "./gauntlet/nextTableRules.js";
 import { RULES_TWENTY_SEVEN_MARK, withMarkTwentySeven } from "./gauntlet/nextTableRules.js";
 import { RULES_THIRTY_SEVEN_MARK, withMarkThirtySeven } from "./gauntlet/nextTableRules.js";
+import { RULES_THIRTY_EIGHT_MARK, RULES_THIRTY_NINE_MARK, withMarkThirtyEight, withMarkThirtyNine } from "./gauntlet/nextTableRules.js";
 import { RULES_TWENTY_MARK, RULES_TWENTY_ONE_MARK, withMarkTwenty, withMarkTwentyOne } from "./gauntlet/nextTableRules.js";
 import { isMarkFifteenOn, RULES_ELEVEN_MARK, RULES_FIFTEEN_MARK, RULES_FOURTEEN_MARK, RULES_SIXTEEN_MARK, RULES_THIRTEEN_MARK, RULES_TWELVE_MARK, withMarkEleven, withMarkFifteen, withMarkFourteen, withMarkSixteen, withMarkThirteen, withMarkTwelve } from "./gauntlet/nextTableRules.js";
 import { recheckWindow } from "./gauntlet/windowReplay.js";
@@ -159,7 +160,11 @@ export function getRowRules(caseId, summary, mark = undefined) {
   // RULES_MARK 36 (18-b) moves no rule set: the ending reads three signatures' half weight off its rows' marks (seasonStanding.js `readSignTally`).
   const twentySeven = withMarkTwentySeven(twentyFour, Number(mark) >= RULES_TWENTY_SEVEN_MARK);
   // RULES_MARK 37 (20-a): a row of 36 or before is played again as before37 (BLACKOUT's 6 from 2막).
-  return withMarkThirtySeven(twentySeven, Number(mark) >= RULES_THIRTY_SEVEN_MARK);
+  const thirtySeven = withMarkThirtySeven(twentySeven, Number(mark) >= RULES_THIRTY_SEVEN_MARK);
+  // RULES_MARK 38 (21-a): a row of 37 or before is played again as before38 (BLACKOUT's 4 in 8막 too).
+  const thirtyEight = withMarkThirtyEight(thirtySeven, Number(mark) >= RULES_THIRTY_EIGHT_MARK);
+  // RULES_MARK 39 (21-b): a row of 38 or before is played again as before39 (CARBON COPY's 3 from 2막).
+  return withMarkThirtyNine(thirtyEight, Number(mark) >= RULES_THIRTY_NINE_MARK);
 }
 
 /**

@@ -86,6 +86,8 @@ export default {
       // G4: the condition that pays under the next rules (relicsNext.js).
       next: "BLACKOUTの盤で確定すると賭け金 +{pct}%。",
       softens: "写し: 壁の引き寄せが{hold}減る",
+      textThirtyNine: "イム・ギョンスが燃やさなかった写しがある。BLACKOUTが壁を引き寄せる幅が{hold}減る（第1幕は{firstHold}）。",
+      softensThirtyNine: "写し: 壁の引き寄せが{hold}減る（第1幕{firstHold}）",
     },
     testimony: {
       name: "オ・ジヌの証言",

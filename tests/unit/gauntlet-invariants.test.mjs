@@ -42,7 +42,7 @@ import {
   suspendWindow,
 } from "../../src/gauntlet/gauntletEngine.js";
 import { RELIC_IDS, RELICS } from "../../src/gauntlet/relics.js";
-import { ALL_RULES, MUTATION_RULES, rulesFor, UNLOCK_LADDER } from "../../src/gauntlet/tableUnlocks.js";
+import { ALL_RULES, getTableRules, MUTATION_RULES, rulesFor, UNLOCK_LADDER } from "../../src/gauntlet/tableUnlocks.js";
 import { formatMultiplier } from "../../src/gauntlet/tableReadout.js";
 
 /**
@@ -537,8 +537,17 @@ test("the rules a sentence quotes are the rules the table applies", () => {
   assert.ok(MUTATIONS.coldFeet.text.includes(`열기 ${SEAL_BREAK_GAUGE}을`));
   assert.ok(RELICS.coldBlood.text.includes("22가 아니라 11에서"));
   // C-7's five quote their own numbers.
-  const blackout = resolveWindow({ run: normalizeRunState({ relics: ["carbonCopy"] }), window: { status: "bust", cause: "push", gauge: 60 }, card: staked }).nextRun.schema;
-  assert.ok(RELICS.carbonCopy.text.includes(`벽을 ${blackout.wallMin - bust.wallMin} 덜 당긴다`));
+  // 21-b (RULES_MARK 39): the copy quotes 2막's hold first and, when it differs, 1막's in brackets, each read off a BUST in that act.
+  const heldIn = (caseId) => {
+    const pushed = (relics) => {
+      const run = normalizeRunState({ ...RUN_INITIAL_STATE, relics, open: { caseId } });
+      return resolveWindow({ run, window: { status: "bust", cause: "push", gauge: 60 }, card: { id: "c", chips: 10, burn: {} }, rules: getTableRules(caseId, run) }).nextRun.schema.wallMin;
+    };
+    return pushed(["carbonCopy"]) - pushed([]);
+  };
+  // (A page that plays before 39 says one hold for every act.)
+  const [light, first] = [heldIn("case20"), heldIn("case05")];
+  assert.ok(RELICS.carbonCopy.text.includes(`벽을 ${light} 덜 당긴다${light === first ? "." : `(1막은 ${first})`}`), RELICS.carbonCopy.text);
   assert.ok(RELICS.auditContact.text.includes("5칸이 차야"));
   assert.ok(RELICS.fieldNote.text.includes("2번째부터"));
   for (const text of [...Object.values(MUTATIONS), ...Object.values(RELICS)].map((item) => item.text)) {
