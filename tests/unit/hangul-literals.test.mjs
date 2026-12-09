@@ -60,6 +60,7 @@ const KOREAN_MODULES = {
   "src/state/sidePackCheck.js": "E-11: a side pack's problems for scripts/validate-game-graph.mjs and the dev fixture, never printed on a screen; the label it checks is the pack's own data (a side case's words are its pack's, src/nodes/sidePacks.js)",
   "src/state/seasonRecord.js": "VERDICT_NAMES, the record's Korean; src/copy/seasonLines.js prints the page's",
   "src/state/useBoard.js": "a link pattern",
+  "src/gauntlet/speakerLine.js": "A-2 후반 (1안): titles and particles that read whether a name is the one speaking, a pattern over the prose, never printed",
 };
 
 /** Single words kept in Korean where they are, and why. */

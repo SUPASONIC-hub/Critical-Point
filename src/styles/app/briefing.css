@@ -448,7 +448,7 @@
 }
 
 /* The speaker's own speech in the story: their name as a chip, from data-who. */
-.gx-caption[data-who]::before {
+.gx-caption:is([data-who], [data-who-other])::before {
   margin-right: 6px;
   padding: 1px 7px;
   content: attr(data-who);
@@ -457,6 +457,16 @@
   border-radius: 999px;
   font-size: 0.75rem;
   font-weight: 800;
+}
+
+/* Someone else's speech, where the name is right before it (A-2 후반, 1안):
+   the same chip, outlined, so the speaker's own stays the one filled in. */
+.gx-caption[data-who-other]::before {
+  padding: 0 6px;
+  content: attr(data-who-other);
+  color: var(--ledger-ink);
+  background: none;
+  border: 1px solid;
 }
 
 /* Narration as a strip of caption boxes, two or three sentences to a box
@@ -852,6 +862,16 @@
     position: sticky;
     bottom: 8px;
     z-index: 2;
+  }
+
+  /* The sticky button takes the scroller's foot (56px, its 5px lip, 8px
+     under it), so what the browser scrolls to -- a focus, a find, a
+     scrollIntoView -- stops above it. On a phone held sideways (740x360)
+     당신의 판단 is 179 to 226px tall against 241px over the button, and
+     brought to the middle it sat 2 to 25px under it (en/ja, 사건 44·25;
+     E1 run 47764898495). Layout does not move. */
+  .gx-comic-page {
+    scroll-padding-bottom: 76px;
   }
 }
 

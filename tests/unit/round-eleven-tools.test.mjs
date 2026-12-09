@@ -7,6 +7,7 @@ import {
   ACT_CARRY,
   cascadeSeason,
   countNeed,
+  readBoostCash,
   createNeedDrop,
   DROP_MODES,
   needOf,
@@ -179,4 +180,17 @@ test("createNeedDrop act: an act's opening halves what came before; season mode 
   // Under the act's rules HEAT SINK (2) is needed over FRONT PAGE (1); over the season they tie and the order keeps FRONT PAGE.
   assert.equal(act.weakest(["frontPage", "heatSink"]), "frontPage");
   assert.equal(season.weakest(["frontPage", "heatSink"]), "heatSink");
+});
+
+test("20-b: with its board, a paid cash counts for the tools whose G4 condition it met (TESTIMONY on a fast cash)", () => {
+  const board = { run: { lastOutcome: "cash", schema: { seconds: 40, mutations: ["overclock"] } }, window: { schema: { seconds: 40 } } };
+  const cash = { outcome: "cash", pot: 100, gauge: 80, pushes: 3, elapsed: 10, logic: { move: "build", held: 1, streak: 1 }, focus: { mode: "strike", charge: 0 }, nextMutations: [] };
+  const need = countNeed({}, cash, 1, board);
+  assert.equal(needOf(need, "testimony"), 1, "30 of 40 seconds left");
+  assert.equal(needOf(need, "heatSink"), 1, "a cash at 80");
+  assert.equal(needOf(need, "frontPage"), 1, "an OVERCLOCK board");
+  assert.equal(needOf(need, "coldBlood"), 0, "not after a bust");
+  assert.equal(needOf(countNeed({}, { ...cash, elapsed: 30 }, 1, board), "testimony"), 0, "10 of 40 left");
+  assert.deepEqual(countNeed({}, cash), {}, "without a board, as before");
+  assert.equal(readBoostCash({ ...cash, outcome: "bust" }, board), null);
 });

@@ -538,7 +538,7 @@ test("the rules a sentence quotes are the rules the table applies", () => {
   assert.ok(RELICS.coldBlood.text.includes("22가 아니라 11에서"));
   // C-7's five quote their own numbers.
   const blackout = resolveWindow({ run: normalizeRunState({ relics: ["carbonCopy"] }), window: { status: "bust", cause: "push", gauge: 60 }, card: staked }).nextRun.schema;
-  assert.ok(RELICS.carbonCopy.text.includes(`6이 아니라 ${BASE_SCHEMA.wallMin - blackout.wallMin}만 당긴다`));
+  assert.ok(RELICS.carbonCopy.text.includes(`벽을 ${blackout.wallMin - bust.wallMin} 덜 당긴다`));
   assert.ok(RELICS.auditContact.text.includes("5칸이 차야"));
   assert.ok(RELICS.fieldNote.text.includes("2번째부터"));
   for (const text of [...Object.values(MUTATIONS), ...Object.values(RELICS)].map((item) => item.text)) {

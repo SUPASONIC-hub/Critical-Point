@@ -380,7 +380,9 @@ const fileBudgets = {
   // -> 3352 / 64302 on 2026-12-03 (oc-line, 3안): a phone held upright gives the overclock chain a line of its own under LOCK and the streak. Measured 3348 / 64298 +4.
   // -> scout-ticks over oc-line: main + SCOUT's six ticks (14-a Q14a-3 (1)), thicker on a phone, outlined for more contrast and forced colours. Measured 3422 / 65457 +4.
   // -> 3426 / 65502 on 2026-12-07 (pc-1024, Q-pan1024 3안): the two-pane block also from 1024px with a mouse (its media line only). Measured 3422 / 65498 +4.
-  "play.css": { lines: 3426, bytes: 65502 },
+  // -> 3426 / 65527 on 2026-12-08 (phone-1208): a phone title row reaches 12px into the music pills' room (en 사건 25 cut 7px). Measured 65523 +4.
+  // -> 3450 / 65997 on 2026-12-08 (phone-1208b): a phone header's 「Case 25 · 30/55」 puts the count under the case when the row is short. Measured 3446 / 65993 +4.
+  "play.css": { lines: 3450, bytes: 65997 },
   // plate.css arrived on 2026-09-22: the drawn room's palette, its two layers
   // of effects (flash, rays, steam, lightning; snow, stage light, LEDs, bokeh,
   // the price board, the near-plane sway, the mood grade, the light leak).
@@ -465,7 +467,9 @@ const fileBudgets = {
   // 938 / 17852 -> 978 / 18640 on 2026-12-01 (#739, 10-d 1안), measured 974 / 18636 +4: the phone caption's stamp of the last table's prop.
   // -> 994 / 18934 on 2026-12-01 (bundle-1201b: g9cd + 10-d both in briefing.css), measured 990 / 18930 +4.
   // -> 1003 / 19137 on 2026-12-02 (phone-fix-1202), measured 999 / 19133 +4: a short screen keeps the tallied act card's 계속 at its foot (sticky).
-  "briefing.css": { lines: 1003, bytes: 19137 },
+  // -> 1003 / 19194 on 2026-12-08 (phone-1208): the briefing page's scroll padding keeps 당신의 판단 above the sticky 판 열기. Measured 19190 +4.
+  // -> 1011 / 19378 on 2026-12-08 (a2-name, Q-A2-안 (1)): the outlined chip for another person's line, sharing the speaker chip's rule. Measured 1011 / 19374 +4.
+  "briefing.css": { lines: 1011, bytes: 19378 },
   // 270 / 5754 -> 330 / 7100 on 2026-10-06, measured 328 / 7068: the
   // developer's overlay came here from the foot of play.css.
   // 330 / 7100 -> 324 / 6702 on 2026-10-13: comments no longer counted
@@ -665,9 +669,18 @@ const fileBudgets = {
   // -> 71 / 2055 on 2026-12-07 (pc-1080, Q-pan1080): from 1080px to 1239px wide and 760px tall, any pointer, a hand of five or six is two columns of three rows and a row of any hand grows with a staked card's words
   // (the detail ran 69px to 109px out under its card at 1080x768). Measured 67 / 2051 +4.
   // -> 73 / 2154 the same day: the header on one line at 1024px itself only (from 1025px the case count sat under the header's buttons, beside the account box). Measured 69 / 2150 +4.
-  "tablet-dock.css": { lines: 73, bytes: 2154 },
+  // -> 73 / 2276 on 2026-12-08 (pc-low2): HAND and the count unbroken from 1080px to 1239px at any height, the rule shared with 1024px to 1079px. Measured 2272 bytes +4.
+  "tablet-dock.css": { lines: 73, bytes: 2276 },
   // New on 2026-12-04 (pc-play): the table on a wide, tall monitor (from 1600px by 900px it is 1440px wide and its read pane a step larger), the third of three proposals; the other two and the `?pc-wide` switch are gone. Measured.
   "pc-wide-3.css": { lines: 37, bytes: 900 },
+  // New on 2026-12-07 (pc-low, Q-pan-low 3안): the two-pane table in a desk window under 760px tall (1080px to 1239px wide, from 1025px with a mouse): a hand of five or six as a ledger's column, rows of a smaller hand that grow, the read pane's heights a step each. Measured 64 / 1770 +4.
+  // -> 150 / 3385 on 2026-12-08 (pc-low2, Q-rules-line (1)): the rules line a phone's one line, the scene's place and speaker one line, the heat line, pot and the hand's heading a step closer. Measured 3381 bytes +4.
+  // -> 150 / 3438 on 2026-12-09 (#880): no keys over a hand of five or six (a board of three rules put English keys on three lines and a staked hand of five 10px under the bar on Linux). Measured 3434 bytes +4.
+  // -> 152 / 3624 the same day (pc-low3 on #880, Q-6장en (1)): a hand of six with its lines touching, its type tags at the right. Measured 148 / 3620 +4.
+  "pc-low.css": { lines: 152, bytes: 3624 },
+  // New on 2026-12-08 (pc-mid, Q-pan-mid 3안): the two panes in a desk window 861px to 1023px wide with a mouse (play.css's two panes from 861px): the shell's room, a hand of five or six as a ledger's column, rows that grow, the heading's parts a line each, up to 820px tall the header on one line and the read pane's heights a step each, from 700px a situation value in two lines, under 700px a hand of six 2px tighter. Measured 83 / 2432 +4.
+  // -> 105 / 2875 on 2026-12-08 (bundle #879): up to 720px tall a step more (the shell's top room, the header's gap, a hand of four's rows and its cards' gaps), since Linux CI's wider English scrolled a staked hand of four 7px at 861x700. Measured 101 / 2871 +4.
+  "pc-mid.css": { lines: 105, bytes: 2875 },
 };
 
 /** Every rule, in cascade order, tagged with the at-rules it sits inside. */

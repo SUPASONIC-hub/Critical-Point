@@ -465,7 +465,7 @@ export const case08 = {
           effect: { legitimacy: 7, time: -4, humanCost: 3, fatigue: 4 },
           cognition: { inference: 1 },
           voice: "수습 직원 월급이 그가 승인한 그림값의 0.2%라서, 이름은 그대로 두고 급여 대비 책임 비율을 붙인다.",
-          echo: "비율을 붙이면 숫자가 두 사람을 변호합니다. 법정은 비율보다 승인 기록을 먼저 봅니다.",
+          echo: "비율을 붙이자 숫자가 두 사람을 변호합니다. 법정은 비율보다 승인 기록을 먼저 봅니다.",
         },
         {
           label: "선명한 이름부터 써서 수사를 빨리 연다",
@@ -607,7 +607,7 @@ export const case08 = {
         label: "일곱 법인을 하나의 무늬로 묶어 외부에 낸다",
         effect: { legitimacy: 12, trust: 7, capital: -8, humanCost: -5, fatigue: 8 },
         voice: "앞선 여섯 번처럼 끊겨 보이지 않게, 일곱 법인을 하나의 무늬로 묶어 외부에 낸다.",
-        echo: "무늬로 묶이면 해온파트너스는 사건이 아니라 일곱 번째 사례가 됩니다. 받는 쪽은 첫 번째부터 다시 읽어야 합니다.",
+        echo: "무늬로 묶자 해온파트너스는 사건이 아니라 일곱 번째 사례가 됩니다. 받는 쪽은 첫 번째부터 다시 읽어야 합니다.",
         cognition: { reframing: 3 },
       },
       {

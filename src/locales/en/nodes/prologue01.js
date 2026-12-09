@@ -38,7 +38,7 @@ export default {
     },
     "p1_counter": {
       "title": "Beside Window 4",
-      "text": "At Window 4, a young teller is walking a customer through a product. 'The principal isn’t guaranteed.' He pauses, then adds, 'But everyone’s doing it these days.' You pass by without asking his name. At the loan desk sits Jung Haerin, head of Onsae Packaging. When you ask about the missing line, Jung answers at once. 'We borrowed that from Saebom Credit Union in July. To pay our 11 employees.' The summary sheet the tax accountant made has no field for it. The general ledger has it down as is. Even the repayment schedule is there.",
+      "text": "At Window 4, a young teller, Do Yoonha, is walking a customer through a product. 'The principal isn’t guaranteed.' He pauses, then adds, 'But everyone’s doing it these days.' Seeing you, he points to the loan desk. 'The head of Onsae Packaging has been waiting for you.' At the loan desk sits Jung Haerin, head of Onsae Packaging. When you ask about the missing line, Jung answers at once. 'We borrowed that from Saebom Credit Union in July. To pay our 11 employees.' The summary sheet the tax accountant made has no field for it. The general ledger has it down as is. Even the repayment schedule is there.",
       "memo": [
         "Gangseo Branch sales board -- 3 'Seller of the Month' stickers",
         "Saebom Credit Union loan, 40 million won -- July 2022, for wages",
@@ -277,7 +277,7 @@ export default {
     },
     "p1_scoreboard_reaction": {
       "title": "A Text at One A.M.",
-      "text": "A text comes in from Jung Haerin. 'I thought it was shameful that the line wasn’t on the summary. Thinking it over, what’s shameful isn’t me. It’s my numbers.' A photo of the November delivery schedule is attached. On the first line, in red pen: '11/1 08:00'. The last sentence is short. 'It’s fine if it’s late. Just don’t let it go down as wrong.'",
+      "text": "At one in the morning, only you and Assistant Manager Oh Jinwoo are left at the scoreboard. A text comes in from Jung Haerin. 'I thought it was shameful that the line wasn’t on the summary. Thinking it over, what’s shameful isn’t me. It’s my numbers.' A photo of the November delivery schedule is attached. On the first line, in red pen: '11/1 08:00'. The last sentence is short. 'It’s fine if it’s late. Just don’t let it go down as wrong.' Oh Jinwoo glances at the screen and caps his marker. 'Replying is your job. That doesn’t go on the scoreboard.'",
       "memo": [
         "Jung Haerin text 01:04 -- 'Don’t let it go down as wrong'",
         "Photo of the November delivery schedule -- '11/1 08:00'"
@@ -321,7 +321,7 @@ export default {
     },
     "p1_branch_ledger": {
       "title": "On Paper, We’re Just Numbers",
-      "text": "When you finish explaining, Jung Haerin picks up a bag. 'Then come and see. On paper, our company is just numbers.' In the Hwagok-dong workshop, 11 people are at work. Of the two packing machines from 1998, one has stopped three times this morning alone. On the wall, 11 July pay slips are pinned up with thumbtacks. Jung points to July in the ledger. 'Without this 40 million won, we’d have had to let four people go that month. That’s why I was ashamed it wasn’t on the summary.'",
+      "text": "When you finish explaining, Jung Haerin picks up a bag. 'Then come and see. On paper, our company is just numbers.' Instead of the branch’s loan officer, Do Yoonha from Window 4 shows you the way to the Hwagok-dong workshop. There, 11 people are at work. Of the two packing machines from 1998, one has stopped three times this morning alone. On the wall, 11 July pay slips are pinned up with thumbtacks. Do Yoonha stops in front of one. 'She’s a savings customer at my window.' Jung Haerin points to July in the ledger. 'Without this 40 million won, we’d have had to let four people go that month. That’s why I was ashamed it wasn’t on the summary.'",
       "memo": [
         "Hwagok-dong workshop -- 11 employees, 2 packing machines (1998 models)",
         "3 breakdowns this morning -- line down 47 minutes",
@@ -345,7 +345,7 @@ export default {
     },
     "p1_branch_ledger_follow": {
       "title": "No Field, So We Left It Out",
-      "text": "Jung Haerin calls the tax accountant who prepared the summary, on speaker. 'The form the branch gave us has no field for that. Other is one line, and we put accounts payable there.' The accountant adds, 'Everyone files it that way. It’s never been a problem.' When the call ends, Jung says, 'That’s scarier.' For the first time, Jung says the word default. 'We can live with late. But if we go down as having hidden it, that we can’t live with.'",
+      "text": "Jung Haerin calls the tax accountant who prepared the summary, on speaker. 'The form the branch gave us has no field for that. Other is one line, and we put accounts payable there.' The accountant adds, 'Everyone files it that way. It’s never been a problem.' Do Yoonha, listening beside you, says quietly, 'That’s the only form our branch’s loan desk has, too.' When the call ends, Jung Haerin says, 'That’s scarier.' For the first time, Jung says the word default. 'We can live with late. But if we go down as having hidden it, that we can’t live with.'",
       "memo": [
         "Tax accountant’s statement -- 'The form has no field for that'",
         "Other field, 1 line -- taken by accounts payable",

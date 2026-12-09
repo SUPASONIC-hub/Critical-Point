@@ -69,7 +69,7 @@ const prologue04Nodes = {
         label: "점검표 20칸만 채우고 오늘 안에 본점으로 올라간다",
         effect: { capital: 8, time: 6, legitimacy: -5, trust: -3, humanCost: 3, fatigue: -1 },
         voice: "사후 점검에 더 얹을 것은 없다며, 점검표 20칸만 채우고 오늘 안에 본점으로 올라간다.",
-        echo: "20칸은 두 시간이면 찹니다. 남은 여섯 시간 동안 객장에서는 11건이 더 팔립니다.",
+        echo: "20칸은 두 시간 만에 찹니다. 남은 여섯 시간 동안 객장에서는 11건이 더 팔립니다.",
         next: "p4_window",
         cognition: { risk: 2 },
       },

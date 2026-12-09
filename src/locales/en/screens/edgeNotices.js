@@ -2,7 +2,7 @@
 export default {
   notices: {
     prologue01: [["Oh Jinwoo", "The boss only wants the bottom line.", "The papers look clean, right?"], ["Gangseo Branch", "[Re] Facility loan papers", "[Request] Check total debt"]],
-    prologue02: [["Kwon Taeho", "Come before the soup gets cold.", "I’ll show you the night shift."], ["Group Strategy Office", "[Assist] FlowOn review", "[Notice] Committee schedule"]],
+    prologue02: [["Oh Jinwoo", "Come before the soup gets cold.", "I’ll drive us to Gimpo."], ["Group Strategy Office", "[Assist] FlowOn review", "[Notice] Committee schedule"]],
     prologue03: [["Han Seoyun", "See me before the meeting.", "It won’t change the agenda."], ["Credit Committee", "[Agenda] FlowOn loan review", "[Re] Dissent returned"]],
     prologue04: [["Do Yoonha", "I hear you’re here to inspect?", "The leaflets are at the window."], ["Head Office", "[Notice] Sales suitability check", "[Memo] This month’s sales target"]],
     prologue05: [["Oh Jinwoo", "Did you fill in the reason field?", "The transfer, is it real?"], ["Human Resources", "[Transfer] Group Cognition Lab", "[Notice] Interview schedule"]],
@@ -13,7 +13,7 @@ export default {
     case05: [["Do Yoonha", "The control room phone won’t stop.", "Everyone says they did it right."], ["Operations", "[Report] Why dispatch stopped", "[Check] Basis for the budget cap"]],
     case06: [["Han Seoyun", "It’s the next desk. Be careful.", "The HR committee is waiting."], ["HR Committee", "[Meeting] Analyst office inquiry", "[Request] Dispatch accident report"]],
     case07: [["Ban Jaewook", "I’ll keep the notebook.", "All packed?"], ["General Affairs", "[Transfer] Yeongdong Branch", "[Notice] Desk clear-out date"]],
-    case08: [["Na Junhyuk", "The dormant account moved again.", "I’ll make the coffee."], ["Investigations Desk", "[Inquiry] Consulting fees", "[Press] Yeongdong accounts"]],
+    case08: [["Na Junhyuk", "The dormant account moved again.", "I’ll make coffee. Let’s go over the ledger."], ["Investigations Desk", "[Inquiry] Consulting fees", "[Press] Yeongdong accounts"]],
     case09: [["Kwon Dohyun", "Help me and it goes in the books.", "Fill in the loss column first."], ["Creditors", "[Meeting] FlowOn creditors", "[Agenda] Vote on liquidation"]],
     case10: [["Lee Minseo", "Did you hear about Do Yoonha?", "I’ll take the list."], ["Human Resources", "[Notice] Personal leave", "[Request] Handover"]],
     case11: [["Seo Harin", "The story runs tomorrow morning.", "Just give me one line."], ["Lawmaker’s Office", "[Request] Witness answers", "[Urgent] Confirm Mr. A"]],

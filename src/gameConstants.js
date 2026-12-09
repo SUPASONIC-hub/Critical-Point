@@ -23,7 +23,7 @@ export function formatNumber(value) {
  * language, because KD is a global financial group (2026-11-13, user). The
  * number itself is unchanged; only the sign is added.
  */
-export const MONEY_SIGN = "$";
+const MONEY_SIGN = "$";
 export function formatMoney(value) {
   return `${MONEY_SIGN}${formatNumber(value)}`;
 }

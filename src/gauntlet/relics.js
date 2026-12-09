@@ -37,7 +37,6 @@ import { FRONT_PAGE_STEP_EIGHTEEN, isMarkEighteenOn, isMarkNineOn, isNextOn, run
 import { boostPercent, COLD_BLOOD_WALL, HOT_CASH_HEAT, LONG_STREAK, LOW_CASH_HEAT, RELIC_BOOSTS, SIDE_STREAK } from "./relicsNext.js";
 import {
   AFTERSHOCK_START,
-  BLACKOUT_WALL_SHIFT,
   BREATHER_SECONDS,
   BREATHER_WALL,
   CARBON_COPY_HOLD,
@@ -121,7 +120,8 @@ function buildRelics(eighteen) {
     // C-7's five, each a person of the season (2026-10-25).
     auditContact: at("auditContact", { label: "AUDIT CONTACT", icon: "clipboard" }, { limit: (isMarkNineOn() ? SMOOTH_LIMIT : AUDIT_LIMIT) + AUDIT_CONTACT_SLACK }),
     carbonCopy: at("carbonCopy", { label: "CARBON COPY", icon: "files", softens: "blackout" }, {
-      shift: BLACKOUT_WALL_SHIFT, particle: subjectParticle(String(BLACKOUT_WALL_SHIFT)), pull: BLACKOUT_WALL_SHIFT - CARBON_COPY_HOLD,
+      // 20-a (RULES_MARK 37): BLACKOUT pulls 6 or, from 2막, 4, so the copy says what it holds back.
+      hold: CARBON_COPY_HOLD,
     }),
     testimony: at("testimony", { label: "TESTIMONY", icon: "hourglass" }, { share: TESTIMONY_SHARE }),
     frontPage: at("frontPage", { label: "FRONT PAGE", icon: "newspaper", softens: "overclock" }, {

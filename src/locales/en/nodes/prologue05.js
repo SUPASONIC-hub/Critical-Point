@@ -131,7 +131,7 @@ export default {
     },
     "p5_final": {
       "title": "What Did You Bring?",
-      "text": "At ten at night comes the last item of the first day: introductions. Instead of your name, you say 'what you brought here'. Byun Yujin puts down the call list for 41 complaints; someone else puts down a branch closing ledger. Assistant Manager Oh Jinwoo takes out a whiteboard marker. 'The scoreboard. I still want to win.' A message lights up his phone and goes dark: 'Reach a conclusion before the analyst, and I’ll keep your desk on the 6th floor open.' You don’t see who sent it. In your bag are the names you wrote down on the night of April 12, a bundle of copies of the return-confirmation receipt and your date notes, and one empty envelope. Byun Yujin presses you. 'Just one thing. That’s all it is here.'",
+      "text": "At ten at night comes the last item of the first day: introductions. Instead of your name, you say 'what you brought here'. Byun Yujin puts down the call list for 41 complaints; someone else puts down a branch closing ledger. Assistant Manager Oh Jinwoo takes out a whiteboard marker. 'The scoreboard. I still want to win.' A message lights up his phone and goes dark: 'Reach a conclusion before the analyst, and I’ll keep your desk on the 6th floor open.' You don’t see who sent it. In your bag are the names you wrote down on the night of April 12, a bundle of copies of the return-confirmation receipt and your date notes, and one empty envelope. On Terminal 1, ECHO puts up a line. 'I will record one thing. It is your turn.'",
       "memo": [
         "First-day introduction rule: one thing you brought",
         "In the bag -- list of names, bundle of copies, empty envelope",
@@ -300,7 +300,7 @@ export default {
     },
     "p5_call_reaction": {
       "title": "41 and 1",
-      "text": "When you hang up, Byun Yujin is sitting at the foot of the basement stairs. The seal tape on the box on her knees is untouched. 'I heard that call just now. Sorry. My 41 complaints started with calls like that too. I read them the product sheet, and I didn’t know what it meant either.' She taps the side of the box. 'But I have 41 and you have 1. Why I came from a window and you came from head office, I don’t know. Are we allowed to open this?'",
+      "text": "When you hang up, Assistant Manager Oh Jinwoo is sitting at the foot of the basement stairs. The seal tape on the box on his knees is untouched. 'I heard the call. Byun Yujin says her 41 complaints started with calls like that. She read them the product sheet and didn’t know what it meant either.' He taps the side of the box. 'Her 41, your one, 2023-0412, and my one day late. And here we all are at the foot of these stairs. Are we allowed to open this?'",
       "memo": [
         "Byun Yujin’s 41 complaints -- same product sheet, same sentence",
         "One B2 box -- seal tape not yet torn"
