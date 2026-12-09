@@ -24,6 +24,8 @@
      out and the heat bar on one line (Q-rules-line (1), 2026-12-08). It was
      74px to 95px and put the stances 21px to 73px under the bar at
      1093x614. The rule names start the way out and are in the briefing.
+     It is 1px over and under its words, not 5px (2026-12-09): with a hand
+     of five the English page scrolled 6px at 1093x614 on Linux.
    - The scene's place and its speaker are one line, the speaker after the
      place (the place half the line at most), for the last 2px to 19px of a hand of five or six on that board,
      and the heat line's items are 5px apart, not 8px (English put the
@@ -100,7 +102,7 @@
   .gauntlet-stage .gx-active-rules {
     grid-template-columns: minmax(0, 1fr) 56px;
     gap: 3px 8px;
-    padding: 5px 10px;
+    padding: 1px 10px;
   }
   .gauntlet-stage .gx-active-rules > div,
   .gauntlet-stage .gx-active-rules ul {
