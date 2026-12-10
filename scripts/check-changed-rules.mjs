@@ -25,6 +25,8 @@ const TEXT_CHECKS = [
   "check:text",
   "check:dialogue",
   "check:card-labels",
+  // The edge notices' lines against the phone pill's width.
+  "check:notice-width",
   "check:fonts",
   "check:plain-language",
   "check:encoding",

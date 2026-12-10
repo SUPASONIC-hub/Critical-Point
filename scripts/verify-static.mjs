@@ -50,6 +50,8 @@ export const CHECKS = [
   "check:grants",
   "check:canon",
   "check:card-labels",
+  // The edge notice is one line on a phone: every line fits it at 360px, no 「…」.
+  "check:notice-width",
   // English and Japanese open to the end (10-28, the owner's choice 1): a Korean
   // line changed without its translations, or a translation left over, fails here.
   "check:locale:strict",
