@@ -28,6 +28,7 @@
     "check:plain-language": "node scripts/check-plain-language.mjs",
     "check:gloss-count": "node scripts/check-gloss-count.mjs",
     "check:card-labels": "node scripts/check-card-labels.mjs",
+    "check:notice-width": "node scripts/check-notice-width.mjs",
     "check:graph": "node scripts/validate-game-graph.mjs",
     "check:dialogue": "node scripts/check-dialogue.mjs",
     "check:balance": "node scripts/check-balance.mjs",

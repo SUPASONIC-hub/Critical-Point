@@ -86,7 +86,7 @@
 
 - **운영비 0원** — 정적 호스팅과 Supabase 무료 플랜, GitHub Actions가 전부입니다. 게임은 브라우저 안에서
   끝까지 돌고, 서버 쪽 검증은 데이터베이스 안에 있습니다.
-- **통과한 커밋만 배포** — 정적 검사 29개를 병렬로 돌리고, 단위 테스트와 브라우저 e2e, 기준 화면 비교까지
+- **통과한 커밋만 배포** — 정적 검사 30개를 병렬로 돌리고, 단위 테스트와 브라우저 e2e, 기준 화면 비교까지
   초록인 커밋만 운영에 나갑니다.
 - **바이트를 세는 첫 화면** — 첫 화면과 청크마다 바이트 예산이 있습니다. 사건 55개는 필요할 때만 받습니다.
 - **세 언어, 끝까지** — 한국어·영어·일본어로 프롤로그부터 마지막 사건까지 플레이할 수 있습니다.
@@ -1309,7 +1309,7 @@ npm run dev
 
 ```bash
 npm run check:changed   # push 전: 바뀐 파일에 맞는 검사만 (기준 origin/main, --dry-run은 고르기만)
-npm run verify:static   # 브라우저 없는 검사 29개를 병렬로 (~1분)
+npm run verify:static   # 브라우저 없는 검사 30개를 병렬로 (~1분)
 npm run verify:quick    # + 프로덕션 빌드, 번들 예산, 빌드 위 런타임 스모크와 @prod e2e, 성능 예산
 npm run verify          # + 기본 e2e
 npm run test:coverage   # 단위·스모크 테스트 커버리지 (로직 모듈 합계 줄 95%·함수 94%·분기 89%, 모듈마다 하한)
@@ -1676,7 +1676,7 @@ node scripts/check-migration-drift.mjs --from list.json
 ### 검증
 
 ```bash
-npm run verify:static # 브라우저가 필요 없는 검사 29개, 병렬 (~1분)
+npm run verify:static # 브라우저가 필요 없는 검사 30개, 병렬 (~1분)
 npm run verify:quick  # verify:static + 빌드 + 번들 예산 + 빌드 위 런타임 스모크 + @prod e2e + 성능 예산
 npm run verify        # verify:quick + 기본 e2e
 npm run verify:full   # verify + 전체 경로 검증 + 시즌 연속 걷기
@@ -1686,7 +1686,7 @@ npm run test:visual   # 시각 회귀만 (베이스라인은 리눅스 전용 �
 `verify:static`(`scripts/verify-static.mjs`)은 단위·스모크 테스트, lint(`eslint --cache`), 압박
 시뮬레이션, 엔딩, 밸런스, 타입(`check:types`), 대사, 그래프, 런타임 예산, 뷰 계약, 상수, 텍스트, 쉬운 말,
 인코딩, CSS 토큰, CSS 구조, CSS 포맷, 아트 예산, 폰트, 내보내기 스키마, 테스트 저장소 키, 시각
-베이스라인, Node 핀, DB 권한, 서사 사실(canon), 카드 라벨·장면 본문 길이, 영어·일본어 사전(`check:locale:strict`), 문서에 적힌 숫자(`check:doc-numbers`), README 규칙(`check:readme`) 29개 검사를 한꺼번에 돌리고,
+베이스라인, Node 핀, DB 권한, 서사 사실(canon), 카드 라벨·장면 본문 길이, 폰 알림 문구 폭, 영어·일본어 사전(`check:locale:strict`), 문서에 적힌 숫자(`check:doc-numbers`), README 규칙(`check:readme`) 30개 검사를 한꺼번에 돌리고,
 모두 끝난 뒤 실패한 것을 모아 보고합니다.
 한 검사가 실패해도 나머지가 가려지지 않습니다. `npm test`도 `node --test`로 돌아가므로 어서션 하나가
 실패해도 나머지가 모두 실행되고, `tests/unit/**/*.test.mjs`를 함께 줍니다.
